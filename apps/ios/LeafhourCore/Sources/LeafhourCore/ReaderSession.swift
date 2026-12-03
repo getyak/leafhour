@@ -24,7 +24,7 @@ public struct ReaderSaveReceipt: Equatable, Sendable {
 
 @MainActor @Observable
 public final class ReaderSession: Identifiable {
-    public let book: LocalBook
+    public private(set) var book: LocalBook
     /// Memory-only display provenance supplied by the current account shelf.
     /// Never infer public identity from a familiar book ID or saved title.
     public private(set) var publicCatalogPresentation: CloudShelfBook?
@@ -67,6 +67,13 @@ public final class ReaderSession: Identifiable {
     public func protectOpeningPosition() { openingIntentRevision += 1 }
     public internal(set) var bookmarkNavigation: ReaderBookmarkNavigation?
     public var message: String?
+    public private(set) var loadingChapter = false
+    public private(set) var chapterLoadError: String?
+    @ObservationIgnored private var chapterLoader: CloudChapterLoader?
+    @ObservationIgnored private var chapterRequest: Task<Void, Never>?
+    @ObservationIgnored private var chapterLookahead: Task<Void, Never>?
+    @ObservationIgnored private var chapterIntent = UUID()
+    @ObservationIgnored private var requestedChapter: (id: String, anchor: ReadingAnchor?)?
     public var saveMessage: String?
     public var saving = false
     public var saveError: String?
@@ -172,8 +179,9 @@ public final class ReaderSession: Identifiable {
             packageVerificationPending = true; openingVerifiedResources = preparation.verifiedResourcePaths
         } else { detectedSourceLanguage = ReadingLanguage.detect(in: book) }
         var restored = state
+        if restored.anchor == nil { restored.anchor = book.cachedOpeningAnchor }
         let initialChapter: Int
-        if let anchor = state.anchor, let index = book.chapters.firstIndex(where: { $0.id == anchor.chapterID }) {
+        if let anchor = restored.anchor, let index = book.chapters.firstIndex(where: { $0.id == anchor.chapterID }) {
             initialChapter = index
             let chapter = book.chapters[index]
             if let passage = chapter.passages.first(where: { $0.id == anchor.passageID }) {
@@ -189,7 +197,8 @@ public final class ReaderSession: Identifiable {
             }
         } else {
             let start = Self.readingStart(for: book, directory: directory)
-            initialChapter = book.chapters.firstIndex { $0.id == start?.chapterID } ?? 0
+            initialChapter = book.chapters.firstIndex { $0.id == start?.chapterID }
+                ?? book.chapters.firstIndex { !$0.passages.isEmpty } ?? 0
             restored.anchor = start
         }
         self.id = book.id; self.book = book; self.state = restored; self.original = original; self.directory = directory; self.library = library
@@ -368,14 +377,104 @@ public final class ReaderSession: Identifiable {
         guard anchor != state.anchor else { return }
         state.anchor = anchor; save()
     }
+    public func setChapterLoader(_ loader: CloudChapterLoader) { chapterLoader = loader }
+
+    public func stopLoadingChapters() {
+        clearChapterRequest()
+        chapterLookahead?.cancel()
+        chapterLookahead = nil
+        if let chapterLoader { Task { await chapterLoader.cancel() } }
+    }
+
+    public func prefetchNextChapter() {
+        guard !packageVerificationPending, packageVerificationError == nil, !loadingChapter, let chapterLoader else { return }
+        let next = book.chapters.indices.contains(chapterIndex + 1) ? book.chapters[chapterIndex + 1] : nil
+        let missing = next.flatMap { $0.passages.isEmpty ? $0.id : nil }
+        chapterLookahead?.cancel()
+        chapterLookahead = Task(priority: .utility) {
+            guard !Task.isCancelled else { return }
+            await chapterLoader.cancel(except: missing)
+            if let missing { _ = try? await chapterLoader.load(missing) }
+        }
+    }
+
+    /// Listening may reach a chapter boundary independently of the viewport.
+    /// Loading its text must preserve the visible reading position.
+    public func loadChapterForListening(_ index: Int) async -> Bool {
+        guard packageVerificationError == nil, !packageVerificationPending,
+              book.chapters.indices.contains(index) else { return false }
+        let id = book.chapters[index].id
+        if !book.chapters[index].passages.isEmpty { return true }
+        guard let chapterLoader, let loaded = try? await chapterLoader.load(id),
+              !Task.isCancelled, loaded.id == book.id, loaded.cloud == book.cloud,
+              loaded.chapters.map(\.id) == book.chapters.map(\.id),
+              loaded.chapters.contains(where: { $0.id == id && !$0.passages.isEmpty }) else { return false }
+        book = loaded
+        return true
+    }
+
+    public func retryChapter() {
+        guard let requestedChapter, let index = book.chapters.firstIndex(where: { $0.id == requestedChapter.id }) else { return }
+        go(to: index, anchor: requestedChapter.anchor)
+    }
+
+    private func clearChapterRequest() {
+        chapterRequest?.cancel()
+        chapterRequest = nil
+        chapterIntent = UUID()
+        requestedChapter = nil
+        loadingChapter = false
+        chapterLoadError = nil
+    }
+
     public func go(to index: Int, anchor: ReadingAnchor? = nil) {
         guard packageVerificationError == nil, book.chapters.indices.contains(index) else { return }
+        let target = book.chapters[index]
+        clearChapterRequest()
         protectOpeningPosition()
+        if let chapterLoader, target.passages.isEmpty {
+            let intent = chapterIntent
+            requestedChapter = (target.id, anchor)
+            loadingChapter = true
+            chapterLookahead?.cancel()
+            chapterRequest = Task { [weak self] in
+                do {
+                    await chapterLoader.cancel(except: target.id)
+                    let loaded = try await chapterLoader.load(target.id)
+                    guard let self, self.chapterIntent == intent, !Task.isCancelled else { return }
+                    guard loaded.cloud == self.book.cloud, loaded.id == self.book.id,
+                          let index = loaded.chapters.firstIndex(where: { $0.id == target.id }),
+                          !loaded.chapters[index].passages.isEmpty,
+                          anchor == nil || loaded.chapters[index].passages.contains(where: { $0.id == anchor?.passageID }) else {
+                        throw CloudChapterReading.invalidChapter
+                    }
+                    self.book = loaded
+                    self.chapterRequest = nil
+                    self.moveToLoadedChapter(index, anchor: anchor)
+                    if self.translationSettings.targetLanguage == .zh, let rows = try? await chapterLoader.translations() {
+                        self.updateTranslations(self.translations.merging(rows) { _, new in new })
+                    }
+                } catch {
+                    guard let self, self.chapterIntent == intent, !Task.isCancelled else { return }
+                    self.loadingChapter = false
+                    self.chapterLoadError = error.localizedDescription
+                }
+            }
+        } else {
+            moveToLoadedChapter(index, anchor: anchor)
+        }
+    }
+
+    private func moveToLoadedChapter(_ index: Int, anchor: ReadingAnchor?) {
+        clearChapterRequest()
         bookFeedReturnAnchor = nil
         visibleAnchor = nil
         chapterIndex = index
         state.anchor = anchor ?? ReadingAnchor(chapterID: chapter.id, passageID: chapter.passages.first?.id ?? "page", characterOffset: 0)
-        navigationID = UUID(); selection = nil; save()
+        navigationID = UUID()
+        selection = nil
+        save()
+        prefetchNextChapter()
     }
     @discardableResult
     public func followBookFeedSource(_ source: BookFeedSource) -> Bool {
@@ -401,6 +500,17 @@ public final class ReaderSession: Identifiable {
         openingIntentRevision == intent && selection == nil && noteEditorID == nil && packageVerificationError == nil
             && state.notes == checkpoint.notes && state.drafts == checkpoint.drafts
     }
+    public func loadOpeningPositionChapter(_ position: ReadingPositionRecovery, from storage: OfflineLibrary,
+                                           checkpoint: ReaderState, intent: Int) async -> Bool {
+        guard canResumeOpening(checkpoint, intent: intent) else { return false }
+        if book.chapters.contains(where: { $0.id == position.anchor.chapterID && !$0.passages.isEmpty }) { return true }
+        guard book.hasOnlySomeChapters, let loaded = try? await storage.book(book.id), loaded.cloud == book.cloud,
+              loaded.chapters.contains(where: { $0.id == position.anchor.chapterID && !$0.passages.isEmpty }),
+              canResumeOpening(checkpoint, intent: intent), !Task.isCancelled else { return false }
+        book = loaded
+        return true
+    }
+
     public func resumeOpening(_ position: ReadingPositionRecovery) {
         guard let index = book.chapters.firstIndex(where: { $0.id == position.anchor.chapterID }) else { return }
         state.lastActivityAt = position.activityAt

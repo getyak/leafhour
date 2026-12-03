@@ -98,3 +98,16 @@ test('only an explicit device save requests public resource repair and allows ti
  const prepare=vm.runInNewContext(source+';prepareOfflineResources',{URL,MessageChannel:Channel,crypto:{randomUUID:()=>String(requests.length)},document:{scripts:[{src:'https://reader.invalid/reader-web/reader-1111111111111111.js'}]},navigator:{serviceWorker:{controller:worker,register:async()=>registration,ready:Promise.resolve(registration)}},setTimeout(_callback,ms){timeouts.push(ms);return ms;},clearTimeout(){}});
  assert.equal(await prepare(),true);assert.equal(await prepare({explicit:true}),true);assert.equal(requests[0].repair,false,'background status remains read-only');assert.equal(requests[1].repair,true,'the existing Save action authorizes repair');assert.equal(requests[1].readerEntry,'/reader-web/reader-1111111111111111.js');assert.ok(timeouts.includes(6000));assert.ok(timeouts.includes(60000));
 });
+
+test('first reading can render before the device commits its offline cache',async()=>{
+ const store=fixture();store.metadata=async()=>{throw Error('missing');};
+ let release;
+ store.saveBook=()=>new Promise(resolve=>{release=resolve;});
+ const transport=createOfflineReadingTransport({store,bookId:'book',fetcher:async()=>json(book)});
+ const pending=transport.fetch('/api/library/books/book/reading');
+ try{
+  const opened=await Promise.race([pending,new Promise(resolve=>setTimeout(()=>resolve(null),250))]);
+  assert.ok(opened,'writing to offline storage must not hold the first page');
+  assert.equal((await opened.json()).sections[0].paragraphs[0].original,'Actual saved source');
+ }finally{release?.();}
+});

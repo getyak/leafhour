@@ -225,11 +225,27 @@ struct ReaderScreen: View {
                 .overlay(alignment: .bottomTrailing) {
                     if surfaceMode == .reading && !showingBottom { floatingProgress }
                 }
+                .overlay(alignment: .top) {
+                    if surfaceMode == .reading { chapterLoadingNotice.padding(.top, showingTop ? headerHeight + 6 : 12) }
+                }
                 .onChange(of: geometry.size) { _, _ in
                     autoPage.pause(.layout)
                     cancelAIPullPreview()
                 }
                 .onChange(of: dynamicTypeSize) { _, _ in autoPage.pause(.layout) }
+        }
+    }
+
+    @ViewBuilder private var chapterLoadingNotice: some View {
+        if session.loadingChapter {
+            ProgressView(L("正在打开这一章…")).font(.footnote)
+                .padding(.vertical, 8).padding(.horizontal, 12).background(.regularMaterial, in: Capsule())
+        } else if session.chapterLoadError != nil {
+            HStack(spacing: 10) {
+                Text(L("暂时打不开这一章")).font(.footnote)
+                Button(L("重试")) { session.retryChapter() }.font(.footnote.weight(.semibold))
+            }
+            .padding(.vertical, 8).padding(.horizontal, 12).background(.regularMaterial, in: Capsule())
         }
     }
 
@@ -980,7 +996,7 @@ struct ReaderScreen: View {
         return L("第 \(session.chapterIndex + 1) / \(session.book.chapters.count) \(unit) · \(session.displayChapterTitle(session.chapter)) · ") + progressCaption
     }
     private var progressCaption: String {
-        if let fraction = progressIndex?.fraction(chapterIndex: session.chapterIndex, anchor: session.currentAnchor) {
+        if !session.book.hasOnlySomeChapters, let fraction = progressIndex?.fraction(chapterIndex: session.chapterIndex, anchor: session.currentAnchor) {
             return (session.book.kind == .pdf ? "" : L("约 ")) + "\(Int((fraction * 100).rounded()))%"
         }
         return L("第 \(session.chapterIndex + 1) / \(session.book.chapters.count) ") + (session.book.kind == .pdf ? L("页") : L("章"))

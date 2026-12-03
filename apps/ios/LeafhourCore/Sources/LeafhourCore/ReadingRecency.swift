@@ -26,14 +26,24 @@ public struct CloudShelfResume: Codable, Equatable, Sendable {
     public var chapterID: String
     public var passageID: String
     public var revision: Int?
+    public var sourceCharacterOffset: Int?
+    public var withinParagraph: Double?
     public var label: String?
     public var updatedAt: Date?
     public var observedAt: Date?
     public var activityAt: Date? { observedAt ?? updatedAt }
     public var anchor: ReadingAnchor { ReadingAnchor(chapterID: chapterID, passageID: passageID) }
+    func resolvedOffset(in passage: Passage) -> Int {
+        let count = passage.text.unicodeScalars.count
+        if let sourceCharacterOffset, sourceCharacterOffset <= count { return sourceCharacterOffset }
+        return min(count, Int((Double(count) * (withinParagraph ?? 0)).nextUp))
+    }
+
     init?(_ json: CloudJSON) {
         guard let chapter = json["chapterId"].string, let passage = json["passageId"].string else { return nil }
         chapterID = chapter; passageID = passage
+        sourceCharacterOffset = json["sourceCharacterOffset"].number.flatMap { $0 >= 0 && $0 < Double(Int.max) && $0.rounded() == $0 ? Int($0) : nil }
+        withinParagraph = json["withinParagraph"].number.flatMap { (0...1).contains($0) ? $0 : nil }
         revision = json["revision"].number.flatMap { $0 >= 0 && $0 < Double(Int.max) ? Int($0) : nil }
         label = json["label"].string ?? json["chapterTitle"].string.flatMap { $0 } ?? json["chapterTitle"]["zh"].string ?? json["chapterTitle"]["en"].string
         updatedAt = ReadingRecency.date(json["updatedAt"].string); observedAt = ReadingRecency.date(json["observedAt"].string)

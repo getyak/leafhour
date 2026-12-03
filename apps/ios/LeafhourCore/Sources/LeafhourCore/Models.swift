@@ -29,6 +29,10 @@ public struct LocalBook: Codable, Identifiable, Equatable, Sendable {
     public var importedAt: Date
     public var chapters: [BookChapter]
     public var cloud: CloudBookIdentity? = nil
+    /// Optional for legacy indexes. A chapter with no passages is a directory entry.
+    public var usesChapterCache: Bool? = nil
+    var cachedOpeningAnchor: ReadingAnchor? = nil
+    public var hasOnlySomeChapters: Bool { usesChapterCache == true && chapters.contains { $0.passages.isEmpty } }
     /// A first-open hint; every source chapter and saved reading position remains available.
     public var readingStartChapterID: String? = nil
     public var readingStartAnchor: ReadingAnchor? = nil

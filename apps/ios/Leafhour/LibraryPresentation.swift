@@ -56,7 +56,7 @@ struct LibraryShelfItem: Identifiable {
             let display = displayIdentity(language: language); return [display.title, display.author]
         }).joined(separator: "\n")
     }
-    var isDownloaded: Bool { local != nil }
+    var isDownloaded: Bool { local.map { !$0.hasOnlySomeChapters } ?? false }
     var addedAt: Date? { cloud?.addedAt ?? local?.importedAt }
     /// A cloud copy's device import date records its download, not shelf addition.
     var shelfAdditionAt: Date? {

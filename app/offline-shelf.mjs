@@ -34,7 +34,7 @@ try{
    // Only cached public provenance authorizes a catalog identity. Legacy
    // records stay literal, and this offline entry imports no locale runtime.
    link.textContent=bookCoverLabel(book,code).title||(typeof book.title==='string'?book.title:c.untitled);
-   range.textContent=book.complete?c.complete:c.chapters(book.loaded,book.total);item.append(link,range);list.append(item);
+   range.textContent=book.pinned&&book.complete?c.complete:c.chapters(book.loaded,book.total);item.append(link,range);list.append(item);
   }
   status.textContent=list.children.length?'':c.empty;
  }

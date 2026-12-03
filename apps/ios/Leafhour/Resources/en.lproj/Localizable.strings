@@ -1518,3 +1518,25 @@
 "返回对话" = "Back to conversation";
 "下载并查看原文" = "Download and view source";
 "暂时无法定位这条引文" = "Couldn’t locate this citation";
+
+/* Reading and offline availability */
+"正在打开…" = "Opening…";
+"正在打开这一章…" = "Opening chapter…";
+"暂时打不开这一章" = "This chapter is unavailable";
+"正在保存离线副本…" = "Saving for offline reading…";
+"重试离线保存" = "Retry offline save";
+"取消离线保存" = "Cancel offline save";
+"保存供离线阅读" = "Save for Offline Reading";
+"已保存部分章节" = "Some chapters saved";
+"可离线阅读整本书" = "Entire book available offline";
+"校验已保存章节" = "Verify saved chapters";
+"断网时可阅读已保存的章节。保存整本后可以离线翻阅全部正文。" = "Saved chapters are available offline. Save the whole book to read every chapter offline.";
+"这是文字阅读副本，保留原段落与引用。上传的 EPUB、PDF 和图片原件保存在云端。" = "This text copy preserves source paragraphs and citations. Uploaded EPUB, PDF, and image originals are stored in the cloud.";
+"导出已保存的正文" = "Export saved text";
+"，其他本地版本" = ", another local edition";
+"，云端有更新" = ", update available";
+"正在打开原文…" = "Opening the source…";
+"暂时无法打开《{0}》：{1}" = "Couldn’t open {0}. {1}";
+"书籍已在云端书房，暂时无法打开正文。请联网后重试。" = "The book is in your cloud library. Reconnect and try opening it again.";
+"打开当前版本" = "Open current edition";
+"下一章尚未保存，请联网后继续朗读。" = "Reconnect to continue listening to the next chapter.";

@@ -198,15 +198,29 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     book.reading={partial:true,loadedChapters:[],hasTranslations:snapshot.hasTranslations};book.readingCache=readingCache(snapshot);
     await chapterReads.assertCurrent(user,id,snapshot);return book;
   }
-  async function readingView(user,id,{chapterId,passageId}={}){
-    const snapshot=await chapterReads.manifest(user,id),book=await readingMetadata(user,snapshot);
-    const partial=snapshot.byteLength+(book.introduction?Buffer.byteLength(JSON.stringify(book.introduction))+16:0)>256*1024;
+  async function readingView(user,id,{chapterId,passageId,chapterOnly=false,preferChapter=false,contentVersion}={}){
+    const snapshot=await chapterReads.manifest(user,id);
+    if(chapterOnly&&contentVersion&&contentVersion!==snapshot.contentVersion)throw fail('书籍版本已更新，请重新打开这本书',409);
+    const book=await readingMetadata(user,snapshot);
+    const partial=chapterOnly||(preferChapter&&book.chapters.length>1)||snapshot.byteLength+(book.introduction?Buffer.byteLength(JSON.stringify(book.introduction))+16:0)>256*1024;
     if(!partial){Object.assign(book,await chapterReads.complete(user,id,snapshot));book.readingCache=readingCache(snapshot);await chapterReads.assertCurrent(user,id,snapshot);return book;}
-    const selected=book.sections.find(s=>s.paragraphs.some(p=>p.id===passageId))?.chapterId||(book.chapters.some(c=>c.id===chapterId)?chapterId:null)||book.readingStart?.chapterId||book.chapters[0].id;
-    const ids=[selected],loaded=new Map();
-    for(const chapterId of ids)loaded.set(chapterId,(await chapterReads.chapter(user,id,snapshot,chapterId)).sections);
-    const offsets=new Map();book.sections=book.sections.map(section=>{const rows=loaded.get(section.chapterId);if(!rows)return section;const offset=offsets.get(section.chapterId)||0;offsets.set(section.chapterId,offset+1);return rows[offset];});
-    if(partial)book.reading={partial:true,loadedChapters:[selected],hasTranslations:snapshot.hasTranslations};book.readingCache=readingCache(snapshot);
+    if(chapterOnly){
+      const readable=new Set(book.sections.filter(section=>section.paragraphs.length).map(section=>section.chapterId));
+      book.chapters=book.chapters.filter(chapter=>readable.has(chapter.id));
+    }
+    const selected=book.sections.find(s=>s.paragraphs.some(p=>p.id===passageId))?.chapterId
+      ||(book.chapters.some(c=>c.id===chapterId)?chapterId:null)
+      ||(book.chapters.some(c=>c.id===book.readingStart?.chapterId)?book.readingStart.chapterId:null)
+      ||book.chapters[0]?.id;
+    if(!selected)throw fail('这本书暂时没有可阅读的文字正文',409);
+    const chapter=await chapterReads.chapter(user,id,snapshot,selected);
+    if(chapterOnly)book.sections=chapter.sections;
+    else{
+      let offset=0;
+      book.sections=book.sections.map(section=>section.chapterId===selected?chapter.sections[offset++]:section);
+    }
+    book.reading={partial:true,loadedChapters:[selected],hasTranslations:snapshot.hasTranslations,...(chapterOnly?{chapterOnly:true}:{})};
+    book.readingCache=readingCache(snapshot);
     await chapterReads.assertCurrent(user,id,snapshot);return book;
   }
   async function readingChapter(user,id,chapterId,contentVersion,options={}){

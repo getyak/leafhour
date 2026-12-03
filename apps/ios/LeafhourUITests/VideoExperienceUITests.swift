@@ -605,7 +605,7 @@ final class VideoExperienceUITests: XCTestCase {
         require(app.staticTexts[textTitle])
         require(app.staticTexts["6 本书"])
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "阅读，" + translatedTitle)).count, 1)
-        require(app.buttons["下载并阅读，" + cloudTitle])
+        require(app.buttons["阅读，" + cloudTitle])
     }
 
     @MainActor
@@ -645,7 +645,7 @@ final class VideoExperienceUITests: XCTestCase {
         launch(); setShelfFilter("已下载")
         require(app.staticTexts["4 本书"])
         require(app.staticTexts[textTitle])
-        XCTAssertFalse(app.buttons["下载并阅读，" + cloudTitle].exists)
+        XCTAssertFalse(app.buttons["阅读，" + cloudTitle].exists)
         setShelfFilter("全部"); require(app.staticTexts["6 本书"])
     }
 
@@ -939,10 +939,27 @@ final class VideoExperienceUITests: XCTestCase {
         XCTAssertTrue(app.buttons["导出我的笔记与草稿"].isHittable)
     }
 
+    private func saveBookOffline(_ book: XCUIElement) {
+        require(book)
+        book.press(forDuration: 1)
+        let save = app.buttons["保存供离线阅读"]
+        require(save); save.tap()
+    }
+
+    func testCloudBookOpensWithoutWaitingForAnOfflineSave() {
+        launch(); searchShelf(cloudTitle)
+        let book = app.buttons["阅读，" + cloudTitle]
+        require(book); book.tap(); require(reader)
+        XCTAssertTrue((reader.value as? String)?.contains("GET317 SYNTHETIC c1") == true)
+        XCTAssertFalse(app.buttons["library-activity-cancel"].exists)
+        XCTAssertFalse(app.otherElements["library-global-activity"].exists)
+        capture("Cloud-book-first-chapter")
+    }
+
     func test25SlowDownloadCanCancelWithoutPublishingAnOfflineBook() {
         launch(["--get317-slow-download"]); searchShelf(slowTitle)
-        let download = app.buttons["下载并阅读，" + slowTitle]
-        require(download); download.tap()
+        let download = app.buttons["阅读，" + slowTitle]
+        saveBookOffline(download)
         let cancel = app.buttons["library-activity-cancel"]
         require(cancel); require(app.progressIndicators["library-book-progress"])
         cancel.tap()
@@ -954,8 +971,8 @@ final class VideoExperienceUITests: XCTestCase {
 
     func test26FinishingAnotherDownloadDoesNotHijackCurrentReading() {
         launch(["--get317-gated-download"]); searchShelf(slowTitle)
-        let download = app.buttons["下载并阅读，" + slowTitle]
-        require(download); download.tap(); require(app.buttons["library-activity-cancel"])
+        let download = app.buttons["阅读，" + slowTitle]
+        saveBookOffline(download); require(app.buttons["library-activity-cancel"])
         let progress = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "书籍处理进度")).firstMatch
         require(progress)
         // The first chapter is held until this actual local-book action creates
@@ -966,14 +983,12 @@ final class VideoExperienceUITests: XCTestCase {
         let source = reader.value as? String
         XCTAssertTrue(source?.contains("GET317 synthetic paragraph 1") == true, "The real local-book action must open B")
         let savedDownload = app.buttons["阅读，" + slowTitle + "，已下载可离线阅读"]
-        require(savedDownload, timeout: 20)
         XCTAssertTrue(progress.waitForNonExistence(timeout: 20), "Wait for download publication and task teardown, not a fixed delay")
-        XCTAssertFalse(app.buttons["library-activity-cancel"].exists)
         XCTAssertTrue(reader.exists)
         XCTAssertEqual(reader.value as? String, source, "A completed background download replaced the currently open book")
         XCTAssertTrue((reader.value as? String)?.contains("GET317 synthetic paragraph 1") == true)
         shelf(); clearShelfSearch(); searchShelf(slowTitle)
-        require(savedDownload)
+        require(savedDownload, timeout: 20)
     }
 
     func test27AccountRecordFailureIsNotPresentedAsAnEmptyNotebook() {
@@ -1026,7 +1041,7 @@ final class VideoExperienceUITests: XCTestCase {
 
     func test31ExplicitSyntheticTranslationSavesBothVariantsAndColdRestores() {
         launch(); searchShelf(cloudTitle)
-        let download = app.buttons["下载并阅读，" + cloudTitle]
+        let download = app.buttons["阅读，" + cloudTitle]
         require(download); download.tap(); require(reader, timeout: 20)
         openTool("翻译"); expandPanel()
         let variants = app.segmentedControls["reader-translation-variant"]
@@ -1156,7 +1171,7 @@ final class VideoExperienceUITests: XCTestCase {
         XCTContext.runActivity(named: "Saved note sentinel: " + sentinel) { _ in capture("GET317-system-export-after-save") }
     }
 
-    func test36AvailableAccountProvidersDisableOnlyWhileABookTaskIsBusy() {
+    func test36OfflineSaveDoesNotDisableAccountProviders() {
         launch(["--get317-native-auth", "--get317-gated-download"])
         openAccountSheet()
         let apple = app.buttons["leafhour-link-apple"], google = app.buttons["leafhour-link-google"]
@@ -1164,12 +1179,12 @@ final class VideoExperienceUITests: XCTestCase {
         capture("GET317-providers-available-before-download")
         app.buttons["完成"].tap()
         searchShelf(slowTitle)
-        let download = app.buttons["下载并阅读，" + slowTitle]
-        require(download); download.tap(); require(app.buttons["library-activity-cancel"])
+        let download = app.buttons["阅读，" + slowTitle]
+        saveBookOffline(download); require(app.buttons["library-activity-cancel"])
         clearShelfSearch(); openAccountSheet()
-        waitForEnabledState(apple, enabled: false); waitForEnabledState(google, enabled: false)
-        require(app.descendants(matching: .any)["leafhour-auth-book-processing"])
-        capture("GET317-providers-disabled-during-gated-download")
+        waitForEnabledState(apple, enabled: true); waitForEnabledState(google, enabled: true)
+        XCTAssertFalse(app.descendants(matching: .any)["leafhour-auth-book-processing"].exists)
+        capture("GET317-providers-available-during-gated-download")
         app.buttons["完成"].tap()
         let cancel = app.buttons["library-activity-cancel"]
         require(cancel); cancel.tap(); XCTAssertTrue(cancel.waitForNonExistence(timeout: 8))
@@ -1858,10 +1873,10 @@ final class VideoExperienceUITests: XCTestCase {
             }
         }
         searchShelf(slowTitle)
-        let download = grid.buttons["下载并阅读，" + slowTitle]
+        let download = grid.buttons["阅读，" + slowTitle]
         fullyReachable(download)
         capture("GET317-UI43-grid-download-target")
-        download.tap()
+        saveBookOffline(download)
         let cancel = app.buttons["library-activity-cancel"]
         require(cancel)
         let cancelFrame = cancel.frame
@@ -2811,7 +2826,7 @@ final class VideoExperienceUITests: XCTestCase {
     }
     func test92DownloadProgressAppearsOnlyWithItsBook() {
         launch(["--get317-slow-download"]); searchShelf(slowTitle)
-        let download = app.buttons["下载并阅读，" + slowTitle]; require(download); download.tap()
+        let download = app.buttons["阅读，" + slowTitle]; saveBookOffline(download)
         let progress = app.progressIndicators["library-book-progress"]
         require(progress); XCTAssertEqual(app.progressIndicators.matching(identifier: "library-book-progress").count, 1)
         XCTAssertFalse(app.otherElements["library-global-activity"].exists)
@@ -2839,7 +2854,7 @@ final class VideoExperienceUITests: XCTestCase {
     func test94ThreeColumnShelfAndLongPressSelectionShareAndPin() {
         launch(); setLayout("封面网格")
         let grid = app.scrollViews["library-shelf-grid"]; require(grid)
-        let cards = grid.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "阅读，", "下载并阅读，")).allElementsBoundByIndex.filter { $0.isHittable && !$0.frame.isEmpty }
+        let cards = grid.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "阅读，")).allElementsBoundByIndex.filter { $0.isHittable && !$0.frame.isEmpty }
         let top = cards.map { $0.frame.minY }.min() ?? -1
         let row = cards.filter { abs($0.frame.minY - top) < 2 }.sorted { $0.frame.minX < $1.frame.minX }
         XCTAssertEqual(row.count, 3, "A real native shelf row contains three book buttons")
@@ -2873,7 +2888,7 @@ final class VideoExperienceUITests: XCTestCase {
 
     func test95ChoosingMissingTranslationOffersAndSavesOneParagraph() {
         launch(); searchShelf(cloudTitle)
-        let download = app.buttons["下载并阅读，" + cloudTitle]; require(download); download.tap()
+        let download = app.buttons["阅读，" + cloudTitle]; require(download); download.tap()
         require(reader, timeout: 25)
         wakeTop(); app.buttons["阅读设置"].tap(); expandPanel()
         let content = app.segmentedControls["reading-style-categories"].buttons["阅读"]

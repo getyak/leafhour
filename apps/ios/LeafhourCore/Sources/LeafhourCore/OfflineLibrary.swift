@@ -11,6 +11,7 @@ public struct LocalReadingOpening: Sendable {
     fileprivate let profile: URL
     fileprivate let stamps: [String: Disk.FileStamp]
     fileprivate let indexDigest: String
+    fileprivate let cloudRewrite: UUID?
 }
 
 public struct ReaderOpeningPreparation: Sendable {
@@ -48,6 +49,7 @@ public actor OfflineLibrary {
     }
     private var readingIndexes: [String: ReadingIndexCache] = [:]
     private var readingOpenings: [String: UUID] = [:]
+    private var cloudRewrites: [String: UUID] = [:]
     private var rejectedReadingPackages: Set<String> = []
     private var readingOwners: [String: UUID] = [:]
     func claimReadingOwnership(_ id: String, token: UUID) { readingOwners[id] = token }
@@ -284,7 +286,7 @@ public actor OfflineLibrary {
             value = try indexedBook(id, at: directory)
             guard value.id == id, !value.chapters.isEmpty,
                   source.path == "source." + value.kind.rawValue,
-                  value.sourceVersion == "sha256-" + source.sha256 else { throw LibraryError.invalid("书籍索引与原件版本不匹配，原件与记录仍保留。") }
+                  try Self.sourceVersionMatches(value, digest: source.sha256) else { throw LibraryError.invalid("书籍索引与原件版本不匹配，原件与记录仍保留。") }
             if let identity = value.cloud {
                 guard let owner = UUID(uuidString: identity.ownerID), root.lastPathComponent == "account-" + owner.uuidString.lowercased() else { throw LibraryError.invalid("这本书不属于当前账号。") }
             }
@@ -313,7 +315,7 @@ public actor OfflineLibrary {
             }
         }
         let saved = try state(id)
-        let anchor = saved.anchor ?? prepared.readingStartAnchor
+        let anchor = saved.anchor ?? prepared.cachedOpeningAnchor ?? prepared.readingStartAnchor
         let chapter = anchor.flatMap { a in prepared.chapters.first { $0.id == a.chapterID } } ?? prepared.chapters[0]
         let textWindow = ReadingTextWindow(chapter: chapter, anchor: anchor)
         let resources = Set(textWindow.slices.compactMap { $0.original.resourcePath })
@@ -324,7 +326,7 @@ public actor OfflineLibrary {
         guard try readingStamps(criticalPaths, directory: directory) == stamps else { throw LibraryError.invalid("书籍在打开时发生变化，请重新打开。") }
         let marker = UUID(); readingOpenings[id] = marker
         return LocalReadingOpening(book: prepared, state: saved, original: try Disk.url(directory, source.path), directory: directory,
-                                   preparation: ReaderOpeningPreparation(sourceLanguage: language, verifiedResourcePaths: resources, textWindow: textWindow), id: marker, profile: root, stamps: stamps, indexDigest: index.sha256)
+                                   preparation: ReaderOpeningPreparation(sourceLanguage: language, verifiedResourcePaths: resources, textWindow: textWindow), id: marker, profile: root, stamps: stamps, indexDigest: index.sha256, cloudRewrite: cloudRewrites[id])
     }
     /// Hashes every retained file off this actor so reading checkpoints do not
     /// queue behind the full-book pass. The receipt is bound to one opening.
@@ -339,11 +341,24 @@ public actor OfflineLibrary {
             rejectedReadingPackages.remove(id)
         } catch {
             if !(error is CancellationError), readingOpenings[id] == opening.id {
+                if opening.book.usesChapterCache == true, cloudRewrites[id] != opening.cloudRewrite,
+                   let latest = try? book(id), compatibleCloudChapters(opening.book, in: latest) {
+                    return
+                }
                 rejectedReadingPackages.insert(id); readingIndexes[id] = nil
             }
             throw error
         }
     }
+
+    private func compatibleCloudChapters(_ previous: LocalBook, in latest: LocalBook) -> Bool {
+        guard latest.cloud == previous.cloud else { return false }
+        let chapters = Dictionary(grouping: latest.chapters, by: \.id)
+        return previous.chapters.allSatisfy { chapter in
+            chapter.passages.isEmpty || chapters[chapter.id]?.first?.passages == chapter.passages
+        }
+    }
+
     private func readingStamps(_ paths: [String], directory: URL) throws -> [String: Disk.FileStamp] {
         try Dictionary(uniqueKeysWithValues: paths.map { ($0, try Disk.fileStamp(Disk.url(directory, $0))) })
     }
@@ -379,7 +394,8 @@ public actor OfflineLibrary {
         let directory = try bookDirectory(id)
         let manifest = try checkPackage(directory, id: id)
         var book = try Disk.read(LocalBook.self, from: directory.appendingPathComponent("book.json"))
-        guard book.id == id, book.sourceVersion == "sha256-" + (manifest.files.first(where: { $0.path == "source." + book.kind.rawValue })?.sha256 ?? ""), !book.chapters.isEmpty else { throw LibraryError.invalid("书籍索引无效。原文件仍保留。") }
+        guard book.id == id, let source = manifest.files.first(where: { $0.path == "source." + book.kind.rawValue }),
+              try Self.sourceVersionMatches(book, digest: source.sha256), !book.chapters.isEmpty else { throw LibraryError.invalid("书籍索引无效。原文件仍保留。") }
         if let identity = book.cloud {
             guard let owner = UUID(uuidString: identity.ownerID), root.lastPathComponent == "account-" + owner.uuidString.lowercased() else {
                 book.readingStartAnchor = nil
@@ -437,15 +453,18 @@ public actor OfflineLibrary {
         let manifest = try Disk.read(OfflineManifest.self, from: folder.appendingPathComponent("manifest.json"))
         guard manifest.version == 1, manifest.bookID == id, !manifest.files.isEmpty, manifest.files.contains(where: { $0.path == "book.json" }), Set(manifest.files.map(\.path)).count == manifest.files.count else { throw LibraryError.invalid("离线清单不完整。") }
         let index = try Disk.read(LocalBook.self, from: folder.appendingPathComponent("book.json"))
-        let sourceDigest = String(index.sourceVersion.dropFirst(7))
-        try Disk.validID(sourceDigest)
-        guard index.id == id, index.sourceVersion == "sha256-" + sourceDigest else { throw LibraryError.invalid("原件版本无效。") }
+        guard index.id == id else { throw LibraryError.invalid("原件版本无效。") }
         var originalFound = false
         for file in manifest.files {
             try Task.checkCancellation()
             let url = try Disk.url(folder, file.path)
             guard file.bytes >= 0, try Disk.size(url) == file.bytes, try Disk.hashFile(url) == file.sha256 else { throw LibraryError.invalid("离线文件缺失或损坏，请从原件修复。") }
-            if file.path.hasPrefix("source.") { guard file.path == "source." + index.kind.rawValue, file.sha256 == sourceDigest else { throw LibraryError.invalid("原件版本不匹配。") }; originalFound = true }
+            if file.path.hasPrefix("source.") {
+                guard file.path == "source." + index.kind.rawValue, try sourceVersionMatches(index, digest: file.sha256) else {
+                    throw LibraryError.invalid("原件版本不匹配。")
+                }
+                originalFound = true
+            }
         }
         guard originalFound else { throw LibraryError.invalid("离线清单缺少原件。") }
         return manifest
@@ -577,15 +596,112 @@ public actor OfflineLibrary {
         try Disk.fm.removeItem(at: journal)
     }
     /// A cloud copy contains extracted text and its web IDs; it never masquerades as the uploaded original.
-    public func importCloud(_ copy: CloudReadingCopy, replaceExisting: Bool = false) throws -> LocalBook {
+    private nonisolated static func sourceVersionMatches(_ book: LocalBook, digest: String) throws -> Bool {
+        if book.usesChapterCache == true {
+            guard book.kind == .txt, let identity = book.cloud, book.id == (try Self.chapterCacheID(identity)) else { return false }
+            // Caching another chapter changes the disk projection's digest, not
+            // the edition that anchors reading, notes, bookmarks and listening.
+            return book.sourceVersion == "sha256-" + book.id
+        }
+        return book.sourceVersion == "sha256-" + digest
+    }
+
+    private nonisolated static func chapterCacheID(_ identity: CloudBookIdentity) throws -> String {
+        let key = try JSONEncoder().encode(["leafhour-chapter-cache-v1", identity.ownerID.lowercased(),
+                                            identity.bookID, identity.contentVersion])
+        return Disk.hash(key)
+    }
+
+    public func cacheReadingChapter(_ value: CloudJSON, bookID: String, chapterID: String,
+                                    identity: CloudBookIdentity) throws -> LocalBook {
         try Task.checkCancellation()
-        guard let owner = UUID(uuidString: copy.identity.ownerID), root.lastPathComponent == "account-" + owner.uuidString.lowercased(), !copy.chapters.isEmpty,
+        let cached = try book(bookID)
+        guard cached.cloud == identity, cached.usesChapterCache == true, bookID == (try Self.chapterCacheID(identity)) else {
+            throw CloudChapterReading.invalidChapter
+        }
+        if cached.chapters.contains(where: { $0.id == chapterID && !$0.passages.isEmpty }) { return cached }
+        let parsed = try CloudChapterReading.chapter(value, identity: identity, outline: cached.chapters, chapterID: chapterID)
+        let chapters = cached.chapters.map { $0.id == chapterID ? parsed.chapter : $0 }
+        let hint = cached.readingStartAnchor.map { CloudReadingStartHint(identity: identity, anchor: $0) }
+        let content = try CloudJSON.encode(["bookId": .string(identity.bookID), "contentVersion": .string(identity.contentVersion),
+                                            "sections": .array(parsed.sections)])
+        return try importCloud(CloudReadingCopy(identity: identity, title: cached.title, author: cached.author,
+                                                chapters: chapters, content: content, readingStart: hint, usesChapterCache: true))
+    }
+
+    public func importCloud(_ incoming: CloudReadingCopy, replaceExisting: Bool = false) throws -> LocalBook {
+        try Task.checkCancellation()
+        var copy = incoming
+        guard let owner = UUID(uuidString: copy.identity.ownerID), root.lastPathComponent == "account-" + owner.uuidString.lowercased() else {
+            throw LibraryError.invalid("离线副本不属于当前书房。")
+        }
+
+        let managedID = try Self.chapterCacheID(copy.identity)
+        let managedTarget = try bookDirectory(managedID)
+        let managedExists = Disk.fm.fileExists(atPath: managedTarget.path)
+        let existing = managedExists ? try? book(managedID) : nil
+        if let existing, existing.cloud != copy.identity { throw CloudChapterReading.invalidChapter }
+        if copy.usesChapterCache, existing == nil {
+            if managedExists { throw LibraryError.invalid("已保存的章节无法校验，可重新保存离线副本。") }
+            // A manual save can win the race with the first chapter request.
+            if let saved = try books().first(where: { $0.cloud == copy.identity && !$0.hasOnlySomeChapters }),
+               let verified = try? book(saved.id) { return verified }
+        }
+        if copy.usesChapterCache, let existing {
+            let previous = Dictionary(existing.chapters.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            guard existing.chapters.map(\.id) == copy.chapters.map(\.id) else {
+                if !existing.hasOnlySomeChapters { return existing }
+                throw CloudChapterReading.invalidChapter
+            }
+            let changed = Set(copy.chapters.filter { row in
+                !row.passages.isEmpty && previous[row.id]?.passages.isEmpty == true
+            }.map(\.id))
+            if changed.isEmpty { return existing }
+            copy.chapters = copy.chapters.map { changed.contains($0.id) ? $0 : previous[$0.id]! }
+            var metadata = try CloudJSON.decode(Data(contentsOf: managedTarget.appendingPathComponent("cloud-content.json"))).object
+            let sections = metadata["sections"]?.array ?? []
+            let added = try CloudJSON.decode(copy.content)["sections"].array.filter { changed.contains($0["chapterId"].string ?? "") }
+            metadata["sections"] = .array(sections + added)
+            metadata["reading"] = .object(["partial": .bool(copy.chapters.contains { $0.passages.isEmpty }),
+                                           "loadedChapters": .array(copy.chapters.filter { !$0.passages.isEmpty }.map { .string($0.id) })])
+            copy.content = try CloudJSON.encode(metadata)
+            copy.readingStart = existing.readingStartAnchor.map { CloudReadingStartHint(identity: copy.identity, anchor: $0) } ?? copy.readingStart
+        } else if let existing {
+            // A complete save graduates the same account/edition cache in place.
+            // Previously saved passages must survive so notes and offsets keep their meaning.
+            let complete = Dictionary(grouping: copy.chapters, by: \.id)
+            guard existing.chapters.allSatisfy({ chapter in
+                guard !chapter.passages.isEmpty else { return true }
+                return complete[chapter.id]?.first?.passages == chapter.passages
+            }) else { throw CloudChapterReading.invalidChapter }
+            let previous = try CloudJSON.decode(Data(contentsOf: managedTarget.appendingPathComponent("cloud-content.json")))
+            var current = try CloudJSON.decode(copy.content).object
+            let stored = Dictionary(previous["sections"].array.flatMap { $0["paragraphs"].array }.compactMap { row in
+                row["id"].string.map { ($0, row) }
+            }, uniquingKeysWith: { first, _ in first })
+            current["sections"] = .array((current["sections"]?.array ?? []).map { section in
+                var fields = section.object
+                fields["paragraphs"] = .array(section["paragraphs"].array.map { row in
+                    guard let id = row["id"].string, let old = stored[id], old["original"].string == row["original"].string else { return row }
+                    return Self.mergeCloudTranslations(previous: old, incoming: row, row: row)
+                })
+                return .object(fields)
+            })
+            copy.content = try CloudJSON.encode(current)
+        }
+
+        guard copy.chapters.contains(where: { !$0.passages.isEmpty }),
               Set(copy.chapters.map(\.id)).count == copy.chapters.count,
-              Set(copy.chapters.flatMap { $0.passages.map(\.id) }).count == copy.chapters.reduce(0, { $0 + $1.passages.count }) else { throw LibraryError.invalid("离线副本不属于当前书房或章节标识不完整。") }
+              Set(copy.chapters.flatMap { $0.passages.map(\.id) }).count == copy.chapters.reduce(0, { $0 + $1.passages.count }) else {
+            throw LibraryError.invalid("离线副本的章节标识不完整。")
+        }
         let header = "Leafhour 正文离线副本\n\(copy.title)\n\(copy.author)\n书籍：\(copy.identity.bookID)\n版本：\(copy.identity.contentVersion)\n\n"
-        let source = Data((header + copy.chapters.map { $0.title + "\n\n" + $0.passages.map(\.text).joined(separator: "\n\n") }.joined(separator: "\n\n")).utf8)
-        let id = Disk.hash(source), target = try bookDirectory(id)
-        if Disk.fm.fileExists(atPath: target.path) && !replaceExisting {
+        let saved = copy.chapters.filter { !$0.passages.isEmpty }
+        let source = Data((header + saved.map { $0.title + "\n\n" + $0.passages.map(\.text).joined(separator: "\n\n") }.joined(separator: "\n\n")).utf8)
+        let digest = Disk.hash(source)
+        let managed = managedExists || copy.usesChapterCache
+        let id = managed ? managedID : digest, target = try bookDirectory(id)
+        if !managed, Disk.fm.fileExists(atPath: target.path) && !replaceExisting {
             let existing = try book(id)
             guard existing.cloud == copy.identity else { throw LibraryError.invalid("离线副本身份不一致，已有记录仍保留。") }
             return existing
@@ -595,8 +711,14 @@ public actor OfflineLibrary {
         defer { try? Disk.fm.removeItem(at: stage) }
         try source.write(to: stage.appendingPathComponent("source.txt"), options: .atomic)
         try copy.content.write(to: stage.appendingPathComponent("cloud-content.json"), options: .atomic)
-        var value = LocalBook(id: id, title: copy.title, author: copy.author, kind: .txt, sourceVersion: "sha256-" + id, originalFilename: "Leafhour-reading-copy.txt", importedAt: Date(), chapters: copy.chapters)
+        var value = LocalBook(id: id, title: copy.title, author: copy.author, kind: .txt, sourceVersion: "sha256-" + (managed ? id : digest), originalFilename: "Leafhour-reading-copy.txt", importedAt: existing?.importedAt ?? Date(), chapters: copy.chapters)
         value.cloud = copy.identity
+        value.usesChapterCache = managed ? true : nil
+        let proposed = existing?.cachedOpeningAnchor ?? copy.openingAnchor
+        if let proposed, let passage = saved.first(where: { $0.id == proposed.chapterID })?.passages.first(where: { $0.id == proposed.passageID }),
+           (0...passage.text.unicodeScalars.count).contains(proposed.characterOffset) {
+            value.cachedOpeningAnchor = proposed
+        }
         if Disk.fm.fileExists(atPath: target.path) {
             value.translationDefaultsVersion = (try? indexedBook(id, at: target))?.translationDefaultsVersion
         }
@@ -612,8 +734,10 @@ public actor OfflineLibrary {
         // Cancellation remains cooperative until the atomic publication begins.
         // Once published, the verified copy and its personal state remain intact.
         try Task.checkCancellation()
-        if Disk.fm.fileExists(atPath: target.path) { try publishCloudStage(stage, bookID: id) }
-        else { try Disk.fm.moveItem(at: stage, to: target) }
+        if Disk.fm.fileExists(atPath: target.path) {
+            try publishCloudStage(stage, bookID: id)
+            if managed { cloudRewrites[id] = UUID() }
+        } else { try Disk.fm.moveItem(at: stage, to: target) }
         return value
     }
     public func readingTranslations(bookID: String, targetLanguage: ReadingLanguage = .zh) throws -> [String: ReadingTranslation] {
@@ -677,16 +801,7 @@ public actor OfflineLibrary {
             object["paragraphs"] = .array(section["paragraphs"].array.map { row in
                 guard let id = row["id"].string, let passage = updates[id], row["original"].string == passage["original"].string else { return row }
                 found.insert(id)
-                var changed = row.object, translations = row["translations"].object
-                for variant in ["literal", "interpretive"] {
-                    let incoming = passage["translations"][variant], prior = translations[variant] ?? .null
-                    guard let text = incoming["text"].string, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
-                    if prior["status"].string == "reviewed", incoming["status"].string != "reviewed" { continue }
-                    if let oldDate = prior["createdAt"].string, let newDate = incoming["createdAt"].string, oldDate > newDate { continue }
-                    translations[variant] = incoming
-                }
-                changed["translations"] = .object(translations)
-                return .object(changed)
+                return Self.mergeCloudTranslations(previous: row, incoming: passage, row: row)
             })
             return .object(object)
         }
@@ -705,9 +820,43 @@ public actor OfflineLibrary {
         try checkPackage(stage, id: bookID)
         try publishCloudStage(stage, bookID: bookID)
     }
+    private nonisolated static func mergeCloudTranslations(previous: CloudJSON, incoming: CloudJSON, row: CloudJSON) -> CloudJSON {
+        var translations = previous["translations"].object
+        for variant in ["literal", "interpretive"] {
+            let candidate = incoming["translations"][variant], prior = translations[variant] ?? .null
+            guard let text = candidate["text"].string, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
+            if prior["status"].string == "reviewed", candidate["status"].string != "reviewed" { continue }
+            if let oldDate = prior["createdAt"].string, let newDate = candidate["createdAt"].string, oldDate > newDate { continue }
+            translations[variant] = candidate
+        }
+        var fields = row.object
+        fields["translations"] = .object(translations)
+        return .object(fields)
+    }
+
+    /// Conversation drafts belong to the account's records, outside
+    /// replaceable book/asset packages. Keep legacy archives at their old path
+    /// until a package is intentionally replaced.
+    public func readingConversationArchive(_ bookID: String) throws -> URL {
+        let directory = try bookDirectory(bookID)
+        return try migrateReadingConversationArchive(bookID, directory: directory)
+    }
+
+    private func migrateReadingConversationArchive(_ bookID: String, directory: URL) throws -> URL {
+        let destination = root.appendingPathComponent("states/" + bookID + "-macos-reading-conversation.json")
+        let oldName = "macos-reading-conversation.json"
+        if !Disk.fm.fileExists(atPath: destination.path),
+           Disk.fm.fileExists(atPath: directory.appendingPathComponent(oldName).path) {
+            let old = try Disk.url(directory, oldName)
+            try Data(contentsOf: old).write(to: destination, options: .atomic)
+        }
+        return destination
+    }
+
     private func publishCloudStage(_ stage: URL, bookID: String) throws {
         try Self.recoverRepair(root: root)
         let target = try bookDirectory(bookID), backup = root.appendingPathComponent("staging/backup-" + UUID().uuidString)
+        _ = try migrateReadingConversationArchive(bookID, directory: target)
         let journal = root.appendingPathComponent("repair-transaction.json")
         let transaction = RepairTransaction(bookID: bookID, stage: "staging/" + stage.lastPathComponent, backup: "staging/" + backup.lastPathComponent)
         try Disk.write(transaction, to: journal)

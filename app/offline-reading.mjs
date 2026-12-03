@@ -24,7 +24,7 @@ export async function resolveOfflineReadingContext({store,bookId,session,network
  return {session:null,owner:null,offline:false,enabled:false};
 }
 export function createOfflineReadingTransport({store,bookId,fetcher=globalThis.fetch,offline=false,enabled=true,isCurrent=()=>true,onOffline=()=>{},storage=null}){
- let disconnected=offline,token=enabled?store.capture():null,lastBook=null,cacheUsable=enabled;
+ let disconnected=offline,token=enabled?store.capture():null,lastBook=null,cacheUsable=enabled,openingCache=null;
  const base='/api/library/books/'+encodeURIComponent(bookId),guard=()=>{if(!isCurrent()||token&&!store.current(token))throw failure('cache_stale',409);};
  const cache=async(fn,fallback=null)=>{try{guard();const value=await fn();guard();return value;}catch(error){if(error.code==='cache_stale')throw error;return fallback;}};
  const markOffline=()=>{if(!disconnected){disconnected=true;onOffline();}};
@@ -40,13 +40,32 @@ export function createOfflineReadingTransport({store,bookId,fetcher=globalThis.f
  const savedBook=async chapterId=>{guard();if(!enabled||!cacheUsable)throw failure('offline_missing');const value=await store.book(bookId,{token,...(chapterId?{chapterId}:{})});guard();lastBook=value;return value;};
  const invalidate=async()=>{cacheUsable=false;try{await store.remove(bookId);}catch{try{await store.clear();}catch{}enabled=false;token=null;}globalThis.document?.dispatchEvent(new Event('reader:offline-cache'));};
  const save=async book=>{let stored=false;if(enabled){stored=(await cache(()=>store.saveBook(book,{token})))!==null;if(!stored)await invalidate();}lastBook=book;return stored;};
+ const notifyCache=()=>globalThis.document?.dispatchEvent(new Event('reader:offline-cache'));
+ const retainOpening=(book,expectedSnapshot)=>{
+  const pending=store.saveBook(book,{token,expectedSnapshot}).then(result=>{guard();if(result!==null)notifyCache();})
+   .catch(()=>{}).finally(()=>{if(openingCache===pending)openingCache=null;});
+  openingCache=pending;
+ };
  const fetchChapter=async(id,book,options={},required=false)=>{
   const hash=book.readingCache?.chapters?.[id];
-  if(enabled&&cacheUsable){const hit=await cache(()=>store.chapter(bookId,id,{hash,token}));if(hit)return hit;}
+  if(enabled&&cacheUsable&&!openingCache){
+   try{
+    const hit=await cache(()=>store.chapter(bookId,id,{hash,token,deferMaintenance:!required}));
+    if(hit)return hit;
+   }catch(error){guard();if(error.code!=='cache_stale')throw error;}
+  }
   if(disconnected)throw failure('offline_missing');
   const r=await request(base+'/chapters/'+encodeURIComponent(id)+'?contentVersion='+encodeURIComponent(book.contentVersion),options);
   if(!r.ok)throw failure('chapter_unavailable',r.status);const value=await r.json();guard();
-  if(enabled&&cacheUsable){try{await store.saveChapter(bookId,value,{token});guard();}catch(error){if(required||!['cache_quota','cache_unavailable'].includes(error.code))throw error;}}
+  if(enabled&&cacheUsable){
+   const persist=async()=>{
+    if(openingCache)await openingCache;
+    guard();
+    if(options.signal?.aborted)throw options.signal.reason||new DOMException('Cancelled','AbortError');
+    await store.saveChapter(bookId,value,{token});guard();notifyCache();
+   };
+   if(required)await persist();else void persist().catch(()=>{});
+  }
   return value;
  };
  function selected(book,url){const passage=url.searchParams.get('passageId');return book.sections.find(s=>s.paragraphs.some(p=>p.id===passage))?.chapterId||(book.chapters.some(c=>c.id===url.searchParams.get('chapterId'))?url.searchParams.get('chapterId'):null)||book.readingStart?.chapterId||book.chapters[0]?.id;}
@@ -58,12 +77,29 @@ export function createOfflineReadingTransport({store,bookId,fetcher=globalThis.f
    const meta=await metadataOf(),requested=selected(meta,url),available=meta.reading?.availableChapters||meta.reading?.loadedChapters||meta.sections.filter(s=>s.paragraphs.every(p=>!p.unloaded&&typeof p.original==='string')).map(s=>s.chapterId),id=available.includes(requested)?requested:available[0];
    if(!id)throw failure('offline_missing');const book=await savedBook(id);if(id!==requested)book.reading.offlineFallback={requestedChapterId:requested,chapterId:id,passageId:book.sections.find(s=>s.chapterId===id)?.paragraphs[0]?.id};return response(book);
   }
+  if(openingCache)await openingCache;
   const existing=enabled&&cacheUsable?await cache(metadataOf):null;
-  if(!existing){const r=await request(url.pathname+url.search,options);if(r.ok){const value=await r.clone().json();await save(value);}return r;}
+  if(!existing){
+   const r=await request(url.pathname+url.search,options);
+   if(r.ok){
+    const value=await r.clone().json();guard();lastBook=value;
+    if(enabled)retainOpening(value,null);
+   }
+   return r;
+  }
   const tag=existing.readingCache?.manifestTag,headers={...options.headers,...(/^(?:W\/)?"[a-f0-9]{64}"$/.test(tag||'')?{'If-None-Match':tag}:{})};
   const r=await request(base+'/reading-manifest',{...options,headers});if(!r.ok&&r.status!==304)return r;
-  const metadata=r.status===304?existing:tagged(await r.json(),r);guard();const stored=r.status===304||await save(metadata);
-  const id=selected(metadata,url);let book=stored?await cache(()=>store.book(bookId,{token,chapterId:id}),metadata):metadata;
+  const metadata=r.status===304?existing:tagged(await r.json(),r);guard();
+  const id=selected(metadata,url),expectedHash=metadata.readingCache?.chapters?.[id];
+  let book=metadata;
+  if(existing.contentVersion===metadata.contentVersion&&existing.readingCache?.chapters?.[id]===expectedHash){
+   const cached=await cache(()=>store.book(bookId,{token,chapterId:id,deferMaintenance:true}));
+   if(cached?.contentVersion===metadata.contentVersion&&cached?.readingCache?.chapters?.[id]===expectedHash&&
+      (cached.reading?.loadedChapters?.includes(id)||!cached.reading?.partial)){
+    book=hydrate(metadata,{chapterId:id,sections:cached.sections.filter(section=>section.chapterId===id)});
+   }
+  }
+  if(r.status!==304)retainOpening(metadata,existing.readingCache?.snapshotId??null);
   if(!(book.reading?.loadedChapters||[]).includes(id))book=hydrate(book,await fetchChapter(id,metadata,options));
   lastBook=book;return response(book);
  }
@@ -84,6 +120,7 @@ export function createOfflineReadingTransport({store,bookId,fetcher=globalThis.f
    }
    const result=await request(url,options);
    if(method==='POST'&&action==='translate'&&result.ok&&enabled){
+    if(openingCache)await openingCache;
     try{
      const passage=await result.clone().json(),book=await savedBook(),section=book.sections.find(row=>row.paragraphs.some(p=>p.id===passage.id));
      if(!section||!book.reading?.loadedChapters?.includes(section.chapterId)&&book.reading?.partial)throw failure('offline_missing');
@@ -105,6 +142,7 @@ export function createOfflineReadingTransport({store,bookId,fetcher=globalThis.f
   }
  }
  async function download({signal,onProgress=()=>{}}={}){
+  if(openingCache)await openingCache;
   if(disconnected||!enabled)throw failure('offline_unavailable');
   for(let attempt=0;attempt<3;attempt++){
    const r=await request(base+'/reading-manifest',{signal});if(!r.ok)throw failure('offline_unavailable',r.status);
@@ -116,7 +154,7 @@ export function createOfflineReadingTransport({store,bookId,fetcher=globalThis.f
   }
   throw failure('cache_stale',409);
  }
- return {fetch:fetchReading,download,isOffline:()=>disconnected,setOffline:markOffline,hasScope:()=>enabled&&!!token&&store.current(token),refresh:async chapterId=>{if(disconnected||!enabled)return;const r=await request(base+'/reading-manifest',{});if(r.ok){const book=tagged(await r.json(),r);await save(book);if(chapterId)await fetchChapter(chapterId,book,{},true);}},store};
+ return {fetch:fetchReading,download,isOffline:()=>disconnected,setOffline:markOffline,hasScope:()=>enabled&&!!token&&store.current(token),refresh:async chapterId=>{if(openingCache)await openingCache;if(disconnected||!enabled)return;const r=await request(base+'/reading-manifest',{});if(r.ok){const book=tagged(await r.json(),r);await save(book);if(chapterId)await fetchChapter(chapterId,book,{},true);}},store};
 }
 
 let singleton;
@@ -138,7 +176,7 @@ export function mountOfflineReadingControls({document,transport,getBook,t,subscr
  if(!document.getElementById('offline-reading-style')){const link=node('link','offline-reading-style');link.rel='stylesheet';link.href='/offline-reading.css';document.head.append(link);}
  let pending=null,notice=null,params=null,disposed=false,resources=false;
  function paint(){if(disposed)return;help.textContent=t('offline.deviceScope');save.textContent=t('offline.save');cancel.textContent=t('offline.cancel');remove.textContent=t('offline.remove');shelf.textContent=t('offline.shelf');status.textContent=notice?t('offline.'+notice,params):'';badge.classList.toggle('is-fallback',!!getBook()?.reading?.offlineFallback);badge.textContent=t(getBook()?.reading?.offlineFallback?'offline.resumeMissing':'offline.reading');badge.hidden=!transport.isOffline();save.disabled=!!pending||transport.isOffline()||!transport.hasScope();cancel.hidden=!pending;remove.disabled=!!pending;}
- async function refresh(){if(disposed)return;try{const value=await transport.store.status(getBook().bookId);if(disposed||pending)return;remove.hidden=!value.loaded;notice=value.complete&&resources?'ready':value.loaded?'range':null;params={loaded:value.loaded,total:value.total};}catch{remove.hidden=true;notice=null;params=null;}paint();}
+ async function refresh(){if(disposed)return;try{const value=await transport.store.status(getBook().bookId);if(disposed||pending)return;remove.hidden=!value.loaded;notice=value.pinned&&value.complete&&resources?'ready':value.loaded?'range':null;params={loaded:value.loaded,total:value.total};}catch{remove.hidden=true;notice=null;params=null;}paint();}
  save.addEventListener('click',async()=>{
   if(pending||transport.isOffline())return;const operation=new AbortController();pending=operation;notice='preparing';params=null;paint();
   try{resources=await prepareOfflineResources({explicit:true});if(pending!==operation)return;if(operation.signal.aborted)throw operation.signal.reason;await transport.download({signal:operation.signal,onProgress:value=>{if(pending!==operation)return;notice='range';params=value;paint();}});if(pending!==operation)return;notice=resources?'ready':'resourcesPending';params=null;}

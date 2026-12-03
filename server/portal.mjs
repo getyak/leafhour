@@ -967,7 +967,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
         const matches=String(req.headers['if-none-match']||'').split(',').map(value=>value.trim());if(matches.some(value=>value.replace(/^W\//,'')===tag.replace(/^W\//,''))||matches.includes('*')){res.statusCode=304;res.end();return true;}
         sendReading(manifest);return true;
       }
-      if(action==='reading'&&req.method==='GET'){sendReading(await library.readingView(user,id,{chapterId:url.searchParams.get('chapterId'),passageId:url.searchParams.get('passageId')}));return true;}
+      if(action==='reading'&&req.method==='GET'){sendReading(await library.readingView(user,id,{chapterId:url.searchParams.get('chapterId'),passageId:url.searchParams.get('passageId'),chapterOnly:url.searchParams.get('chapterOnly')==='1',preferChapter:url.searchParams.get('preferChapter')==='1',contentVersion:url.searchParams.get('contentVersion')}));return true;}
       const chapterRead=action?.match(/^chapters\/([A-Za-z0-9_.:-]{1,128})$/);
       if(chapterRead&&req.method==='GET'){sendReading(await library.readingChapter(user,id,chapterRead[1],url.searchParams.get('contentVersion'),{targetLanguage:url.searchParams.get('targetLanguage')??'zh'}));return true;}
       if(action==='cover'&&req.method==='GET'){const cover=await library.getCover(user,id);res.statusCode=200;res.setHeader('Content-Type',cover.mimeType);res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Length',cover.bytes.length);res.end(cover.bytes);return true;}
