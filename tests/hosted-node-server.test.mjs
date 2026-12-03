@@ -58,6 +58,11 @@ test('the loopback front door preserves existing public person-link routes',asyn
  const paths=proxy.match(/@dynamic path ([^\n]+)/)[1].split(/\s+/);
  for(const rule of legacy.rewrites.filter(rule=>rule.destination==='/people'))assert.ok(paths.includes(rule.source.replace(':id','*')),rule.source+' must still reach the domain handler');
 });
+test('the static evaluation page has a noindex header on both public paths',async()=>{
+ const proxy=await readFile(new URL('../apps/web/Caddyfile',import.meta.url),'utf8');
+ assert.match(proxy,/^\s*@evaluationPage path \/evals \/evals\.html$/m);
+ assert.match(proxy,/^\s*header @evaluationPage X-Robots-Tag "noindex, nofollow, noarchive"$/m);
+});
 async function fixture(t,overrides={}){
  const dir=await mkdtemp(path.join(os.tmpdir(),'leafhour-hosted-'));t.after(()=>rm(dir,{recursive:true,force:true}));
  const received=[];let composition;
@@ -73,6 +78,20 @@ test('hosted runtime preserves the production domain composition and loopback bo
  assert.equal((await request(app,'/api/library','attacker.example')).status,403);
  for(const url of ['/.env','/.git/config','/internal/control','/node_modules/package.json'])assert.equal((await request(app,url)).status,404);
  assert.deepEqual(app.received,['/api/library']);
+});
+test('only the hosted gift preview can be framed by the same origin',async t=>{
+ const app=await fixture(t,{portalFactory:async()=>({handle:async({url,send})=>{
+  if(url.pathname!=='/gift-preview')return false;
+  send(200,'Synthetic gift preview','text/html');return true;
+ }})});
+ const preview=await request(app,'/gift-preview?example=1');
+ assert.equal(preview.status,200);
+ assert.match(preview.headers['content-security-policy'],/frame-ancestors 'self'/);
+ assert.doesNotMatch(preview.headers['content-security-policy'],/frame-ancestors 'none'/);
+ for(const route of ['/library','/gift-preview/','/gift/'+'A'.repeat(43)]){
+  const response=await request(app,route);
+  assert.match(response.headers['content-security-policy'],/frame-ancestors 'none'/);
+ }
 });
 test('health is commit-bound, dynamic entries keep queries, and failures never expose raw errors',async t=>{
  const app=await fixture(t);
