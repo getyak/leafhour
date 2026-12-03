@@ -45,7 +45,7 @@ struct ShelfEntry: Identifiable {
 @MainActor @Observable
 final class DesktopLibrary {
     let cloud: CloudLibraryClient
-    let listening = DesktopListening()
+    let listening: DesktopListening
     private(set) var listeningLocationRequest: UUID?
     private(set) var account: CloudAccount?
     var reader: ReaderSession?
@@ -88,7 +88,11 @@ final class DesktopLibrary {
             do { credential = try DesktopCredential.read() }
             catch { self.status = error.localizedDescription }
         }
-        self.cloud = cloud ?? CloudLibraryClient(credential: credential)
+        let client = cloud ?? CloudLibraryClient(
+            credential: credential,
+            naturalNarrationJournalDirectory: root.appendingPathComponent("natural-audio-requests", isDirectory: true))
+        self.cloud = client
+        self.listening = DesktopListening(cloud: client)
         listening.willPlay = { [weak self] session in
             guard let self else { return }
             self.conversation?.stopAnswerAudio()

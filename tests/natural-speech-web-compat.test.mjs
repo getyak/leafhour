@@ -23,6 +23,19 @@ async function sourceFixture(t,{markers={},voices=natural,bookAudio=true,request
 }
 async function voicesPanel(f){f.$('open-voice-settings').click();await flush();return f.$('audio-dialog').querySelector('select');}
 function choose(select,value){select.value=value;select.onchange();select.dispatchEvent(new Event('change'));}
+test('advertised Seed narrates selected source by default while a chosen voice takes precedence',async t=>{
+ const seed={id:'natural-seed',label:'Seed TTS 3.0',provider:'volcengine-seed-tts-3.0',model:'doubao-seed-tts-3.0',languages:['en','zh']};
+ for(const chosen of [null,'natural-qwen']){
+  const markers=chosen?{[sourceVoiceKey('owner-a')]:chosen}:{};
+  const f=await sourceFixture(t,{markers,voices:[...natural,seed]});
+  f.select({chapterId:'ch01',parts:[{passageId:'p1',language:'en',start:0,end:12,text:'Source text.'}]});
+  f.$('show-audio').click();await flush();
+  const input=JSON.parse(f.calls.find(c=>c.url.endsWith('/sessions')).options.body);
+  assert.equal(input.voice,chosen||seed.id);
+  assert.deepEqual(input.parts,[{passageId:'p1',start:0,end:12}]);
+  assert.equal(input.text,undefined);
+ }
+});
 for(const code of ['en','ja','zh-Hans'])test('source voice selection stays local, hides arbitrary preview and labels providers without Chinese leakage in '+code,async t=>{
  await locale.requestUiRoute(code);t.after(()=>locale.requestUiRoute('en'));const f=await sourceFixture(t),narrator=await voicesPanel(f);
  assert.equal(narrator.value,'book-standard');assert.deepEqual(narrator.options.slice(-2).map(o=>o.textContent),['Qwen','MiniMax']);choose(narrator,'natural-minimax');

@@ -1,6 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {createGoogleWaveNetBookAudio,googleWaveNetConfig,googleWaveNetProvider,googleWaveNetVoiceConfiguration} from './google-wavenet-book-audio.mjs';
 import {recordProviderCall,recordProviderDispatch} from './provider-metering.mjs';
+import {createSeedSpeechProvider,seedSpeechConfiguration,seedSpeechProvider} from './volcengine-seed-tts.mjs';
 
 const invalid=()=>Object.assign(Error('声音文件格式或时长无效。'),{status:502,code:'invalid_audio'});
 const maxBytes=4_000_000;
@@ -42,7 +43,8 @@ export function bookAudioDuration({bytes,mimeType}){
 export function bookAudioConfiguration(env=process.env){
  const provider=env.READER_BOOK_AUDIO_PROVIDER||'elevenlabs';
  if(provider===googleWaveNetProvider)return {...googleWaveNetConfig,configurationForLanguage:googleWaveNetVoiceConfiguration(env)};
- if(provider!=='elevenlabs')throw Error('READER_BOOK_AUDIO_PROVIDER must be elevenlabs or google-wavenet');
+ if(provider===seedSpeechProvider)return seedSpeechConfiguration(env);
+ if(provider!=='elevenlabs')throw Error('READER_BOOK_AUDIO_PROVIDER must be elevenlabs, google-wavenet, or '+seedSpeechProvider);
  const model=env.READER_BOOK_AUDIO_MODEL||'eleven_v4',voice=env.READER_BOOK_AUDIO_VOICE||env.READER_NATURAL_ELEVENLABS_VOICE||'JBFqnCBsd6RMkjVDRZzb',outputFormat='mp3_44100_128';
  const configFingerprint=createHash('sha256').update(JSON.stringify(['book-audio-http-v1','elevenlabs',model,voice,outputFormat,'provider-default-settings'])).digest('hex');
  return {provider:'elevenlabs',model,voice,outputFormat,configFingerprint};
@@ -52,6 +54,7 @@ export function createBookAudioProvider({env=process.env,fetcher=globalThis.fetc
  if(config.provider===googleWaveNetProvider)return createGoogleWaveNetBookAudio({
   env,fetcher,getAccessToken:getGoogleAccessToken,readResponseBytes:responseBytes,measureDuration:bookAudioDuration
  });
+ if(config.provider===seedSpeechProvider)return createSeedSpeechProvider({env,fetcher,measureDuration:bookAudioDuration});
  const key=env.ELEVENLABS_API_KEY,{model,voice,outputFormat,configFingerprint}=config;
  const failure=(code,status,submissionState)=>Object.assign(Error(code==='insufficient_credits'?'朗读制作额度不足。':code==='invalid_credentials'?'朗读服务凭据无法使用。':'这次声音制作未能确认，请稍后核对。'),{code,status,submissionState});
  const receipt=value=>typeof value==='string'&&/^[A-Za-z0-9_-]{1,256}$/.test(value)&&!value.includes(key)?value:null;

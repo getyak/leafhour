@@ -2,8 +2,27 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createAccountPrivacy,AI_PRIVACY_REVISION,aiRequestScopes,privacyErrorDetails} from '../server/account-privacy.mjs';
 import {withBackendExecutionAuthority} from '../packages/domain/execution-authority.mjs';
+import {VOLCENGINE_SPEECH_DISCLOSURE} from '../app/privacy-contract.mjs';
 const fixture=()=>{const rows=new Map();return {rows,read:async(k,d)=>structuredClone(rows.get(k)??d),mutate:async(k,d,fn)=>{const row=structuredClone(rows.get(k)??d),out=await fn(row);rows.set(k,row);return out;}};};
 const user={id:'alice'},grants={readingAI:true,speech:false,transcription:false};
+test('enabling Volcengine refreshes only the speech disclosure and rejects undisclosed grants',async()=>{
+ const store=fixture(),legacy=createAccountPrivacy({store});
+ const allowed={...grants,speech:true,transcription:true};
+ await legacy.save(user,{revision:AI_PRIVACY_REVISION,stateVersion:0,grants:allowed});
+ const active=createAccountPrivacy({store,volcengineSpeech:true});
+ const current=await active.view(user);
+ assert.deepEqual(current.grants,{...allowed,speech:false});
+ assert.equal(current.speechDisclosure,VOLCENGINE_SPEECH_DISCLOSURE);
+ await assert.rejects(active.assert(user,'speech'),{code:'ai_consent_required'});
+ await assert.rejects(active.save(user,{revision:AI_PRIVACY_REVISION,stateVersion:1,grants:allowed}),{status:409});
+ await active.save(user,{revision:AI_PRIVACY_REVISION,stateVersion:1,grants:allowed,speechDisclosure:current.speechDisclosure});
+ await active.assert(user,'speech');
+ // A legacy client may retain or revoke consent. It cannot re-grant after revocation.
+ await active.save(user,{revision:AI_PRIVACY_REVISION,stateVersion:2,grants:allowed});
+ await active.save(user,{revision:AI_PRIVACY_REVISION,stateVersion:3,grants:{...allowed,speech:false}});
+ await assert.rejects(active.save(user,{revision:AI_PRIVACY_REVISION,stateVersion:4,grants:allowed}),{status:409});
+ assert.deepEqual((await active.view(user)).grants,{...allowed,speech:false});
+});
 test('AI consent is current-version owner scoped and each grant stays independent',async()=>{
  const store=fixture(),p=createAccountPrivacy({store});
  assert.deepEqual((await p.view(user)).grants,{readingAI:false,speech:false,transcription:false});assert.equal(store.rows.size,0);

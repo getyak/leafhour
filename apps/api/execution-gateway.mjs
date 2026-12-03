@@ -7,7 +7,7 @@ import path from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {attachExecutionCandidate} from '../../packages/domain/execution-delivery.mjs';
 import {createExecutionQueue} from '../../packages/domain/execution-queue.mjs';
-import {EXECUTION_PROTOCOL,executionError as fail,exactObject,encodeData,decodeData,digest,validToolArguments,bookSpeechRejectionStatus} from '../../packages/contracts/execution.mjs';
+import {EXECUTION_PROTOCOL,executionError as fail,exactObject,encodeData,decodeData,digest,validToolArguments,bookSpeechRejectionStatus,seedSpeechRequestId} from '../../packages/contracts/execution.mjs';
 import {providerMeterContext,withProviderMeter,recordProviderCall} from '../../server/provider-metering.mjs';
 export async function createExecutionGateway({store,socketPath,token,appendDispatch,pollMs=100,leaseMs=30000}={}){
  if(!token||!socketPath)throw Error('Execution gateway identity and socket required');
@@ -32,7 +32,8 @@ export async function createExecutionGateway({store,socketPath,token,appendDispa
   }
   if(method==='progress'){const value={sequence:input.sequence,text:input.text};if(!Number.isSafeInteger(value.sequence)||value.sequence<1||typeof value.text!=='string'||!value.text.isWellFormed())throw fail('invalid_progress',400);if(value.sequence>(binding.progressSequence||0)){binding.progressSequence=value.sequence;await binding.onProgress?.(value);if(!binding.lastPersistedProgressAt||Date.now()-binding.lastPersistedProgressAt>=1000){await queue.progress(input.lease,value);binding.lastPersistedProgressAt=Date.now();}}return {ok:true};}
   if(method==='meter'){
-   exactObject(input.facts,['ownerId','operationId','feature','funding','id','provider','model','status','usage','startedAt','finishedAt','costStatus','costMicrousd','pricingVersion']);
+   exactObject(input.facts,['ownerId','operationId','feature','funding','id','provider','model','status','usage','startedAt','finishedAt','costStatus','costMicrousd','pricingVersion','providerRequestId']);
+   if(input.facts.providerRequestId!==undefined&&(!['speech','book-speech'].includes(job.type)||!seedSpeechRequestId(input.facts)))throw fail('invalid_provider_receipt',400);
    if(input.facts.status==='unknown')await dispatch(input.lease,{stepId:'provider-'+input.facts.id,provider:input.facts.provider,model:input.facts.model,inputDigest:job.inputDigest});
    const meter=binding.meter||{ownerId:job.ownerId,feature:job.type,funding:'sponsored'};await withProviderMeter({...meter,record:async facts=>{if(binding.meter)await binding.meter.record(facts);return queue.providerReceipt(input.lease,facts);}},()=>recordProviderCall(input.facts));return {ok:true};
   }
@@ -60,7 +61,12 @@ export async function createExecutionGateway({store,socketPath,token,appendDispa
      }if(['failed','cancelled','needs_reconciliation'].includes(row.status)){
       const rejected=type==='book-speech'&&row.status==='failed'&&bookSpeechRejectionStatus(row.error);
       if(rejected)throw Object.assign(fail(row.error,rejected),{submissionState:'rejected'});
-      throw fail(row.status==='needs_reconciliation'?'provider_outcome_unknown':row.error||row.status,503);
+      const error=fail(row.status==='needs_reconciliation'?'provider_outcome_unknown':row.error||row.status,503);
+      if(['speech','book-speech'].includes(type)&&['needs_reconciliation','cancelled'].includes(row.status)){
+       const providerRequestId=await queue.unknownSeedSpeechRequest(row.id,authority.ownerId);
+       if(providerRequestId)Object.assign(error,{providerRequestId,submissionState:'unknown'});
+      }
+      throw error;
      }await delay(pollMs);}throw fail('api_draining',503);}finally{signal?.removeEventListener('abort',cancel);bindings.delete(queued.id);}
  };
  return {queue,generator,control,server,async close(){closed=true;await new Promise(resolve=>server.close(resolve));await unlink(socketPath).catch(error=>{if(error.code!=='ENOENT')throw error;});}};

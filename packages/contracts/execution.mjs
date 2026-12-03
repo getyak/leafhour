@@ -7,6 +7,11 @@ const bookSpeechRejectionStatuses=Object.freeze({
  insufficient_credits:402,rate_limited:429,provider_error:502
 });
 export const bookSpeechRejectionStatus=code=>Object.hasOwn(bookSpeechRejectionStatuses,code)?bookSpeechRejectionStatuses[code]:null;
+export const seedSpeechProvider='volcengine-seed-tts-3.0';
+export const seedSpeechModel='doubao-seed-tts-3.0';
+export function seedSpeechRequestId({provider,model,providerRequestId}){
+ if(provider===seedSpeechProvider&&model===seedSpeechModel&&typeof providerRequestId==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(providerRequestId))return providerRequestId;
+}
 export const executionError=(code,status=409)=>Object.assign(Error(code),{code,status});
 export function exactObject(value,keys){if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!keys.includes(key)))throw executionError('invalid_execution_message',400);return value;}
 export function identifier(value){if(typeof value!=='string'||!value||value.length>512||/[\u0000-\u001f]/u.test(value))throw executionError('invalid_execution_identifier',400);return value;}

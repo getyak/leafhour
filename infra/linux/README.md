@@ -57,6 +57,21 @@ generator with its existing model and voice settings. The same choice is the
 default for environments that omit the variable. This setting applies to the
 standard book edition pipeline. Other voice choices use their existing settings.
 
+## Configure mainland China Seed TTS 3.0
+
+Set `READER_BOOK_AUDIO_PROVIDER=volcengine-seed-tts-3.0` in the hosted process
+environment. Store the project's Doubao Speech API key in
+`LEAFHOUR_VOLCENGINE_SPEECH_API_KEY`. The optional
+`LEAFHOUR_VOLCENGINE_SPEECH_VOICE` selects the same preset voice for Chinese,
+English and mixed text. The provider sends text to the mainland China endpoint.
+Users must agree to the updated speech disclosure before new synthesis.
+
+With split API and Agent services, put the provider and optional voice settings
+in both runtimes. Set the key only in Agent. Enable the `book-speech` and
+`speech` capabilities on the existing authenticated connection. Validate
+new sample manifests, cancellation, cache reuse and usage receipts before
+selecting the provider in production.
+
 ## Candidate and cutover
 
 Build and validate on the owner's Mac, then upload checked source and browser artifacts. The VPS only runs the backend and Web front door; it is not a CI/build host. Use `LEAFHOUR_SOURCE_COMMIT=<full-commit>` and require the export's `release-source.json` and module manifest to agree with that verified source. Keep native runtime dependencies compatible with Linux x64: never upload Darwin native bindings. This migration keeps the unchanged dependency lock and reuses the already verified Linux dependency tree from the read-only candidate. A later dependency change needs a separately prepared and validated Linux runtime package. Verify the authorized source-delivery gate before activation. The hosted entry and service definitions are exact committed inputs; do not deploy an arbitrary dirty checkout.
