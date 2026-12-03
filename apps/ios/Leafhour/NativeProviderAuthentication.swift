@@ -87,7 +87,7 @@ struct NativeAppleAuthenticationButton: UIViewRepresentable {
     @Environment(\.colorScheme) private var colorScheme
     func makeCoordinator() -> Coordinator { Coordinator(action) }
     func makeUIView(context: Context) -> ASAuthorizationAppleIDButton {
-        let view = ASAuthorizationAppleIDButton(type: .continue, style: colorScheme == .dark ? .white : .black)
+        let view = ASAuthorizationAppleIDButton(type: .continue, style: colorScheme == .dark ? .white : .whiteOutline)
         view.cornerRadius = 10; view.addTarget(context.coordinator, action: #selector(Coordinator.activate), for: .touchUpInside)
         view.accessibilityIdentifier = "leafhour-login-apple"; return view
     }

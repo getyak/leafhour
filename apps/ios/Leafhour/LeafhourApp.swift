@@ -311,6 +311,13 @@ final class LibraryModel {
         else { user = try await cloud.signIn(email: email, password: password) }
         try await adoptSignedInAccount(user)
     }
+    func finishPasswordSetup(_ password: String, verificationID: UUID) async throws {
+        guard account == nil, !nativeAuthenticating, !busy, reader == nil, openingBookID == nil else {
+            throw LibraryError.invalid(L("请先回到书房，再切换账号。"))
+        }
+        let user = try await cloud.saveVerifiedPassword(password, verificationID: verificationID)
+        try await adoptSignedInAccount(user)
+    }
     private func adoptSignedInAccount(_ authenticated: CloudAccount) async throws {
         let previousContext = contextID
         let canonical = try await cloud.restore(), credential = await cloud.savedCredential()

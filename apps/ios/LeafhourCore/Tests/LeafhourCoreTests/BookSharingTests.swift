@@ -1,4 +1,5 @@
 import XCTest
+import CryptoKit
 @testable import LeafhourCore
 
 final class BookSharingTests: XCTestCase {
@@ -77,6 +78,38 @@ final class BookSharingTests: XCTestCase {
         XCTAssertEqual(preview.token, token)
         let active = await cloud.activeAccount()
         XCTAssertEqual(active?.id, owner)
+    }
+
+    func testGiftPackageChecksBothPartsAndUsesNoAccountCredentials() async throws {
+        let cloud = client(), token = String(repeating: "a", count: 43)
+        let package = Data(#"{"kind":"marginalia-library","schemaVersion":1,"books":[{}]}"#.utf8)
+        let split = 18
+        func digest(_ bytes: Data) -> String {
+            SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+        }
+        for tampered in [false, true] {
+            BookSharingTransport.handler = { transport, request in
+                XCTAssertEqual(request.url?.path, "/api/book-gifts/" + token + "/download-part")
+                XCTAssertNil(request.value(forHTTPHeaderField: "Cookie"))
+                XCTAssertNil(request.value(forHTTPHeaderField: "X-Reader-Owner"))
+                XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
+                let query = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems
+                let first = query?.first?.value == "0"
+                XCTAssertEqual(query?.last?.value, first ? "0" : digest(package))
+                let bytes = first ? Data(package.prefix(split)) : Data(package.dropFirst(split))
+                transport.reply(["kind": "marginalia-book-gift-part", "schemaVersion": 1, "offset": first ? 0 : split,
+                                 "totalBytes": package.count, "snapshot": digest(package),
+                                 "data": bytes.base64EncodedString(), "sha256": !first && tampered ? digest(Data()) : digest(bytes),
+                                 "nextOffset": first ? split as Any : NSNull()])
+            }
+            do {
+                let received = try await cloud.downloadGiftPackage(token: token) { _ in }
+                XCTAssertFalse(tampered, "A corrupted part must never be exported")
+                XCTAssertEqual(received, package)
+            } catch {
+                XCTAssertTrue(tampered, "A valid multi-part package should export: \(error)")
+            }
+        }
     }
 
     func testCreateAcceptAndRevokeUseTheExistingAuthenticatedGiftContracts() async throws {

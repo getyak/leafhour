@@ -17,6 +17,69 @@ final class NativeOAuthTests: XCTestCase {
     }
     func startResponse() -> [String: Any] { ["url": origin.absoluteString + "/api/auth/native/authorize?ticket=" + ticket, "transactionId": transaction, "expiresIn": 600] }
     func callback() -> URL { URL(string: "com.cubxxw.reader://auth/callback?code=\(code)&state=\(state)")! }
+    func testPasswordRecoveryProofIsScopedAndAdoptedOnlyAfterPasswordUpdate() async throws {
+        let client = client()
+        let verifiedUser = ["id": owner, "email": "verified@example.invalid"]
+        NativeOAuthProtocol.handler = { [self] request in
+            let body = try NativeOAuthProtocol.body(request)
+            switch request.url?.path {
+            case "/api/auth/code":
+                XCTAssertNil(request.value(forHTTPHeaderField: "Cookie"))
+                XCTAssertEqual(body["purpose"] as? String, "recovery")
+                return (200, ["retryAfter": 87], [:])
+            case "/api/auth/verify":
+                XCTAssertNil(request.value(forHTTPHeaderField: "Cookie"))
+                XCTAssertEqual(body["purpose"] as? String, "recovery")
+                return (200, ["user": verifiedUser, "passwordSetup": true, "passwordSetupToken": ticket],
+                        ["Set-Cookie": "marginalia_session=\(token); Path=/; Secure; HttpOnly"])
+            case "/api/auth/session":
+                XCTAssertNil(request.value(forHTTPHeaderField: "Cookie"), "The provisional cookie must not enter session lookups")
+                return (200, ["user": NSNull(), "passwordAvailable": true, "emailAvailable": true], [:])
+            case "/api/auth/password/setup":
+                XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), owner)
+                XCTAssertEqual(request.value(forHTTPHeaderField: "Cookie"), "marginalia_session=" + token)
+                XCTAssertEqual(body["setupToken"] as? String, ticket)
+                return (200, ["user": verifiedUser, "passwordUpdated": true], [:])
+            default:
+                XCTFail("Unexpected recovery request")
+                throw URLError(.badURL)
+            }
+        }
+        let delay = try await client.requestCode(email: "verified@example.invalid", purpose: "recovery")
+        XCTAssertEqual(delay, 87)
+        let verification = try await client.verifyEmailForPassword(email: "verified@example.invalid", code: "123456", recovery: true)
+        let before = await client.savedCredential()
+        XCTAssertNil(before)
+        _ = try await client.nativeAuthenticationStatus()
+        let account = try await client.saveVerifiedPassword("fixture-password", verificationID: verification)
+        XCTAssertEqual(account.id, owner)
+        let after = await client.savedCredential()
+        XCTAssertEqual(after?.token, token)
+        do { _ = try await client.saveVerifiedPassword("fixture-password", verificationID: verification); XCTFail("A saved proof was reused") } catch { }
+    }
+
+    func testAbandoningPasswordSetupRevokesOnlyTheProvisionalSession() async throws {
+        let client = client(), revoked = expectation(description: "Provisional session was revoked")
+        NativeOAuthProtocol.handler = { [self] request in
+            if request.url?.path == "/api/auth/verify" {
+                XCTAssertEqual(try NativeOAuthProtocol.body(request)["purpose"] as? String, "signup")
+                return (200, ["user": ["id": owner], "passwordSetup": true, "passwordSetupToken": ticket],
+                        ["Set-Cookie": "marginalia_session=\(token); Path=/; Secure; HttpOnly"])
+            }
+            XCTAssertEqual(request.url?.path, "/api/auth/logout")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Cookie"), "marginalia_session=" + token)
+            revoked.fulfill()
+            return (200, [:], [:])
+        }
+        let verification = try await client.verifyEmailForPassword(email: "verified@example.invalid", code: "123456", recovery: false)
+        await client.cancelPasswordSetup(verificationID: UUID())
+        await client.cancelPasswordSetup(verificationID: verification)
+        await fulfillment(of: [revoked], timeout: 1)
+        let credential = await client.savedCredential()
+        XCTAssertNil(credential)
+        do { _ = try await client.saveVerifiedPassword("fixture-password", verificationID: verification); XCTFail("An abandoned proof was reused") } catch { }
+    }
+
     func testS256RFC7636VectorAndSecureProofShapes() throws {
         XCTAssertEqual(NativeOAuthProof.challenge(for: "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"), "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
         let first = try NativeOAuthProof.generate(), second = try NativeOAuthProof.generate()
