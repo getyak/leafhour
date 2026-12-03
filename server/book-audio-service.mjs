@@ -395,7 +395,9 @@ export function createBookAudioService({store,getBook,getCatalogBook=async()=>nu
      if(edition.sharing==='private')await portability.assertGeneration(owner,bookId,job.privateGeneration||0);
      const accepted=await withCandidateDelivery(result,()=>mutate(assetKey(clipId),null,asset=>{
       if(asset.status!=='generating'||asset.lease?.token!==token)return false;
-      Object.assign(asset,{status:'ready',mimeType:result.mimeType,bytes:bytes.length,sha256,blobSha256:sha256,durationSeconds,generationId:typeof result.generationId==='string'&&/^[A-Za-z0-9_-]{1,256}$/.test(result.generationId)?result.generationId:null,generatedAt:new Date(clock()).toISOString(),lease:null});return true;
+      Object.assign(asset,{status:'ready',mimeType:result.mimeType,bytes:bytes.length,sha256,blobSha256:sha256,durationSeconds,
+       ...(result.provider==='volcengine-seed-tts-3.0'&&Array.isArray(result.timings)?{timings:result.timings}:{}),
+       generationId:typeof result.generationId==='string'&&/^[A-Za-z0-9_-]{1,256}$/.test(result.generationId)?result.generationId:null,generatedAt:new Date(clock()).toISOString(),lease:null});return true;
      }),{accept:value=>value===true});
      if(!accepted)break;
      if(retryClipId)await finishRetry(clipId);else cursor++;count++;

@@ -83,6 +83,13 @@ public struct NaturalNarrationSelection: Sendable {
     }
 }
 
+public struct NaturalNarrationTiming: Sendable {
+    /// UTF-16 range in the verified display text for the passage.
+    public let range: NSRange
+    public let startTime: Double
+    public let endTime: Double
+}
+
 public struct NaturalNarrationClip: Sendable {
     public let bytes: Data
     public let mimeType: String
@@ -91,12 +98,17 @@ public struct NaturalNarrationClip: Sendable {
     public let text: String
     public let provider: String?
     public let model: String?
+    public let durationSeconds: Double?
+    public let timings: [NaturalNarrationTiming]
     /// A verified local copy from an earlier edition, chosen while disconnected.
     public let isOfflineEditionFallback: Bool
 
-    init(bytes: Data, mimeType: String, range: NSRange, text: String, provider: String?, model: String?, isOfflineEditionFallback: Bool = false) {
+    init(bytes: Data, mimeType: String, range: NSRange, text: String, provider: String?, model: String?,
+         isOfflineEditionFallback: Bool = false, durationSeconds: Double? = nil, timings: [NaturalNarrationTiming] = []) {
         self.bytes = bytes; self.mimeType = mimeType; self.range = range; self.text = text
         self.provider = provider; self.model = model; self.isOfflineEditionFallback = isOfflineEditionFallback
+        self.durationSeconds = durationSeconds
+        self.timings = timings
     }
 }
 

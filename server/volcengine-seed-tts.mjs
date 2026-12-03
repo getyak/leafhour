@@ -17,6 +17,28 @@ const failure=(code,status,submissionState,providerRequestId)=>Object.assign(
 );
 const responseError=()=>failure('invalid_audio',502,'unknown');
 
+function sourceTimings(text,words,duration){
+ const characters=value=>[...value.matchAll(/[\p{L}\p{N}\p{M}]/gu)];
+ const source=characters(text),timings=[];
+ let index=0;
+ for(const word of words){
+  if(typeof word?.word!=='string')return [];
+  const letters=characters(word.word);
+  if(!letters.length)continue;
+  const {startTime,endTime}=word;
+  if(!Number.isFinite(startTime)||!Number.isFinite(endTime)||startTime<0||endTime<=startTime||
+     endTime>duration+0.05||startTime<(timings.at(-1)?.startTime??0))return [];
+  const matched=source.slice(index,index+letters.length);
+  // Numbers and other normalized words can differ from the source. Only
+  // retain a map when the spoken letters can be verified in source order.
+  if(matched.length!==letters.length||matched.some((letter,i)=>letter[0].toLowerCase()!==letters[i][0].toLowerCase()))return [];
+  const last=matched.at(-1);
+  timings.push({start:matched[0].index,end:last.index+last[0].length,startTime,endTime});
+  index+=matched.length;
+ }
+ return index===source.length?timings:[];
+}
+
 export function seedSpeechConfiguration(env){
  const voice=env.LEAFHOUR_VOLCENGINE_SPEECH_VOICE||defaultVoice;
  if(!/^[A-Za-z0-9_-]{1,200}$/.test(voice))throw Error('LEAFHOUR_VOLCENGINE_SPEECH_VOICE must be a Volcengine voice ID');
@@ -24,14 +46,15 @@ export function seedSpeechConfiguration(env){
  return {provider:seedSpeechProvider,model,voice,outputFormat,configFingerprint};
 }
 
-async function readSeedAudio(response,signal){
+async function readSeedAudio(response,signal,subtitles){
  const contentType=response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
  if(contentType!=='text/plain'||!response.body||Number(response.headers.get('content-length'))>maxStreamBytes){
   void response.body?.cancel().catch(()=>{});
   throw responseError();
  }
- const reader=response.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true}),audio=[];
+ const reader=response.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true}),audio=[],words=[];
  let pending='',received=0,decoded=0,ready=false;
+ const result=()=>({bytes:Buffer.concat(audio,decoded),words});
  const cancel=()=>{void reader.cancel().catch(()=>{});};
  function handleLine(line){
   if(!line.trim())return false;
@@ -49,6 +72,10 @@ async function readSeedAudio(response,signal){
     audio.push(bytes);
     return false;
    }
+   case 'alignment':
+    if(!ready||!subtitles)throw responseError();
+    if(Array.isArray(event.words)&&words.length+event.words.length<=2400)words.push(...event.words);
+    return false;
    case 'final':
     if(!ready||!decoded||event.is_final!==true||event.reason!=='TTS_STREAM_FINAL_REASON_CLOSED')throw responseError();
     return true;
@@ -63,7 +90,7 @@ async function readSeedAudio(response,signal){
    const {value,done}=await reader.read();
    signal.throwIfAborted();
    if(done){
-    if(handleLine(pending+decoder.decode()))return Buffer.concat(audio,decoded);
+    if(handleLine(pending+decoder.decode()))return result();
     throw responseError();
    }
    received+=value.byteLength;
@@ -73,7 +100,7 @@ async function readSeedAudio(response,signal){
    if(!lines.length){pending+=tail;continue;}
    lines[0]=pending+lines[0];
    pending=tail;
-   for(const line of lines)if(handleLine(line))return Buffer.concat(audio,decoded);
+   for(const line of lines)if(handleLine(line))return result();
   }
  }finally{
   signal.removeEventListener('abort',cancel);
@@ -85,10 +112,12 @@ async function readSeedAudio(response,signal){
 export function createSeedSpeechProvider({env,fetcher,measureDuration}){
  const config=seedSpeechConfiguration(env),key=env.LEAFHOUR_VOLCENGINE_SPEECH_API_KEY?.trim();
  const available=env.READER_BOOK_AUDIO_PROVIDER===seedSpeechProvider&&!!key;
- return {...config,available,async synthesize({text,requestId,signal,configFingerprint,bookId,contentVersion,executionType='book-speech'}){
+ return {...config,available,async synthesize({text,requestId,signal,configFingerprint,bookId,contentVersion,language,editionId,executionType='book-speech'}){
   if(!available)throw failure('provider_not_configured',503,'rejected');
   if(configFingerprint&&configFingerprint!==config.configFingerprint)throw failure('configuration_changed',409,'rejected');
   if(typeof text!=='string'||!text.trim()||text.length>1200)throw failure('invalid_audio_request',400,'rejected');
+  const subtitles=!!editionId&&/^(en|zh)(-|$)/i.test(language||'')&&
+    !/[^\p{Script=Han}\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(text);
 
   const timeout=AbortSignal.timeout(60000),combined=signal?AbortSignal.any([signal,timeout]):timeout;
   const authorize=async()=>{
@@ -114,7 +143,7 @@ export function createSeedSpeechProvider({env,fetcher,measureDuration}){
    response=await fetcher(endpoint+encodeURIComponent(config.voice)+'/streaming',{
     method:'POST',redirect:'error',signal:combined,
     headers:{'X-Api-Key':key,'X-Request-Id':providerRequestId,'Content-Type':'application/json',Accept:'text/plain'},
-    body:JSON.stringify({text,model_id:config.model,language_code:'auto',output_format:outputSettings,enable_subtitle:false})
+    body:JSON.stringify({text,model_id:config.model,language_code:'auto',output_format:outputSettings,enable_subtitle:subtitles})
    });
   }catch{throw failure('provider_unknown',502,'unknown',providerRequestId);}
   if(response.status!==200){
@@ -127,11 +156,12 @@ export function createSeedSpeechProvider({env,fetcher,measureDuration}){
   }
 
   try{
-   const bytes=await readSeedAudio(response,combined),mimeType='audio/mpeg';
+   const {bytes,words}=await readSeedAudio(response,combined,subtitles),mimeType='audio/mpeg';
    const durationSeconds=measureDuration({bytes,mimeType});
+   const timings=sourceTimings(text,words,durationSeconds);
    combined.throwIfAborted();
    await finish('completed');
-   return {bytes,mimeType,durationSeconds,generationId:providerRequestId,provider:config.provider,model:config.model,providerVoice:config.voice,configFingerprint:config.configFingerprint};
+   return {bytes,mimeType,durationSeconds,...(timings.length?{timings}:{}),generationId:providerRequestId,provider:config.provider,model:config.model,providerVoice:config.voice,configFingerprint:config.configFingerprint};
   }catch(error){
    throw failure(error.code==='invalid_audio'?'invalid_audio':'provider_unknown',502,'unknown',providerRequestId);
   }

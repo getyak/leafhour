@@ -267,6 +267,7 @@ struct ListeningBar: View {
 
     private var playbackStatus: String {
         if listening.preparingSeed {
+            if listening.waitingForMoreAudio { return String(localized: "Preparing next audio…") }
             return listening.usingSeed
                 ? String(localized: "Preparing · Seed TTS 3.0")
                 : String(localized: "Checking online narration…")
@@ -282,5 +283,40 @@ struct ListeningBar: View {
                 : String(localized: "Listening · Seed TTS 3.0")
         }
         return listening.phase == .paused ? String(localized: "Paused · Mac voice") : String(localized: "Listening · Mac voice")
+    }
+}
+
+struct ChapterAudioStatus: View {
+    let preparation: DesktopListening.ChapterPreparation
+    let palette: ReadingPalette
+    let dismiss: () -> Void
+
+    var body: some View {
+        HStack(spacing: 9) {
+            switch preparation.state {
+            case .preparing:
+                ProgressView().controlSize(.small)
+                Text("Preparing chapter audio…")
+                Text("\(preparation.completed)/\(preparation.total)")
+                    .monospacedDigit().foregroundStyle(palette.muted)
+            case .ready:
+                Label("Chapter audio available offline", systemImage: "checkmark.circle")
+            case .failed(let message):
+                Label(message, systemImage: "exclamationmark.circle")
+            }
+            Spacer(minLength: 4)
+            if case .preparing = preparation.state {
+                Button("Cancel", action: dismiss)
+            } else {
+                Button("Dismiss", systemImage: "xmark", action: dismiss).labelStyle(.iconOnly)
+            }
+        }
+        .font(.caption)
+        .buttonStyle(.plain)
+        .foregroundStyle(palette.accent)
+        .padding(.horizontal, 17)
+        .frame(minHeight: 35)
+        .background(palette.panel)
+        .overlay(alignment: .top) { Rectangle().fill(palette.line).frame(height: 1) }
     }
 }

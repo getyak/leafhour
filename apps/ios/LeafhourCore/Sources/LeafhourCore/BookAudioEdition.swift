@@ -266,13 +266,33 @@ extension CloudLibraryClient {
     else { throw bookAudioMismatch() }
   }
   private static func bookAudioClip(_ row: CloudJSON, bytes: Data, isOfflineEditionFallback: Bool = false) -> NaturalNarrationClip {
-    NaturalNarrationClip(
+    let clipStart = Int(row["start"].number ?? 0)
+    let length = Int((row["end"].number ?? 0) - Double(clipStart))
+    let text = row["text"].string ?? ""
+    let duration = row["durationSeconds"].number.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+    var timings: [NaturalNarrationTiming] = []
+    let values = row["timings"].array
+    if let duration, values.count <= length {
+      for value in values {
+        guard let lower = value["start"].number, let upper = value["end"].number,
+          lower.isFinite, upper.isFinite, lower.rounded() == lower, upper.rounded() == upper,
+          lower >= 0, upper > lower, upper <= Double(length),
+          let startTime = value["startTime"].number, let endTime = value["endTime"].number,
+          startTime.isFinite, endTime.isFinite, startTime >= 0, endTime > startTime, endTime <= duration + 0.05,
+          startTime >= (timings.last?.startTime ?? 0),
+          Int(lower) + clipStart >= (timings.last.map { NSMaxRange($0.range) } ?? clipStart)
+        else { timings.removeAll(); break }
+        let range = NSRange(location: Int(lower), length: Int(upper - lower))
+        guard Range(range, in: text) != nil else { timings.removeAll(); break }
+        timings.append(.init(range: NSRange(location: clipStart + range.location, length: range.length),
+                             startTime: startTime, endTime: endTime))
+      }
+    }
+    return NaturalNarrationClip(
       bytes: bytes, mimeType: row["mimeType"].string ?? "audio/mpeg",
-      range: NSRange(
-        location: Int(row["start"].number ?? 0),
-        length: Int((row["end"].number ?? 0) - (row["start"].number ?? 0))),
-      text: row["text"].string ?? "", provider: row["provider"].string, model: row["model"].string,
-      isOfflineEditionFallback: isOfflineEditionFallback)
+      range: NSRange(location: clipStart, length: length),
+      text: text, provider: row["provider"].string, model: row["model"].string,
+      isOfflineEditionFallback: isOfflineEditionFallback, durationSeconds: duration, timings: timings)
   }
   private static func bookAudioComponent(_ value: String) -> Bool {
     !value.isEmpty && value.count <= 128
