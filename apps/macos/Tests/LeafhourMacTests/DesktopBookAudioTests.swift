@@ -32,11 +32,16 @@ final class DesktopBookAudioTests: XCTestCase {
         try await runSeedPauseTest(useTranslation: true, explicitOriginal: true)
     }
 
-    private func runSeedPauseTest(useTranslation: Bool, explicitOriginal: Bool = false) async throws {
+    func testUnapprovedSeedVoiceContinuesWithMacVoiceAtTheSelectedOriginalPoint() async throws {
+        try await runSeedPauseTest(useTranslation: false, explicitOriginal: true, permissionRequired: true)
+    }
+
+    private func runSeedPauseTest(useTranslation: Bool, explicitOriginal: Bool = false,
+                                  permissionRequired: Bool = false) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let raw = "前面 **山路** 继续。"
+        let raw = "前面 **山路** 继续通往安静的山谷。"
         let original = directory.appendingPathComponent("fixture.md")
         try Data(raw.utf8).write(to: original)
         let library = try OfflineLibrary(root: directory.appendingPathComponent("books"), scope: .device)
@@ -72,7 +77,7 @@ final class DesktopBookAudioTests: XCTestCase {
                 account: CloudAccount(id: DesktopBookAudioProtocol.owner, email: nil), token: "fixture"),
             configuration: configuration, naturalNarrationJournalDirectory: directory.appendingPathComponent("journal"))
 
-        let fixture = DesktopBookAudioFixture()
+        let fixture = DesktopBookAudioFixture(denyPermission: permissionRequired)
         DesktopBookAudioProtocol.fixture.withLock { $0 = fixture }
         defer { DesktopBookAudioProtocol.fixture.withLock { $0 = nil } }
         let listening = DesktopListening(cloud: client)
@@ -90,6 +95,21 @@ final class DesktopBookAudioTests: XCTestCase {
         XCTAssertEqual(input["contentVersion"].string, "edition-2")
         XCTAssertEqual(input["variant"].string, layer)
         XCTAssertEqual(input["targetLanguage"].string, speaksTranslation ? "en" : nil)
+        if permissionRequired {
+            for _ in 0..<50 where listening.sentence == nil && listening.error == nil {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            XCTAssertEqual(listening.phase, .playing)
+            XCTAssertFalse(listening.usingSeed)
+            XCTAssertFalse(listening.preparingSeed)
+            XCTAssertNil(listening.error)
+            XCTAssertTrue(listening.needsSpeechPermission)
+            XCTAssertEqual(listening.speechPrivacyURL?.path, "/library")
+            XCTAssertEqual(listening.sentence?.text, "继续通往安静的山谷。")
+            XCTAssertEqual(listening.anchor?.characterOffset, SourceTextOffsets(passage.text).scalarOffset(forUTF16Offset: offset))
+            XCTAssertEqual(reader.state.listeningPosition?.layer, "original")
+            return
+        }
         if speaksTranslation { XCTAssertEqual(listening.preview, translated) }
         if explicitOriginal { XCTAssertNil(listening.sentence, "Cloud preparation does not establish a spoken sentence") }
         XCTAssertTrue(listening.usingSeed)
@@ -105,10 +125,13 @@ final class DesktopBookAudioTests: XCTestCase {
 }
 
 private final class DesktopBookAudioFixture: @unchecked Sendable {
+    let denyPermission: Bool
     let prepared = XCTestExpectation(description: "Seed edition prepare")
     let cancelled = XCTestExpectation(description: "Seed edition cancel")
     let receipt = OSAllocatedUnfairLock<CloudJSON?>(initialState: nil)
     let cancelledID = OSAllocatedUnfairLock<String?>(initialState: nil)
+
+    init(denyPermission: Bool) { self.denyPermission = denyPermission }
 }
 
 private final class DesktopBookAudioProtocol: URLProtocol {
@@ -132,6 +155,9 @@ private final class DesktopBookAudioProtocol: URLProtocol {
                   let data = body(), let input = try? CloudJSON.decode(data) {
             fixture.receipt.withLock { $0 = input }
             fixture.prepared.fulfill()
+            if fixture.denyPermission {
+                respond(#"{"error":"Online voice permission required","code":"ai_consent_required","scope":"speech"}"#, status: 428)
+            }
             // Pause must retire this request while its prepare response is pending.
         } else if url.path.hasPrefix("/api/library/books/fixture-book/audio/editions/requests/"),
                   url.lastPathComponent == "cancel", request.httpMethod == "POST" {
@@ -150,9 +176,9 @@ private final class DesktopBookAudioProtocol: URLProtocol {
 
     override func stopLoading() {}
 
-    private func respond(_ json: String) {
+    private func respond(_ json: String, status: Int = 200) {
         guard let url = request.url,
-              let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil,
+              let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil,
                                              headerFields: ["Content-Type": "application/json"]) else { return }
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: Data(json.utf8))
