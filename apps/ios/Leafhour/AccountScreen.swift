@@ -8,78 +8,62 @@ struct AccountScreen: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var choosingAvatar = false
     @State private var authentication = NativeProviderAuthentication()
-    @State private var email = ""
-    @State private var password = ""
-    @State private var code = ""
-    @State private var useCode = false
-    @State private var working = false
     @State private var error: String?
-    @State private var codeSent = false
-    @State private var nextCodeAt = Date.distantPast
     @State private var signingOut = false
     var body: some View {
         let _ = interfaceLocale
         NavigationStack {
-            Form {
+            Group {
                 if let account = model.account {
-                    Section {
-                        HStack(spacing: 16) {
-                            Button { choosingAvatar = true } label: {
-                                ProfileAvatarView(owner: account.id, size: 60)
-                            }.buttonStyle(.plain).accessibilityLabel(L("更换头像")).accessibilityIdentifier("account-change-avatar")
-                            VStack(alignment: .leading, spacing: 5) {
-                                Text(account.displayName?.isEmpty == false ? account.displayName! : L("我的账号")).font(.headline)
-                                if let email = account.email { Text(email).font(.subheadline).foregroundStyle(.secondary).textSelection(.enabled) }
-                            }
-                        }.padding(.vertical, 8)
-                        NavigationLink { AccountNameScreen(model: model).id(account.id) } label: {
-                            LabeledContent(L("名称"), value: account.displayName?.isEmpty == false ? account.displayName! : L("设置名称"))
-                        }.accessibilityIdentifier("account-edit-name")
+                    Form {
+                        Section {
+                            HStack(spacing: 16) {
+                                Button { choosingAvatar = true } label: {
+                                    ProfileAvatarView(owner: account.id, size: 60)
+                                }.buttonStyle(.plain).accessibilityLabel(L("更换头像")).accessibilityIdentifier("account-change-avatar")
+                                VStack(alignment: .leading, spacing: 5) {
+                                    Text(account.displayName?.isEmpty == false ? account.displayName! : L("我的账号")).font(.headline)
+                                    if let email = account.email { Text(email).font(.subheadline).foregroundStyle(.secondary).textSelection(.enabled) }
+                                }
+                            }.padding(.vertical, 8)
+                            NavigationLink { AccountNameScreen(model: model).id(account.id) } label: {
+                                LabeledContent(L("名称"), value: account.displayName?.isEmpty == false ? account.displayName! : L("设置名称"))
+                            }.accessibilityIdentifier("account-edit-name")
+                        }
+                        Section {
+                            NavigationLink(L("隐私与 AI 服务")) { AccountPrivacyScreen(cloud: model.cloud, ownerID: account.id).id(model.importAccountContext) }
+                            NavigationLink(L("删除账号")) { AccountDeletionScreen(model: model, ownerID: account.id).id(model.importAccountContext) }
+                            NavigationLink(L("登录方式")) { Form { providerRows }.navigationTitle(L("登录方式")).navigationBarTitleDisplayMode(.inline).refreshable { await model.loadAuthenticationOptions() } }
+                            NavigationLink { AccountDataScreen(model: model).id(model.importAccountContext) } label: { Text(L("导出数据")) }
+                        }
+                        Section {
+                            Button(L("退出登录"), role: .destructive) { signingOut = true }
+                                .disabled(model.busy || model.syncing || model.nativeAuthenticating)
+                        }
+                        Section {
+                            Link(L("隐私政策"), destination: model.cloud.baseURL.appendingPathComponent(InterfaceLanguage.current().webPath + "/privacy"))
+                            Link(L("服务条款"), destination: model.cloud.baseURL.appendingPathComponent(InterfaceLanguage.current().webPath + "/terms"))
+                        }
+                        if let error { Section { Text(error).foregroundStyle(.red).font(.footnote) } }
                     }
-                    Section {
-                        NavigationLink(L("隐私与 AI 服务")) { AccountPrivacyScreen(cloud: model.cloud, ownerID: account.id).id(model.importAccountContext) }
-                        NavigationLink(L("删除账号")) { AccountDeletionScreen(model: model, ownerID: account.id).id(model.importAccountContext) }
-                        NavigationLink(L("登录方式")) { Form { providerRows }.navigationTitle(L("登录方式")).navigationBarTitleDisplayMode(.inline).refreshable { await model.loadAuthenticationOptions() } }
-                        NavigationLink { AccountDataScreen(model: model).id(model.importAccountContext) } label: { Text(L("导出数据")) }
-                    }
-                    Section {
-                        Button(L("退出登录"), role: .destructive) { signingOut = true }
-                            .disabled(model.busy || model.syncing || model.nativeAuthenticating)
-                    }
+                    .accessibilityIdentifier("account-settings-form")
+                    .scrollContentBackground(.hidden)
+                    .background(Color(uiColor: .systemGroupedBackground))
+                    .navigationTitle(L("账号")).navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("完成")) { dismiss() }.disabled(model.nativeAuthenticating) } }
                 } else {
-                    Section { Text(L("登录后同步书籍、笔记与阅读位置。")).foregroundStyle(.secondary) }
-                    if model.nativeAuthStatus?.providers.isEmpty == false || model.nativeAuthMessage != nil { Section { providerRows } }
-                    Section {
-                        TextField(L("邮箱"), text: $email).textContentType(.username).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().accessibilityIdentifier("leafhour-login-email")
-                        if useCode {
-                            TextField(L("邮箱验证码"), text: $code).textContentType(.oneTimeCode).keyboardType(.numberPad).accessibilityIdentifier("leafhour-login-code")
-                            TimelineView(.periodic(from: .now, by: 1)) { timeline in
-                                Button(codeSent ? L("重新发送验证码") : L("发送验证码")) {
-                                    working = true; error = nil
-                                    Task {
-                                        defer { working = false }
-                                        do { try await model.cloud.requestCode(email: email.trimmingCharacters(in: .whitespacesAndNewlines)); codeSent = true; nextCodeAt = Date().addingTimeInterval(60) }
-                                        catch { self.error = error.localizedDescription }
-                                    }
-                                }.disabled(working || email.isEmpty || timeline.date < nextCodeAt)
-                            }
-                            if codeSent { Text(L("验证码已发送，请查看邮箱。")).font(.footnote).foregroundStyle(.secondary) }
-                        } else { SecureField(L("密码"), text: $password).textContentType(.password).accessibilityIdentifier("leafhour-login-password") }
-                        Button(action: signIn) { HStack { Text(L("登录")); Spacer(); if working { ProgressView() } } }
-                            .disabled(working || email.isEmpty || (useCode ? code.isEmpty : password.isEmpty)).accessibilityIdentifier("leafhour-login-submit")
-                        Button(useCode ? L("使用密码登录") : L("使用邮箱验证码")) { useCode.toggle(); error = nil }.disabled(working)
-                    }.disabled(model.nativeAuthenticating)
-                    Section { Text(L("未登录的书籍与草稿保存在本机书房。")).font(.footnote).foregroundStyle(.secondary) }
+                    BookshelfLoginView(model: model, authentication: authentication)
+                        .toolbar(.hidden, for: .navigationBar)
                 }
-                Section {
-                    Link(L("隐私政策"), destination: model.cloud.baseURL.appendingPathComponent(InterfaceLanguage.current().webPath + "/privacy"))
-                    Link(L("服务条款"), destination: model.cloud.baseURL.appendingPathComponent(InterfaceLanguage.current().webPath + "/terms"))
+            }
+                .presentationBackground {
+                    if model.account == nil {
+                        Rectangle().fill(.regularMaterial)
+                            .overlay(Color(red: 0.15, green: 0.22, blue: 0.18).opacity(0.18))
+                    } else {
+                        Color(uiColor: .systemGroupedBackground)
+                    }
                 }
-                if let error { Section { Text(error).foregroundStyle(.red).font(.footnote).accessibilityIdentifier("leafhour-account-auth-error") } }
-            }.accessibilityIdentifier("account-settings-form").scrollContentBackground(.hidden).background(Color(uiColor: .systemGroupedBackground))
-                .navigationTitle(model.account == nil ? L("登录") : L("账号")).navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("完成")) { dismiss() }.disabled(working || model.nativeAuthenticating) } }
-                .interactiveDismissDisabled(working || model.nativeAuthenticating)
                 .background(NativeAuthenticationAnchor(onWindow: authentication.setAnchor).frame(width: 0, height: 0))
                 .sheet(isPresented: $choosingAvatar) { ProfileAvatarPicker(owner: model.account?.id ?? "device").id(model.account?.id ?? "device") }
                 .task { await model.loadAuthenticationOptions() }
@@ -91,17 +75,6 @@ struct AccountScreen: View {
                 } message: { Text(L("此设备的书籍与草稿会保留。")) }
         }
     }
-    private func signIn() {
-        working = true; error = nil
-        Task {
-            defer { working = false; password = ""; code = "" }
-            do { try await model.signIn(email: email.trimmingCharacters(in: .whitespacesAndNewlines), password: password, code: useCode ? code : nil); dismiss() }
-            catch { self.error = error.localizedDescription }
-        }
-    }
-    private func available(_ provider: NativeOAuthProvider) -> Bool {
-        !working && !model.busy && !model.nativeAuthenticating && model.nativeAuthStatus?.available == true && model.nativeAuthStatus?.providers.contains(provider) == true
-    }
     @ViewBuilder private var providerRows: some View {
         if model.account != nil {
             ForEach(model.linkedIdentities) { identity in
@@ -111,13 +84,10 @@ struct AccountScreen: View {
         ForEach(NativeOAuthProvider.allCases.filter { provider in
             model.nativeAuthStatus?.providers.contains(provider) == true && !model.linkedIdentities.contains { $0.provider == provider.rawValue }
         }) { provider in
-            if model.account == nil && provider == .apple {
-                NativeAppleAuthenticationButton(enabled: available(provider)) { begin(provider) }.frame(height: 50)
-            } else {
-                Button(model.account == nil ? L("使用 \(provider.name) 继续") : L("关联 \(provider.name)")) { begin(provider) }
-                    .frame(minHeight: 44).disabled(!available(provider))
-                    .accessibilityIdentifier((model.account == nil ? "leafhour-login-" : "leafhour-link-") + provider.rawValue)
-            }
+            Button(L("关联 \(provider.name)")) { begin(provider) }
+                .frame(minHeight: 44)
+                .disabled(model.busy || model.nativeAuthenticating || model.nativeAuthStatus?.available != true)
+                .accessibilityIdentifier("leafhour-link-" + provider.rawValue)
         }
         if model.nativeAuthenticating { ProgressView(L("正在等待确认…")) }
         if let message = model.nativeAuthMessage {
@@ -126,9 +96,9 @@ struct AccountScreen: View {
         }
     }
     private func begin(_ provider: NativeOAuthProvider) {
-        error = nil; let signingIn = model.account == nil
+        error = nil
         Task {
-            do { try await model.authenticate(provider: provider, browser: authentication); if signingIn { dismiss() } }
+            do { try await model.authenticate(provider: provider, browser: authentication) }
             catch is CancellationError {}
             catch { self.error = error.localizedDescription }
         }
