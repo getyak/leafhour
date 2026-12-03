@@ -19,6 +19,8 @@ function uploadConnections(policy,env){
 }
 export function contentSecurityPolicy(pathname='',env=process.env){
  pathname=canonicalUiEntryPath(pathname)||pathname;
+ // The composer embeds only its synthetic preview from this same origin.
+ if(pathname==='/gift-preview')return base.replace("frame-ancestors 'none'","frame-ancestors 'self'");
  if(pathname==='/read'||pathname==='/read.html')return uploadConnections(reader,env);
  if(pathname==='/'||pathname==='/library'||pathname==='/library.html')return uploadConnections(firstPaint,env);
  return /^\/(?:(?:en|zh-hans|zh-hant|ja)\/)?pricing(?:\.html|\/index\.html|\/)?$/.test(pathname)||/^\/billing(?:\.html|\/)?$/.test(pathname)?checkout:base;

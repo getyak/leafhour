@@ -131,7 +131,6 @@ export async function createReaderServer({bookPath=path.join(root,'local/finite-
       const url=new URL(req.url,'http://'+host);
       res.setHeader('Content-Security-Policy',contentSecurityPolicy(url.pathname,env));
       if(url.pathname==='/read'||url.pathname==='/evals'||url.pathname.startsWith('/api/'))res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive');
-      if(url.pathname==='/gift-preview')res.setHeader('Content-Security-Policy',res.getHeader('Content-Security-Policy').replace("frame-ancestors 'none'","frame-ancestors 'self'"));
       if(await portal.handle({req,res,url,send}))return;
       if(publicOrigin&&(url.pathname.startsWith('/api/')||url.pathname.startsWith('/exports/')||url.pathname==='/evals'||url.pathname==='/health'))throw fail('旧样书入口仅用于本机；请从自己的书房进入',403);
       if(req.method==='POST'){

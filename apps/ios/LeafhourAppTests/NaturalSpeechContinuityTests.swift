@@ -118,11 +118,12 @@ import AVFoundation
         player.speak(AVSpeechUtterance(string: "First."))
         let next = Self.selection("Next.", start: 6)
         player.prepareNext(next)
-        await fulfillment(of: [prepared, firstFinished], timeout: 3)
+        // The real audio engine can take several seconds to drain on a busy CI simulator.
+        await fulfillment(of: [prepared, firstFinished], timeout: 10)
         probe.finished = finished; player.selection = next
         player.speak(AVSpeechUtterance(string: "Next."), continuing: true)
         await loader.releaseNext()
-        await fulfillment(of: [finished], timeout: 3)
+        await fulfillment(of: [finished], timeout: 10)
         let calls = await loader.selections
         XCTAssertEqual(calls, ["First.", "Next."])
         _ = player.stopSpeaking(at: .immediate)
