@@ -25,23 +25,28 @@ extension CloudLibraryClient {
       naturalNarrationOwnersInFlight.removeValue(forKey: gate.ownerID)
       naturalNarrationRetiredRequests.remove(requestID)
     }
-    let saved = bookAudioDownloads.saved(selection, layer: layer)
     let start = selection.sourceRange.location
     // Play a bounded saved chain without a network dependency. Its actual
     // end becomes the next request anchor; missing future audio stays missing.
-    if let chain = try? Self.bookAudioChain(saved, selection: selection, from: start),
-      chain.prefix(4).allSatisfy({ bookAudioDownloads.bytes($0, ownerID: owner) != nil })
-    {
-      for row in chain.prefix(4) {
-        try validateReadingDownload(ownerID: owner, generation: marker)
-        try Self.validateBookAudioAsset(row)
-        guard let bytes = bookAudioDownloads.bytes(row, ownerID: owner) else {
-          throw Self.bookAudioMismatch()
-        }
-        try await onClip(Self.bookAudioClip(row, bytes: bytes))
-        try validateReadingDownload(ownerID: owner, generation: marker)
-      }
+    if let clips = storedBookAudioWindow(selection, layer: layer) {
+      try await playStoredBookAudio(clips, ownerID: owner, marker: marker, onClip: onClip)
       return
+    }
+    if let previous = previousBookAudioWindow(selection, layer: layer) {
+      do {
+        // Resolve network availability with a read before touching the paid
+        // journal. A timeout or server error does not confirm disconnection.
+        let capability = try CloudJSON.decode(
+          await data(path: selection.path + "capabilities", ownerID: owner, timeout: 5))["bookAudio"]
+        try validateReadingDownload(ownerID: owner, generation: marker)
+        guard capability["available"] == .bool(true),
+          selection.editionModel == nil || capability["model"].string == selection.editionModel,
+          selection.editionVoiceID == nil || capability["voice"].string == selection.editionVoiceID
+        else { throw Self.bookAudioMismatch() }
+      } catch let error as URLError where error.code == .notConnectedToInternet {
+        try await playStoredBookAudio(previous, ownerID: owner, marker: marker, onClip: onClip)
+        return
+      }
     }
     if let pending = try naturalNarrationJournal.pending(ownerID: owner) {
       guard await cancelNaturalNarrationRequest(pending, authenticatedOwnerID: owner) == .confirmed
@@ -174,6 +179,55 @@ extension CloudLibraryClient {
       throw error
     }
   }
+
+  private func previousBookAudioWindow(_ selection: NaturalNarrationSelection, layer: String) -> [NaturalNarrationClip]? {
+    for capability in bookAudioDownloads.capabilities(identity: selection.identity) {
+      guard capability["available"] == .bool(true), let model = capability["model"].string else { continue }
+      let voice = capability["voice"].string
+      guard selection.editionModel != model || selection.editionVoiceID != voice else { continue }
+      let previous = NaturalNarrationSelection(
+        identity: selection.identity, chapterID: selection.chapterID, passageID: selection.passageID,
+        sourceRange: selection.sourceRange, expectedText: selection.expectedText,
+        nativePlainText: selection.nativePlainText, editionSourceText: selection.editionSourceText,
+        targetLanguage: selection.targetLanguage, editionModel: model, editionVoiceID: voice,
+        sourceFingerprint: selection.sourceFingerprint)
+      if let clips = storedBookAudioWindow(previous, layer: layer, previousProvider: BookAudioDownloadStore.provider(capability)) {
+        return clips
+      }
+    }
+    return nil
+  }
+
+  private func storedBookAudioWindow(
+    _ selection: NaturalNarrationSelection, layer: String, previousProvider: String? = nil
+  ) -> [NaturalNarrationClip]? {
+    guard let chain = try? Self.bookAudioChain(
+      bookAudioDownloads.saved(selection, layer: layer), selection: selection, from: selection.sourceRange.location),
+      let edition = chain.first?["editionId"].string, Self.bookAudioComponent(edition)
+    else { return nil }
+    var clips: [NaturalNarrationClip] = []
+    for row in chain.prefix(4) {
+      guard row["editionId"].string == edition,
+        previousProvider == nil || (row["provider"].string == previousProvider && row["model"].string == selection.editionModel),
+        (try? Self.validateBookAudioAsset(row)) != nil,
+        let bytes = bookAudioDownloads.bytes(row, ownerID: selection.identity.ownerID)
+      else { return nil }
+      clips.append(Self.bookAudioClip(row, bytes: bytes, isOfflineEditionFallback: previousProvider != nil))
+    }
+    return clips
+  }
+
+  private func playStoredBookAudio(
+    _ clips: [NaturalNarrationClip], ownerID: String, marker: UUID,
+    onClip: @escaping @Sendable (NaturalNarrationClip) async throws -> Void
+  ) async throws {
+    for clip in clips {
+      try validateReadingDownload(ownerID: ownerID, generation: marker)
+      try await onClip(clip)
+    }
+    try validateReadingDownload(ownerID: ownerID, generation: marker)
+  }
+
   private static func bookAudioChain(
     _ clips: [CloudJSON], selection: NaturalNarrationSelection, from start: Int
   ) throws -> [CloudJSON] {
@@ -190,8 +244,8 @@ extension CloudLibraryClient {
         begin.isFinite, end.isFinite, begin.rounded() == begin, end.rounded() == end,
         begin >= 0, end > begin, end <= Double(text.length), row["sourceHash"].string == sourceHash,
         row["textRepresentation"].string == "native-plain-v1",
-        text.substring(with: NSRange(location: Int(begin), length: Int(end - begin)))
-          == row["text"].string
+        let clipText = row["text"].string,
+        text.substring(with: NSRange(location: Int(begin), length: Int(end - begin))).utf8.elementsEqual(clipText.utf8)
       else { throw bookAudioMismatch() }
       if end <= Double(start) { continue }
       guard result.isEmpty ? begin <= Double(cursor) : begin == Double(cursor) else {
@@ -211,13 +265,14 @@ extension CloudLibraryClient {
       let mime = row["mimeType"].string, ["audio/wav", "audio/mpeg"].contains(mime)
     else { throw bookAudioMismatch() }
   }
-  private static func bookAudioClip(_ row: CloudJSON, bytes: Data) -> NaturalNarrationClip {
+  private static func bookAudioClip(_ row: CloudJSON, bytes: Data, isOfflineEditionFallback: Bool = false) -> NaturalNarrationClip {
     NaturalNarrationClip(
       bytes: bytes, mimeType: row["mimeType"].string ?? "audio/mpeg",
       range: NSRange(
         location: Int(row["start"].number ?? 0),
         length: Int((row["end"].number ?? 0) - (row["start"].number ?? 0))),
-      text: row["text"].string ?? "", provider: row["provider"].string, model: row["model"].string)
+      text: row["text"].string ?? "", provider: row["provider"].string, model: row["model"].string,
+      isOfflineEditionFallback: isOfflineEditionFallback)
   }
   private static func bookAudioComponent(_ value: String) -> Bool {
     !value.isEmpty && value.count <= 128

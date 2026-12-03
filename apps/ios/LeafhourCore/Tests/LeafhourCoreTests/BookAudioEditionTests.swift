@@ -72,8 +72,9 @@ final class BookAudioEditionTests: XCTestCase {
         XCTAssertEqual(clips.map(\.text).joined(), raw)
         XCTAssertEqual(clips.first?.range, NSRange(location: 0, length: 461))
     }
-    private func selection(start: Int = 6, raw: String = "First. Next.", target: String? = nil) -> NaturalNarrationSelection {
-        NaturalNarrationSelection(identity: CloudBookIdentity(ownerID: owner, bookID: "book", contentVersion: "v1", sourceFormat: "txt"), chapterID: "ch1", passageID: "p1", sourceRange: NSRange(location: start, length: 12 - start), expectedText: "First. Next.", nativePlainText: false, editionSourceText: raw, targetLanguage: target)
+    private func selection(start: Int = 6, raw: String = "First. Next.", target: String? = nil,
+                           model: String? = nil, voice: String? = nil) -> NaturalNarrationSelection {
+        NaturalNarrationSelection(identity: CloudBookIdentity(ownerID: owner, bookID: "book", contentVersion: "v1", sourceFormat: "txt"), chapterID: "ch1", passageID: "p1", sourceRange: NSRange(location: start, length: 12 - start), expectedText: "First. Next.", nativePlainText: false, editionSourceText: raw, targetLanguage: target, editionModel: model, editionVoiceID: voice)
     }
     private static let bytes = Data([1, 2, 3, 4])
     private func receipt(_ request: URLRequest, source: String = "First. Next.", start: Int = 0, text: String = "First. Next.", checksum: String? = nil, version: String = "v1", variant: String? = nil) throws -> Data {
@@ -170,6 +171,81 @@ final class BookAudioEditionTests: XCTestCase {
         let clips = await collector.clips
         XCTAssertEqual(clips.count, 1); XCTAssertEqual(requests, 0)
         XCTAssertEqual(try journal.pending(ownerID: owner), pending, "Saved playback must not erase the unresolved paid request")
+    }
+    func testProviderChangeKeepsExactPreviousDownloadAvailableOnlyOffline() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { EditionProtocol.handler = nil; try? FileManager.default.removeItem(at: folder) }
+        let oldSelection = selection(model: "eleven_v4", voice: "old-voice")
+        let newSelection = selection(model: "seed-tts-3.0", voice: "seed-voice")
+        let seedCapability = Data(#"{"bookAudio":{"available":true,"provider":"volcengine-seed-tts-3.0","model":"seed-tts-3.0","voice":"seed-voice"}}"#.utf8)
+
+        EditionProtocol.handler = { request in
+            if request.url!.path.hasSuffix("/capabilities") {
+                return (200, Data(#"{"bookAudio":{"available":true,"model":"eleven_v4","voice":"old-voice"}}"#.utf8))
+            }
+            if request.url!.path.hasSuffix("/prepare") {
+                var value = try JSONSerialization.jsonObject(with: self.receipt(request)) as! [String: Any]
+                value["provider"] = "elevenlabs"
+                value["model"] = oldSelection.editionModel
+                value["voice"] = oldSelection.editionVoiceID
+                return (202, try JSONSerialization.data(withJSONObject: value))
+            }
+            return (200, Self.bytes)
+        }
+        let originalClient = client(directory: folder)
+        _ = try await originalClient.naturalNarrationVoices(identity: oldSelection.identity)
+        try await originalClient.streamNaturalNarration(oldSelection, voiceID: "natural-auto", requestID: UUID()) { _ in }
+        EditionProtocol.handler = { _ in (200, seedCapability) }
+        let connectedVoices = try await originalClient.naturalNarrationVoices(identity: oldSelection.identity)
+        XCTAssertEqual(connectedVoices.first?.model, newSelection.editionModel)
+
+        var journal = NaturalNarrationRequestJournal(directory: folder, origin: URL(string: "https://edition.test")!)
+        let pending = try NaturalNarrationPendingRequest(ownerID: owner, bookID: "book", requestID: UUID(), bookEdition: true)
+        try journal.record(pending)
+
+        let restarted = client(directory: folder)
+        EditionProtocol.handler = { request in
+            XCTAssertEqual(request.httpMethod, "GET")
+            XCTAssertTrue(request.url!.path.hasSuffix("/capabilities"))
+            throw URLError(.notConnectedToInternet)
+        }
+        let offlineVoices = try await restarted.naturalNarrationVoices(identity: newSelection.identity)
+        XCTAssertEqual(offlineVoices.first?.model, newSelection.editionModel)
+        let cached = EditionCollector()
+        try await restarted.streamNaturalNarration(newSelection, voiceID: "natural-auto", requestID: UUID()) { await cached.append($0) }
+        let clips = await cached.clips
+        XCTAssertEqual(clips.count, 1)
+        XCTAssertEqual(clips.first?.provider, "elevenlabs")
+        XCTAssertEqual(clips.first?.model, oldSelection.editionModel)
+        XCTAssertEqual(clips.first?.isOfflineEditionFallback, true)
+        XCTAssertEqual(clips.first?.range, NSRange(location: 0, length: 12))
+        XCTAssertEqual(clips.first?.bytes, Self.bytes)
+        XCTAssertEqual(try journal.pending(ownerID: owner), pending)
+
+        EditionProtocol.handler = { request in
+            XCTAssertEqual(request.httpMethod, "GET")
+            throw URLError(.timedOut)
+        }
+        do {
+            try await restarted.streamNaturalNarration(newSelection, voiceID: "natural-auto", requestID: UUID()) { _ in
+                XCTFail("A timeout is not a confirmed disconnection")
+            }
+            XCTFail("Must report the connection error")
+        } catch let error as URLError { XCTAssertEqual(error.code, .timedOut) }
+
+        EditionProtocol.handler = { request in
+            if request.httpMethod == "GET" { return (200, seedCapability) }
+            XCTAssertTrue(request.url!.path.hasSuffix(pending.requestID.uuidString.lowercased() + "/cancel"))
+            return (503, Data())
+        }
+        do {
+            try await restarted.streamNaturalNarration(newSelection, voiceID: "natural-auto", requestID: UUID()) { _ in
+                XCTFail("Online playback must respect the current provider and unresolved request")
+            }
+            XCTFail("An unknown request must not be replaced")
+        } catch {
+            XCTAssertEqual(try journal.pending(ownerID: owner), pending)
+        }
     }
     func testCorruptAudioDoesNotReachPlaybackOrBecomeReusable() async throws {
         defer { EditionProtocol.handler = nil }

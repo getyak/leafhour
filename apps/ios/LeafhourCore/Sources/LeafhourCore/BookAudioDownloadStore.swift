@@ -82,18 +82,35 @@ struct BookAudioDownloadStore {
       audio[owner + "/" + assetKey(clip)] = bytes
     }
   }
-  func capability(identity: CloudBookIdentity) -> CloudJSON? {
-    let key = "capability-" + Self.hash(Data((identity.bookID + "\u{0}" + identity.contentVersion).utf8))
+  private func capabilityKey(_ identity: CloudBookIdentity) -> String {
+    "capability-" + Self.hash(Data((identity.bookID + "\u{0}" + identity.contentVersion).utf8))
+  }
+  func capabilities(identity: CloudBookIdentity) -> [CloudJSON] {
+    let key = capabilityKey(identity)
     if let folder = ownerFolder(identity.ownerID), let bytes = try? Data(contentsOf: folder.appendingPathComponent(key + ".json")),
-       let value = try? CloudJSON.decode(bytes) { return value }
-    return memory[identity.ownerID + "/" + key]?.first
+       let value = try? CloudJSON.decode(bytes) {
+      let history = value["editions"].array
+      return history.isEmpty ? [value] : Array(history.prefix(3))
+    }
+    return memory[identity.ownerID + "/" + key] ?? []
   }
   mutating func saveCapability(_ value: CloudJSON, identity: CloudBookIdentity) throws {
-    let key = "capability-" + Self.hash(Data((identity.bookID + "\u{0}" + identity.contentVersion).utf8))
+    guard value["available"] == .bool(true), value["model"].string?.isEmpty == false else { return }
+    let key = capabilityKey(identity)
+    let previous = capabilities(identity: identity).filter { saved in
+      saved["available"] == .bool(true)
+        && (Self.provider(saved) != Self.provider(value) || saved["model"] != value["model"] || saved["voice"] != value["voice"])
+    }
+    let history = [value] + Array(previous.prefix(2))
     if let folder = ownerFolder(identity.ownerID) {
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-      try JSONEncoder().encode(value).write(to: folder.appendingPathComponent(key + ".json"), options: .atomic)
-    } else { memory[identity.ownerID + "/" + key] = [value] }
+      var stored = value.object
+      if history.count > 1 { stored["editions"] = .array(history) }
+      try CloudJSON.encode(stored).write(to: folder.appendingPathComponent(key + ".json"), options: .atomic)
+    } else { memory[identity.ownerID + "/" + key] = history }
+  }
+  static func provider(_ capability: CloudJSON) -> String {
+    capability["provider"].string ?? "elevenlabs"
   }
   mutating func clear(ownerID: String) {
     if let folder = ownerFolder(ownerID) { try? FileManager.default.removeItem(at: folder) }

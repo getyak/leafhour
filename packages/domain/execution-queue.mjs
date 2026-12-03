@@ -1,5 +1,5 @@
 import {randomUUID,randomBytes} from 'node:crypto';
-import {EXECUTION_PROTOCOL,EXECUTION_TYPES,executionError as fail,exactObject,identifier,digest,validateLease,bookSpeechRejectionStatus} from '../contracts/execution.mjs';
+import {EXECUTION_PROTOCOL,EXECUTION_TYPES,executionError as fail,exactObject,identifier,digest,validateLease,bookSpeechRejectionStatus,seedSpeechRequestId} from '../contracts/execution.mjs';
 const KEY='execution/queue/v1',fresh=()=>({protocol:EXECUTION_PROTOCOL,paused:false,jobs:[]});
 const terminal=new Set(['candidate_ready','succeeded','failed','cancelled','needs_reconciliation']);
 export function createExecutionQueue({store,clock=Date.now,leaseMs=30000,appendDispatch=async()=>{throw Error('unconfigured');}}={}){
@@ -25,6 +25,12 @@ export function createExecutionQueue({store,clock=Date.now,leaseMs=30000,appendD
    return change(q=>{const job=check(find(q,lease.id),lease),saved=job.dispatches.find(d=>d.id===intent.id);saved.status='permitted';event(job,'dispatch_permitted',{dispatchId:intent.id});return {dispatchId:intent.id,providerIdempotencyKey:intent.providerIdempotencyKey};});
   },
   async providerReceipt(lease,facts){return change(q=>{const job=check(find(q,lease.id),lease);job.providerReceipts??=[];const at=job.providerReceipts.findIndex(row=>row.id===facts.id);if(at<0)job.providerReceipts.push(facts);else job.providerReceipts[at]=facts;return {ok:true};});},
+  async unknownSeedSpeechRequest(id,ownerId){
+   const job=owned(await read(),id,ownerId);
+   if(!['speech','book-speech'].includes(job.type))return null;
+   const ids=(job.providerReceipts||[]).filter(receipt=>receipt.status==='unknown').map(seedSpeechRequestId).filter(Boolean);
+   return ids.length===1?ids[0]:null;
+  },
   async progress(lease,value){exactObject(value,['sequence','text']);if(!Number.isSafeInteger(value.sequence)||value.sequence<1||typeof value.text!=='string'||!value.text.isWellFormed())throw fail('invalid_progress',400);return change(q=>{const job=check(find(q,lease.id),lease);if((job.progress?.sequence||0)>=value.sequence)return false;job.progress=value;event(job,'progress',{progress:{sequence:value.sequence}});return true;});},
   async complete(lease,result){const resultDigest=digest(result),staged=await stage('results',lease.id,result);return change(q=>{const job=find(q,lease.id);if(['candidate_ready','succeeded'].includes(job?.status)){check(job,lease,{finished:true});if(job.resultDigest!==resultDigest)throw fail('result_conflict');return publicView(job);}check(job,lease);if(staged.ref)job.resultRef=staged.ref;else job.result=staged.value;job.resultDigest=resultDigest;job.commitReceiptId=digest([job.id,resultDigest]);job.status='candidate_ready';event(job,'candidate_ready',{commitReceiptId:job.commitReceiptId});return publicView(job);});},
   async fail(lease,code='execution_failed'){return change(q=>{

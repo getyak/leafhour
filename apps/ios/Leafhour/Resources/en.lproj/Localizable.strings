@@ -455,6 +455,7 @@
 "将录音发送给配置的转录服务（如豆包）；Apple 识别在本机完成；设备不支持时保留录音，不自动改用 Apple 网络识别。录音与转录可随消息发送。" = "Sends recordings to the configured transcription service, such as Doubao. Apple recognition runs on-device; unsupported devices keep the recording without switching to Apple's network recognition. Audio and transcript can be sent with messages.";
 "将打开的书籍" = "Book to open";
 "将选中朗读的文字发送给配置的 ElevenLabs、MiniMax、Qwen 或 Google Gemini 等语音服务。系统本机朗读不需要此授权。" = "Sends selected text to configured voice services such as ElevenLabs, MiniMax, Qwen or Google Gemini. On-device system narration does not require this permission.";
+"使用豆包朗读时，待朗读的文字会发送到火山引擎中国区。" = "When you use Doubao narration, the text goes to Volcengine in mainland China.";
 "小伙伴" = "Companions";
 "少于 1 分钟" = "Less than 1 minute";
 "少于 1 秒" = "Less than 1 second";

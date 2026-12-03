@@ -2,9 +2,11 @@ import {createHash} from 'node:crypto';
 import {audioHash,audioError,prepareReading,validateDialogue,clipCacheKey,chunkAudio,audioValueEqual} from './audio-content.mjs';
 import {prepareDialogueScenes,sceneCacheKey} from './audio-scenes.mjs';
 import {validateGuide} from './listening-guide-content.mjs';
+import {seedNaturalVoice,seedSpeechProvider} from './volcengine-seed-tts.mjs';
 const checkedScript=(book,d,candidate=d)=>d.kind==='guided-listening'?validateGuide(book,d.scope,{...d,...candidate}):validateDialogue(book,d,candidate);
 const validId=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(v);
-const voiceIds=['Sulafat','Kore','Charon','Puck','natural-auto','natural-qwen','natural-minimax','natural-elevenlabs'];
+const naturalVoiceProviders=new Map([['natural-qwen','qwen'],['natural-minimax','minimax'],['natural-elevenlabs','elevenlabs'],[seedNaturalVoice,seedSpeechProvider]]);
+const voiceIds=['Sulafat','Kore','Charon','Puck','natural-auto',...naturalVoiceProviders.keys()];
 const preferenceVoiceIds=['Sulafat','Kore','Charon','Puck'];
 function checkedPreferences(prefs={}){if(!prefs||typeof prefs!=='object'||Array.isArray(prefs)||['narrator','guide','questioner'].some(k=>prefs[k]!==undefined&&!preferenceVoiceIds.includes(prefs[k]))||prefs.speed!==undefined&&(!Number.isFinite(prefs.speed)||prefs.speed<0.75||prefs.speed>1.5)||prefs.follow!==undefined&&typeof prefs.follow!=='boolean')throw audioError('备份声音偏好无效。');return prefs;}
 const rawSha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -33,7 +35,7 @@ export function validateAudioBackup(book,backup){
   if(expected.length!==s.clips.length||audioHash(expected)!==s.contentHash)throw audioError('备份文字与当前原文不一致。');
   const clips=s.clips.map((c,i)=>{if(!validId(c.id)||!voiceIds.includes(c.voice)||c.text!==expected[i].text)throw audioError('声音片段无效。');const file=files.get(c.checksum);if(file&&file.mimeType!==c.mimeType)throw audioError('声音格式不一致。');
    if(c.sha256!==undefined&&(!/^[a-f0-9]{64}$/.test(c.sha256)||file&&rawSha(file.bytes)!==c.sha256))throw audioError('声音文件摘要不一致。');
-   const natural=c.voice.startsWith('natural-');let providerMetadata={};if(natural){if(s.input?.mode!==undefined&&s.input.mode!=='selection'||s.input?.text!==undefined||!Array.isArray(s.input?.parts)||!['qwen','minimax','elevenlabs'].includes(c.provider)||c.voice!=='natural-auto'&&c.voice!=='natural-'+c.provider||typeof c.model!=='string'||!/^[A-Za-z0-9_.-]{1,120}$/.test(c.model)||typeof c.providerVoice!=='string'||!c.providerVoice||c.providerVoice.length>200||!/^[a-f0-9]{64}$/.test(c.configFingerprint))throw audioError('自然声音的模型或出处无效。');providerMetadata={provider:c.provider,model:c.model,providerVoice:c.providerVoice,configFingerprint:c.configFingerprint};}
+   const natural=c.voice.startsWith('natural-');let providerMetadata={};if(natural){if(s.input?.mode!==undefined&&s.input.mode!=='selection'||s.input?.text!==undefined||!Array.isArray(s.input?.parts)||!(c.voice==='natural-auto'?[...naturalVoiceProviders.values()].includes(c.provider):naturalVoiceProviders.get(c.voice)===c.provider)||typeof c.model!=='string'||!/^[A-Za-z0-9_.-]{1,120}$/.test(c.model)||typeof c.providerVoice!=='string'||!c.providerVoice||c.providerVoice.length>200||!/^[a-f0-9]{64}$/.test(c.configFingerprint))throw audioError('自然声音的模型或出处无效。');providerMetadata={provider:c.provider,model:c.model,providerVoice:c.providerVoice,configFingerprint:c.configFingerprint};}
    let turns;if(chunkingVersion===3){
     if(!Array.isArray(c.turns)||c.turns.length!==expected[i].turns.length||c.turns.some(t=>!['Sulafat','Kore','Charon','Puck'].includes(t.voice))||new Set(c.turns.map(t=>t.voice)).size>2)throw audioError('声音场景声线无效。');
     const {id,voice,status,mimeType,bytes,checksum,sha256,generationId,cacheKey,provider,model,providerVoice,configFingerprint,...actual}=c;const withoutVoices={...actual,turns:c.turns.map(({voice,...t})=>t)};
@@ -42,12 +44,12 @@ export function validateAudioBackup(book,backup){
    return {...expected[i],...(turns?{turns}:{}),...providerMetadata,id:c.id,voice:c.voice,status:file?'ready':'pending',...(file?{checksum:c.checksum,sha256:rawSha(file.bytes),mimeType:file.mimeType,bytes:file.bytes.length}:{})};});
   const position=s.position;if(!position||!Number.isInteger(position.clipIndex)||position.clipIndex<0||position.clipIndex>=clips.length||!Number.isFinite(position.seconds)||position.seconds<0||position.seconds>86400)throw audioError('听读位置无效。');
   const {guideJobId,...restoredInput}=s.input;
-  return {id:s.id,chunkingVersion,idempotencyKey:s.idempotencyKey,input:restoredInput,...(snapshot?{dialogueSnapshot:snapshot}:{}),requestHash:audioHash(restoredInput),contentHash:s.contentHash,model:s.model||'restored-model',bookId:book.bookId,contentVersion:book.contentVersion,chapterId:s.chapterId,language:s.language,variant:s.variant,mode:s.mode,clips,position,createdAt:s.createdAt,status:clips.every(c=>c.status==='ready')?'ready':'interrupted'};
+  return {id:s.id,chunkingVersion,idempotencyKey:s.idempotencyKey,input:restoredInput,...(snapshot?{dialogueSnapshot:snapshot}:{}),requestHash:audioHash(restoredInput),contentHash:s.contentHash,model:s.model||'restored-model',bookId:book.bookId,contentVersion:book.contentVersion,chapterId:s.chapterId,language:s.language,...(restoredInput.targetLanguage?{targetLanguage:restoredInput.targetLanguage}:{}),variant:s.variant,mode:s.mode,clips,position,createdAt:s.createdAt,status:clips.every(c=>c.status==='ready')?'ready':'interrupted'};
  });return {sessions,dialogues,guideJobs,files};
 }
 export function createAudioBackup({audio,store,getBook}){
  return {async exportAudio({owner,bookId,includeAudio=false}){
-  const book=await getBook(owner,bookId),data=await audio.readData(owner,bookId),sessions=data.sessions.map(({lease,workerState,authorityKey,...s})=>{const {guideJobId,...input}=s.input;return {...s,input,requestHash:audioHash(input),clips:s.clips.map(({cacheKey,generationId,...c})=>c)};}),files=new Map();
+  const book=await getBook(owner,bookId),data=await audio.readData(owner,bookId),sessions=data.sessions.map(({lease,workerState,authorityKey,...s})=>{const {guideJobId,...input}=s.input;return {...s,input,requestHash:audioHash(input),clips:s.clips.map(({cacheKey,generationId,seedDispatch,...c})=>c)};}),files=new Map();
   // Terminal candidates are useful reading records, but a backup must never
   // carry leases, queued work, request keys or a claim of semantic verification.
   const guideJobs=(data.guideJobs||[]).filter(j=>j.candidate&&historyStatuses.has(j.status)).map(j=>checkedGuideHistory(book,{id:j.id,status:j.status,createdAt:j.createdAt,transcript:j.candidate}));

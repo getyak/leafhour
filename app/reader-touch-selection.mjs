@@ -14,6 +14,42 @@ export function sentenceSelection(text,start,end,{locale,Segmenter=Intl.Segmente
  return last>first?{start:first,end:last}:null;
 }
 
+export function selectedReadingSlices(selection,document){
+ if(!selection||selection.isCollapsed||selection.rangeCount!==1)return [];
+ const range=selection.getRangeAt(0),slices=[];
+ for(const node of document.querySelectorAll('.passage p[data-reading-layer]')){
+  if(!node.getClientRects().length||!range.intersectsNode(node))continue;
+  const offset=(container,index,fallback)=>{
+   if(!node.contains(container))return fallback;
+   const prefix=range.cloneRange();prefix.selectNodeContents(node);prefix.setEnd(container,index);return prefix.toString().length;
+  };
+  let start=offset(range.startContainer,range.startOffset,0),end=offset(range.endContainer,range.endOffset,node.textContent.length);
+  const value=node.textContent.slice(start,end);if(!value.trim())continue;
+  start+=value.length-value.trimStart().length;end-=value.length-value.trimEnd().length;
+  slices.push({node,start,end});
+ }
+ return slices;
+}
+
+// Alternate translations get narration-only snapshots.
+export function alternateNarrationSelection(selection,paragraphMap,book,document,prose=null){
+ if(prose&&!prose.getClientRects().length)return null;
+ const slices=prose?[{node:prose,start:0,end:prose.textContent.length}]:selectedReadingSlices(selection,document);
+ const first=slices[0]?.node.dataset,targetLanguage=first?.translationTarget,variant=first?.variant;
+ if(!targetLanguage||targetLanguage==='zh'||!['literal','interpretive'].includes(variant))return null;
+ const parts=[];
+ let chapterId;
+ for(const {node,start,end} of slices){
+  if(node.dataset.readingLayer!=='translation'||node.dataset.translationTarget!==targetLanguage||node.dataset.variant!==variant)return null;
+  const p=paragraphMap.get(node.closest('.passage').dataset.id),source=p?.translationsByLanguage?.[targetLanguage]?.[variant]?.text;
+  if(!p||chapterId&&p.chapterId!==chapterId||source!==node.textContent)return null;
+  const text=source.slice(start,end);
+  if(!text.trim()||/[\uD800-\uDBFF]$|^[\uDC00-\uDFFF]/.test(text))return null;
+  chapterId=p.chapterId;parts.push({passageId:p.id,language:'zh',variant,start,end,text});
+ }
+ return {bookId:book.bookId,contentVersion:book.contentVersion,chapterId,targetLanguage,parts,excerpt:!prose};
+}
+
 // This only authorizes a selection already created by the browser. It never
 // implements a synthetic long press or consumes a native touch event.
 export function createTouchSelectionIntent({now=()=>performance.now()}={}){

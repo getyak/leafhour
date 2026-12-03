@@ -1,3 +1,4 @@
+import {createNarrationSelectionToolbar} from '../app/reader-live-listening.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -37,6 +38,28 @@ for(const action of ['show-audio','listen-from-here','listen-options','open-voic
 });
 test('intent before uiReady preserves selected parts/language/variant until direct first dispatch',async t=>{
  const gate=deferred(),f=await audioBoundaryFixture({ready:gate.promise});t.after(()=>f.close());click(f,'show-audio');await flush();assert.equal(f.$('audio-dialog'),null);gate.resolve();await flush();const payload=JSON.parse(f.calls.find(c=>/\/prepare(?:\/narration)?$/.test(c.url)).options.body);assert.equal(payload.parts[0].start,3);assert.equal(payload.parts[0].end,9);assert.equal(payload.variant,'literal');assert.equal(payload.language,'en');assert.equal(payload.contentVersion,f.book.contentVersion);
+});
+test('Seed selection dispatch keeps the exact displayed English translation and never uses the quote fallback',async t=>{
+ const seed={id:'natural-seed',provider:'volcengine-seed-tts-3.0',languages:['zh','en']};
+ const f=await audioBoundaryFixture({request:url=>url.endsWith('/capabilities')?Response.json({local:true,speechAvailable:true,voices:[seed]}):undefined});
+ t.after(()=>f.close());
+ const part={passageId:'p1',language:'zh',variant:'literal',start:6,end:15,text:'moonlight'};
+ f.reader.getNarrationSelection=()=>({chapterId:'ch01',targetLanguage:'en',parts:[part],excerpt:true});
+ f.reader.getAudioSelection=()=>assert.fail('narration used the old quote fallback');
+ click(f,'show-audio');await flush();
+ const submitted=f.calls.find(c=>c.url==='/api/audio/sessions');
+ assert.ok(submitted);
+ const payload=JSON.parse(submitted.options.body);
+ assert.equal(payload.voice,'natural-seed');
+ assert.equal(payload.targetLanguage,'en');
+ assert.deepEqual(payload.parts,[part]);
+});
+test('an invalid independent narration selection does not submit the legacy quote',async t=>{
+ const f=await audioBoundaryFixture();t.after(()=>f.close());
+ f.reader.getNarrationSelection=()=>null;
+ f.reader.getAudioSelection=()=>assert.fail('narration used a fallback after selection failed');
+ click(f,'show-audio');await flush();
+ assert.equal(f.calls.some(c=>c.options.method==='POST'),false);
 });
 for(const invalidation of ['selectionABA','ownerABA','bookABA','versionABA','cancel','pagehide','close','otherOverlay'])for(const outcome of ['success','failure'])test('pending '+outcome+' is consumed after '+invalidation+', with no stale surface',async t=>{
  const gate=deferred(),f=await audioBoundaryFixture({loader:async(_,module)=>{await gate.promise;return module;}});t.after(()=>f.close());await flush();if(invalidation==='close')f.$('settings-dialog').showModal();click(f,'show-audio');await flush();
@@ -230,7 +253,7 @@ const readerEventSource=await readFile(new URL('../app/reader.js',import.meta.ur
 const readerEventAst=parse(readerEventSource,{ecmaVersion:'latest',sourceType:'module'});
 function readerRecoveryEvents(f){
  const effects={dismiss:0,closed:0,captured:0,fullscreen:0};
- const context=vm.createContext({clearTimeout,excerptTimer:undefined,document:f.document,$:f.$,chapterText:f.$('chapter-text'),book:f.book,getSelection:()=>null,selectedExcerpt:null,selectionKind:'passage',highlights:{updateTools(){effects.dismiss++;}},clearPanelTextHighlight(){},closePanel(){effects.closed++;},captureExcerpt(){effects.captured++;},readerInteractionBlocked:()=>false,readerTools:{toolbar:{conceal(){}}},immersion:{handleKeydown(){effects.fullscreen++;}},CustomEvent:class extends Event{constructor(name){super(name);}}});
+ const context=vm.createContext({clearTimeout,excerptTimer:undefined,narrationSelection:createNarrationSelectionToolbar({document:f.document}),document:f.document,$:f.$,chapterText:f.$('chapter-text'),book:f.book,getSelection:()=>null,selectedExcerpt:null,selectionKind:'passage',highlights:{updateTools(){effects.dismiss++;}},clearPanelTextHighlight(){},closePanel(){effects.closed++;},captureExcerpt(){effects.captured++;},readerInteractionBlocked:()=>false,readerTools:{toolbar:{conceal(){}}},immersion:{handleKeydown(){effects.fullscreen++;}},CustomEvent:class extends Event{constructor(name){super(name);}}});
  const dismiss=readerEventAst.body.find(n=>n.type==='FunctionDeclaration'&&n.id.name==='dismissTools');
  const dispatch=readerEventAst.body.find(n=>n.type==='VariableDeclaration'&&n.declarations.some(d=>d.id.name==='dispatchReaderEvent'));
   vm.runInContext(readerEventSource.slice(dispatch.start,dispatch.end)+'\n'+readerEventSource.slice(dismiss.start,dismiss.end),context);f.reader.dismissTools=context.dismissTools;

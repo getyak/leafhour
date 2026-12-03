@@ -2,6 +2,7 @@ import Foundation
 import CryptoKit
 
 public struct NaturalNarrationVoice: Codable, Equatable, Identifiable, Sendable {
+    public static let volcengineProvider = "volcengine-seed-tts-3.0"
     public let id: String
     public let label: String
     public let provider: String
@@ -24,6 +25,7 @@ public struct NaturalNarrationVoice: Codable, Equatable, Identifiable, Sendable 
     public var displayLabel: String {
         let name: String
         switch provider {
+        case Self.volcengineProvider: return "Seed TTS 3.0"
         case "minimax": name = "MiniMax"
         case "qwen": name = "Qwen"
         case "elevenlabs": name = "ElevenLabs"
@@ -44,7 +46,7 @@ public struct NaturalNarrationVoice: Codable, Equatable, Identifiable, Sendable 
         ["Sulafat", "Charon", "Puck", "Kore"].contains(id)
     }
     public static func isNatural(_ id: String) -> Bool {
-        isGemini(id) || ["natural-auto", "natural-qwen", "natural-minimax", "natural-elevenlabs"].contains(id)
+        isGemini(id) || ["natural-auto", "natural-qwen", "natural-minimax", "natural-elevenlabs", "natural-seed"].contains(id)
     }
 }
 
@@ -89,6 +91,13 @@ public struct NaturalNarrationClip: Sendable {
     public let text: String
     public let provider: String?
     public let model: String?
+    /// A verified local copy from an earlier edition, chosen while disconnected.
+    public let isOfflineEditionFallback: Bool
+
+    init(bytes: Data, mimeType: String, range: NSRange, text: String, provider: String?, model: String?, isOfflineEditionFallback: Bool = false) {
+        self.bytes = bytes; self.mimeType = mimeType; self.range = range; self.text = text
+        self.provider = provider; self.model = model; self.isOfflineEditionFallback = isOfflineEditionFallback
+    }
 }
 
 extension CloudLibraryClient {
@@ -102,14 +111,19 @@ extension CloudLibraryClient {
             try? bookAudioDownloads.saveCapability(value["bookAudio"], identity: identity)
         } catch {
             try validateReadingDownload(ownerID: identity.ownerID, generation: marker)
-            guard (error as NSError).domain == NSURLErrorDomain, let saved = bookAudioDownloads.capability(identity: identity), saved["available"] == .bool(true) else { throw error }
+            guard (error as NSError).domain == NSURLErrorDomain,
+                  let saved = bookAudioDownloads.capabilities(identity: identity).first(where: { $0["available"] == .bool(true) }) else { throw error }
             value = .object(["bookAudio": saved])
         }
         var voices = value["speechAvailable"] == .bool(true)
             ? try JSONDecoder().decode([NaturalNarrationVoice].self, from: JSONEncoder().encode(value["naturalVoices"].array)).filter { NaturalNarrationVoice.isNatural($0.id) } : []
         if value["bookAudio"]["available"] == .bool(true), let model = value["bookAudio"]["model"].string {
             voices.removeAll { $0.id == "natural-auto" }
-            voices.insert(NaturalNarrationVoice(id: "natural-auto", label: "书籍标准朗读", provider: value["bookAudio"]["provider"].string ?? "elevenlabs", model: model, usesBookAudioEdition: true, editionVoiceID: value["bookAudio"]["voice"].string, voiceName: nil, languages: voices.first(where: { $0.provider == (value["bookAudio"]["provider"].string ?? "elevenlabs") })?.languages), at: 0)
+            let provider = value["bookAudio"]["provider"].string ?? "elevenlabs"
+            let languages = provider == NaturalNarrationVoice.volcengineProvider ? nil : voices.first { $0.provider == provider }?.languages
+            voices.insert(NaturalNarrationVoice(id: "natural-auto", label: "书籍标准朗读", provider: provider,
+                model: model, usesBookAudioEdition: true, editionVoiceID: value["bookAudio"]["voice"].string,
+                voiceName: nil, languages: languages), at: 0)
         }
         return voices
     }

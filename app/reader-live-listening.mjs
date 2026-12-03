@@ -13,6 +13,55 @@ export function captureListeningCaret(document,event,prose,passageId){
   range.selectNodeContents(prose);range.setEnd(node,offset);
   return {passageId,offset:range.toString().length,layer:prose.dataset.readingLayer};
 }
+export function selectionRangeRect(window,chapterText,excerpt,getProse){
+  const selection=window.getSelection();
+  if(!selection||selection.isCollapsed||selection.rangeCount!==1){
+    const rects=excerpt?.parts.flatMap(part=>{
+      const textPart=excerpt.targetLanguage?{...part,targetLanguage:excerpt.targetLanguage}:part;
+      const prose=getProse(textPart);
+      if(!prose||prose.textContent.slice(part.start,part.end)!==part.text)return [];
+      const range=textRange(prose.ownerDocument,prose,part.start,part.end);
+      return [...(range?.getClientRects()||[])];
+    })||[];
+    return rects.find(rect=>rect.bottom>80&&rect.top<window.innerHeight-60)||rects[0]||null;
+  }
+  const range=selection.getRangeAt(0),node=range.commonAncestorContainer;
+  if(!chapterText.contains(node.nodeType===3?node.parentElement:node))return null;
+  const rect=range.getBoundingClientRect();
+  return rect.width||rect.height?rect:null;
+}
+// Alternate translations have narration actions but are not quote snapshots.
+export function createNarrationSelectionToolbar({document,beforeShow,didShow}){
+  let selection=null,restore=null;
+  function clear(){selection=null;restore?.();restore=null;}
+  return {
+    get current(){return selection;},
+    clear,
+    show(candidate){
+      if(!candidate)return false;
+      if(selection&&JSON.stringify(selection)===JSON.stringify(candidate))return true;
+      clear();
+      beforeShow();
+      selection=candidate;
+      const tools=document.getElementById('paragraph-tools');
+      const actions=tools.querySelectorAll(':scope > :not(#show-audio,#more-actions,#paragraph-more),#paragraph-more > :not(#listen-from-here)');
+      const display=Array.from(actions,({style})=>[style,style.getPropertyValue('display'),style.getPropertyPriority('display')]);
+      for(const [style] of display)style.setProperty('display','none','important');
+      restore=()=>{for(const [style,value,priority] of display)style.setProperty('display',value,priority);};
+      tools.dataset.excerpt=String(candidate.excerpt);
+      for(const part of candidate.parts)document.getElementById(part.passageId)?.classList.add('is-selected');
+      didShow(candidate.parts[0].passageId);
+      return true;
+    },
+    snapshot(target,getQuote,isExcerpt){
+      if(selection)return selection.targetLanguage===target?structuredClone(selection):null;
+      try{
+        const quote=getQuote();
+        return quote?{...quote,excerpt:isExcerpt}:null;
+      }catch{return null;}
+    }
+  };
+}
 const quotePart=part=>({...part,language:part.layer==='original'?'en':'zh'});
 
 export function mountReaderLiveListening({document,window,getReader,fetchShelf,announce,getUiLocale,onUiLocaleChange,t,uiHref,

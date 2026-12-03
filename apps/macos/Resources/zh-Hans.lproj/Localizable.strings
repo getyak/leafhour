@@ -105,6 +105,19 @@
 "Speed" = "语速";
 "Paused · Mac voice" = "已暂停 · Mac 语音";
 "Listening · Mac voice" = "正在朗读 · Mac 语音";
+"Preparing · Seed TTS 3.0" = "正在准备 · Seed TTS 3.0";
+"Checking online narration…" = "正在检查在线朗读…";
+"Paused · Seed TTS 3.0" = "已暂停 · Seed TTS 3.0";
+"Listening · Seed TTS 3.0" = "正在朗读 · Seed TTS 3.0";
+"Paused · Downloaded audio" = "已暂停 · 已下载音频";
+"Listening · Downloaded audio" = "正在朗读 · 已下载音频";
+"Use Mac Voice" = "使用 Mac 语音";
+"Privacy Settings" = "隐私设置";
+"Review the Seed TTS disclosure in your reading room to use online narration." = "前往书房的隐私设置，查看 Seed TTS 说明并选择是否开启在线朗读。";
+"Seed TTS could not continue here. Retry or use Mac Voice." = "Seed TTS 暂时无法继续，可重试或使用 Mac 语音。";
+"The online audio could not play." = "在线音频无法播放。";
+"The online narration voice changed. Try again." = "在线朗读声音已变化，请重试。";
+"The source changed while preparing online audio." = "准备在线音频时，原文已变化。";
 "Dismiss" = "关闭";
 "There is no selectable text to read aloud here." = "这里没有可供朗读的文字。";
 

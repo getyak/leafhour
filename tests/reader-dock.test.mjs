@@ -39,19 +39,21 @@ test('the dock uses existing settings and chat, and disposal restores the origin
 test('listening hands off from the old tools before using the current player action',async()=>{
  const {mountReaderDock}=await import('../app/reader-dock.mjs');
  const {document,win}=fixture(await readFile(new URL('../app/index.html',import.meta.url),'utf8'));
- const listen=document.getElementById('reader-dock-listen'),options=document.getElementById('listen-options'),live=document.getElementById('listen-current-sentence'),calls=[];
+ const listen=document.getElementById('reader-dock-listen'),options=document.getElementById('listen-options'),live=document.getElementById('listen-current-sentence'),chapter=document.getElementById('listen-chapter'),calls=[];
  assert.equal(options.hasAttribute('data-tools-handoff'),true);
  options.click=()=>{assert.equal(document.activeElement,listen);calls.push('options');};
  live.click=()=>{assert.equal(document.activeElement,listen);calls.push('sentence');};
+ chapter.click=()=>{assert.equal(document.activeElement,listen);calls.push('online chapter');};
  const dock=mountReaderDock({document,window:win,onListen:()=>calls.push('conceal'),mountPosition:()=>({layout(){},dispose(){}})});
  listen.dispatchEvent(new Event('click'));
  live.hidden=false;listen.dispatchEvent(new Event('click'));
+ chapter.setAttribute('data-online-default','');listen.dispatchEvent(new Event('click'));
  const player=document.createElement('section'),expand=document.createElement('button');
  player.id='audio-player';expand.id='audio-expand';player.append(expand);document.body.append(player);
  expand.click=()=>{assert.equal(document.activeElement,listen);calls.push('expand');};
  listen.dispatchEvent(new Event('click'));
  expand.disabled=true;listen.dispatchEvent(new Event('click'));
- assert.deepEqual(calls,['conceal','options','conceal','sentence','conceal','expand']);
+ assert.deepEqual(calls,['conceal','options','conceal','sentence','conceal','online chapter','conceal','expand']);
  dock.unmount();
 });
 

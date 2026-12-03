@@ -41,7 +41,7 @@ export function mountAudioBootstrap({document=globalThis.document,window=documen
  // Cancel initialization locally; a ready player remains owned until its normal lifecycle ends.
  function clearPending({retainMount=false,restoreFocus=false}={}){const intent=pending||picker||restoration;if(pending)pending.canceled=true;if(restoration)restoration.canceled=true;restoration=null;pending=null;picker=null;hideStatus(intent,restoreFocus);input.value='';if(mounting&&!retainMount){controller?.dispose();controller=null;mounting=null;}}
  function status(id,intent=pending||restoration){if(!ownsOverlay(intent))return;const overlay=intent.overlay;const focus=!!intent?.action&&(notice.hidden||notice.contains(document.activeElement));watchOverlay(overlay);(overlay||document.body).append(notice);label(message,id);notice.setAttribute('role',id==='audioBootstrap.failed'?'alert':'status');notice.hidden=false;retry.hidden=id!=='audioBootstrap.failed'||attempt>=2;reload.hidden=id!=='audioBootstrap.failed'||attempt<2;cancel.hidden=false;if(focus)(id==='audioBootstrap.failed'?(attempt>=2?reload:retry):cancel).focus({preventScroll:true});}
- function selected(preserveIntent=false){const version=preserveIntent?selectionGeneration:++selectionGeneration;if(!preserveIntent&&pending)clearPending();queueMicrotask(()=>{if(disposed||version!==selectionGeneration)return;const has=!!reader()?.getExcerpt?.();label($('show-audio'),has?'audio.readSelection':'audio.read');});}
+ function selected(preserveIntent=false){const version=preserveIntent?selectionGeneration:++selectionGeneration;if(!preserveIntent&&pending)clearPending();queueMicrotask(()=>{if(disposed||version!==selectionGeneration)return;const owner=reader(),has=owner?.getNarrationSelection?owner.getNarrationSelection()?.excerpt:!!owner?.getExcerpt?.();label($('show-audio'),has?'audio.readSelection':'audio.read');});}
  function capture(action,file){
   const s=scope,c=current();if(!validScope(s)||!same(s,c))return null;
   const intent={action,file,scope:s,generation,selectionGeneration,overlay:document.activeElement?.closest?.('dialog[open]')||document.querySelector('dialog[open]'),overlays:[...document.querySelectorAll('dialog[open]')],focus:document.activeElement,canceled:false};
@@ -50,11 +50,13 @@ export function mountAudioBootstrap({document=globalThis.document,window=documen
   intent.dismissTools=()=>{committingSelection=true;try{c.owner.dismissTools();}finally{committingSelection=false;}};
   // Capture all content-bearing input before modal/toolbar focus can collapse it.
   if(action==='show-audio'||action==='listen-from-here'){
-   const book=c.owner.getBook(),state=c.owner.getState(),selection=c.owner.getAudioSelection?.()||c.owner.getExcerpt();
+   const book=c.owner.getBook(),state=c.owner.getState();
+   const selection=c.owner.getNarrationSelection?c.owner.getNarrationSelection():c.owner.getAudioSelection?.()||c.owner.getExcerpt();
    if(selection?.parts?.length){const parts=selection.parts.map(part=>Object.freeze({...part})),language=parts[0].language;
+    const target=language==='zh'&&selection.targetLanguage?{targetLanguage:selection.targetLanguage}:{};
     intent.input=action==='listen-from-here'
-     ?Object.freeze({batch:true,contentVersion:book.contentVersion,chapterId:selection.chapterId,language,variant:parts[0].variant||state.variant,from:Object.freeze({passageId:parts[0].passageId,start:0})})
-     :Object.freeze({contentVersion:book.contentVersion,chapterId:selection.chapterId,language,variant:parts[0].variant||state.variant,parts:Object.freeze(parts)});
+     ?Object.freeze({batch:true,contentVersion:book.contentVersion,chapterId:selection.chapterId,language,variant:parts[0].variant||state.variant,...target,from:Object.freeze({passageId:parts[0].passageId,start:0})})
+     :Object.freeze({contentVersion:book.contentVersion,chapterId:selection.chapterId,language,variant:parts[0].variant||state.variant,...target,parts:Object.freeze(parts)});
    }
   }
   if(action==='listen-chapter')intent.reading=Object.freeze({chapterId:c.owner.getChapterId(),state:Object.freeze(c.owner.getState()),from:c.owner.getAnchor?.()?.passageId});
@@ -107,12 +109,14 @@ export function mountAudioBootstrap({document=globalThis.document,window=documen
  function refresh(){
   if(disposed||suspended)return;generation++;selectionGeneration++;clearPending();
   const next=current();
-  if(!same(scope,next)){controller?.dispose();controller=null;mounting=null;scope=next;
+  if(!same(scope,next)){controller?.dispose();controller=null;mounting=null;scope=next;onlineChapter(false);
    if(scope){const s=scope;s.metadata=ready.then(()=>readAudioMetadata({readerFetch:fetchAudio,readerStorageKey:storageKey,readerSession:session,storage,valid:()=>validScope(s)}));
     label($('settings-listening-summary'),'audioBootstrap.loading');
     s.metadata.then(snapshot=>{
      if(!validScope(s))return;const p=snapshot.prefs;
      if(snapshot.error){label($('settings-listening-summary'),'audioBootstrap.metadataFailed');return;}
+     const bookAudio=snapshot.capabilities.bookAudio;
+     onlineChapter(bookAudio?.generationAvailable&&bookAudio.provider==='volcengine-seed-tts-3.0');
      const chosen=snapshot.sourceVoice,available=chosen&&sourceNarrationVoices({capabilities:snapshot.capabilities,book:s.owner.getBook(),input:{language:s.owner.getState().mode==='en'?'en':'zh'}}).some(voice=>voice.id===chosen);
      const voice=chosen?(available?sourceNarrationVoiceName(chosen):{id:'audio.voicesUnavailable'}):audioVoiceUi(snapshot.capabilities.voices?.find(v=>v.id===p.narrator))||{id:'audio.narrator'};
      label($('settings-listening-summary'),'audio.summary',{voice,speed:p.speed,follow:{id:p.follow?'audio.following':'audio.freeReading'}});
@@ -123,9 +127,11 @@ export function mountAudioBootstrap({document=globalThis.document,window=documen
  }
  listen(input,'change',()=>{const file=input.files?.[0],intent=picker;picker=null;if(!file||!intent?.valid()){input.value='';return;}intent.file=file;pending=intent;void run(intent);});
  for(const action of ['listen-options','show-audio','listen-from-here','open-voice-settings','settings-listening-records','export-listening','import-listening'])listen($(action),'click',()=>activate(action));
- const chapter=mountChapter({document,onListenChapter:()=>activate('listen-chapter')});cleanup.push(()=>chapter?.unmount?.());
+ const chapter=mountChapter({document,onListenChapter:()=>activate('listen-chapter')});
+ function onlineChapter(enabled){chapter?.entry?.toggleAttribute('data-online-default',!!enabled);}
+ cleanup.push(()=>{onlineChapter(false);chapter?.unmount?.();});
  listen(retry,'click',()=>{if(loading)return;if(pending?.valid())void run(pending,true);else if(restoration?.valid())void restore(restoration,true);});listen(cancel,'click',()=>clearPending({restoreFocus:true}));listen(reload,'click',()=>window.location.reload());
- listen(document,'reader:selection',()=>selected());listen(document,'reader:selection-end',()=>selected(committingSelection));listen(document,'reader:ready',refresh);listen(document,'reader:session-changed',()=>{generation++;selectionGeneration++;clearPending();controller?.dispose();controller=null;mounting=null;scope=null;});
+ listen(document,'reader:selection',()=>selected());listen(document,'reader:selection-end',()=>selected(committingSelection));listen(document,'reader:ready',refresh);listen(document,'reader:session-changed',()=>{generation++;selectionGeneration++;clearPending();controller?.dispose();controller=null;mounting=null;scope=null;onlineChapter(false);});
  // Explicit closing a source overlay cancels its pending action. Opening a new
  // overlay is rechecked at publication, without closing it or moving focus.
  for(const overlay of document.querySelectorAll('dialog'))watchOverlay(overlay);

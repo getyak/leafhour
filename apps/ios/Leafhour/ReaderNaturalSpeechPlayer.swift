@@ -22,6 +22,7 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
     }
     private(set) var errorNotice: String?
     private(set) var failureStatusBeforeAudio: Int?
+    private(set) var offlineBeforeAudio = false
     private(set) var fallbackSpokenOffset: Int?
     var client: (any NaturalSpeechLoading)?
     var selection: NaturalNarrationSelection?
@@ -60,7 +61,7 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
         var clips: [AudioClip] = []
         var receivedRanges: Set<NSRange> = []
         var finished = false
-        var error: (notice: String, status: Int?)?
+        var error: (notice: String, status: Int?, offline: Bool)?
         init(selection: NaturalNarrationSelection, voice: String, layer: String) {
             self.selection = selection; self.voice = voice; self.layer = layer
         }
@@ -115,7 +116,7 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
             _ = stopSpeaking(at: .immediate)
         }
         lookaheadAllowed = allowsLookahead
-        self.utterance = utterance; errorNotice = nil; failureStatusBeforeAudio = nil; fallbackSpokenOffset = nil
+        self.utterance = utterance; errorNotice = nil; failureStatusBeforeAudio = nil; offlineBeforeAudio = false; fallbackSpokenOffset = nil
         guard let client, let selection, selection.expectedText == utterance.speechString else {
             fail(L("请先同步这本书，再使用自然朗读；系统声音可离线使用。")); return
         }
@@ -125,7 +126,7 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
             failAtGeminiBoundary(active)
             return
         }
-        if let error = active.error, !active.usesGemini { fail(error.notice, status: error.status); return }
+        if let error = active.error, !active.usesGemini { fail(error.notice, status: error.status, offline: error.offline); return }
         if active.task == nil, !active.finished, active.error == nil { startLoading(active, client: client) }
         publishPreparedWindow(active)
         scheduleAvailable(); finishIfNeeded()
@@ -194,11 +195,12 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
             } catch {
                 guard let self, self.owns(window, generation: marker, requestID: requestID), !Task.isCancelled else { return }
                 window.task = nil; self.loadTasks[requestID] = nil
-                let failure = (notice: error.localizedDescription, status: (error as? CloudRequestError)?.status)
+                let failure = (notice: error.localizedDescription, status: (error as? CloudRequestError)?.status,
+                               offline: (error as? URLError)?.code == .notConnectedToInternet)
                 window.error = failure
                 if self.active === window {
                     if window.usesGemini { self.finishIfNeeded() }
-                    else { self.fail(failure.notice, status: failure.status) }
+                    else { self.fail(failure.notice, status: failure.status, offline: failure.offline) }
                 }
             }
         }
@@ -414,13 +416,14 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
              status: window.error?.status, fallbackOffset: offset)
     }
 
-    private func fail(_ message: String, status: Int? = nil, fallbackOffset: Int? = nil) {
+    private func fail(_ message: String, status: Int? = nil, fallbackOffset: Int? = nil, offline: Bool = false) {
         guard let utterance else { return }
         let failedBeforeReceivingAudio = active?.receivedRanges.isEmpty == true
         _ = stopSpeaking(at: .immediate)
         errorNotice = message
         fallbackSpokenOffset = fallbackOffset
         failureStatusBeforeAudio = failedBeforeReceivingAudio ? status : nil
+        offlineBeforeAudio = failedBeforeReceivingAudio && offline
         delegate?.speechSynthesizer?(callbackSynth, didCancel: utterance)
     }
     private func retire(_ window: Window?) {

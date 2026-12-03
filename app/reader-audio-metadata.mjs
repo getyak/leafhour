@@ -13,7 +13,7 @@ export function readAudioMetadata({readerFetch,readerStorageKey,readerSession,st
 }
 
 // Explicit source narration is account-local and never part of role preferences.
-const sourceVoiceNames={'natural-qwen':'Qwen','natural-minimax':'MiniMax'};
+const sourceVoiceNames={'natural-qwen':'Qwen','natural-minimax':'MiniMax','natural-seed':'Seed TTS 3.0'};
 export function sourceNarrationPreferenceKey(ownerId){return ownerId?'leafhour-source-narration-voice-v1|'+ownerId:null;}
 export function sourceNarrationVoiceName(id){return Object.hasOwn(sourceVoiceNames,id)?sourceVoiceNames[id]:undefined;}
 export function readSourceNarrationVoice({ownerId,storage}){
@@ -22,7 +22,7 @@ export function readSourceNarrationVoice({ownerId,storage}){
 }
 export function sourceNarrationVoices({capabilities,book,input}){
  const original=String(book.sourceLanguage||'en').toLowerCase().split(/[-_]/)[0];
- const languages=(input.parts?.length?input.parts:[input]).map(part=>(part.language||input.language||'en')==='en'?original:'zh');
+ const languages=(input.parts?.length?input.parts:[input]).map(part=>(part.language||input.language||'en')==='en'?original:input.targetLanguage||'zh');
  return (capabilities?.voices||[]).filter(voice=>sourceNarrationVoiceName(voice.id)&&Array.isArray(voice.languages)&&languages.every(language=>voice.languages.includes(language)));
 }
 

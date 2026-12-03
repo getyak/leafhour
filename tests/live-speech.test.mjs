@@ -1,3 +1,4 @@
+import {createNarrationSelectionToolbar} from '../app/reader-live-listening.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {answerSpeechLanguage,answerSpeechText,createAnswerSentenceBuffer,createLocalSpeech,sentenceSlices} from '../app/live-speech.mjs';
@@ -77,4 +78,29 @@ test('speech keeps readable Markdown labels without reading syntax or link desti
   assert.equal(answerSpeechText('**Start** with [this idea](https://example.com).'),'Start with this idea.');
   assert.equal(answerSpeechLanguage('先看这个第一步。','en'),'zh');
   assert.equal(answerSpeechLanguage('First, look at the passage.','zh-Hans'),'en');
+});
+
+test('alternate narration exposes only its independent selection until dismissal',()=>{
+ const actions=[],marked=[],events=[];
+ const style={value:'inline-flex',priority:'',
+  getPropertyValue(){return this.value;},getPropertyPriority(){return this.priority;},
+  setProperty(_property,value,priority){this.value=value;this.priority=priority;}
+ };
+ const tools={dataset:{},querySelectorAll(selector){actions.push(selector);return [{style}];}};
+ const passage={classList:{add(value){marked.push(value);}}};
+ const document={getElementById:id=>id==='paragraph-tools'?tools:passage};
+ const toolbar=createNarrationSelectionToolbar({document,beforeShow:()=>events.push('before'),didShow:id=>events.push(id)});
+ const selection={excerpt:true,targetLanguage:'en',parts:[{passageId:'p1',start:2,end:5,text:'sun'}]};
+ assert.equal(toolbar.show(selection),true);
+ assert.equal(toolbar.show(structuredClone(selection)),true);
+ assert.deepEqual(events,['before','p1']);
+ assert.deepEqual(marked,['is-selected']);
+ assert.match(actions[0],/#show-audio.*#listen-from-here/);
+ assert.equal(style.value,'none');
+ assert.equal(tools.dataset.excerpt,'true');
+ assert.deepEqual(toolbar.snapshot('en',()=>assert.fail('alternate narration used the quote'),false),selection);
+ assert.equal(toolbar.snapshot('zh',()=>assert.fail('stale target used the quote'),false),null);
+ toolbar.clear();
+ assert.equal(style.value,'inline-flex');
+ assert.deepEqual(toolbar.snapshot('en',()=>({parts:[]}),false),{parts:[],excerpt:false});
 });
