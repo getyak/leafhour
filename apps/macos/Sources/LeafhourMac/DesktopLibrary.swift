@@ -94,7 +94,7 @@ final class DesktopLibrary {
             credential: credential,
             naturalNarrationJournalDirectory: root.appendingPathComponent("natural-audio-requests", isDirectory: true))
         self.cloud = client
-        self.listening = DesktopListening(cloud: client, defaults: defaults,
+        self.listening = DesktopListening(cloud: client, resources: resources, defaults: defaults,
                                           localNarrator: DesktopLocalNarrator(modelDirectory: root.appendingPathComponent("ListeningModels", isDirectory: true)))
         listening.willPlay = { [weak self] session in
             guard let self else { return }

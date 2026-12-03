@@ -8,6 +8,7 @@ struct DesktopReader: View {
     let library: DesktopLibrary
     let session: ReaderSession
     let conversation: DesktopConversation
+    var requestSignIn: (() -> Void)?
     @Environment(\.colorScheme) private var appearance
     @Environment(\.scenePhase) private var scenePhase
     @State private var drawer: Drawer?
@@ -61,7 +62,7 @@ struct DesktopReader: View {
                         if let anchor = library.listening.anchor, let sentence = library.listening.sentence {
                             attachSentence(anchor, sentence.quote)
                         }
-                    }, showTranslation: $showListeningTranslation)
+                    }, showTranslation: $showListeningTranslation, requestSignIn: requestSignIn)
                 } else {
                     readerFooter
                 }
