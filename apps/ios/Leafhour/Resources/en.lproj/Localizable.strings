@@ -1540,3 +1540,10 @@
 "书籍已在云端书房，暂时无法打开正文。请联网后重试。" = "The book is in your cloud library. Reconnect and try opening it again.";
 "打开当前版本" = "Open current edition";
 "下一章尚未保存，请联网后继续朗读。" = "Reconnect to continue listening to the next chapter.";
+
+"问这一句" = "Ask about this sentence";
+"回到朗读位置" = "Back to narration";
+"听回答" = "Listen to reply";
+"停止播报" = "Stop narration";
+"回答暂时无法播放。" = "The reply could not be played.";
+"选中的译文（{0}）" = "Selected translation ({0})";

@@ -61,6 +61,37 @@ struct DesktopSource: Identifiable, Codable, Equatable {
     }
 }
 
+struct DesktopSentenceQuote: Codable, Equatable {
+    let anchor: ReadingAnchor
+    let text: String
+    let utf16Start: Int
+
+    init?(_ anchor: ReadingAnchor, text: String, chapter: BookChapter, passage: Passage) {
+        guard anchor.chapterID == chapter.id, anchor.passageID == passage.id, passage.resourcePath == nil,
+              !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        let offsets = SourceTextOffsets(passage.text)
+        guard anchor.characterOffset >= 0, anchor.characterOffset < offsets.scalarCount else { return nil }
+        let start = offsets.utf16Offset(forScalarOffset: anchor.characterOffset)
+        let length = text.utf16.count
+        guard length <= offsets.utf16Count - start,
+              passage.text.utf16.dropFirst(start).prefix(length).elementsEqual(text.utf16) else { return nil }
+        self.anchor = anchor
+        self.text = text
+        utf16Start = start
+    }
+
+    func payload(bookID: String, contentVersion: String) -> CloudJSON {
+        .object([
+            "kind": .string("leafhour-reading-quote"), "schemaVersion": .number(1),
+            "bookId": .string(bookID), "contentVersion": .string(contentVersion), "chapterId": .string(anchor.chapterID),
+            "parts": .array([.object([
+                "passageId": .string(anchor.passageID), "layer": .string("original"), "text": .string(text),
+                "start": .number(Double(utf16Start)), "end": .number(Double(utf16Start + text.utf16.count))
+            ])])
+        ])
+    }
+}
+
 struct DesktopTurn: Identifiable, Codable {
     var id = UUID().uuidString.lowercased()
     var engine: Harness
@@ -74,6 +105,7 @@ struct DesktopTurn: Identifiable, Codable {
     var followUps: [String] = []
     var request: Data?
     var terminalCloudFailure: Bool?
+    var sentence: DesktopSentenceQuote?
 
     var replyText: String { answer.isEmpty ? partialReply ?? "" : answer }
 }
@@ -86,7 +118,13 @@ final class DesktopConversation {
         didSet { if draft != oldValue { scheduleComposerSave() } }
     }
     var attachment: ReadingAnchor? {
-        didSet { if attachment != oldValue { scheduleComposerSave() } }
+        didSet {
+            attachedSentence = nil
+            if attachment != oldValue { scheduleComposerSave() }
+        }
+    }
+    private(set) var attachedSentence: DesktopSentenceQuote? {
+        didSet { if attachedSentence != oldValue { scheduleComposerSave() } }
     }
     var turns: [DesktopTurn] = []
     var activeID: String?
@@ -95,6 +133,7 @@ final class DesktopConversation {
     var needsReadingAIConsent = false
     var savingReadingAIConsent = false
     private var sourceVisit: (anchor: ReadingAnchor, navigationID: UUID)?
+    @ObservationIgnored private let answerAudio = DesktopAnswerAudio()
     @ObservationIgnored private let cloud: CloudLibraryClient
     @ObservationIgnored private let ownerID: String?
     @ObservationIgnored let archiveURL: URL
@@ -103,6 +142,7 @@ final class DesktopConversation {
     @ObservationIgnored private var scopeRevision = 0
     @ObservationIgnored private var historyRevision = 0
     @ObservationIgnored private var cloudWasSubmitted = false
+    @ObservationIgnored private var receivedPreview = false
     @ObservationIgnored private var stopping = false
 
     init(session: ReaderSession, cloud: CloudLibraryClient, settings: AgentSettings, ownerID: String?, archive: URL? = nil) {
@@ -125,8 +165,16 @@ final class DesktopConversation {
                 return turn
             }
             draft = saved.draft
-            if let anchor = saved.attachment, passage(for: anchor.passageID)?.chapter.id == anchor.chapterID {
-                attachment = anchor
+            if let anchor = saved.attachment, let reference = passage(for: anchor.passageID, chapterID: anchor.chapterID) {
+                if let quote = saved.sentence {
+                    if let verified = DesktopSentenceQuote(anchor, text: quote.text, chapter: reference.chapter, passage: reference.passage),
+                       verified == quote {
+                        attachment = anchor
+                        attachedSentence = quote
+                    }
+                } else {
+                    attachment = anchor
+                }
             }
         }
     }
@@ -136,6 +184,7 @@ final class DesktopConversation {
         let turns: [DesktopTurn]
         let draft: String
         let attachment: ReadingAnchor?
+        let sentence: DesktopSentenceQuote?
     }
 
     var unavailableReason: String? {
@@ -145,7 +194,21 @@ final class DesktopConversation {
 
     var attachedText: String? {
         guard let attachment else { return nil }
-        return passage(for: attachment.passageID)?.passage.text
+        return attachedSentence?.text ?? passage(for: attachment.passageID, chapterID: attachment.chapterID)?.passage.text
+    }
+
+    @discardableResult
+    func attachSentence(_ anchor: ReadingAnchor, quote: String) -> Bool {
+        guard session.packageVerificationError == nil,
+              let reference = passage(for: anchor.passageID, chapterID: anchor.chapterID),
+              let verified = DesktopSentenceQuote(anchor, text: quote, chapter: reference.chapter, passage: reference.passage) else {
+            error = String(localized: "The sentence has changed. Choose it again.")
+            return false
+        }
+        attachment = anchor
+        attachedSentence = verified
+        error = nil
+        return true
     }
 
     var revealedOriginal: ReadingAnchor? {
@@ -173,8 +236,8 @@ final class DesktopConversation {
         session.recordReadingInteraction()
     }
 
-    private func passage(for id: String) -> (chapter: BookChapter, passage: Passage)? {
-        for chapter in session.book.chapters {
+    private func passage(for id: String, chapterID: String? = nil) -> (chapter: BookChapter, passage: Passage)? {
+        for chapter in session.book.chapters where chapterID == nil || chapter.id == chapterID {
             if let passage = chapter.passages.first(where: { $0.id == id }) { return (chapter, passage) }
         }
         return nil
@@ -209,6 +272,10 @@ final class DesktopConversation {
                   value["status"].string == "completed" else { return nil }
             let time = ReadingRecency.date(value["createdAt"].string)
             var turn = DesktopTurn(id: id, engine: .leafhour, question: text, passageID: passage, createdAt: time, answer: answer)
+            if let sentence = local[id]?.sentence {
+                guard Self.matchesQuote(value["quote"], sentence.payload(bookID: identity.bookID, contentVersion: identity.contentVersion)) else { return nil }
+                turn.sentence = sentence
+            }
             turn.sources = Self.sources(value)
             turn.followUps = Self.followUps(value)
             return turn
@@ -232,7 +299,8 @@ final class DesktopConversation {
               let echoed = receipt["text"].string, echoed.utf8.elementsEqual(text.utf8),
               ["id", "passageId", "contentVersion"].allSatisfy({ body[$0] != .null && receipt[$0] == body[$0] }),
               (receipt["scopeRevision"].number ?? 0) == (body["scopeRevision"].number ?? 0),
-              ["quote", "voice", "replyTo", "guideContext"].allSatisfy({ receipt[$0] == .null }),
+              matchesQuote(receipt["quote"], body["quote"]),
+              ["voice", "replyTo", "guideContext"].allSatisfy({ receipt[$0] == .null }),
               ["selectionOnly", "peopleWrites", "preferenceWrites"].allSatisfy({ receipt[$0] != .bool(true) }),
               receipt["reactionTargets"].array.isEmpty else { return nil }
         var restored = stored
@@ -257,6 +325,13 @@ final class DesktopConversation {
         return restored
     }
 
+    private static func matchesQuote(_ receipt: CloudJSON, _ submitted: CloudJSON) -> Bool {
+        receipt == submitted && zip(receipt["parts"].array, submitted["parts"].array).allSatisfy { pair in
+            guard let echoed = pair.0["text"].string, let text = pair.1["text"].string else { return false }
+            return echoed.utf8.elementsEqual(text.utf8)
+        }
+    }
+
     private func applyScope(_ response: CloudJSON) {
         let scope = response["scope"]
         scopeRevision = Int(exactly: scope["revision"].number ?? 0) ?? 0
@@ -272,7 +347,7 @@ final class DesktopConversation {
             error = String(localized: "Open a passage with text first.")
             return
         }
-        let turn = DesktopTurn(engine: settings.selected, question: question, passageID: passageID, createdAt: Date())
+        let turn = DesktopTurn(engine: settings.selected, question: question, passageID: passageID, createdAt: Date(), sentence: attachedSentence)
         turns.append(turn)
         draft = ""
         attachment = nil
@@ -299,7 +374,8 @@ final class DesktopConversation {
     func retry(_ turn: DesktopTurn) {
         guard activeID == nil, !stopping, let index = turns.firstIndex(where: { $0.id == turn.id }) else { return }
         if turn.terminalCloudFailure == true {
-            let repeatTurn = DesktopTurn(engine: turn.engine, question: turn.question, passageID: turn.passageID, createdAt: Date())
+            let repeatTurn = DesktopTurn(engine: turn.engine, question: turn.question, passageID: turn.passageID,
+                                         createdAt: Date(), sentence: turn.sentence)
             turns.append(repeatTurn)
             start(repeatTurn)
         } else {
@@ -332,27 +408,41 @@ final class DesktopConversation {
     private func save() throws {
         composerSave?.cancel()
         composerSave = nil
-        let data = try JSONEncoder().encode(Archive(version: session.book.sourceVersion, turns: turns, draft: draft, attachment: attachment))
+        let data = try JSONEncoder().encode(Archive(version: session.book.sourceVersion, turns: turns, draft: draft,
+                                                    attachment: attachment, sentence: attachedSentence))
         try data.write(to: archiveURL, options: .atomic)
     }
 
     private func start(_ turn: DesktopTurn) {
+        stopAnswerAudio()
         historyRevision += 1
         error = nil
         activeID = turn.id
         cloudWasSubmitted = false
+        receivedPreview = false
         persist()
         task = Task { await run(turn) }
     }
 
     private func run(_ turn: DesktopTurn) async {
         defer {
+            if let completed = turns.first(where: { $0.id == turn.id }), completed.error == nil, !completed.answer.isEmpty {
+                answerAudio.update(completed.answer, turnID: turn.id, isFinal: true)
+            } else {
+                answerAudio.stop(turnID: turn.id)
+            }
             activeID = nil
             task = nil
             persist()
         }
         do {
-            guard let reference = passage(for: turn.passageID) else { throw HarnessFailure(message: "The original passage has changed. Send a new question from the page.") }
+            guard let reference = passage(for: turn.passageID, chapterID: turn.sentence?.anchor.chapterID) else {
+                throw HarnessFailure(message: "The original passage has changed. Send a new question from the page.")
+            }
+            if let sentence = turn.sentence,
+               DesktopSentenceQuote(sentence.anchor, text: sentence.text, chapter: reference.chapter, passage: reference.passage) != sentence {
+                throw HarnessFailure(message: String(localized: "The sentence has changed. Choose it again."))
+            }
             if turn.engine == .leafhour {
                 try await runCloud(turn, chapter: reference.chapter, passage: reference.passage)
             } else {
@@ -387,10 +477,11 @@ final class DesktopConversation {
             .filter { $0.engine == turn.engine && $0.error == nil && !$0.answer.isEmpty }
             .suffix(8)
             .map { ["question": String($0.question.prefix(1500)), "answer": String($0.answer.prefix(2500))] }
-        let payload: [String: Any] = [
+        var payload: [String: Any] = [
             "title": session.book.title, "author": session.book.author, "chapter": chapter.title,
             "passage": String(passage.text.prefix(7000)), "previousTurns": history, "question": turn.question
         ]
+        if let sentence = turn.sentence { payload["quotedSentence"] = sentence.text }
         let encoded = (try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])) ?? Data()
         return """
         You are Leafhour’s close-reading assistant. Answer the reader’s question in the language it is written in.
@@ -424,6 +515,9 @@ final class DesktopConversation {
                 "id": .string(turn.id), "text": .string(turn.question), "passageId": .string(passage.id),
                 "contentVersion": .string(version)
             ]
+            if let sentence = turn.sentence {
+                fields["quote"] = sentence.payload(bookID: remote?.bookID ?? book.id, contentVersion: version)
+            }
             if remote == nil {
                 fields["localBook"] = .object([
                     "bookId": .string(book.id), "contentVersion": .string(version), "title": .string(book.title),
@@ -515,6 +609,15 @@ final class DesktopConversation {
         guard result["id"].string == turn.id, result["contentVersion"].string == version else {
             throw HarnessFailure(message: "The reply did not match this question and edition.")
         }
+        if let sentence = turn.sentence {
+            let book = session.book
+            let submittedQuote = sentence.payload(bookID: book.cloud?.bookID ?? book.id, contentVersion: version)
+            guard result["passageId"].string == turn.passageID,
+                  result["text"].string?.utf8.elementsEqual(turn.question.utf8) == true,
+                  Self.matchesQuote(result["quote"], submittedQuote) else {
+                throw HarnessFailure(message: "The reply did not match this question and edition.")
+            }
+        }
         let status = result["status"].string
         guard status == "completed", let answer = result["answer"]["summary"].string, !answer.isEmpty else {
             if status == "failed" || status == "cancelled" {
@@ -551,8 +654,31 @@ final class DesktopConversation {
     }
 
     private func preview(_ text: String, id: String) {
-        guard activeID == id, !text.isEmpty else { return }
+        guard activeID == id, !stopping, !text.isEmpty else { return }
+        receivedPreview = true
         edit(id) { $0.partialReply = text }
+        answerAudio.update(text, turnID: id, isFinal: false)
+    }
+
+    var listeningAnswerID: String? { answerAudio.turnID }
+
+    func spokenAnswerSentence(turnID: String) -> AnswerSentenceBuffer.Sentence? {
+        answerAudio.turnID == turnID ? answerAudio.spokenSentence : nil
+    }
+
+    func toggleAnswerAudio(turnID: String, begin: () -> Void) {
+        if answerAudio.turnID == turnID { stopAnswerAudio(); return }
+        guard !stopping, let turn = turns.first(where: { $0.id == turnID }), turn.error == nil,
+              activeID == turnID || !turn.answer.isEmpty else { return }
+        let isFinal = activeID != turnID
+        let text = isFinal ? turn.answer : (receivedPreview ? turn.replyText : "")
+        stopAnswerAudio()
+        begin()
+        answerAudio.start(turnID: turnID, text: text, isFinal: isFinal)
+    }
+
+    func stopAnswerAudio() {
+        answerAudio.stop()
     }
 
     private func edit(_ id: String, _ update: (inout DesktopTurn) -> Void) {
@@ -560,6 +686,7 @@ final class DesktopConversation {
     }
 
     func stop() async {
+        stopAnswerAudio()
         guard !stopping, let task else { persist(); return }
         stopping = true
         defer { stopping = false }

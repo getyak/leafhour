@@ -47,11 +47,57 @@ final class DesktopConversationRetryTests: XCTestCase {
         XCTAssertTrue(stopped.error?.contains("couldn’t confirm") == true)
     }
 
-    private func makeConversation() async throws -> (DesktopConversation, URL) {
+    func testSentenceAttachmentPersistsAndUsesItsOriginalUTF16Range() async throws {
+        let selected = "A sentence worth asking about."
+        let prefix = "🎯 Read this first. "
+        let (conversation, root) = try await makeConversation(source: prefix + selected + " And one after.")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let passage = try XCTUnwrap(conversation.session.chapter.passages.first)
+        let anchor = ReadingAnchor(chapterID: conversation.session.chapter.id, passageID: passage.id,
+                                   characterOffset: prefix.unicodeScalars.count)
+        XCTAssertFalse(conversation.attachSentence(anchor, quote: "A different sentence."))
+        XCTAssertTrue(conversation.attachSentence(anchor, quote: selected))
+        XCTAssertEqual(conversation.attachedText, selected)
+        conversation.draft = "Explain the sentence."
+        conversation.persist()
+        let reopened = DesktopConversation(session: conversation.session,
+                                           cloud: CloudLibraryClient(baseURL: URL(string: "https://billing-retry.invalid")!),
+                                           settings: conversation.settings, ownerID: nil)
+        XCTAssertEqual(reopened.attachment, anchor)
+        XCTAssertEqual(reopened.attachedText, selected)
+        XCTAssertEqual(reopened.draft, "Explain the sentence.")
+
+        conversation.send()
+        try await waitForReply(conversation)
+        let completed = try XCTUnwrap(conversation.turns.first)
+        XCTAssertEqual(completed.answer, "This answer has an exact source sentence.", completed.error ?? "")
+        XCTAssertEqual(completed.question, "Explain the sentence.")
+        XCTAssertEqual(completed.sentence?.text, selected)
+        XCTAssertNil(conversation.attachment)
+    }
+
+    func testSentenceReplyWithAnIncorrectQuoteKeepsTheSubmittedRequest() async throws {
+        let selected = "A sentence worth asking about."
+        let (conversation, root) = try await makeConversation(source: selected)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let passage = try XCTUnwrap(conversation.session.chapter.passages.first)
+        let anchor = ReadingAnchor(chapterID: conversation.session.chapter.id, passageID: passage.id)
+        XCTAssertTrue(conversation.attachSentence(anchor, quote: selected))
+        conversation.draft = "Mismatched quote."
+        conversation.send()
+        try await waitForReply(conversation)
+        let interrupted = try XCTUnwrap(conversation.turns.first)
+        XCTAssertNotNil(interrupted.request)
+        XCTAssertNotNil(interrupted.error)
+        XCTAssertEqual(interrupted.answer, "")
+        XCTAssertEqual(interrupted.sentence?.text, selected)
+    }
+
+    private func makeConversation(source: String = "A sentence worth reading.") async throws -> (DesktopConversation, URL) {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
         let original = root.appendingPathComponent("fixture.txt")
-        try Data("A sentence worth reading.".utf8).write(to: original)
+        try Data(source.utf8).write(to: original)
         let library = try OfflineLibrary(root: root.appendingPathComponent("library"), scope: .device)
         let book = try await library.importFile(original)
         let session = try await ReaderSession(book: book, state: library.state(book.id), original: original,
@@ -105,6 +151,23 @@ private final class RetryProtocol: URLProtocol {
                 "scope": .object(["requestId": intent["id"], "bookId": input["bookId"],
                                   "passageId": intent["passageId"], "contentVersion": intent["contentVersion"]])
             ]))
+        case "/api/library/local-chat" where input["quote"] != .null:
+            let mismatched = input["text"].string == "Mismatched quote."
+            let part = input["quote"]["parts"].array.first
+            let selected = "A sentence worth asking about."
+            let start = mismatched ? 0 : "🎯 Read this first. ".utf16.count
+            XCTAssertEqual(input["quote"]["kind"].string, "leafhour-reading-quote")
+            XCTAssertEqual(input["quote"]["bookId"], input["localBook"]["bookId"])
+            XCTAssertEqual(input["quote"]["chapterId"], input["localBook"]["chapterId"])
+            XCTAssertEqual(part?["passageId"], input["passageId"])
+            XCTAssertEqual(part?["layer"].string, "original")
+            XCTAssertEqual(part?["text"].string, selected)
+            XCTAssertEqual(part?["start"].number, Double(start))
+            XCTAssertEqual(part?["end"].number, Double(start + selected.utf16.count))
+            response = (200, .object(["id": input["id"], "contentVersion": input["contentVersion"],
+                                    "passageId": input["passageId"], "text": input["text"],
+                                    "quote": mismatched ? .null : input["quote"], "status": .string("completed"),
+                                    "answer": .object(["summary": .string("This answer has an exact source sentence.")])]))
         case "/api/library/local-chat" where input["billing"]["quoteId"].string == "fresh":
             XCTAssertEqual(input["billing"]["idempotencyKey"].string, "question-one")
             response = (200, .object(["id": input["id"], "contentVersion": input["contentVersion"], "status": .string("completed"),

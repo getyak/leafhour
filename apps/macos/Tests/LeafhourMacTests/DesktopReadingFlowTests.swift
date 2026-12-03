@@ -137,6 +137,36 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertFalse(model.entries.contains { $0.remote?.id == "fixture-novel" || $0.local?.cloud != nil })
     }
 
+    func testReturningToShelfKeepsTheListeningSessionAndItsPlace() async throws {
+        let directory = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("listening-fixture.txt")
+        try Data(("A quiet sentence by the harbor. " + String(repeating: "The waves rolled past the lighthouse. ", count: 40)).utf8).write(to: url)
+        let model = DesktopLibrary(root: directory.appendingPathComponent("library"),
+                                   cloud: CloudLibraryClient(baseURL: URL(string: "https://listening-fixture.invalid")!))
+        await model.start()
+        await model.importFile(url)
+        let reader = try XCTUnwrap(model.reader, model.error ?? "")
+        let passage = try XCTUnwrap(reader.chapter.passages.first)
+        let text = DesktopNarrationText(passage.text, usesMarkdown: false)
+        let second = try XCTUnwrap(text.sentences.dropFirst().first)
+        model.listening.play(reader, passageID: passage.id, sourceOffset: second.sourceOffset)
+        defer { model.listening.stop() }
+        let position = try XCTUnwrap(model.listening.anchor)
+        XCTAssertEqual(position.characterOffset, "A quiet sentence by the harbor. ".unicodeScalars.count)
+        XCTAssertEqual(model.listening.preview, "The waves rolled past the lighthouse.")
+
+        await model.returnToShelf()
+
+        XCTAssertNil(model.reader)
+        XCTAssertEqual(model.listening.phase, .playing)
+        XCTAssertEqual(model.listening.anchor?.passageID, position.passageID)
+        await model.returnToListening()
+        XCTAssertNotNil(model.listeningLocationRequest)
+        XCTAssertTrue(model.reader === reader, "The shelf must reopen the same writer for the playing edition.")
+        XCTAssertEqual(model.listening.phase, .playing)
+    }
+
     func testOfflineImportAndNarrationCursorCanCrossChapterBoundaries() async throws {
         let directory = try testDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }

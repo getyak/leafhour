@@ -1,16 +1,38 @@
 import AppKit
+import LeafhourCore
 import SwiftUI
 import UniformTypeIdentifiers
 
 @main
 struct LeafhourMacApp: App {
-    @State private var library = DesktopLibrary()
+    @State private var library = makeLibrary()
+
+    private static func makeLibrary() -> DesktopLibrary {
+        #if DEBUG
+        // Native UI smoke checks use a fresh local library and never open the login Keychain.
+        if let path = UserDefaults.standard.string(forKey: "LeafhourUITestRoot"), path.hasPrefix("/"),
+           let defaults = UserDefaults(suiteName: "org.leafhour.macos.ui-tests") {
+            return DesktopLibrary(root: URL(fileURLWithPath: path, isDirectory: true),
+                                  cloud: CloudLibraryClient(baseURL: URL(string: "http://127.0.0.1:9")!), defaults: defaults)
+        }
+        #endif
+        return DesktopLibrary()
+    }
 
     var body: some Scene {
         Window("Leafhour", id: "reading-room") {
             DesktopRoom(library: library)
                 .frame(minWidth: 760, minHeight: 590)
-                .task { await library.start() }
+                .task {
+                    library.listening.enableSystemControls()
+                    await library.start()
+                }
+                .task {
+                    while !Task.isCancelled {
+                        do { try await Task.sleep(for: .seconds(12)) } catch { break }
+                        library.listening.checkpoint()
+                    }
+                }
         }
         .defaultSize(width: 1210, height: 790)
 
@@ -52,6 +74,14 @@ struct DesktopRoom: View {
                 } detail: {
                     DesktopShelf(library: library, page: shelfPage ?? .library, openImporter: { importer = true })
                         .navigationTitle(shelfPage == .classics ? String(localized: "Classics") : String(localized: "My Library"))
+                }
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if (library.listening.reader !== library.reader && library.listening.phase != .stopped) || library.listening.error != nil {
+                let palette = ReadingPalette(theme: library.listening.reader?.state.preferences.theme ?? "", appearance: appearance)
+                ListeningBar(listening: library.listening, palette: palette, detached: true) {
+                    Task { await library.returnToListening() }
                 }
             }
         }

@@ -130,6 +130,14 @@ import XCTest
         await model.open(book)
         XCTAssertTrue(model.reader === session, "One canonical writer retains notes and independent listening checkpoints")
         XCTAssertEqual(synth.spoken.count, calls, "Reopening the player cannot restart audio")
+        model.listening.preferReader(true, for: speech)
+        model.reader = nil
+        speech.userNavigated()
+        model.showListening()
+        XCTAssertTrue(model.reader === session)
+        XCTAssertEqual(model.readerSurfaceMode, .reading)
+        XCTAssertTrue(speech.following)
+        XCTAssertEqual(synth.spoken.count, calls, "Returning to the spoken text cannot restart audio")
         model.listening.stop()
     }
 

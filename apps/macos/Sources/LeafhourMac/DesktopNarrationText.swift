@@ -1,0 +1,64 @@
+import Foundation
+import LeafhourCore
+
+struct DesktopSpokenSentence: Equatable, Identifiable {
+    let text: String
+    let quote: String
+    let displayRange: NSRange
+    let sourceOffset: Int
+
+    var id: Int { sourceOffset }
+}
+
+/// The player speaks the readable text and saves offsets in the unchanged source.
+struct DesktopNarrationText {
+    let text: String
+    let sentences: [DesktopSpokenSentence]
+    private let markdown: MarkdownDocument?
+
+    init(_ source: String, usesMarkdown: Bool) {
+        let projection = usesMarkdown ? MarkdownDocument(source: source) : nil
+        let text = projection?.text ?? source
+        self.text = text
+        markdown = projection
+        let raw = source as NSString
+        let display = text as NSString
+        var sentences: [DesktopSpokenSentence] = []
+        text.enumerateSubstrings(in: text.startIndex..<text.endIndex, options: [.bySentences, .substringNotRequired]) { _, range, _, _ in
+            let full = NSRange(range, in: text)
+            let visible = CharacterSet.whitespacesAndNewlines.inverted
+            let first = display.rangeOfCharacter(from: visible, range: full)
+            guard first.location != NSNotFound else { return }
+            let last = display.rangeOfCharacter(from: visible, options: .backwards, range: full)
+            let spoken = NSRange(location: first.location, length: NSMaxRange(last) - first.location)
+            let start = projection?.sourceUTF16Offset(at: spoken.location) ?? spoken.location
+            // The exclusive projection can skip markup and whitespace before the next sentence.
+            let lastSource = projection?.sourceUTF16Offset(at: NSMaxRange(spoken) - 1) ?? (NSMaxRange(spoken) - 1)
+            guard start >= 0, start <= lastSource, lastSource < raw.length else { return }
+            let end = NSMaxRange(raw.rangeOfComposedCharacterSequence(at: lastSource))
+            sentences.append(.init(text: display.substring(with: spoken),
+                                   quote: raw.substring(with: NSRange(location: start, length: end - start)),
+                                   displayRange: spoken, sourceOffset: start))
+        }
+        self.sentences = sentences
+    }
+
+    func displayOffset(_ sourceOffset: Int) -> Int {
+        markdown?.displayedUTF16Offset(forSourceUTF16Offset: sourceOffset) ?? sourceOffset
+    }
+
+    func sourceOffset(_ displayOffset: Int) -> Int {
+        markdown?.sourceUTF16Offset(at: displayOffset) ?? displayOffset
+    }
+
+    func sentence(at displayOffset: Int) -> DesktopSpokenSentence? {
+        sentences.first { NSLocationInRange(displayOffset, $0.displayRange) }
+            ?? sentences.last { $0.displayRange.location <= displayOffset }
+            ?? sentences.first
+    }
+
+    func matchesDisplay(_ displayed: String) -> Bool {
+        text.utf8.elementsEqual(displayed.utf8)
+            || (markdown != nil && text.last == "\n" && text.dropLast().utf8.elementsEqual(displayed.utf8))
+    }
+}

@@ -420,6 +420,8 @@ async function reconcileUncertain(){
  }
  catch{if(!disposed&&validScope())status(M('controls.unknownHint'));}finally{pending.checking=false;}
 }
+listen(document,'leafhour:audio-takeover',event=>{if(event.detail!=='generated'&&(!media.paused||narration?.desired||loadingClip?.play||waitingPlay?.play))pauseReading();});
+listen(media,'play',()=>document.dispatchEvent(new CustomEvent('leafhour:audio-takeover',{detail:'generated'})));
 listen(media,'playing',()=>{retainedVoice=null;if(controls)syncView();});
 function syncView(){
  const clip=active?.clips[index],book=reader()?.getBook(),voice=retainedVoice||(active?.mode==='book-edition'?M('narration'):voiceUi(capabilities?.voices?.find(v=>v.id===clip?.voice))||M('listening')),layer=M(active?.mode==='book-edition'?(active.variant==='original'?'original':active.variant==='literal'?'literalName':'interpretiveName'):active?.language==='en'?'original':active?.variant==='literal'?'literalName':'interpretiveName');

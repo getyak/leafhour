@@ -5,6 +5,7 @@ import LeafhourCore
 @MainActor @Observable final class ListeningPlayback {
     private(set) var session: ReaderSession?
     private(set) var speech: ReaderSpeech?
+    private(set) var opensInReader = false
     var collapsed = false
     private(set) var notice: String?
     @ObservationIgnored var onSessionChanged: (() -> Void)?
@@ -16,6 +17,9 @@ import LeafhourCore
     func speech(for session: ReaderSession) -> ReaderSpeech? { self.session === session ? speech : nil }
     func owns(_ speech: ReaderSpeech) -> Bool { self.speech === speech }
     func retains(_ session: ReaderSession) -> Bool { self.session === session }
+    func preferReader(_ preferred: Bool, for speech: ReaderSpeech) {
+        if owns(speech) { opensInReader = preferred }
+    }
 
     func connect(_ session: ReaderSession, speech: ReaderSpeech, library: OfflineLibrary?) {
         let marker = scope
@@ -34,7 +38,7 @@ import LeafhourCore
         }
         intentRevision &+= 1
         speech.prefersIndependentListeningResume = true
-        self.session = session; self.speech = speech; self.library = library; notice = nil
+        self.session = session; self.speech = speech; self.library = library; notice = nil; opensInReader = false
         observeVerification(session)
         persist(); onSessionChanged?()
     }
@@ -86,7 +90,7 @@ import LeafhourCore
         intentRevision &+= 1
         if let library { enqueue(nil, library: library) }
         speech?.releasePresentation()
-        session = nil; speech = nil; library = nil; collapsed = false
+        session = nil; speech = nil; library = nil; collapsed = false; opensInReader = false
         onSessionChanged?()
     }
 
@@ -94,7 +98,7 @@ import LeafhourCore
     func reset() {
         scope = UUID(); intentRevision &+= 1
         speech?.onPlaybackStarted = nil; speech?.releasePresentation()
-        session = nil; speech = nil; library = nil; collapsed = false; notice = nil
+        session = nil; speech = nil; library = nil; collapsed = false; notice = nil; opensInReader = false
         onSessionChanged?()
     }
 }

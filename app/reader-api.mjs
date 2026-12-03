@@ -18,7 +18,7 @@ export const readerOffline=offlineContext.facade;
 if(selectedBookId)readerOffline.watch(()=>leaveChangedSession());
 export function readerApiUrl(url){
   // Explicit library, gift, account and auth routes keep their original scope.
-  if(!selectedBookId||!url.startsWith('/api/')||['/api/library/','/api/book-gifts/','/api/account/','/api/auth/','/api/billing/'].some(prefix=>url.startsWith(prefix)))return url;
+  if(!selectedBookId||url.split('?')[0]==='/api/library'||!url.startsWith('/api/')||['/api/library/','/api/book-gifts/','/api/account/','/api/auth/','/api/billing/'].some(prefix=>url.startsWith(prefix)))return url;
   const action=url.slice('/api/'.length);return '/api/library/books/'+encodeURIComponent(selectedBookId)+(action==='book'?'':'/'+action);
 }
 export const readerStorageKey=name=>name+(selectedBookId?'|'+(readerOwner||'guest')+'|'+selectedBookId:'');
