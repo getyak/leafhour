@@ -29,3 +29,11 @@
 @media(max-width:980px){.beta-hero{gap:35px;padding-top:48px}.beta-phone img{width:235px}.beta-phone-paper{inset-inline:12%}.beta-web{gap:35px}.beta-feedback{gap:40px}.beta-footer{margin:0 28px}}
 @media(max-width:700px){.beta-page main{padding:0 22px}.beta-hero{grid-template-columns:1fr;gap:28px;padding:34px 0 48px}.beta-page-label{margin-bottom:14px}.beta-intro h1{font-size:43px}.beta-lede{margin:20px 0 28px;font-size:14px}.beta-phone{max-width:350px;width:100%;margin:auto;padding:24px 0 0}.beta-phone img{width:215px}.beta-phone-paper{inset:12% 4% 10%}.beta-page figcaption{font-size:12px}.beta-web{grid-template-columns:1fr;gap:30px;padding:42px 0}.beta-web>figure{order:2;padding:20px 16px 12px}.beta-web h2{font-size:30px}.beta-expect{grid-template-columns:1fr;gap:26px;padding:40px 0}.beta-feedback{grid-template-columns:1fr;gap:32px;padding:44px 0 56px}.beta-feedback h2{font-size:32px}.beta-feedback-intro>p:not(.beta-note){max-width:none}.beta-footer{margin:0 22px;gap:14px;padding:26px 0}.beta-footer>div:first-child{justify-content:space-between;width:100%}.beta-footer-links{gap:18px;justify-content:space-between;width:100%}.beta-theme{margin-left:auto}.beta-languages{gap:18px}.beta-page .beta-actions{gap:16px}.beta-install{max-width:100%}}
 @media(prefers-reduced-motion:no-preference){.beta-phone img{animation:beta-arrive .7s var(--lh-ease) both}@keyframes beta-arrive{from{opacity:0;transform:translateY(12px) rotate(1deg)}to{opacity:1;transform:translateY(0) rotate(3deg)}}}
+
+.beta-downloads{padding:38px 0 46px;border-top:1px solid var(--line);scroll-margin-top:24px}
+.beta-downloads h2{font-size:clamp(27px,3vw,38px);margin:0 0 18px}
+.beta-downloads ul{list-style:none;margin:0;padding:0}
+.beta-downloads li{display:flex;justify-content:space-between;align-items:center;gap:4px 24px;border-top:1px solid var(--line-hairline);padding:14px 0}
+.beta-downloads h3{font-size:17px;margin:0 0 5px}
+.beta-downloads p{font-size:13px;line-height:1.6;color:var(--muted);margin:0}
+@media(max-width:520px){.beta-downloads li{align-items:flex-start;flex-direction:column;padding-bottom:6px}}

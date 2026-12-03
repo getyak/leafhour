@@ -14,6 +14,7 @@ struct DesktopReader: View {
     @State private var showContents = false
     @State private var showType = false
     @State private var showFind = false
+    @State private var showReadingTime = false
     @State private var findQuery = ""
     @State private var notes: DesktopNotesRequest?
     @State private var pdfMode: Bool?
@@ -32,7 +33,10 @@ struct DesktopReader: View {
     private var author: String { library.readerClassic?.author ?? session.displayAuthor }
     private var windowActive: Bool { scenePhase == .active && keyWindow }
     private var listeningHere: Bool { library.listening.reader === session }
-    private var readingActive: Bool { windowActive && library.listening.phase != .playing }
+    private var readingActive: Bool {
+        windowActive && library.listening.phase != .playing
+            && drawer == nil && !showType && !showFind && !showReadingTime && notes == nil
+    }
 
     var body: some View {
         HSplitView {
@@ -113,6 +117,7 @@ struct DesktopReader: View {
         .onChange(of: readingActive) { _, active in
             session.setReadingVisible(active)
             if active { session.startAutomaticReadingTimeIfNeeded() }
+            else { Task { _ = await session.flushReadingTime() } }
         }
         .onChange(of: showContents) { _, visible in if visible { drawer = nil } }
         .onChange(of: DesktopListening.translationPreference(session.state.preferences)) { _, _ in
@@ -132,6 +137,7 @@ struct DesktopReader: View {
             guard readingActive else { return }
             while !Task.isCancelled {
                 do { try await Task.sleep(for: .seconds(1)) } catch { break }
+                session.startAutomaticReadingTimeIfNeeded()
                 session.tickReadingTime()
             }
         }
@@ -193,6 +199,24 @@ struct DesktopReader: View {
             } else {
                 Button(action: toggleListening) { listeningLabel }
                     .keyboardShortcut("l", modifiers: [.command, .option])
+            }
+            Button {
+                showFind = false
+                showReadingTime = true
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "clock")
+                    if session.readingTimePhase != .idle {
+                        Text(desktopSessionTime(session.readingTimeDurationSeconds)).monospacedDigit()
+                    }
+                }
+                .foregroundStyle(session.readingTimePhase == .active ? palette.accent : Color.secondary)
+            }
+            .help("Reading Time")
+            .accessibilityLabel("Reading Time")
+            .accessibilityValue(Text(desktopSessionTime(session.readingTimeDurationSeconds)))
+            .popover(isPresented: $showReadingTime, arrowEdge: .bottom) {
+                DesktopReadingTime(library: library, session: session, title: title) { showReadingTime = false }
             }
             Button { notes = DesktopNotesRequest(quote: nil) } label: {
                 Label("Reading Notes", systemImage: "note.text")

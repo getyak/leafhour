@@ -72,7 +72,20 @@ struct DesktopRoom: View {
                     }
                     .listStyle(.sidebar)
                     .navigationSplitViewColumnWidth(min: 166, ideal: 190, max: 245)
-                    .safeAreaInset(edge: .bottom) { accountButton }
+                    .safeAreaInset(edge: .bottom) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Link(destination: downloadsURL) {
+                                Label("Download Leafhour", systemImage: "arrow.down.circle")
+                                    .frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .font(.system(size: 12, weight: .medium))
+                            .padding(.horizontal, 14)
+                            .help("Download Leafhour")
+                            accountButton
+                        }
+                    }
                 } detail: {
                     DesktopShelf(library: library, page: shelfPage ?? .library, openImporter: { importer = true })
                         .navigationTitle(shelfPage == .classics ? String(localized: "Classics") : String(localized: "My Library"))
@@ -125,6 +138,11 @@ struct DesktopRoom: View {
             Text(library.error ?? "")
         }
         .tint(appearance == .dark ? ReadingPalette.dark.accent : ReadingPalette.light.accent)
+    }
+
+    private var downloadsURL: URL {
+        let language = Bundle.main.preferredLocalizations.first == "zh-Hans" ? "zh-hans" : "en"
+        return URL(string: "https://leafhour.com/\(language)/beta#downloads")!
     }
 
     private var accountButton: some View {

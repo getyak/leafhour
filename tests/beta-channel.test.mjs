@@ -42,3 +42,15 @@ test('missing installation eligibility stays unavailable while anonymous Web and
  assert.match(available,/<a[^>]*data-beta-install[^>]*href="https:\/\/testflight\.apple\.com\/join\/Ab12Cd34"/);
  assert.doesNotMatch(available,/data-beta-unavailable/);
 });
+
+test('platform downloads remain available when there is no TestFlight invitation',async()=>{
+ const {betaPage}=await import('../app/beta-page.mjs');
+ for(const locale of ['en','zh-Hans','zh-Hant','ja']){
+  const html=betaPage({locale,testflightUrl:null});
+  const downloads=html.match(/<section[^>]*id="downloads"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(downloads);
+  assert.match(downloads,/href="https:\/\/apps\.apple\.com\/app\/leafhour\/id6828101923"/);
+  assert.match(downloads,/href="https:\/\/github\.com\/getyak\/leafhour\/tree\/main\/apps\/macos#build-and-run"/);
+  assert.doesNotMatch(downloads,/TestFlight|\bundefined\b/);
+ }
+});

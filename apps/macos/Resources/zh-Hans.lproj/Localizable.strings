@@ -315,3 +315,25 @@
 "The microphone could not start." = "未能启动麦克风。";
 "Voice input was interrupted." = "语音输入已中断。";
 "No speech was recognized." = "未识别到语音。";
+
+"Reading Time" = "阅读时间";
+"Save pending" = "待保存";
+"Ready to record" = "尚未开始计时";
+"Session ended" = "本次计时已结束";
+"Resumes in reader" = "返回正文后继续";
+"Focus timer" = "专注计时";
+"Foreground estimate" = "前台估计";
+"Automatically record reading time" = "自动记录阅读时间";
+"Automatic timing pauses after two minutes of inactivity. Both timers pause away from the reading page." = "自动计时在两分钟无操作后暂停。离开正文时，两种计时都会暂停。";
+"Reading history" = "阅读记录";
+"This Mac" = "这台 Mac";
+"Synced across devices" = "跨设备已同步";
+"The synced total can include time from this Mac." = "跨设备时长可能已包含这台 Mac 的记录。";
+"Loading reading history…" = "正在读取阅读记录…";
+"Couldn’t load time from this Mac." = "暂时无法读取这台 Mac 的阅读时间。";
+"Couldn’t load synced reading time." = "暂时无法读取已同步的阅读时间。";
+"Start Focus Timer" = "开始专注计时";
+"Pause Timer" = "暂停计时";
+"Resume Timer" = "继续计时";
+"End Session" = "结束本次计时";
+"Download Leafhour" = "下载 Leafhour";

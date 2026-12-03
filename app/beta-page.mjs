@@ -1,11 +1,12 @@
 import {publicDocumentHeader,publicNavigationMenu} from './public-navigation.mjs';
 import {homePublicStylesheet} from './home-public-document.mjs';
-import {betaChannels,publicTestFlightUrl} from './beta-channel.mjs';
+import {appDownloads,betaChannels,publicTestFlightUrl} from './beta-channel.mjs';
 
 const slugs={en:'en','zh-Hans':'zh-hans','zh-Hant':'zh-hant',ja:'ja'};
 const languageNames={en:'English','zh-Hans':'简体中文','zh-Hant':'繁體中文',ja:'日本語'};
 const copy={
   "en": {
+    "downloads": {"title": "Download Leafhour", "ios": ["iOS or iPadOS 17 or later", "Get it on the App Store"], "macos": ["macOS 14 or later · Source build", "View build instructions"]},
     "title": "Join the beta",
     "description": "Read on the web. Take Leafhour with you on iPhone. Join the beta and tell us how it feels.",
     "heading": "Make room for\nyour next book.",
@@ -57,6 +58,7 @@ const copy={
     "home": "Back to Leafhour"
   },
   "zh-Hans": {
+    "downloads": {"title": "下载 Leafhour", "ios": ["需要 iOS 或 iPadOS 17 及以上版本", "前往 App Store"], "macos": ["需要 macOS 14 及以上版本 · 从源码构建", "查看构建说明"]},
     "title": "加入内测",
     "description": "在 Web 先读几页，把 Leafhour 带到 iPhone。直接体验内测，也欢迎告诉我们读起来如何。",
     "heading": "下一本书，\n一起慢慢读。",
@@ -108,6 +110,7 @@ const copy={
     "home": "回到 Leafhour"
   },
   "zh-Hant": {
+    "downloads": {"title": "下載 Leafhour", "ios": ["需要 iOS 或 iPadOS 17 或更新版本", "前往 App Store"], "macos": ["需要 macOS 14 或更新版本 · 從原始碼建置", "查看建置說明"]},
     "title": "加入內測",
     "description": "在 Web 先讀幾頁，把 Leafhour 帶到 iPhone。直接體驗內測，也歡迎告訴我們讀起來如何。",
     "heading": "下一本書，\n一起慢慢讀。",
@@ -159,6 +162,7 @@ const copy={
     "home": "回到 Leafhour"
   },
   "ja": {
+    "downloads": {"title": "Leafhourを入手", "ios": ["iOSまたはiPadOS 17以降", "App Storeで入手"], "macos": ["macOS 14以降 · ソースからビルド", "ビルド手順を見る"]},
     "title": "ベータ版に参加",
     "description": "Webですぐに試し、iPhoneでもLeafhourを。ベータ版を使って、読書の感想をお聞かせください。",
     "heading": "次の一冊を、\n一緒にゆっくり。",
@@ -225,6 +229,10 @@ export function betaPage({locale='en',testflightUrl=betaChannels.testflightUrl}=
  <section class="beta-hero" aria-labelledby="beta-title"><div class="beta-intro"><p class="beta-page-label">${c.title}</p><h1 id="beta-title">${c.heading.split('\n').map(escape).join('<br>')}</h1><p class="beta-lede">${c.intro}</p>
  <div class="beta-ios" id="ios"><h2>${c.ios}</h2><p>${c.iosBody}</p><div class="beta-actions">${action}<a class="beta-secondary" href="#web">${c.trial}<span aria-hidden="true">↓</span></a></div>${notice}<p class="beta-note">${c.requirement}</p><ol class="beta-steps">${c.steps.map(step=>`<li>${escape(step)}</li>`).join('')}</ol><a class="beta-small-link" href="https://apps.apple.com/app/testflight/id899247664" rel="noopener noreferrer">${c.testflight}<span aria-hidden="true">↗</span></a></div></div>
  <figure class="beta-phone"><div class="beta-phone-paper" aria-hidden="true"></div><img src="/brand-assets/product/ios-reading.webp" width="480" height="1044" fetchpriority="high" alt="${escape(c.iosCaption)}"><figcaption>${c.iosCaption}</figcaption></figure></section>
+ <section class="beta-downloads" id="downloads" aria-labelledby="beta-downloads-title">
+  <h2 id="beta-downloads-title">${c.downloads.title}</h2>
+  <ul>${appDownloads.map(({id,name,href})=>`<li><div><h3>${escape(name)}</h3><p>${escape(c.downloads[id][0])}</p></div><a class="beta-secondary" href="${escape(href)}">${escape(c.downloads[id][1])}<span aria-hidden="true">↗</span></a></li>`).join('')}</ul>
+ </section>
  <section class="beta-web" id="web" aria-labelledby="beta-web-title"><figure><img src="/brand-assets/product/web-reader-640.webp" width="640" height="407" loading="lazy" alt="${escape(c.webCaption)}"><figcaption>${c.webCaption}</figcaption></figure><div><p class="beta-page-label">Web</p><h2 id="beta-web-title">${c.webTitle}</h2><p>${c.webBody}</p><div class="beta-actions"><a class="primary" href="/read?book=gutenberg-alice&amp;ui=${locale}">${c.trial}<span aria-hidden="true">↗</span></a><a class="beta-secondary" href="/library?ui=${locale}">${c.room}</a></div><p class="beta-note">${c.webNote}</p></div></section>
  <section class="beta-expect" aria-labelledby="beta-expect-title"><h2 id="beta-expect-title">${c.expectTitle}</h2><div>${c.expect.map(([title,body])=>`<article><h3>${escape(title)}</h3><p>${escape(body)}</p></article>`).join('')}<a class="beta-small-link" href="/${slug}/pricing">${c.pricing}<span aria-hidden="true">↗</span></a></div></section>
  <section class="beta-feedback" id="feedback" aria-labelledby="beta-feedback-title"><div class="beta-feedback-intro"><h2 id="beta-feedback-title">${c.feedbackTitle.split('\n').map(escape).join('<br>')}</h2><p>${c.feedbackIntro}</p></div><div class="beta-feedback-contact"><a class="beta-email" href="mailto:${betaChannels.supportEmail}?subject=Leafhour%20beta%20feedback">${betaChannels.supportEmail}<span aria-hidden="true">↗</span></a><p class="beta-note">${c.emailNote}</p></div></section>

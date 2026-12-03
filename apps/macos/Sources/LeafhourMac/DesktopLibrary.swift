@@ -691,6 +691,29 @@ final class DesktopLibrary {
         }
     }
 
+    func readingTimeOnMac(for session: ReaderSession) async throws -> [ReadingJournal.Interval] {
+        guard reader === session, let library else { throw CancellationError() }
+        let snapshots = try await library.readingTimeLedger(bookID: session.book.id).snapshots
+        guard reader === session else { throw CancellationError() }
+        return snapshots.flatMap { snapshot in
+            snapshot.segments.map {
+                ReadingJournal.Interval(bookID: snapshot.bookId, start: $0.startedAt, end: $0.endedAt)
+            }
+        }
+    }
+
+    func accountReadingTime(for session: ReaderSession, month: String, calendar: Calendar) async throws -> CloudJSON? {
+        guard let identity = session.book.cloud else { return nil }
+        guard reader === session, account?.id == identity.ownerID else { throw CancellationError() }
+        let zone = CloudJSON.component(calendar.timeZone.identifier)
+        let data = try await cloud.data(path: "/api/library/reading-summary?month=" + month + "&timeZone=" + zone,
+                                        ownerID: identity.ownerID)
+        guard reader === session, account?.id == identity.ownerID else { throw CancellationError() }
+        let result = try CloudJSON.decode(data)
+        try ReadingJournal.validateMonth(result, month: month, calendar: calendar)
+        return result
+    }
+
     func readingNotesPreview(for session: ReaderSession) async throws -> ReadingNotesPreview? {
         guard let owner = account?.id, session.book.cloud?.ownerID == owner,
               reader === session, let sync, let token = readerToken else { return nil }
