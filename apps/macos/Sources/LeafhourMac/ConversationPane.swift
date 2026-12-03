@@ -6,11 +6,16 @@ struct ConversationPane: View {
     @Bindable var conversation: DesktopConversation
     var palette: ReadingPalette
     var isActive: Bool
-    var beginAnswerAudio: () -> Void = {}
+    var pauseBookAudio: () -> Void = {}
     var openSource: (ReadingAnchor) -> Void
     var close: () -> Void
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
     @FocusState private var focused: Bool
+    @FocusState private var replyActionFocus: ReplyActionFocus?
+    @State private var hoveredReply: String?
+    @State private var dictation = DesktopVoiceDraft()
     @State private var reviewSharing = false
     @State private var showEngineOptions = false
     @State private var followUpsTurn: String?
@@ -43,11 +48,18 @@ struct ConversationPane: View {
             if phase == .active, isActive { conversation.settings.refreshConnections() }
         }
         .onChange(of: conversation.settings.availableEngines) { _, _ in conversation.settings.refreshConnections() }
-        .onChange(of: isActive) { _, active in if !active { conversation.flushComposer() } }
+        .onChange(of: isActive, initial: true) { _, active in
+            dictation.setWindowActive(active)
+            if !active { conversation.flushComposer() }
+        }
+        .onChange(of: dictation.phase) { _, phase in
+            if phase == .idle, isActive { focused = true }
+        }
         .onChange(of: conversation.attachedSentence, initial: true) { _, sentence in
             if sentence != nil { focused = true }
         }
         .onDisappear {
+            dictation.cancel()
             conversation.stopAnswerAudio()
             conversation.persist()
         }
@@ -78,7 +90,7 @@ struct ConversationPane: View {
     private func transcript(proxy: ScrollViewProxy) -> some View {
         anchoredTranscript(ScrollView {
             LazyVStack(alignment: .leading, spacing: 22) {
-                if conversation.turns.isEmpty, conversation.draft.isEmpty, conversation.attachedText == nil {
+                if conversation.turns.isEmpty, conversation.draft.isEmpty, conversation.attachedText == nil, !dictation.isActive {
                     Button {
                         conversation.draft = String(localized: "What is the main idea in this passage?")
                         focused = true
@@ -157,6 +169,12 @@ struct ConversationPane: View {
         let atLatest: Bool
     }
 
+    private struct ReplyActionFocus: Hashable {
+        enum Control: Hashable { case listen, copy, followUps, sources }
+        let turnID: String
+        let control: Control
+    }
+
     private func turnView(_ turn: DesktopTurn) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             questionBubble(turn)
@@ -198,6 +216,11 @@ struct ConversationPane: View {
             outline.strokeBorder(palette.accent.opacity(0.15))
                 .allowsHitTesting(false)
         }
+        .contentShape(outline)
+        .onHover { inside in
+            if inside { hoveredReply = turn.id }
+            else if hoveredReply == turn.id { hoveredReply = nil }
+        }
     }
 
     private func questionBubble(_ turn: DesktopTurn) -> some View {
@@ -236,24 +259,31 @@ struct ConversationPane: View {
         let waiting = active && turn.replyText.isEmpty
         let canListen = turn.error == nil && (active || !turn.answer.isEmpty)
         let hasSources = !turn.answer.isEmpty && !turn.sources.isEmpty
-        if waiting || canListen || hasSources {
+        if waiting {
             HStack(spacing: 2) {
-                if waiting {
-                    ProgressView().controlSize(.small).accessibilityHidden(true)
-                    Text("Waiting for a reply…").font(.caption)
-                        .padding(.trailing, 4)
-                }
+                ProgressView().controlSize(.small).accessibilityHidden(true)
+                Text("Waiting for a reply…").font(.caption)
+            }
+            .foregroundStyle(palette.muted)
+        }
+        if canListen || hasSources {
+            let visible = hoveredReply == turn.id || replyActionFocus?.turnID == turn.id
+                || followUpsTurn == turn.id || conversation.listeningAnswerID == turn.id || voiceOver || switchControl
+            HStack(spacing: 2) {
                 if canListen {
                     let listening = conversation.listeningAnswerID == turn.id
                     iconButton(listening ? "Stop Listening to Answer" : "Listen to Answer",
                                symbol: listening ? "stop.circle" : "speaker.wave.2") {
-                        conversation.toggleAnswerAudio(turnID: turn.id, begin: beginAnswerAudio)
+                        conversation.toggleAnswerAudio(turnID: turn.id, begin: pauseBookAudio)
                     }
+                    .disabled(dictation.isActive)
+                    .focused($replyActionFocus, equals: ReplyActionFocus(turnID: turn.id, control: .listen))
                     if !active {
                         iconButton("Copy Answer", symbol: "document.on.document") {
                             NSPasteboard.general.clearContents()
                             NSPasteboard.general.setString(turn.answer, forType: .string)
                         }
+                        .focused($replyActionFocus, equals: ReplyActionFocus(turnID: turn.id, control: .copy))
                         if !turn.followUps.isEmpty { followUpsButton(turn) }
                     }
                 }
@@ -267,14 +297,19 @@ struct ConversationPane: View {
                         }
                     }
                     .accessibilityAddTraits(expanded ? .isSelected : [])
+                    .focused($replyActionFocus, equals: ReplyActionFocus(turnID: turn.id, control: .sources))
                 }
             }
             .foregroundStyle(palette.muted)
+            // Preserve both the tab stops and the transcript height as the pointer moves.
+            .opacity(visible ? 1 : 0.001)
+            .allowsHitTesting(visible)
         }
     }
 
     private func followUpsButton(_ turn: DesktopTurn) -> some View {
         iconButton("Follow-up Questions", symbol: "text.bubble") { followUpsTurn = turn.id }
+            .focused($replyActionFocus, equals: ReplyActionFocus(turnID: turn.id, control: .followUps))
             .popover(isPresented: Binding(
                 get: { followUpsTurn == turn.id },
                 set: { if !$0, followUpsTurn == turn.id { followUpsTurn = nil } }
@@ -290,7 +325,8 @@ struct ConversationPane: View {
                         .buttonStyle(.link)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                        .disabled(conversation.activeID != nil || conversation.unavailableReason != nil || !conversation.draft.isEmpty)
+                        .disabled(dictation.isActive || conversation.activeID != nil || conversation.unavailableReason != nil
+                                  || !conversation.draft.isEmpty)
                     }
                 }
                 .padding(14)
@@ -321,6 +357,12 @@ struct ConversationPane: View {
     private var composer: some View {
         let outline = RoundedRectangle(cornerRadius: 17)
         return VStack(alignment: .leading, spacing: 8) {
+            if let error = dictation.error {
+                Text(error)
+                    .font(.caption)
+                    .foregroundStyle(palette.muted)
+                    .padding(.horizontal, 4)
+            }
             if let error = conversation.error ?? conversation.unavailableReason {
                 composerNotice(error)
                     .padding(.horizontal, 4)
@@ -335,17 +377,25 @@ struct ConversationPane: View {
                     .padding(.leading, 5)
                 }
 
-                TextField("Ask about this book", text: $conversation.draft, axis: .vertical)
+                TextField("Ask about this book", text: Binding(
+                    get: { conversation.draft },
+                    set: { text in
+                        conversation.draft = text
+                        dictation.clearError()
+                    }
+                ), axis: .vertical)
                     .textFieldStyle(.plain)
                     .font(.system(size: 13))
                     .lineLimit(1...6)
                     .focused($focused)
+                    .disabled(dictation.isActive)
                     .padding(.horizontal, 5)
                     .padding(.vertical, 5)
 
                 HStack {
                     engineMenu
                     Spacer(minLength: 4)
+                    dictationStatus
                     composerAction
                 }
             }
@@ -436,13 +486,42 @@ struct ConversationPane: View {
     }
 
     @ViewBuilder private var composerAction: some View {
-        if conversation.activeID != nil {
-            iconButton("Stop", symbol: "stop.fill", prominent: true) { Task { await conversation.stop() } }
-        } else {
-            iconButton("Send", symbol: "arrow.up", prominent: true, action: conversation.send)
-                .keyboardShortcut(.return, modifiers: .command)
-                .disabled(conversation.unavailableReason != nil || conversation.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                .help("Send question (⌘↩)")
+        switch dictation.phase {
+        case .preparing:
+            iconButton("Cancel Voice Input", symbol: "xmark", prominent: true, action: dictation.cancel)
+        case .recording:
+            iconButton("Finish Voice Input", symbol: "stop.fill", prominent: true, action: dictation.stop)
+        case .finishing:
+            ProgressView().controlSize(.small).frame(width: 30, height: 30).accessibilityHidden(true)
+        case .idle:
+            if conversation.activeID != nil {
+                iconButton("Stop", symbol: "stop.fill", prominent: true) { Task { await conversation.stop() } }
+            } else if conversation.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                iconButton("Voice Input", symbol: "mic", prominent: true) {
+                    Task {
+                        await dictation.start(willRecord: {
+                            conversation.stopAnswerAudio()
+                            pauseBookAudio()
+                        }, update: { [conversation] text in
+                            conversation.draft = text
+                        })
+                    }
+                }
+            } else {
+                iconButton("Send", symbol: "return", prominent: true, action: conversation.send)
+                    .keyboardShortcut(.return, modifiers: .command)
+                    .disabled(conversation.unavailableReason != nil)
+                    .help("Send question (⌘↩)")
+            }
+        }
+    }
+
+    @ViewBuilder private var dictationStatus: some View {
+        switch dictation.phase {
+        case .idle: EmptyView()
+        case .preparing: Text("Preparing microphone…").font(.caption).foregroundStyle(palette.muted)
+        case .recording: Text("Listening…").font(.caption).foregroundStyle(palette.accent)
+        case .finishing: Text("Transcribing…").font(.caption).foregroundStyle(palette.muted)
         }
     }
 

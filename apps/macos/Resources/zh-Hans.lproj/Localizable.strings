@@ -267,3 +267,18 @@
 "Choose a supported OpenCode 1.x or 2.x executable in Settings." = "请在设置中选择受支持的 OpenCode 1.x 或 2.x 可执行文件。";
 "The engine took too long to reply. You can retry or choose another engine." = "等待回复超时，可以重试或选择其他引擎。";
 "OpenCode’s provider configuration isn’t a JSON object." = "OpenCode 的服务商配置需要是 JSON 对象。";
+
+/* 阅读对话语音输入 */
+"Voice Input" = "语音输入";
+"Cancel Voice Input" = "取消语音输入";
+"Finish Voice Input" = "结束语音输入";
+"Preparing microphone…" = "正在准备麦克风…";
+"Listening…" = "正在听…";
+"Transcribing…" = "正在转写…";
+"Allow microphone access in System Settings to use voice input." = "请在系统设置中允许使用麦克风。";
+"Allow Speech Recognition in System Settings to use voice input." = "请在系统设置中允许语音识别。";
+"On-device speech recognition is unavailable for the current language." = "当前语言暂不支持本机语音识别。";
+"The microphone is unavailable." = "麦克风暂不可用。";
+"The microphone could not start." = "未能启动麦克风。";
+"Voice input was interrupted." = "语音输入已中断。";
+"No speech was recognized." = "未识别到语音。";

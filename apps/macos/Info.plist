@@ -13,5 +13,7 @@
     <key>CFBundleVersion</key><string>1</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>NSHighResolutionCapable</key><true/>
+    <key>NSMicrophoneUsageDescription</key><string>Use the microphone to dictate a question into your reading conversation.</string>
+    <key>NSSpeechRecognitionUsageDescription</key><string>Turn your speech into an editable draft on this Mac.</string>
 </dict>
 </plist>

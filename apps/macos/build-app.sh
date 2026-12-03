@@ -20,7 +20,7 @@ install -m 644 "$mac_dir/Info.plist" "$app/Contents/Info.plist"
 for localization in "$mac_dir"/Resources/*.lproj; do
   localized_resources="$app/Contents/Resources/${localization##*/}"
   mkdir -p "$localized_resources"
-  install -m 644 "$localization/Localizable.strings" "$localized_resources/Localizable.strings"
+  install -m 644 "$localization"/*.strings "$localized_resources/"
 done
 for asset in reading-window; do
   install -m 644 "$repo_dir/app/brand-assets/$asset.webp" "$app/Contents/Resources/$asset.webp"
