@@ -1,15 +1,16 @@
 import {hasUncertainGenerationCommit} from './generation-commit.mjs';
-import {BILLING_PLANS,billingPlan} from './billing-plans.mjs';
+import {BILLING_PLANS,billingPlan,CREDIT_UNITS,DEFAULT_TRIAL_POINTS_PER_ACCOUNT} from './billing-plans.mjs';
 import {randomUUID,createHash} from 'node:crypto';
 import {billingError} from './billing-memory-store.mjs';
 import {normalizeCreemEvent,safeCreemCheckoutUrl,safeCreemPortalUrl} from './creem.mjs';
 import {validateBillingProduct} from './billing-product.mjs';
 import {createBillingSubscriptions} from './billing-subscriptions.mjs';
 
-export const CREDIT_UNITS=1_000_000;
+export {CREDIT_UNITS} from './billing-plans.mjs';
 const PRICE_VERSION='2026-10-21-v1';
 const PRICES={translation:CREDIT_UNITS,conversation:4*CREDIT_UNITS,annotation:4*CREDIT_UNITS};
 const fail=(code,status=400)=>{throw billingError(code,status);};
+const positiveMinorAmount=value=>Number.isSafeInteger(value)&&value>0;
 const identifier=value=>{if(typeof value!=='string'||!value||value.length>200)fail('invalid_input');return value;};
 const supplierId=value=>typeof value==='string'?value:value?.id;
 const supplierMode=value=>value==='sandbox'?'test':value==='prod'?'live':value;
@@ -27,14 +28,15 @@ const validReceipt=(receipt,op)=>{
   const clean={};for(const key of ['ownerId','bookId','contentVersion','sourceVersion','passageId','resultId','kind','operationId'])if(receipt[key]!==undefined)clean[key]=identifier(receipt[key]);if(!clean.resultId)fail('invalid_receipt');return clean;
 };
 
-export function createBillingService({store,creem,enabled=false,mode='test',publicOrigin='http://localhost:3000',adminIds=[],clock=Date.now,trialBudgetUnits=mode==='live'?0:10_000*CREDIT_UNITS}={}){
+export function createBillingService({store,creem,enabled=false,checkoutEnabled=true,mode='test',publicOrigin='http://localhost:3000',adminIds=[],clock=Date.now,trialBudgetUnits=mode==='live'?0:10_000*CREDIT_UNITS,trialGrantUnits=DEFAULT_TRIAL_POINTS_PER_ACCOUNT*CREDIT_UNITS}={}){
   if(!['test','live'].includes(mode))fail('invalid_mode');
   if(enabled&&mode==='live'&&(!store?.durable||store.kind==='reference'))fail('durable_store_required',503);
   if(!Number.isSafeInteger(trialBudgetUnits)||trialBudgetUnits<0)fail('invalid_trial_budget');
+  if(!Number.isSafeInteger(trialGrantUnits)||trialGrantUnits<0)fail('invalid_trial_grant');
   let origin;try{origin=new URL(publicOrigin).origin;}catch{fail('invalid_origin');}
   const now=()=>new Date(clock()).toISOString(),inflight=new Map(),checkouts=new Map();
   const productId=key=>creem?.productIds?.[key]||(key==='reading_monthly_100'?creem?.productId:undefined);
-  const available=(key='reading_monthly_100')=>Boolean(enabled&&store?.command&&creem?.ready&&creem.mode===mode&&productId(key));
+  const available=(key='reading_monthly_100')=>Boolean(enabled&&checkoutEnabled&&store?.command&&creem?.ready&&creem.mode===mode&&productId(key));
   const requireEnabled=()=>{if(!enabled)fail('billing_disabled',503);if(!store?.command)fail('billing_store_unavailable',503);};
   const command=(action,p={})=>{requireEnabled();return store.command(action,{...p,mode});};
   const product=key=>{const {interval,schemaVersion,variable,...terms}=billingPlan(key);return terms;};
@@ -50,6 +52,7 @@ export function createBillingService({store,creem,enabled=false,mode='test',publ
   }
   async function readiness({forceProduct=false,productKey='reading_monthly_100'}={}){
     if(!enabled)return {enabled:false,ready:false,mode,reason:'billing_disabled'};
+    if(!checkoutEnabled)return {enabled:true,ready:false,mode,reason:'checkout_paused'};
     if(!billingPlan(productKey)||!available(productKey))return {enabled:true,ready:false,mode,reason:'billing_configuration_incomplete'};
     const status=await command('readiness');
     if(!(status.schemaVersion>=billingPlan(productKey).schemaVersion))return {...status,enabled:true,ready:false,mode,reason:'billing_schema_outdated'};
@@ -57,6 +60,40 @@ export function createBillingService({store,creem,enabled=false,mode='test',publ
     return {...status,enabled:true,mode,ready:Boolean(mode==='test'&&status.backend==='reference'||status.ready&&(mode!=='live'||status.durable&&status.backend==='postgres'))};
   }
   const subscriptionFulfillment=createBillingSubscriptions({command,creem,mode,now});
+  async function refundAmounts(event,local,subscription){
+    const {currency,paidAmount,refundAmount,cumulativeRefundAmount,refundId}=event;
+    if(currency!==undefined&&currency!==local.currency)fail('refund_binding_mismatch',409);
+    if(currency===local.currency&&positiveMinorAmount(paidAmount)&&positiveMinorAmount(refundAmount)
+      && positiveMinorAmount(cumulativeRefundAmount)&&refundAmount<=cumulativeRefundAmount&&cumulativeRefundAmount<=paidAmount){
+      return {refundId,paidAmount,refundAmount,cumulativeRefundAmount};
+    }
+
+    const transactionId=event.transactionId||local.transactionId;
+    if(!transactionId||!local.providerOrderId||typeof creem?.retrieveTransaction!=='function')fail('refund_amount_unverified',503);
+    if(local.transactionId&&transactionId!==local.transactionId)fail('refund_binding_mismatch',409);
+    const transaction=await creem.retrieveTransaction({transactionId});
+    const binding=subscription||(local.subscriptionId&&await command('lookupSubscription',{subscriptionId:local.subscriptionId}));
+    if(local.subscriptionId&&!binding)fail('payment_binding_pending',503);
+    if(transaction?.id!==transactionId||supplierId(transaction.order)!==local.providerOrderId||transaction.currency!==local.currency
+      || ![mode,mode==='test'?'sandbox':'prod'].includes(transaction.mode)
+      || binding&&(supplierId(transaction.subscription)!==binding.subscriptionId||supplierId(transaction.customer)!==binding.customerId)){
+      fail('refund_binding_mismatch',409);
+    }
+    const supplierPaid=transaction.amount_paid,supplierRefunded=transaction.refunded_amount;
+    if(paidAmount!==undefined&&paidAmount!==supplierPaid||local.paidAmount!==undefined&&local.paidAmount!==supplierPaid)fail('refund_binding_mismatch',409);
+    if(!['refunded','partialRefund','partially_refunded'].includes(transaction.status)||!positiveMinorAmount(supplierPaid)
+      || !positiveMinorAmount(supplierRefunded)||supplierRefunded>supplierPaid
+      || transaction.status==='refunded'&&supplierRefunded!==supplierPaid
+      || positiveMinorAmount(refundAmount)&&refundAmount>supplierRefunded){
+      fail('refund_amount_unverified',503);
+    }
+    if(refundId&&positiveMinorAmount(refundAmount)){
+      return {refundId,refundAmount,paidAmount:supplierPaid,cumulativeRefundAmount:supplierRefunded};
+    }
+    // A sparse event can verify the original transaction's aggregate without
+    // inventing an amount for the individual refund.
+    return {refundId:'reconciled:'+transactionId+':'+supplierRefunded,refundAmount:supplierRefunded,paidAmount:supplierPaid,cumulativeRefundAmount:supplierRefunded};
+  }
   async function fulfill(event,{recheck=true}={}){
     if(event.ignored)return {received:true,ignored:true};
     if(event.mode!==mode)fail('payment_environment_mismatch',409);
@@ -100,22 +137,30 @@ export function createBillingService({store,creem,enabled=false,mode='test',publ
     }
     if(event.type==='refund.created'){
       if(event.refundStatus!=='succeeded')return {received:true,ignored:true};
-      if(event.currency!==local.currency||!Number.isSafeInteger(event.paidAmount)||!Number.isSafeInteger(event.cumulativeRefundAmount)||!Number.isSafeInteger(event.refundAmount))fail('refund_amount_unverified',409);
-      return command('refund',{...common,refundId:event.refundId,refundAmount:event.refundAmount,cumulativeRefundAmount:event.cumulativeRefundAmount,paidAmount:event.paidAmount});
+      return command('refund',{...common,...await refundAmounts(event,local,subscription)});
     }
     return command('dispute',common);
   }
   const service={
     enabled,mode,readiness,
-    async catalog(){const products=await Promise.all(BILLING_PLANS.map(async ({key})=>{let ready=false;try{ready=(await readiness({productKey:key})).ready;}catch{}return {...product(key),available:available(key)&&ready};}));return {enabled,mode,available:products.some(p=>p.available),products,prices:{...PRICES},unitsPerPoint:CREDIT_UNITS,priceVersion:PRICE_VERSION,trialUnits:10*CREDIT_UNITS};},
+    async catalog(){const products=await Promise.all(BILLING_PLANS.map(async ({key})=>{let ready=false;try{ready=(await readiness({productKey:key})).ready;}catch{}return {...product(key),available:available(key)&&ready};}));return {enabled,mode,available:products.some(p=>p.available),products,prices:{...PRICES},unitsPerPoint:CREDIT_UNITS,priceVersion:PRICE_VERSION,trialUnits:enabled&&trialBudgetUnits>=trialGrantUnits?trialGrantUnits:0};},
     account:({ownerId})=>command('account',{ownerId:identifier(ownerId)}),
-    trial:({ownerId,verified=false})=>{if(!verified)fail('verified_account_required',403);return command('trial',{ownerId:identifier(ownerId),grantId:'trial:'+ownerId,units:10*CREDIT_UNITS,campaignBudgetUnits:trialBudgetUnits,now:now()});},
+    async trial({ownerId,verified=false}){
+      if(!verified)fail('verified_account_required',403);
+      identifier(ownerId);
+      if(!trialGrantUnits){
+        const balance=await command('account',{ownerId});
+        if(balance.trialGranted)return balance;
+        fail('trial_budget_exhausted',503);
+      }
+      return command('trial',{ownerId,grantId:'trial:'+ownerId,units:trialGrantUnits,campaignBudgetUnits:trialBudgetUnits,now:now()});
+    },
     entries:({ownerId,limit,cursor})=>command('entries',{ownerId:identifier(ownerId),limit,cursor}),
     async orders({ownerId,limit,cursor}){const result=await command('orders',{ownerId:identifier(ownerId),limit,cursor});return {...result,orders:result.orders.map(orderView)};},
     async subscriptions({ownerId}){const result=await command('subscriptions',{ownerId:identifier(ownerId)});return {subscriptions:result.subscriptions.map(row=>({id:row.subscriptionId,subscriptionId:row.subscriptionId,status:row.status,productKey:row.productKey,currentPeriodStart:row.currentPeriodStart,currentPeriodEnd:row.currentPeriodEnd}))};},
     async portal({ownerId,subscriptionId}){identifier(ownerId);identifier(subscriptionId);const subscription=await command('lookupSubscription',{subscriptionId});if(!subscription||subscription.ownerId!==ownerId)fail('not_found',404);if(!creem?.ready||creem.mode!==mode||typeof creem.createPortal!=='function')fail('creem_unavailable',503);const response=await creem.createPortal({customerId:subscription.customerId});return {portalUrl:safeCreemPortalUrl(response.portalUrl,mode)};},
     async checkout({ownerId,productKey='reading_monthly_100',intentKey}){
-      identifier(ownerId);identifier(intentKey);if(!billingPlan(productKey))fail('unknown_product');if(!available(productKey)||!(await readiness({forceProduct:true,productKey})).ready)fail('creem_unavailable',503);
+      identifier(ownerId);identifier(intentKey);if(!billingPlan(productKey))fail('unknown_product');if(!checkoutEnabled)fail('checkout_paused',503);if(!available(productKey)||!(await readiness({forceProduct:true,productKey})).ready)fail('creem_unavailable',503);
       const key=JSON.stringify([ownerId,intentKey,productKey]);if(checkouts.has(key))return checkouts.get(key);
       const task=(async()=>{
         if((await command('account',{ownerId})).frozen)fail('frozen_account',403);
