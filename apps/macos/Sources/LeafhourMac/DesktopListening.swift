@@ -25,7 +25,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
     private(set) var preparingSeed = false
     private(set) var usingPreviousDownload = false
     private(set) var needsSpeechPermission = false
-    private var originalClipStart: Int?
+    private(set) var spokenClip: DesktopSpokenClip?
     var textLayerLabel: String? {
         if let variant = seedSource?.variant {
             return variant == .literal ? String(localized: "Literal translation") : String(localized: "Interpretive translation")
@@ -144,8 +144,10 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         let chapter = reader.book.chapters[cursor.chapter]
         guard chapter.passages.indices.contains(cursor.passage), chapter.passages[cursor.passage].id == passageID else { return nil }
         let source = chapter.passages[cursor.passage].text
+        let sentenceStart = sentence.flatMap { narration?.sourceOffset($0.displayRange.location) }
+        let originalClipStart = spokenClip.flatMap { $0.variant == nil ? $0.sourceRange.location : nil }
         return ReadingAnchor(chapterID: chapter.id, passageID: passageID,
-                             characterOffset: SourceTextOffsets(source).scalarOffset(forUTF16Offset: sentence?.sourceOffset ?? originalClipStart ?? 0))
+                             characterOffset: SourceTextOffsets(source).scalarOffset(forUTF16Offset: sentenceStart ?? originalClipStart ?? 0))
     }
 
     var title: String { reader?.displayTitle ?? "" }
@@ -281,7 +283,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         if let language { utterance.voice = AVSpeechSynthesisVoice(language: language) }
         current = utterance
         passageID = passage.id
-        sentence = narration.sentence(at: baseOffset)
+        sentence = narration.spokenSentence(at: baseOffset, startingAt: baseOffset)
         preview = sentence?.text ?? narration.text
         phase = .playing
         persistPosition()
@@ -304,7 +306,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
 
     private func clearPassagePosition() {
         seedSource = nil
-        originalClipStart = nil
+        spokenClip = nil
         narration = nil
         sentence = nil
         pendingResume = nil
@@ -314,7 +316,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
     private func useOriginalOffsets() {
         if seedSource?.variant != nil { spokenOffset = 0 }
         seedSource = nil
-        originalClipStart = nil
+        spokenClip = nil
         pendingResume = nil
     }
 
@@ -378,6 +380,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         }
         pendingResume = nil
         seedSource = source
+        spokenClip = nil
         let start = continuingAt ?? source.displayOffset(spokenOffset)
         let id = playbackID
         if start >= source.text.length || (source.text as String).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -423,9 +426,16 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
                 usingPreviousDownload = clip.isOfflineEditionFallback
                 preview = clip.text
                 spokenOffset = source.sourceOffset(clip.range.location)
-                // Standard editions report block boundaries. Only an original
-                // block can provide a position inside the reader's source.
-                originalClipStart = source.variant == nil ? spokenOffset : nil
+                spokenClip = nil
+                let raw = source.source as NSString
+                if clip.range.length > 0, NSMaxRange(clip.range) <= source.text.length {
+                    let last = source.sourceOffset(NSMaxRange(clip.range) - 1)
+                    if spokenOffset >= 0, last >= spokenOffset, last < raw.length {
+                        let end = NSMaxRange(raw.rangeOfComposedCharacterSequence(at: last))
+                        spokenClip = DesktopSpokenClip(source: source.source, variant: source.variant,
+                            sourceRange: NSRange(location: spokenOffset, length: end - spokenOffset))
+                    }
+                }
                 persistPosition()
             case .finishedClip(let end):
                 seedOutputActive = false
@@ -516,7 +526,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
             guard let narration = self.narration else { return }
             let offset = self.baseOffset + characterRange.location
             self.spokenOffset = narration.sourceOffset(offset)
-            if let sentence = narration.sentence(at: offset), self.sentence != sentence {
+            if let sentence = narration.spokenSentence(at: offset, startingAt: self.baseOffset), self.sentence != sentence {
                 self.sentence = sentence
                 self.preview = sentence.text
             }

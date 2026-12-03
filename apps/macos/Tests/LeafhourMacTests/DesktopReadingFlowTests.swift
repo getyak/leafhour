@@ -694,41 +694,102 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertEqual(reopened.draft, "An unsent follow-up.")
     }
 
-    func testSourceLocationMarksTheDisplayedGraphemeWithoutChangingTheOriginalText() throws {
-        let original = "甲🚆e\u{0301}乙"
-        let point = try XCTUnwrap(DesktopSourceLine.fragments(original: original, displayed: original, scalarOffset: 3))
-        XCTAssertEqual(point.focus, "e\u{0301}")
-        XCTAssertEqual(point.prefix + point.focus + point.suffix, original)
-        XCTAssertEqual(DesktopSourceLine.fragments(original: original, displayed: original, scalarOffset: 5)?.focus, "乙")
-        XCTAssertNil(DesktopSourceLine.fragments(original: original, displayed: original, scalarOffset: 6))
-        XCTAssertNil(DesktopSourceLine.fragments(original: original, displayed: original, scalarOffset: 0))
-        XCTAssertNil(DesktopSourceLine.fragments(original: original, displayed: "Translated passage", scalarOffset: 3))
-        XCTAssertNil(DesktopSourceLine.fragments(original: original, displayed: "甲🚆é乙", scalarOffset: 3))
-        let markdown = "甲🚆**灯火**"
-        XCTAssertEqual(DesktopSourceLine.fragments(original: markdown, displayed: "甲🚆灯火", scalarOffset: 4, markdown: true)?.focus, "灯")
-        XCTAssertNil(DesktopSourceLine.fragments(original: markdown, displayed: "甲🚆灯火", scalarOffset: 3, markdown: true))
-        XCTAssertNil(DesktopSourceLine.fragments(original: markdown, displayed: "甲🚆灯塔", scalarOffset: 4, markdown: true))
+    func testListeningShowsTheMatchingTranslationBelowTheSpokenSource() async throws {
+        let root = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let url = root.appendingPathComponent("comparison-fixture.txt")
+        let source = "The ferry is waiting by the harbor. The passengers cross the footbridge one by one."
+        let translation = "渡船停在港边。乘客们依次走过人行桥。"
+        try Data(source.utf8).write(to: url)
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://reader-fixture.invalid")!)
+        let library = DesktopLibrary(root: root.appendingPathComponent("library"), cloud: cloud)
+        await library.start()
+        await library.importFile(url)
+        let reader = try XCTUnwrap(library.reader)
+        let conversation = try XCTUnwrap(library.conversation)
+        let passage = try XCTUnwrap(reader.chapter.passages.first)
+        XCTAssertEqual(reader.state.preferences.viewMode, .source)
+        reader.updateTranslations([passage.id: ReadingTranslation(original: passage.text, literal: translation,
+            interpretive: translation, targetLanguage: reader.translationSettings.targetLanguage)])
+        library.listening.play(reader, passageID: passage.id, sourceOffset: 4)
+        defer { library.listening.stop() }
+
+        _ = NSApplication.shared
+        let window = NSWindow(contentRect: NSRect(x: 100, y: 100, width: 850, height: 640), styleMask: [.titled],
+                              backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let host = NSHostingView(rootView: DesktopReader(library: library, session: reader, conversation: conversation))
+        window.contentView = host
+        window.display()
+        window.orderBack(nil)
+        defer { window.close() }
+
+        func prose(in view: NSView) -> [DesktopProseTextView] {
+            if let text = view as? DesktopProseTextView { return [text] }
+            return view.subviews.flatMap(prose(in:))
+        }
+        var blocks = [DesktopProseTextView]()
+        for _ in 0..<30 where blocks.count < 2 {
+            try await Task.sleep(for: .milliseconds(40))
+            blocks = prose(in: host)
+        }
+        let original = try XCTUnwrap(blocks.first { $0.string == source })
+        let translated = try XCTUnwrap(blocks.first { $0.string == translation })
+        let originalFrame = original.convert(original.bounds, to: host)
+        let translatedFrame = translated.convert(translated.bounds, to: host)
+        XCTAssertTrue(host.isFlipped ? originalFrame.midY < translatedFrame.midY : originalFrame.midY > translatedFrame.midY)
+        XCTAssertNil(original.layoutManager?.temporaryAttribute(.backgroundColor, atCharacterIndex: 0, effectiveRange: nil))
+        XCTAssertNotNil(original.layoutManager?.temporaryAttribute(.backgroundColor, atCharacterIndex: 4, effectiveRange: nil))
+        XCTAssertNil(translated.layoutManager?.temporaryAttribute(.backgroundColor, atCharacterIndex: 4, effectiveRange: nil))
+        XCTAssertEqual(library.listening.anchor?.characterOffset, 4)
+        XCTAssertEqual(reader.state.preferences.viewMode, .source)
+    }
+
+    func testOnlineClipHighlightsOnlyItsVerifiedTranslationLayer() throws {
+        let translated = "码头的灯亮了。夜班船靠岸。"
+        let range = (translated as NSString).range(of: "夜班船靠岸。")
+        let clip = DesktopSpokenClip(source: translated, variant: .interpretive, sourceRange: range)
+        let narration = DesktopNarrationText(translated, usesMarkdown: false)
+        XCTAssertEqual(clip.displayRange(in: narration, source: translated, variant: .interpretive), range)
+        XCTAssertNil(clip.displayRange(in: narration, source: translated, variant: nil))
+        XCTAssertNil(clip.displayRange(in: narration, source: translated + " ", variant: .interpretive))
+    }
+
+    func testSelectedOriginalUsesTheSecondOccurrenceAndTheExactStartingOffset() throws {
+        let source = "🚆 First **light**. And **light** again."
+        let narration = DesktopNarrationText(source, usesMarkdown: true)
+        let selected = (narration.text as NSString).range(of: "light", options: .backwards)
+        let quote = try XCTUnwrap(narration.sourceSelection(selected, in: source))
+        XCTAssertEqual(quote.text, "light")
+        XCTAssertEqual(quote.quote, "light")
+        XCTAssertEqual(quote.sourceOffset, (source as NSString).range(of: "light", options: .backwards).location)
+        XCTAssertNil(narration.sourceSelection(NSRange(location: 1, length: 1), in: source))
+    }
+
+    func testRenderedOriginalPreservesGraphemesAndProjectsTheSavedSourceOffset() {
+        let source = "甲🚆**灯火**"
+        let narration = DesktopNarrationText(source, usesMarkdown: true)
+        let document = DesktopProseDocument(narration: narration, font: NSFont.systemFont(ofSize: 20),
+                                             lineSpacing: 6, color: .labelColor)
+        XCTAssertEqual(document.text.string, "甲🚆灯火")
+        XCTAssertEqual(narration.displayOffset((source as NSString).range(of: "灯").location),
+                       (document.text.string as NSString).range(of: "灯").location)
+        XCTAssertEqual(narration.sourceSelection(NSRange(location: 1, length: 2), in: source)?.quote, "🚆")
+        XCTAssertNil(narration.sourceSelection(NSRange(location: 2, length: 1), in: source))
     }
 
     func testMacTextLayoutReportsTheMarkedLineBelowTheParagraphStart() async throws {
-        guard #available(macOS 15, *) else { throw XCTSkip("Native text layout preferences require macOS 15 or later") }
         let prefix = String(repeating: "They followed the train along the north bank. ", count: 22)
         let source = prefix + "SAVED ORIGINAL LINE. It was still raining."
-        let fragments = try XCTUnwrap(DesktopSourceLine.fragments(original: source, displayed: source,
-                                                                  scalarOffset: prefix.unicodeScalars.count))
-        let request = DesktopSourceLine.Request(navigationID: UUID(), anchor: ReadingAnchor(chapterID: "one", passageID: "p",
-                                                                                           characterOffset: prefix.unicodeScalars.count))
         let loaded = expectation(description: "Native layout supplies the marked line")
         loaded.assertForOverFulfill = false
-        let content = DesktopSourceLine.markLine(DesktopSourceLine.markedText(fragments)
-            .font(.system(size: 20)).fixedSize(horizontal: false, vertical: true).textSelection(.enabled), request: request)
-            .frame(width: 390)
-            .coordinateSpace(name: DesktopSourceLine.contentSpace)
-            .onPreferenceChange(DesktopSourceLine.LinePosition.self) { position in
-                guard let position, position.request == request else { return }
-                XCTAssertGreaterThan(position.y, 200)
-                loaded.fulfill()
-            }
+        let text = NSAttributedString(string: source, attributes: [.font: NSFont.systemFont(ofSize: 20)])
+        let content = DesktopSelectableProse(text: text, highlight: nil, highlightColor: .clear,
+                                             sourcePoint: prefix.utf16.count, onSelection: { _ in }, onSourceLine: { y in
+            guard let y else { return }
+            XCTAssertGreaterThan(y, 200)
+            loaded.fulfill()
+        }).frame(width: 390)
         _ = NSApplication.shared
         let window = NSWindow(contentRect: NSRect(x: 100, y: 100, width: 400, height: 500), styleMask: [.titled],
                               backing: .buffered, defer: false)
