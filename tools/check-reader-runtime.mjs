@@ -41,8 +41,8 @@ async function checkProfile(outputDir,kind,scope='library'){
 
 export async function checkReaderRuntime(outputDir=path.join(project,'.reader-runtime')){
  const echo=await checkProfile(outputDir,'echo'),chat=await checkProfile(outputDir,'chat','library'),book=await checkProfile(outputDir,'chat','book');
- if(chat.registeredToolNames.length!==11)throw Error('Reading chat tools did not initialize');
- const bookTools=['get_preferences','update_preference','delete_preference','reader_get_context','reader_list_books','reader_get_outline','reader_read_chapter','reader_search','reader_cite'];
+ if(chat.registeredToolNames.length!==12)throw Error('Reading chat tools did not initialize');
+ const bookTools=['get_preferences','update_preference','delete_preference','reader_get_context','reader_list_books','reader_get_outline','reader_read_chapter','reader_search','reader_get_evidence','reader_cite'];
  if(JSON.stringify(book.registeredToolNames)!==JSON.stringify(bookTools))throw Error('Book-only reading chat tools did not initialize');
  return {...chat,book,echo:{initialized:echo.initialized,reaped:echo.reaped}};
 }
