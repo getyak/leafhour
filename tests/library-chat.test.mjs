@@ -140,3 +140,15 @@ test('known pre-submit refusal differs from an accepted generation failure witho
  const {state}=setup();state.setDraft('Keep this question');const request=state.beginSend();state.rejectSend(request.ticket,{status:503,preSubmit:true},{uncertain:false});
  assert.equal(state.view().turns.at(-1).failureCode,'not_submitted');assert.equal(state.view().draft,'Keep this question');assert.equal(state.view().pending,null);
 });
+
+test('insufficient reading points keep the draft editable and expose a billing notice',()=>{
+ const {state}=setup();
+ state.setDraft('Explain this passage.');
+ const request=state.beginSend();
+ const error={status:402,billingOperation:{status:'not_started'}};
+ assert.equal(chatFailureUncertain(error),false);
+ assert.equal(state.rejectSend(request.ticket,error,{uncertain:false}),true);
+ assert.equal(state.view().notice.id,'credit.funds');
+ assert.equal(state.view().draft,'Explain this passage.');
+ assert.equal(state.view().retry.uncertain,false);
+});
