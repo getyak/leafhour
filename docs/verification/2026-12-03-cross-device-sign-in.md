@@ -6,7 +6,7 @@ The Web and Mac QR views display the pairing request and a six-digit confirmatio
 
 The QR contains a random request identifier. The receiving window holds a separate verifier, and the server binds approval to the current iPhone account and session. A consumed request can recover the same receipt until it expires. The computer has its own cookie and can sign out independently. Ending the authorizing iPhone session also ends sessions granted through it. The app uses the original account session for provider refresh, so rotation happens once.
 
-Interaction references: [Signal's linked devices](https://support.signal.org/hc/en-us/articles/360007320551-Linked-Devices/), [Apple's native scanner](https://developer.apple.com/documentation/visionkit/scanning-data-with-the-camera), and [IETF cross-device security guidance](https://www.rfc-editor.org/rfc/rfc10027.html).
+The flow draws on device linking, Apple’s camera APIs, and cross-device security guidance. [Signal’s linked devices](https://support.signal.org/hc/en-us/articles/360007320551-Linked-Devices/), [Apple's native scanner](https://developer.apple.com/documentation/visionkit/scanning-data-with-the-camera), and [IETF cross-device security guidance](https://www.rfc-editor.org/rfc/rfc10027.html).
 
 ## Local verification
 
