@@ -65,7 +65,7 @@ struct DesktopRoom: View {
     var body: some View {
         Group {
             if let session = library.reader, let conversation = library.conversation {
-                DesktopReader(library: library, session: session, conversation: conversation)
+                DesktopReader(library: library, session: session, conversation: conversation, requestSignIn: { signIn = true })
                     .id(session.book.id + ":" + session.book.sourceVersion)
             } else {
                 NavigationSplitView(columnVisibility: $split) {
@@ -101,7 +101,7 @@ struct DesktopRoom: View {
                 let palette = ReadingPalette(theme: library.listening.reader?.state.preferences.theme ?? "", appearance: appearance)
                 ListeningBar(listening: library.listening, palette: palette, detached: true, locate: {
                     Task { await library.returnToListening() }
-                })
+                }, requestSignIn: { signIn = true })
             }
         }
         .onChange(of: isLibraryInForeground) { _, visible in

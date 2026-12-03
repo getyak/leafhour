@@ -6,22 +6,41 @@ const slugs={en:'en','zh-Hans':'zh-hans','zh-Hant':'zh-hant',ja:'ja'};
 const languageNames={en:'English','zh-Hans':'简体中文','zh-Hant':'繁體中文',ja:'日本語'};
 const copy={
   "en": {
-    "title": "Join the beta",
-    "description": "Read on the web. Take Leafhour with you on iPhone. Join the beta and tell us how it feels.",
+    "downloads": {
+      "title": "Get Leafhour",
+      "web": {
+        "body": "Open your reading room or try a classic in your browser.",
+        "detail": "No installation required",
+        "action": "Open the Web app"
+      },
+      "ios": {
+        "body": "Take your books with you and read or listen offline.",
+        "detail": "iOS 17 or iPadOS 17 and later",
+        "action": "Get it on the App Store",
+        "preview": "Try the TestFlight beta",
+        "region": "App Store availability varies by region."
+      },
+      "macos": {
+        "body": "Read on your Mac and listen with macOS system voices.",
+        "detail": "macOS 14 and later · Build from source",
+        "action": "View Mac build instructions"
+      },
+      "connections": "More ways to connect",
+      "mcp": {
+        "title": "Connect a reading agent",
+        "body": "Connect via MCP and authorize access to a book.",
+        "action": "View MCP setup"
+      },
+      "local": {
+        "title": "Run your own Leafhour",
+        "body": "Run the Web app and reading service on your own machine.",
+        "action": "View local setup"
+      }
+    },
+    "title": "Downloads and connections",
+    "description": "Read with Leafhour in your browser, on iPhone and iPad, or on your Mac. Find the App Store release, TestFlight, and more ways to connect.",
     "heading": "Make room for\nyour next book.",
-    "intro": "Leafhour is in beta. Bring a book you want to spend time with, try reading, listening and asking questions, and tell us what could work better.",
-    "ios": "Leafhour for iPhone",
-    "iosBody": "A reading room to carry with you. Read, listen sentence by sentence, compare translations and ask about the passage in front of you.",
-    "install": "Install with TestFlight",
-    "unavailable": "iOS installation is being checked",
-    "unavailableBody": "The public installation link is not available yet. You can read on the web now or email us for help.",
-    "requirement": "iOS 17 or later · Beta version",
-    "steps": [
-      "Install Apple’s TestFlight app.",
-      "Open the Leafhour invitation and tap Accept.",
-      "Install Leafhour and open your first book."
-    ],
-    "testflight": "Get TestFlight",
+    "intro": "Bring a book you want to spend time with. Read, listen or ask about a passage on the device you use to read.",
     "iosCaption": "Actual iPhone reading interface · public-domain sample",
     "webTitle": "Start with a few pages.",
     "webBody": "Open a sample in your browser. Compare the original and translation, then continue into your own reading room when you are ready.",
@@ -41,7 +60,7 @@ const copy={
       ],
       [
         "Your own reading room",
-        "Web and iPhone can use the same Leafhour account. Device-local books stay on your device unless you choose to upload them."
+        "Use the same Leafhour account on the web, iPhone, iPad and Mac. Books imported on a device stay there until you choose to upload them."
       ]
     ],
     "pricing": "See reading-points details",
@@ -57,22 +76,41 @@ const copy={
     "home": "Back to Leafhour"
   },
   "zh-Hans": {
-    "title": "加入内测",
-    "description": "在 Web 先读几页，把 Leafhour 带到 iPhone。直接体验内测，也欢迎告诉我们读起来如何。",
+    "downloads": {
+      "title": "获取 Leafhour",
+      "web": {
+        "body": "在浏览器打开书房，或试读公版经典。",
+        "detail": "无需安装",
+        "action": "打开网页版"
+      },
+      "ios": {
+        "body": "出门时带上书，离线也能阅读和听书。",
+        "detail": "需要 iOS 17 或 iPadOS 17 及以上版本",
+        "action": "前往 App Store",
+        "preview": "通过 TestFlight 试用测试版",
+        "region": "App Store 上架情况因地区而异。"
+      },
+      "macos": {
+        "body": "在 Mac 上读书，也可以用系统语音听原文。",
+        "detail": "需要 macOS 14 及以上版本 · 从源码构建",
+        "action": "查看 Mac 构建说明"
+      },
+      "connections": "更多接入方式",
+      "mcp": {
+        "title": "连接阅读 Agent",
+        "body": "通过 MCP 接入，按书授权访问。",
+        "action": "查看 MCP 接入指南"
+      },
+      "local": {
+        "title": "自己运行 Leafhour",
+        "body": "在自己的机器上部署网页和阅读服务。",
+        "action": "查看本地运行指南"
+      }
+    },
+    "title": "下载与接入",
+    "description": "在浏览器、iPhone、iPad 或 Mac 上使用 Leafhour。查看 App Store 正式版、TestFlight 和更多接入方式。",
     "heading": "下一本书，\n一起慢慢读。",
-    "intro": "Leafhour 正在内测。带一本想读的书来，试试读、听和提问，也告诉我们哪些地方还不顺手。",
-    "ios": "把书房带到 iPhone",
-    "iosBody": "读原文，逐句听读，对照译文。遇到难句，就在原页问下去。",
-    "install": "通过 TestFlight 安装",
-    "unavailable": "iOS 安装入口确认中",
-    "unavailableBody": "公开安装链接暂未就绪。现在可以先在 Web 试读，或通过邮件联系我们。",
-    "requirement": "需要 iOS 17 或更高版本 · 内测版",
-    "steps": [
-      "先安装 Apple 的 TestFlight。",
-      "打开 Leafhour 邀请，选择「接受」。",
-      "安装 Leafhour，打开第一本书。"
-    ],
-    "testflight": "获取 TestFlight",
+    "intro": "带一本想读的书来。在顺手的设备上读几页、听一段，遇到难句还可以接着问。",
     "iosCaption": "iPhone 真实阅读界面 · 公版样书",
     "webTitle": "先读几页，再决定。",
     "webBody": "打开浏览器就能试读。在原文与译文间对照，准备好后，再把自己的书放进书房。",
@@ -92,7 +130,7 @@ const copy={
       ],
       [
         "同一个私人书房",
-        "Web 与 iPhone 可以使用同一 Leafhour 账号。本机书籍留在设备上，上传由你主动选择。"
+        "网页、iPhone、iPad 和 Mac 可以使用同一个 Leafhour 账号。本机导入的书籍留在设备上，上传由你主动选择。"
       ]
     ],
     "pricing": "查看阅读点说明",
@@ -108,22 +146,41 @@ const copy={
     "home": "回到 Leafhour"
   },
   "zh-Hant": {
-    "title": "加入內測",
-    "description": "在 Web 先讀幾頁，把 Leafhour 帶到 iPhone。直接體驗內測，也歡迎告訴我們讀起來如何。",
+    "downloads": {
+      "title": "取得 Leafhour",
+      "web": {
+        "body": "在瀏覽器開啟書房，或試讀公版經典。",
+        "detail": "無須安裝",
+        "action": "開啟網頁版"
+      },
+      "ios": {
+        "body": "出門時帶上書，離線也能閱讀和聽書。",
+        "detail": "需要 iOS 17 或 iPadOS 17 以上版本",
+        "action": "前往 App Store",
+        "preview": "透過 TestFlight 試用測試版",
+        "region": "App Store 上架情況因地區而異。"
+      },
+      "macos": {
+        "body": "在 Mac 上讀書，也可以用系統語音聽原文。",
+        "detail": "需要 macOS 14 以上版本 · 從原始碼建置",
+        "action": "查看 Mac 建置說明"
+      },
+      "connections": "更多連接方式",
+      "mcp": {
+        "title": "連接閱讀 Agent",
+        "body": "透過 MCP 連接，依書籍授權存取。",
+        "action": "查看 MCP 連接指南"
+      },
+      "local": {
+        "title": "自行執行 Leafhour",
+        "body": "在自己的機器上部署網頁和閱讀服務。",
+        "action": "查看本機執行指南"
+      }
+    },
+    "title": "下載與連接",
+    "description": "在瀏覽器、iPhone、iPad 或 Mac 上使用 Leafhour。查看 App Store 正式版、TestFlight 和更多連接方式。",
     "heading": "下一本書，\n一起慢慢讀。",
-    "intro": "Leafhour 正在內測。帶一本想讀的書來，試試讀、聽和提問，也告訴我們哪些地方還不順手。",
-    "ios": "把書房帶到 iPhone",
-    "iosBody": "讀原文，逐句聽讀，對照譯文。遇到難句，就在原頁問下去。",
-    "install": "透過 TestFlight 安裝",
-    "unavailable": "iOS 安裝入口確認中",
-    "unavailableBody": "公開安裝連結暫未就緒。現在可以先在 Web 試讀，或透過郵件聯絡我們。",
-    "requirement": "需要 iOS 17 或以上版本 · 內測版",
-    "steps": [
-      "先安裝 Apple 的 TestFlight。",
-      "打開 Leafhour 邀請，選擇「接受」。",
-      "安裝 Leafhour，打開第一本書。"
-    ],
-    "testflight": "取得 TestFlight",
+    "intro": "帶一本想讀的書來。在順手的裝置上讀幾頁、聽一段，遇到難句還可以接著問。",
     "iosCaption": "iPhone 真實閱讀介面 · 公版範例書",
     "webTitle": "先讀幾頁，再決定。",
     "webBody": "打開瀏覽器就能試讀。在原文與譯文間對照，準備好後，再把自己的書放進書房。",
@@ -143,7 +200,7 @@ const copy={
       ],
       [
         "同一個私人書房",
-        "Web 與 iPhone 可以使用同一 Leafhour 帳號。本機書籍留在裝置上，上傳由你主動選擇。"
+        "網頁、iPhone、iPad 和 Mac 可以使用同一個 Leafhour 帳號。本機匯入的書籍留在裝置上，是否上傳由你決定。"
       ]
     ],
     "pricing": "查看閱讀點說明",
@@ -159,22 +216,41 @@ const copy={
     "home": "回到 Leafhour"
   },
   "ja": {
-    "title": "ベータ版に参加",
-    "description": "Webですぐに試し、iPhoneでもLeafhourを。ベータ版を使って、読書の感想をお聞かせください。",
+    "downloads": {
+      "title": "Leafhourを入手",
+      "web": {
+        "body": "ブラウザで自分の書斎を開くか、サンプルの名作を試し読みできます。",
+        "detail": "インストール不要",
+        "action": "Web版を開く"
+      },
+      "ios": {
+        "body": "本を持ち歩いて、オフラインでも読んだり聴いたりできます。",
+        "detail": "iOS 17またはiPadOS 17以降",
+        "action": "App Storeで入手",
+        "preview": "TestFlightでベータ版を試す",
+        "region": "App Storeでの提供状況は地域によって異なります。"
+      },
+      "macos": {
+        "body": "Macで本を読み、システム音声で原文を聴けます。",
+        "detail": "macOS 14以降 · ソースからビルド",
+        "action": "Mac版のビルド手順を見る"
+      },
+      "connections": "その他の利用方法",
+      "mcp": {
+        "title": "読書エージェントを接続",
+        "body": "MCP経由で接続し、本ごとにアクセスを許可できます。",
+        "action": "MCPの設定を見る"
+      },
+      "local": {
+        "title": "Leafhourを自分で運用",
+        "body": "Webアプリと読書サービスを自分のマシンで実行します。",
+        "action": "ローカル実行の手順を見る"
+      }
+    },
+    "title": "ダウンロードと接続",
+    "description": "ブラウザ、iPhone、iPad、MacでLeafhourを。App Store版、TestFlight、その他の利用方法をご案内します。",
     "heading": "次の一冊を、\n一緒にゆっくり。",
-    "intro": "Leafhourはベータ版を公開しています。読みたい本を一冊持って、読む・聴く・質問する体験を試してみてください。",
-    "ios": "書斎をiPhoneに",
-    "iosBody": "原文を読み、一文ずつ聴き、訳文と見比べる。難しい箇所は、そのページで質問できます。",
-    "install": "TestFlightでインストール",
-    "unavailable": "iOSのインストール先を確認中",
-    "unavailableBody": "公開インストールリンクはまだ利用できません。Webで試すか、メールでお問い合わせください。",
-    "requirement": "iOS 17以降 · ベータ版",
-    "steps": [
-      "AppleのTestFlightをインストールします。",
-      "Leafhourの招待を開き、「承諾」を選びます。",
-      "Leafhourをインストールして、本を開きます。"
-    ],
-    "testflight": "TestFlightを入手",
+    "intro": "読みたい本を一冊持って、使い慣れた端末で読んでみてください。耳で聴いたり、気になる一節について質問したりできます。",
     "iosCaption": "実際のiPhone画面 · パブリックドメインのサンプル",
     "webTitle": "まずは数ページから。",
     "webBody": "ブラウザでサンプルを開き、原文と訳文を見比べてください。準備ができたら、自分の本を書斎へ。",
@@ -194,7 +270,7 @@ const copy={
       ],
       [
         "同じ自分の書斎",
-        "WebとiPhoneで同じLeafhourアカウントを使えます。端末内の本は、アップロードを選ぶまで端末に残ります。"
+        "Web、iPhone、iPad、Macで同じLeafhourアカウントを使えます。端末に取り込んだ本は、自分でアップロードするまで端末に残ります。"
       ]
     ],
     "pricing": "ポイントについて",
@@ -212,20 +288,43 @@ const copy={
 };
 export const betaCopy=locale=>copy[locale]||copy.en;
 const escape=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+
+function downloadSection({c,slug,install,sampleUrl,roomUrl}){
+ const d=c.downloads;
+ const platforms=[
+  {id:'browser',name:'Web',copy:d.web,href:roomUrl,secondary:`<a class="beta-small-link" href="${escape(sampleUrl)}">${escape(c.trial)}<span aria-hidden="true">↗</span></a>`},
+  {id:'ios',name:'iPhone & iPad',copy:d.ios,href:betaChannels.appStoreUrl,secondary:install?`<a class="beta-small-link" data-beta-install href="${escape(install)}" rel="noopener noreferrer">${escape(d.ios.preview)}<span aria-hidden="true">↗</span></a>`:'',note:d.ios.region},
+  {id:'macos',name:'macOS',copy:d.macos,href:betaChannels.macBuildUrl}
+ ];
+ const connections=[{copy:d.mcp,href:`/${slug}/mcp`},{copy:d.local,href:betaChannels.localSetupUrl}];
+ return `<section class="beta-downloads" id="downloads" tabindex="-1" aria-labelledby="beta-downloads-title">
+  <h2 id="beta-downloads-title">${escape(d.title)}</h2>
+  <ul class="beta-platforms" role="list">${platforms.map(({id,name,copy,href,secondary='',note=''})=>`<li class="beta-platform" id="${id}">
+   <div class="beta-platform-top"><h3>${escape(name)}</h3><span class="beta-device beta-device-${id}" aria-hidden="true"><span></span></span></div>
+   <p class="beta-platform-body">${escape(copy.body)}</p>
+   <p class="beta-platform-detail">${escape(copy.detail)}</p>
+   <div class="beta-platform-actions"><a class="beta-platform-action" href="${escape(href)}">${escape(copy.action)}<span aria-hidden="true">↗</span></a>
+   ${secondary}${note?`<p class="beta-platform-note">${escape(note)}</p>`:''}</div>
+  </li>`).join('')}</ul>
+  <div class="beta-connections"><h3>${escape(d.connections)}</h3><ul role="list">${connections.map(({copy,href})=>`<li><div><h4>${escape(copy.title)}</h4><p>${escape(copy.body)}</p></div><a class="beta-small-link" href="${escape(href)}">${escape(copy.action)}<span aria-hidden="true">↗</span></a></li>`).join('')}</ul></div>
+ </section>`;
+}
+
 export function betaPage({locale='en',testflightUrl=betaChannels.testflightUrl}={}){
  if(!Object.hasOwn(slugs,locale))locale='en';
  const c=betaCopy(locale),slug=slugs[locale],canonical=`https://leafhour.com/${slug}/beta`,install=publicTestFlightUrl(testflightUrl);
  const languages=Object.entries(slugs).map(([lang,s])=>`<a href="/${s}/beta" lang="${lang}" hreflang="${lang}"${lang===locale?' aria-current="true"':''}>${languageNames[lang]}</a>`).join('');
- const notice=install?'':`<p id="beta-install-state" class="beta-note">${c.unavailableBody}</p>`;
  const schema=JSON.stringify({'@context':'https://schema.org','@type':'WebPage','@id':canonical+'#page',url:canonical,name:c.title+' · Leafhour',description:c.description,inLanguage:locale,isPartOf:{'@id':'https://leafhour.com/#website'}}).replaceAll('<','\\u003c');
- const action=install?`<a class="primary beta-install" data-beta-install href="${escape(install)}" rel="noopener noreferrer">${c.install}<span aria-hidden="true">↗</span></a>`:`<button class="primary beta-install" disabled data-beta-unavailable aria-describedby="beta-install-state">${c.unavailable}</button>`;
- return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>${c.title} · Leafhour</title><meta name="description" content="${escape(c.description)}"><link rel="canonical" href="${canonical}">${Object.entries(slugs).map(([lang,s])=>`<link rel="alternate" hreflang="${lang}" href="https://leafhour.com/${s}/beta">`).join('')}<link rel="alternate" hreflang="x-default" href="https://leafhour.com/en/beta"><meta property="og:type" content="website"><meta property="og:title" content="${c.title} · Leafhour"><meta property="og:description" content="${escape(c.description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="https://leafhour.com/brand-assets/leafhour-social.png"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${schema}</script><link rel="icon" href="/brand-assets/leafhour-mark.svg" type="image/svg+xml"><link rel="preload" href="/fonts/newsreader/newsreader-home.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="${homePublicStylesheet}"><link rel="stylesheet" href="/beta.css"><script type="module" src="/home-public.mjs"></script></head>
+ const sampleUrl=`/read?book=gutenberg-alice&ui=${locale}`;
+ const roomUrl=`/library?ui=${locale}`;
+ return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>${c.title} · Leafhour</title><meta name="description" content="${escape(c.description)}"><link rel="canonical" href="${canonical}">${Object.entries(slugs).map(([lang,s])=>`<link rel="alternate" hreflang="${lang}" href="https://leafhour.com/${s}/beta">`).join('')}<link rel="alternate" hreflang="x-default" href="https://leafhour.com/en/beta"><meta property="og:type" content="website"><meta property="og:title" content="${c.title} · Leafhour"><meta property="og:description" content="${escape(c.description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="https://leafhour.com/brand-assets/leafhour-social.png"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${schema}</script><link rel="icon" href="/brand-assets/leafhour-mark.svg" type="image/svg+xml"><link rel="preload" href="/fonts/newsreader/newsreader-home.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="${homePublicStylesheet}"><link rel="stylesheet" href="/beta.css?v=c77afd7ee053"><script type="module" src="/home-public.mjs"></script></head>
 <body class="beta-page"><a class="skip" href="#main">${c.skip}</a>${publicDocumentHeader({locale,current:'beta',search:false})}
 <main id="main" tabindex="-1">
- <section class="beta-hero" aria-labelledby="beta-title"><div class="beta-intro"><p class="beta-page-label">${c.title}</p><h1 id="beta-title">${c.heading.split('\n').map(escape).join('<br>')}</h1><p class="beta-lede">${c.intro}</p>
- <div class="beta-ios" id="ios"><h2>${c.ios}</h2><p>${c.iosBody}</p><div class="beta-actions">${action}<a class="beta-secondary" href="#web">${c.trial}<span aria-hidden="true">↓</span></a></div>${notice}<p class="beta-note">${c.requirement}</p><ol class="beta-steps">${c.steps.map(step=>`<li>${escape(step)}</li>`).join('')}</ol><a class="beta-small-link" href="https://apps.apple.com/app/testflight/id899247664" rel="noopener noreferrer">${c.testflight}<span aria-hidden="true">↗</span></a></div></div>
+ <section class="beta-hero" aria-labelledby="beta-title"><div class="beta-intro"><h1 id="beta-title">${c.heading.split('\n').map(escape).join('<br>')}</h1><p class="beta-lede">${c.intro}</p>
+ <div class="beta-actions"><a class="primary" href="#downloads">${c.downloads.title}<span aria-hidden="true">↓</span></a><a class="beta-secondary" href="${escape(sampleUrl)}">${c.trial}<span aria-hidden="true">↗</span></a></div></div>
  <figure class="beta-phone"><div class="beta-phone-paper" aria-hidden="true"></div><img src="/brand-assets/product/ios-reading.webp" width="480" height="1044" fetchpriority="high" alt="${escape(c.iosCaption)}"><figcaption>${c.iosCaption}</figcaption></figure></section>
- <section class="beta-web" id="web" aria-labelledby="beta-web-title"><figure><img src="/brand-assets/product/web-reader-640.webp" width="640" height="407" loading="lazy" alt="${escape(c.webCaption)}"><figcaption>${c.webCaption}</figcaption></figure><div><p class="beta-page-label">Web</p><h2 id="beta-web-title">${c.webTitle}</h2><p>${c.webBody}</p><div class="beta-actions"><a class="primary" href="/read?book=gutenberg-alice&amp;ui=${locale}">${c.trial}<span aria-hidden="true">↗</span></a><a class="beta-secondary" href="/library?ui=${locale}">${c.room}</a></div><p class="beta-note">${c.webNote}</p></div></section>
+ ${downloadSection({c,slug,install,sampleUrl,roomUrl})}
+ <section class="beta-web" id="web" aria-labelledby="beta-web-title"><figure><img src="/brand-assets/product/web-reader-640.webp" width="640" height="407" loading="lazy" alt="${escape(c.webCaption)}"><figcaption>${c.webCaption}</figcaption></figure><div><p class="beta-page-label">Web</p><h2 id="beta-web-title">${c.webTitle}</h2><p>${c.webBody}</p><div class="beta-actions"><a class="primary" href="${escape(sampleUrl)}">${c.trial}<span aria-hidden="true">↗</span></a><a class="beta-secondary" href="${escape(roomUrl)}">${c.room}</a></div><p class="beta-note">${c.webNote}</p></div></section>
  <section class="beta-expect" aria-labelledby="beta-expect-title"><h2 id="beta-expect-title">${c.expectTitle}</h2><div>${c.expect.map(([title,body])=>`<article><h3>${escape(title)}</h3><p>${escape(body)}</p></article>`).join('')}<a class="beta-small-link" href="/${slug}/pricing">${c.pricing}<span aria-hidden="true">↗</span></a></div></section>
  <section class="beta-feedback" id="feedback" aria-labelledby="beta-feedback-title"><div class="beta-feedback-intro"><h2 id="beta-feedback-title">${c.feedbackTitle.split('\n').map(escape).join('<br>')}</h2><p>${c.feedbackIntro}</p></div><div class="beta-feedback-contact"><a class="beta-email" href="mailto:${betaChannels.supportEmail}?subject=Leafhour%20beta%20feedback">${betaChannels.supportEmail}<span aria-hidden="true">↗</span></a><p class="beta-note">${c.emailNote}</p></div></section>
 </main><footer class="site-footer beta-footer"><div><a class="brand" href="/${slug}" aria-label="${c.home}"><span class="brand-name" lang="en">Leafhour</span></a><p>© 2026 Leafhour</p></div><div class="beta-footer-links"><a href="/${slug}/privacy">${c.privacyLink}</a><a href="/${slug}/terms">${c.terms}</a><a href="mailto:${betaChannels.supportEmail}">${c.emailAction}</a><span class="beta-theme"><span>${c.appearance}</span><button id="site-theme" class="site-theme" type="button" aria-label="${c.appearance}">◐</button></span></div><nav class="beta-languages" aria-label="${c.languages}">${languages}</nav></footer>${publicNavigationMenu({locale,languages})}</body></html>`;
