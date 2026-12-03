@@ -386,6 +386,10 @@ final class DesktopReadingFlowTests: XCTestCase {
         try await model.signIn(email: "reader@example.invalid", password: "isolated-fixture")
         let newEntry = try XCTUnwrap(model.entries.first(where: { $0.remote?.contentVersion == "v2" }))
         await model.open(newEntry)
+        XCTAssertEqual(model.reader?.book.cloud?.contentVersion, "v1")
+        XCTAssertEqual(model.reader?.currentAnchor, savedAnchor)
+        try await model.closeReader()
+        await model.openCurrentEdition(newEntry)
         XCTAssertEqual(model.reader?.book.cloud?.contentVersion, "v2", model.error ?? "")
         XCTAssertNil(model.reader?.state.lastActivityAt)
         try await model.closeReader()
@@ -572,7 +576,7 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertEqual(conversation.turns.map(\.id), ["legacy-mac", "cloud-first", "mac-between", "cloud-later", "mac-latest"])
         XCTAssertEqual(conversation.turns[1].answer, "Read about the river.")
         XCTAssertEqual(conversation.draft, "An unsent follow-up.")
-        let reopened = DesktopConversation(session: conversation.session, cloud: cloud, settings: conversation.settings, ownerID: model.account?.id)
+        let reopened = DesktopConversation(session: conversation.session, cloud: cloud, settings: conversation.settings, ownerID: model.account?.id, archive: conversation.archiveURL)
         XCTAssertEqual(reopened.turns.map(\.id), conversation.turns.map(\.id))
         XCTAssertEqual(reopened.draft, conversation.draft)
     }
@@ -601,10 +605,10 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertTrue(stopped.followUps.isEmpty)
         XCTAssertNotNil(stopped.request)
 
-        let archive = conversation.session.directory.appendingPathComponent("macos-reading-conversation.json")
+        let archive = conversation.archiveURL
         let saved = try String(contentsOf: archive, encoding: .utf8)
         XCTAssertTrue(saved.contains("The current"), "The streamed text must survive closing the reading window.")
-        let reopened = DesktopConversation(session: conversation.session, cloud: cloud, settings: conversation.settings, ownerID: model.account?.id)
+        let reopened = DesktopConversation(session: conversation.session, cloud: cloud, settings: conversation.settings, ownerID: model.account?.id, archive: conversation.archiveURL)
         XCTAssertEqual(reopened.turns.first?.answer, "")
         XCTAssertEqual(reopened.turns.first?.replyText, "The current")
         XCTAssertNotNil(reopened.turns.first?.error)
@@ -640,7 +644,7 @@ final class DesktopReadingFlowTests: XCTestCase {
         conversation.draft = "An unsent follow-up."
         conversation.persist()
 
-        let reopened = DesktopConversation(session: conversation.session, cloud: cloud, settings: conversation.settings, ownerID: model.account?.id)
+        let reopened = DesktopConversation(session: conversation.session, cloud: cloud, settings: conversation.settings, ownerID: model.account?.id, archive: conversation.archiveURL)
         XCTAssertEqual(reopened.turns.first?.answer, "")
         XCTAssertEqual(reopened.turns.first?.replyText, matching.answer)
         XCTAssertNotNil(reopened.turns.first?.error)
@@ -929,6 +933,7 @@ private final class DesktopFlowProtocol: URLProtocol {
             XCTAssertEqual(request.value(forHTTPHeaderField: "Cookie"), "marginalia_session=isolated-fixture")
             body = #"{"user":\#(user),"books":[\#(book)],"kind":"leafhour-account-shelf-v1","archivedBooks":[],"shelf":{"order":["fixture-novel"],"archived":{},"pinned":[],"pinsInitialized":true,"revision":1}}"#
         case "/api/library/books/fixture-novel/native-copy":
+            if url.host == "reader-fixture.invalid" { XCTFail("Opening a cloud book must not request the complete offline archive.") }
             status = 404
             body = #"{"error":"No prepared copy"}"#
         case "/api/library/books/fixture-novel/reading-manifest":

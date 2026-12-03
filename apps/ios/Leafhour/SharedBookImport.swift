@@ -80,13 +80,19 @@ struct IncomingBookRequest: Identifiable {
         guard expectedVersion == nil || expectedVersion == remote.contentVersion else { throw LibraryError.invalid(L("此分享段落的公版版本已变化，请在网页中重新核对。")) }
         await reload()
         guard marker == importAccountContext else { return }
-        if let local = books.first(where: { $0.cloud?.ownerID == owner && $0.cloud?.bookID == bookID && $0.cloud?.contentVersion == remote.contentVersion }) { await open(local) }
-        else { await download(remote) }
-        guard marker == importAccountContext, let current = reader, current.book.cloud?.bookID == bookID else {
-            throw LibraryError.invalid(L("书籍已在云端书房，离线副本尚未打开。请联网重试下载；已有记录仍保留。"))
+        let local = books.first { $0.cloud?.ownerID == owner && $0.cloud?.bookID == bookID && $0.cloud?.contentVersion == remote.contentVersion }
+        let saved = passageID.flatMap { id in local?.chapters.first { $0.passages.contains { $0.id == id } } }
+        if let local, passageID == nil || saved != nil {
+            await open(local)
+            if let passageID, let saved, let session = reader, session.book.id == local.id,
+               let index = session.book.chapters.firstIndex(where: { $0.id == saved.id }) {
+                session.go(to: index, anchor: ReadingAnchor(chapterID: saved.id, passageID: passageID))
+            }
+        } else {
+            await openCloudBook(remote, passageID: passageID)
         }
-        if let passageID, let chapter = current.book.chapters.firstIndex(where: { $0.passages.contains { $0.id == passageID } }) {
-            current.go(to: chapter, anchor: ReadingAnchor(chapterID: current.book.chapters[chapter].id, passageID: passageID))
+        guard marker == importAccountContext, let current = reader, current.book.cloud?.bookID == bookID else {
+            throw LibraryError.invalid(L("书籍已在云端书房，暂时无法打开正文。请联网后重试。"))
         }
         finishIncomingBook(request)
     }

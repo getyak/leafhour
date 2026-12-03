@@ -44,21 +44,45 @@ struct DesktopShelf: View {
                         if page == .library { Text("Your books").font(bookFont(25)) }
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 120, maximum: 164), spacing: 24)], alignment: .leading, spacing: 27) {
                             ForEach(shelves) { entry in
-                                Button { open(entry) } label: {
-                                    VStack(alignment: .leading, spacing: 8) {
-                                        ShelfCover(entry: entry, library: library, palette: palette)
-                                            .frame(height: 164)
-                                        Text(entry.title)
-                                            .font(.system(size: 13, weight: .semibold))
-                                            .lineLimit(2).multilineTextAlignment(.leading)
-                                        Text(entry.author).font(.system(size: 11))
-                                            .foregroundStyle(palette.muted).lineLimit(1)
+                                VStack(alignment: .leading, spacing: 5) {
+                                    Button { open(entry) } label: {
+                                        VStack(alignment: .leading, spacing: 8) {
+                                            ShelfCover(entry: entry, library: library, palette: palette)
+                                                .frame(height: 164)
+                                            Text(entry.title)
+                                                .font(.system(size: 13, weight: .semibold))
+                                                .lineLimit(2).multilineTextAlignment(.leading)
+                                            Text(entry.author).font(.system(size: 11))
+                                                .foregroundStyle(palette.muted).lineLimit(1)
+                                        }
+                                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                                        .contentShape(Rectangle())
                                     }
-                                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                                    .contentShape(Rectangle())
+                                    .buttonStyle(.plain)
+                                    .accessibilityLabel(Text("Open \(entry.title)"))
+                                    .accessibilityValue(entry.local?.hasOnlySomeChapters == false ? Text("Available offline") : Text(""))
+                                    .contextMenu {
+                                        if let remote = entry.remote {
+                                            if entry.local == nil || entry.local?.hasOnlySomeChapters == true || entry.local?.cloud?.contentVersion != remote.contentVersion {
+                                                Button("Save for Offline Reading") { library.saveOffline(remote) }
+                                            }
+                                            if entry.local?.cloud?.contentVersion != remote.contentVersion, entry.local != nil {
+                                                Button("Open current edition") { Task { await library.openCurrentEdition(entry) } }
+                                            }
+                                            let saved = library.savedEditions(for: entry)
+                                            if !saved.isEmpty {
+                                                Menu("Saved Editions") {
+                                                    ForEach(saved) { book in
+                                                        Button(book.importedAt.formatted(date: .abbreviated, time: .shortened)) {
+                                                            Task { await library.openSavedEdition(book) }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    bookActivity(entry)
                                 }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel(Text("Open \(entry.title)"))
                             }
                         }
                     }
@@ -77,7 +101,6 @@ struct DesktopShelf: View {
                 HStack(spacing: 10) {
                     ProgressView().controlSize(.small)
                     Text(work)
-                    if let amount = library.download { ProgressView(value: amount).frame(width: 100) }
                     Spacer()
                 }.padding(13).background(.bar)
             }
@@ -91,6 +114,24 @@ struct DesktopShelf: View {
                 Button(action: openImporter) { Label("Import Book", systemImage: "plus") }
                     .keyboardShortcut("o", modifiers: .command).disabled(library.working != nil)
                     .help("Import a PDF, EPUB, text or Markdown file")
+            }
+        }
+    }
+
+    @ViewBuilder private func bookActivity(_ entry: ShelfEntry) -> some View {
+        if library.openingEntryID == entry.id {
+            ProgressView("Opening book…").controlSize(.small)
+        } else if let remote = entry.remote, let activity = library.offlineSaves.activities[remote.id] {
+            switch activity {
+            case .saving(let progress):
+                HStack {
+                    if let progress { ProgressView(value: progress) }
+                    else { ProgressView().controlSize(.small) }
+                    Button("Cancel") { library.offlineSaves.cancel(remote.id) }.buttonStyle(.link)
+                }
+                .accessibilityLabel("Saving for offline reading")
+            case .failed:
+                Button("Retry Offline Save") { library.saveOffline(remote) }.buttonStyle(.link).font(.caption)
             }
         }
     }

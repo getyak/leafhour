@@ -48,22 +48,30 @@ struct BookDetailScreen: View {
                 }
             }
             Section(L("离线文件")) {
-                Label(book.cloud == nil ? L("原件已保存在此设备") : L("正文与已有译文已下载"), systemImage: "iphone")
+                Label(book.cloud == nil ? L("原件已保存在此设备") : book.hasOnlySomeChapters ? L("已保存部分章节") : L("可离线阅读整本书"), systemImage: "iphone")
                 Text(integrity).font(.footnote).foregroundStyle(.secondary)
-                Button(L("校验整本书"), systemImage: "checkmark.shield") { check(repair: false) }.disabled(checking)
+                Button(book.hasOnlySomeChapters ? L("校验已保存章节") : L("校验整本书"), systemImage: "checkmark.shield") { check(repair: false) }.disabled(checking)
                 if let identity = book.cloud {
-                    Button(L("重新下载正文与已有译文"), systemImage: "icloud.and.arrow.down") {
-                        Task { await model.download(CloudShelfBook(id: identity.bookID, title: book.title, author: book.author, contentVersion: identity.contentVersion), openAfter: false, refresh: true) }
-                    }.disabled(model.busy)
+                    let remote = CloudShelfBook(id: identity.bookID, title: book.title, author: book.author, contentVersion: identity.contentVersion)
+                    if case .saving(let value) = model.offlineSaves.activities[identity.bookID] {
+                        ShelfBookActivity(progress: value, status: L("正在保存离线副本…"), cancel: { model.offlineSaves.cancel(identity.bookID) })
+                    } else {
+                        Button(book.hasOnlySomeChapters ? L("保存供离线阅读") : L("重新下载正文与已有译文"), systemImage: "icloud.and.arrow.down") {
+                            model.saveOffline(remote)
+                        }
+                        if case .failed(let message) = model.offlineSaves.activities[identity.bookID] {
+                            Text(message).font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
                 } else {
                     Button(L("从本机原件修复"), systemImage: "arrow.clockwise") { check(repair: true) }.disabled(checking)
                     Button(L("重新选择原始文件修复"), systemImage: "doc.badge.arrow.up") { replacingOriginal = true }.disabled(checking)
                 }
                 if checking { ProgressView(L("正在检查全部章节和文件…")) }
-                Text(book.cloud == nil ? L("校验包含原件、全部章节索引及资源。修复保留阅读位置、书签、笔记与草稿；若原件本身损坏，需要重新选择原始文件。") : L("此处保存的是完整文字阅读副本，保留原段落与引用。上传的 EPUB、PDF 及图片原件仍在云端；阅读副本不冒充原件。")).font(.footnote).foregroundStyle(.secondary)
+                Text(book.cloud == nil ? L("校验包含原件、全部章节索引及资源。修复保留阅读位置、书签、笔记与草稿；若原件本身损坏，需要重新选择原始文件。") : book.hasOnlySomeChapters ? L("断网时可阅读已保存的章节。保存整本后可以离线翻阅全部正文。") : L("这是文字阅读副本，保留原段落与引用。上传的 EPUB、PDF 和图片原件保存在云端。")).font(.footnote).foregroundStyle(.secondary)
             }
             Section(L("带走自己的书与记录")) {
-                if let original { ShareLink(item: original) { Label(book.cloud == nil ? L("导出原件") : L("导出正文阅读副本"), systemImage: "square.and.arrow.up") } }
+                if let original { ShareLink(item: original) { Label(book.cloud == nil ? L("导出原件") : book.hasOnlySomeChapters ? L("导出已保存的正文") : L("导出正文阅读副本"), systemImage: "square.and.arrow.up") } }
                 Button(L("导出我的书签、笔记与草稿"), systemImage: "doc.text") {
                     Task {
                         guard let library = model.library else { return }

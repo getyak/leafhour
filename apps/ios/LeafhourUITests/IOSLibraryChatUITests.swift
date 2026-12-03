@@ -177,14 +177,14 @@ final class IOSLibraryChatUITests: XCTestCase {
         XCTAssertFalse(app.textViews.matching(NSPredicate(format: "label CONTAINS %@", "合成测试收到重复提交")).firstMatch.exists)
     }
 
-    func testGlobalAnswerSourceCanDownloadTheMatchingEditionAndOpenTheParagraph() {
+    func testGlobalAnswerSourceOpensTheMatchingEditionAndParagraph() {
         launch(["--global-chat-answer-source-download"])
         app.buttons["library-companion"].tap()
         let sources = app.descendants(matching: .any)["chat-answer-sources"].firstMatch
         require(sources); sources.tap()
         let quote = app.staticTexts["GET317 SYNTHETIC c2 paragraph 3."]
         require(quote)
-        let download = app.buttons["下载并查看原文"].firstMatch
+        let download = app.buttons["在书中查看"].firstMatch
         require(download); download.tap()
 
         require(reader)
@@ -195,17 +195,16 @@ final class IOSLibraryChatUITests: XCTestCase {
         XCTAssertTrue(reader.waitForNonExistence(timeout: 10))
         require(quote)
         require(app.buttons["在书中查看"].firstMatch)
-        XCTAssertFalse(download.exists)
     }
 
-    func testCancellingAnAnswerSourceDownloadKeepsTheConversationAvailable() {
+    func testCancellingAnAnswerSourceOpenKeepsTheConversationAvailable() {
         launch(["--global-chat-answer-source-slow", "--get317-slow-download"])
         app.buttons["library-companion"].tap()
         let sources = app.descendants(matching: .any)["chat-answer-sources"].firstMatch
         require(sources); sources.tap()
-        let download = app.buttons["下载并查看原文"].firstMatch
+        let download = app.buttons["在书中查看"].firstMatch
         require(download); download.tap()
-        let cancel = app.buttons.matching(NSPredicate(format: "identifier == %@ OR label == %@", "chat-source-download-cancel", "取消")).firstMatch
+        let cancel = app.buttons.matching(NSPredicate(format: "identifier == %@ OR label == %@", "chat-source-open-cancel", "取消")).firstMatch
         require(cancel); cancel.tap()
 
         XCTAssertTrue(cancel.waitForNonExistence(timeout: 10))

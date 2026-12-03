@@ -67,7 +67,7 @@ final class ReaderReadingContent {
         loading = true; error = nil
         defer { if refreshID == marker { loading = false } }
         do {
-            for chapter in session.book.chapters.dropFirst(session.chapterIndex).prefix(2) {
+            for chapter in session.book.chapters.dropFirst(session.chapterIndex).prefix(2) where !chapter.passages.isEmpty {
                 let value = try await cloud.readingChapter(bookID: identity.bookID, chapterID: chapter.id, contentVersion: identity.contentVersion, ownerID: identity.ownerID, targetLanguage: language)
                 try Task.checkCancellation()
                 guard marker == refreshID, language == session.translationSettings.targetLanguage else { return }

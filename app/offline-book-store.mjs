@@ -67,7 +67,7 @@ export function createOfflineBookStore({indexedDB=globalThis.indexedDB,storage=g
   try{await db.run('readwrite',async tx=>{for(const row of await tx.all('books'))if(row.scope===scopeOf(previous))await erase(tx,row);});}
   catch(error){throw cacheError('cache_unavailable',error);}
  }
- async function saveBook(input,{pin=false,token=capture()}={}){
+ async function saveBook(input,{pin=false,expectedSnapshot,token=capture()}={}){
   guard(token);const source=inputCopy(input),book=bookMetadata(source),chapters=[];
   for(const chapter of book.chapters){
    const sections=source.sections.filter(section=>section.chapterId===chapter.id);
@@ -77,6 +77,7 @@ export function createOfflineBookStore({indexedDB=globalThis.indexedDB,storage=g
   }
   return run('readwrite',token,async tx=>{
    const key=bookKey(token,book.bookId),existing=await tx.get('books',key),loaded=Object.create(null);
+   if(expectedSnapshot!==undefined&&(existing?.book.readingCache.snapshotId??null)!==expectedSnapshot)return null;
    if(existing&&existing.book.contentVersion===book.contentVersion)for(const [id,row] of Object.entries(existing.loaded))if(own(book.readingCache.chapters,id)&&book.readingCache.chapters[id]===row.hash)loaded[id]=row;
    const row={key,scope:scopeOf(token),bookId:book.bookId,book,loaded,hasTranslations:source.reading?.hasTranslations===true||translatedSections(source.sections),pinned:Boolean(pin||existing?.pinned),lastUsed:now(),bytes:0};
    const writes=chapters.map(chapter=>accountBytes({key:chapterKey(key,chapter.id,chapter.hash),scope:row.scope,bookKey:key,chapterId:chapter.id,hash:chapter.hash,payload:chapter.payload,bytes:0}));
@@ -95,18 +96,20 @@ export function createOfflineBookStore({indexedDB=globalThis.indexedDB,storage=g
  async function metadata(id,{token=capture()}={}){
   return run('readonly',token,async tx=>{const row=await getBook(tx,token,id),result=clone(row.book);result.reading={partial:true,loadedChapters:[],hasTranslations:Boolean(row.hasTranslations),availableChapters:result.chapters.filter(chapter=>own(row.loaded,chapter.id)).map(chapter=>chapter.id)};return result;});
  }
- async function book(id,{chapterId,token=capture()}={}){
+ async function book(id,{chapterId,deferMaintenance=false,token=capture()}={}){
   const {row,chapters}=await run('readonly',token,async tx=>{const row=await getBook(tx,token,id),chapters=[];for(const [id,entry] of Object.entries(row.loaded))if(chapterId===undefined||id===chapterId)chapters.push([id,entry.hash,await tx.get('chapters',chapterKey(row.key,id,entry.hash))]);return {row,chapters};});
   const loaded=new Map(),damaged=[];
   for(const [chapterId,hash,entry] of chapters){try{if(!entry)throw cacheError('offline_missing');loaded.set(chapterId,(await verify(row.book,entry.payload,hash,token)).sections);}catch(error){guard(token);if(error?.code==='cache_unavailable')throw error;damaged.push([chapterId,hash]);}}
-  await discard(id,damaged,token);await run('readwrite',token,async tx=>{const fresh=await latest(tx,token,id,row.book);fresh.lastUsed=now();sizedBook(fresh);await tx.put('books',fresh);});
+  const maintain=async()=>{await discard(id,damaged,token);await run('readwrite',token,async tx=>{const fresh=await latest(tx,token,id,row.book);fresh.lastUsed=now();sizedBook(fresh);await tx.put('books',fresh);});};
+  if(deferMaintenance)void maintain().catch(()=>{});else await maintain();
   const result=clone(row.book),offsets=new Map();result.sections=result.sections.map(section=>{if(!loaded.has(section.chapterId))return section;const offset=offsets.get(section.chapterId)||0;offsets.set(section.chapterId,offset+1);return loaded.get(section.chapterId)[offset];});
   result.reading={partial:true,loadedChapters:result.chapters.filter(chapter=>loaded.has(chapter.id)).map(chapter=>chapter.id),hasTranslations:Boolean(row.hasTranslations||translatedSections(result.sections))};guard(token);return result;
  }
- async function chapter(id,chapterId,{hash,token=capture()}={}){
+ async function chapter(id,chapterId,{hash,deferMaintenance=false,token=capture()}={}){
   const {row,entry,expected}=await run('readonly',token,async tx=>{const row=await getBook(tx,token,id),expected=row.book.readingCache.chapters[chapterId];if(hash&&hash!==expected)throw cacheError('cache_stale');if(!own(row.loaded,chapterId))throw cacheError('offline_missing');return {row,expected,entry:await tx.get('chapters',chapterKey(row.key,chapterId,expected))};});
   let value;try{if(!entry)throw cacheError('offline_missing');value=await verify(row.book,entry.payload,expected,token);}catch(error){guard(token);if(error?.code==='cache_unavailable')throw error;await discard(id,[[chapterId,expected]],token);throw cacheError('offline_missing',error);}
-  await run('readwrite',token,async tx=>{const fresh=await latest(tx,token,id,row.book);fresh.lastUsed=now();sizedBook(fresh);await tx.put('books',fresh);});return value;
+  const touch=run('readwrite',token,async tx=>{const fresh=await latest(tx,token,id,row.book);fresh.lastUsed=now();sizedBook(fresh);await tx.put('books',fresh);});
+  if(deferMaintenance)void touch.catch(()=>{});else await touch;guard(token);return value;
  }
  async function list(){const token=capture();return run('readonly',token,async tx=>{const rows=[];for(const row of await tx.all('books'))if(row.scope===scopeOf(token))rows.push(summaryOf(await trim(tx,row)));return rows.sort((a,b)=>b.lastUsed-a.lastUsed);});}
  async function status(id){const token=capture();return run('readonly',token,async tx=>statusOf(await getBook(tx,token,id)));}

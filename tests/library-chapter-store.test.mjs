@@ -267,3 +267,25 @@ test('reading manifests retain the final check against a completed concurrent wr
  f.setReadInterrupt(file=>{if(file.endsWith('/manifest.json')&&++checks===2){f.setReadInterrupt(null);enter();return blocked;}});
  const pending=f.library.readingManifest(owner,readingBook.bookId);await entered;await f.library.translate(owner,readingBook.bookId,'p3');release();await assert.rejects(pending,error=>error.status===409);
 });
+
+test('native opening returns only the target chapter and rejects obsolete editions',async()=>{
+ const f=await fixture();await f.library.restoreLibrary(owner,backup(readingBook));
+ const opening=await f.library.readingView(owner,readingBook.bookId,{chapterOnly:true,passageId:'p3',contentVersion:readingBook.contentVersion});
+ assert.equal(opening.reading.chapterOnly,true);
+ assert.deepEqual(opening.reading.loadedChapters,['ch02']);
+ assert.deepEqual(opening.chapters.map(row=>row.id),readingBook.chapters.map(row=>row.id));
+ assert.deepEqual(opening.sections.map(row=>row.chapterId),['ch02']);
+ assert.equal(opening.sections[0].paragraphs[0].original,'Continue from here.');
+ await assert.rejects(f.library.readingView(owner,readingBook.bookId,{chapterOnly:true,contentVersion:'old'}),e=>e.status===409);
+ await assert.rejects(f.library.readingView(other,readingBook.bookId,{chapterOnly:true}),e=>e.status===404);
+});
+
+test('web chapter-first opening keeps the directory and unloaded paragraph IDs for small books',async()=>{
+ const f=await fixture();await f.library.restoreLibrary(owner,backup(readingBook));
+ const opening=await f.library.readingView(owner,readingBook.bookId,{preferChapter:true,passageId:'p3'});
+ assert.deepEqual(opening.reading.loadedChapters,['ch02']);
+ assert.equal(opening.sections[0].paragraphs[0].id,readingBook.sections[0].paragraphs[0].id);
+ assert.equal(opening.sections[0].paragraphs[0].unloaded,true);
+ assert.equal(opening.sections[0].paragraphs[0].original,undefined);
+ assert.equal(opening.sections[1].paragraphs[0].original,'Continue from here.');
+});

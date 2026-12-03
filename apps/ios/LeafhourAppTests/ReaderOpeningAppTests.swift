@@ -4,6 +4,32 @@ import LeafhourCore
 @testable import Leafhour
 
 @MainActor final class ReaderOpeningAppTests: XCTestCase {
+    func testOpeningFromTheCloudStartsWhereAnotherDeviceStopped() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let owner = "00000000-0000-4000-8000-000000000345"
+        let gate = OpeningRecordsGate(); OpeningRecordsProtocol.gate = gate
+        defer { gate.release(); OpeningRecordsProtocol.gate = nil; try? FileManager.default.removeItem(at: root) }
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [OpeningRecordsProtocol.self]
+        let credential = CloudCredential(account: CloudAccount(id: owner, email: nil), token: "synthetic-progressive")
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://progressive.fixture.invalid")!, credential: credential, configuration: config)
+        let model = LibraryModel(root: root, cloud: cloud, credential: credential, monitorNetwork: false)
+        let shelfEntry = try CloudJSON.decode(Data(#"{"bookId":"opening-book","contentVersion":"v1","title":"Fixture","resume":{"chapterId":"c2","passageId":"later","sourceCharacterOffset":5}}"#.utf8))
+        await model.openCloudBook(try XCTUnwrap(CloudShelfBook(json: shelfEntry)))
+        let reader = try XCTUnwrap(model.reader, model.message ?? "")
+        XCTAssertEqual(reader.currentAnchor, ReadingAnchor(chapterID: "c2", passageID: "later", characterOffset: 5))
+        XCTAssertEqual(reader.chapter.passages.first?.text, "Later lines appear on first paint.")
+        XCTAssertTrue(reader.book.hasOnlySomeChapters)
+        XCTAssertEqual(reader.book.chapters.first?.passages, [])
+        for _ in 0..<100 where reader.packageVerificationPending { try await Task.sleep(for: .milliseconds(5)) }
+        reader.go(to: 0)
+        for _ in 0..<100 where reader.loadingChapter { try await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertEqual(reader.chapter.id, "c1")
+        XCTAssertEqual(reader.chapter.passages.first?.text, "An earlier chapter.")
+        XCTAssertEqual(model.reader?.book.hasOnlySomeChapters, false)
+        gate.release()
+    }
+
     func testNewDownloadPresentsSavedSourceBeforeHeldRecords() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let owner = "00000000-0000-4000-8000-000000000345"
@@ -135,8 +161,19 @@ private final class OpeningRecordsProtocol: URLProtocol, @unchecked Sendable {
             guard let self else { return }
             let path = self.request.url!.path
             let body: String, status: Int
-            if path.hasSuffix("/native-copy") { status = 404; body = #"{"error":"Use isolated chapter transport"}"# }
-            else if path.hasSuffix("/reading-manifest") {
+            if self.request.url?.host == "progressive.fixture.invalid", path.hasSuffix("/reading") {
+                let query = URLComponents(url: self.request.url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
+                XCTAssertTrue(query.contains(.init(name: "chapterOnly", value: "1")))
+                XCTAssertTrue(query.contains(.init(name: "chapterId", value: "c2")))
+                status = 200
+                body = #"{"bookId":"opening-book","contentVersion":"v1","title":"Fixture","chapters":[{"id":"c1","title":"First"},{"id":"c2","title":"Later"}],"reading":{"chapterOnly":true,"partial":true,"loadedChapters":["c2"]},"sections":[{"chapterId":"c2","paragraphs":[{"id":"later","original":"Later lines appear on first paint."}]}]}"#
+            } else if self.request.url?.host == "progressive.fixture.invalid", path.hasSuffix("/chapters/c1") {
+                status = 200
+                body = #"{"bookId":"opening-book","contentVersion":"v1","chapterId":"c1","sections":[{"chapterId":"c1","paragraphs":[{"id":"earlier","original":"An earlier chapter."}]}]}"#
+            } else if path.hasSuffix("/native-copy") {
+                if self.request.url?.host == "progressive.fixture.invalid" { XCTFail("Opening must not ask for the offline archive") }
+                status = 404; body = #"{"error":"Use isolated chapter transport"}"#
+            } else if path.hasSuffix("/reading-manifest") {
                 status = 200; body = #"{"bookId":"opening-book","contentVersion":"v1","title":"Synthetic opening","source":{"format":"txt"},"chapters":[{"id":"c1","title":"Synthetic"}]}"#
             } else if path.contains("/chapters/") {
                 status = 200; body = #"{"bookId":"opening-book","contentVersion":"v1","chapterId":"c1","sections":[{"chapterId":"c1","paragraphs":[{"id":"p1","original":"An invented first paragraph.","translations":{}},{"id":"p2","original":"An invented second paragraph.","translations":{}}]}]}"#

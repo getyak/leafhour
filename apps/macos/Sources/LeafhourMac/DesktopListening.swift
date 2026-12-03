@@ -143,6 +143,17 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         Task { @MainActor in
             guard self.current === utterance, let reader, let selfCursor = self.cursor else { return }
             self.current = nil
+            let nextIndex = selfCursor.chapter + 1
+            if reader.book.hasOnlySomeChapters, selfCursor.passage + 1 == reader.book.chapters[selfCursor.chapter].passages.count,
+               reader.book.chapters.indices.contains(nextIndex), reader.book.chapters[nextIndex].passages.isEmpty {
+                let loaded = await reader.loadChapterForListening(nextIndex)
+                guard self.reader === reader, self.cursor == selfCursor, self.phase == .playing, self.current == nil else { return }
+                guard loaded else {
+                    self.stop()
+                    self.error = String(localized: "Connect to continue listening to the next chapter.")
+                    return
+                }
+            }
             self.spokenOffset = 0
             self.cursor = selfCursor.moving(1, in: reader.book.chapters)
             self.seek()

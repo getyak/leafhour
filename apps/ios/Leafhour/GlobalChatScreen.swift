@@ -10,7 +10,7 @@ struct GlobalChatScreen: View {
     @State private var query = ""
     @State private var login = false
     @State private var answerSourceTask: Task<Void, Never>?
-    @State private var downloadingSourceID: String?
+    @State private var openingSourceID: String?
     @State private var answerSourceUnavailable = false
     private var matchingBooks: [CloudShelfBook] { model.cloudBooks.filter { query.isEmpty || $0.title.localizedStandardContains(query) || $0.author.localizedStandardContains(query) } }
     private var book: CloudShelfBook? { model.cloudBooks.first { $0.id == bookID } }
@@ -75,15 +75,12 @@ struct GlobalChatScreen: View {
             }
             .sheet(isPresented: $login) { AccountScreen(model: model) }
             .safeAreaInset(edge: .top, spacing: 0) {
-                if let downloadingSourceID, model.activeBookID == downloadingSourceID {
+                if let openingSourceID, model.openingCloudBookID == openingSourceID {
                     HStack {
-                        if let progress = model.activityProgress { ProgressView(value: progress).frame(width: 54) }
-                        else { ProgressView() }
-                        Text(model.status).font(.footnote).frame(maxWidth: .infinity, alignment: .leading)
-                        if model.activityCanCancel {
-                            Button(L("取消")) { answerSourceTask?.cancel() }.frame(minHeight: 44)
-                                .accessibilityIdentifier("chat-source-download-cancel")
-                        }
+                        ProgressView()
+                        Text(L("正在打开原文…")).font(.footnote).frame(maxWidth: .infinity, alignment: .leading)
+                        Button(L("取消")) { answerSourceTask?.cancel() }.frame(minHeight: 44)
+                            .accessibilityIdentifier("chat-source-open-cancel")
                     }.padding(.horizontal, 16).padding(.vertical, 4).background(.bar)
                 }
             }
@@ -97,17 +94,16 @@ struct GlobalChatScreen: View {
 
     private func action(for source: ChatAnswerSource) -> ChatAnswerSourceAction? {
         guard let access = model.answerSourceAccess(source) else { return nil }
-        let downloadID: String?
-        if case .downloadable(let book) = access { downloadID = book.id }
-        else { downloadID = nil }
-        return ChatAnswerSourceAction(title: downloadID == nil ? L("在书中查看") : L("下载并查看原文"),
-                                      systemImage: downloadID == nil ? "book" : "arrow.down.circle",
+        let remoteBookID: String?
+        if case .downloadable(let book) = access { remoteBookID = book.id }
+        else { remoteBookID = nil }
+        return ChatAnswerSourceAction(title: L("在书中查看"), systemImage: "book",
                                       enabled: answerSourceTask == nil && !model.busy) {
             guard answerSourceTask == nil, !model.busy else { return }
-            downloadingSourceID = downloadID
+            openingSourceID = remoteBookID
             let accountContext = model.importAccountContext
             answerSourceTask = Task {
-                defer { answerSourceTask = nil; downloadingSourceID = nil }
+                defer { answerSourceTask = nil; openingSourceID = nil }
                 let opened = await model.openAnswerSource(source)
                 if !opened, !Task.isCancelled, model.importAccountContext == accountContext {
                     answerSourceUnavailable = true

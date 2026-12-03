@@ -191,7 +191,11 @@ struct DesktopReader: View {
                 .accessibilityLabel("Previous chapter")
                 .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
             Spacer()
-            if let work = library.working { ProgressView().controlSize(.mini); Text(work) }
+            if session.loadingChapter { ProgressView("Opening chapter…").controlSize(.mini) }
+            else if let error = session.chapterLoadError {
+                Button("Retry Chapter") { session.retryChapter() }.buttonStyle(.link).help(error)
+            }
+            else if let work = library.working { ProgressView().controlSize(.mini); Text(work) }
             else { Text("\(session.chapterIndex + 1) of \(session.book.chapters.count) sections").monospacedDigit() }
             if !readPDF, let source = conversation.revealedOriginal, session.currentAnchor?.passageID == source.passageID {
                 Button("Show Translation") { conversation.showTranslationAtSource() }

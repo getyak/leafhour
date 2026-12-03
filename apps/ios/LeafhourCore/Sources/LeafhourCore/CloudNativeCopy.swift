@@ -4,7 +4,7 @@ import zlib
 /// The compressed archive is private and immutable. Keep the original JSON bytes
 /// for saved translations/editorial data; decode only the source projection here.
 extension CloudLibraryClient {
-    func downloadNativeReadingCopy(_ remote: CloudShelfBook, ownerID: String, progress: (@Sendable (CloudDownloadProgress) async -> Void)?) async throws -> CloudReadingCopy? {
+    func downloadNativeReadingCopy(_ remote: CloudShelfBook, ownerID: String, onArchiveProgress: (@Sendable (Double) async -> Void)?, progress: (@Sendable (CloudDownloadProgress) async -> Void)?) async throws -> CloudReadingCopy? {
         let path = "/api/library/books/" + CloudJSON.component(remote.id) + "/native-copy"
         let planBytes: Data
         do {
@@ -22,6 +22,7 @@ extension CloudLibraryClient {
             let expected = min(NativeReadingCopyPlan.partBytes, plan.compressedBytes - offset)
             guard bytes.count == expected else { throw NativeReadingCopyPlan.invalid() }
             compressed.append(bytes)
+            if let onArchiveProgress { await onArchiveProgress(Double(compressed.count) / Double(plan.compressedBytes)) }
         }
         try Task.checkCancellation()
         guard Disk.hash(compressed) == plan.sha256 else { throw NativeReadingCopyPlan.invalid() }

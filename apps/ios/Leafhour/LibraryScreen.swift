@@ -248,7 +248,7 @@ struct LibraryScreen: View {
                 if visibleItems.isEmpty { filteredEmptyState.listRowBackground(Color.clear) }
                 else {
                     ForEach(visibleItems) { item in
-                        LibraryShelfRow(item: item, downloadUnavailable: model.busy, isActive: isActive(item), progress: model.activityProgress, status: model.status, resource: model.coverResource(item), cancel: model.activityCanCancel ? { model.cancelImport() } : nil, selecting: selecting, selected: selectedIDs.contains(item.id), pinned: pinnedIDs.contains(item.id), select: { beginSelection(item) }, togglePin: { setPins([item.id], pinned: !pinnedIDs.contains(item.id)) }, share: { sharing = ShelfShareSelection(items: [item]) }, visibilityAction: { changeVisibility([item]) }, accountAction: model.accountShelf?.isAuthoritative == true ? { action in Task { await model.changeAccountShelf(action) } } : nil, open: { open(item) }, details: { details(item) }, ideas: ideas(item))
+                        LibraryShelfRow(item: item, downloadUnavailable: model.busy, opening: item.cloud?.id != nil && item.cloud?.id == model.openingCloudBookID, offline: offlineControl(item), isActive: isActive(item), progress: model.activityProgress, status: model.status, resource: model.coverResource(item), cancel: model.activityCanCancel ? { model.cancelImport() } : nil, selecting: selecting, selected: selectedIDs.contains(item.id), pinned: pinnedIDs.contains(item.id), select: { beginSelection(item) }, togglePin: { setPins([item.id], pinned: !pinnedIDs.contains(item.id)) }, share: { sharing = ShelfShareSelection(items: [item]) }, visibilityAction: { changeVisibility([item]) }, accountAction: model.accountShelf?.isAuthoritative == true ? { action in Task { await model.changeAccountShelf(action) } } : nil, open: { open(item) }, details: { details(item) }, ideas: ideas(item))
                             .listRowBackground(Color.clear)
                     }
                 }
@@ -279,7 +279,7 @@ struct LibraryScreen: View {
                 else {
                     LazyVGrid(columns: shelfColumns, alignment: .leading, spacing: 20) {
                         ForEach(visibleItems) { item in
-                            LibraryShelfTile(item: item, downloadUnavailable: model.busy, isActive: isActive(item), progress: model.activityProgress, status: model.status, resource: model.coverResource(item), cancel: model.activityCanCancel ? { model.cancelImport() } : nil, selecting: selecting, selected: selectedIDs.contains(item.id), pinned: pinnedIDs.contains(item.id), select: { beginSelection(item) }, togglePin: { setPins([item.id], pinned: !pinnedIDs.contains(item.id)) }, share: { sharing = ShelfShareSelection(items: [item]) }, visibilityAction: { changeVisibility([item]) }, accountAction: model.accountShelf?.isAuthoritative == true ? { action in Task { await model.changeAccountShelf(action) } } : nil, open: { open(item) }, details: { details(item) }, ideas: ideas(item))
+                            LibraryShelfTile(item: item, downloadUnavailable: model.busy, opening: item.cloud?.id != nil && item.cloud?.id == model.openingCloudBookID, offline: offlineControl(item), isActive: isActive(item), progress: model.activityProgress, status: model.status, resource: model.coverResource(item), cancel: model.activityCanCancel ? { model.cancelImport() } : nil, selecting: selecting, selected: selectedIDs.contains(item.id), pinned: pinnedIDs.contains(item.id), select: { beginSelection(item) }, togglePin: { setPins([item.id], pinned: !pinnedIDs.contains(item.id)) }, share: { sharing = ShelfShareSelection(items: [item]) }, visibilityAction: { changeVisibility([item]) }, accountAction: model.accountShelf?.isAuthoritative == true ? { action in Task { await model.changeAccountShelf(action) } } : nil, open: { open(item) }, details: { details(item) }, ideas: ideas(item))
                         }
                     }
                 }
@@ -386,7 +386,7 @@ struct LibraryScreen: View {
     }
 
     private func resumeCard(_ item: LibraryShelfItem) -> some View {
-        Button { if item.hasCloudUpdate, let book = item.cloud { Task { await model.download(book) } } else { open(item) } } label: {
+        Button { open(item) } label: {
             HStack(spacing: 14) {
                 if !dynamicTypeSize.isAccessibilitySize { ShelfBookCover(title: item.displayTitle, author: item.displayAuthor, compact: true, resource: model.coverResource(item)) }
                 VStack(alignment: .leading, spacing: 6) {
@@ -399,7 +399,6 @@ struct LibraryScreen: View {
                             .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                             .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
                     }
-                    if !item.isDownloaded || item.hasCloudUpdate { Text(item.hasCloudUpdate ? L("轻点后下载新版并继续阅读") : L("轻点后下载并继续阅读")).font(.caption).foregroundStyle(.secondary) }
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
@@ -408,7 +407,7 @@ struct LibraryScreen: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(L("继续阅读，\(item.displayTitle)") + (!item.isDownloaded ? L("，轻点下载") : ""))
+        .accessibilityLabel(L("继续阅读，\(item.displayTitle)"))
     }
 
     private func loadResume() async {
@@ -439,8 +438,23 @@ struct LibraryScreen: View {
             return
         }
         if item.isArchived { changeVisibility([item]); return }
-        if let book = item.local { Task { await model.open(book) } }
-        else if let book = item.cloud { Task { await model.download(book) } }
+        if let book = item.local {
+            Task {
+                await model.open(book)
+                if item.hasCloudUpdate, let remote = item.cloud { await model.prepareNewEdition(remote) }
+            }
+        } else if let book = item.cloud {
+            Task { await model.openCloudBook(book) }
+        }
+    }
+
+    private func offlineControl(_ item: LibraryShelfItem) -> ShelfOfflineControl? {
+        guard let remote = item.cloud, !item.isArchived, !item.isAdditionalVersion else { return nil }
+        let activity = model.offlineSaves.activities[remote.id]
+        guard activity != nil || !item.isDownloaded || item.hasCloudUpdate else { return nil }
+        return ShelfOfflineControl(activity: activity, save: { model.saveOffline(remote) },
+                                   cancel: { model.offlineSaves.cancel(remote.id) },
+                                   openCurrent: item.hasCloudUpdate ? { Task { await model.openCloudBook(remote) } } : nil)
     }
 
     private func details(_ item: LibraryShelfItem) {

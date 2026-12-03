@@ -181,3 +181,13 @@
 "Executable found" = "已找到可执行文件";
 "Executable not found" = "未找到可执行文件";
 "Setup instructions ↗" = "配置说明 ↗";
+
+/* Reading and offline availability */
+"Save for Offline Reading" = "保存供离线阅读";
+"Available offline" = "可离线阅读";
+"Saving for offline reading" = "正在保存离线副本";
+"Retry Offline Save" = "重试离线保存";
+"Opening chapter…" = "正在打开这一章…";
+"Retry Chapter" = "重试打开这一章";
+"Saved Editions" = "已保存的版本";
+"Connect to continue listening to the next chapter." = "联网后可继续朗读下一章。";

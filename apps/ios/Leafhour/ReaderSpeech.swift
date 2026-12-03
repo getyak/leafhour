@@ -516,6 +516,10 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     func move(_ delta: Int) {
         playbackCommandRevision &+= 1
         let next = position + delta
+        if let missing = missingPlaybackChapter(after: position, direction: delta) {
+            Task { await continueIntoChapter(missing, forward: delta > 0, continuing: false) }
+            return
+        }
         guard passages.indices.contains(next) else { return }
         checkpoint(force: true); position = next; content = nil; following = true
         speakCurrent(sourceOffset: 0)
@@ -717,6 +721,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         if let continuation = Self.naturalContinuation(in: content.text, after: utteranceEnd) {
             upcoming = content; start = continuation
         } else {
+            guard missingPlaybackChapter(after: position) == nil else { return }
             var nextPosition = position + 1
             var candidate = makeContent(at: nextPosition)
             while let current = candidate, current.sentences.isEmpty, nextPosition + 1 < count {
@@ -749,6 +754,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         let upcoming: ReaderSpeechContent, start: Int
         if let offset = Self.naturalContinuation(in: current.text, after: end) { upcoming = current; start = offset }
         else {
+            guard missingPlaybackChapter(after: index) == nil else { return nil }
             var nextIndex = index + 1
             var candidate = makeContent(at: nextIndex)
             while let value = candidate, value.sentences.isEmpty, nextIndex + 1 < count {
@@ -1025,6 +1031,37 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         if playing { message = L("云端朗读暂不可用，已改用系统声音。") }
     }
 
+    private func missingPlaybackChapter(after position: Int, direction: Int = 1) -> Int? {
+        guard let session, passages.indices.contains(position), session.book.hasOnlySomeChapters else { return nil }
+        let current = passages[position].chapter, next = position + direction
+        if passages.indices.contains(next), passages[next].chapter == current { return nil }
+        let chapter = current + direction
+        guard session.book.chapters.indices.contains(chapter), session.book.chapters[chapter].passages.isEmpty else { return nil }
+        return chapter
+    }
+
+    private func continueIntoChapter(_ index: Int, forward: Bool, continuing: Bool) async {
+        guard let session else { return }
+        let intent = playbackCommandRevision
+        let loaded = await session.loadChapterForListening(index)
+        guard self.session === session, playbackCommandRevision == intent, playing else { return }
+        guard loaded else {
+            stop()
+            message = L("下一章尚未保存，请联网后继续朗读。")
+            return
+        }
+        passages = session.book.chapters.enumerated().flatMap { chapter, value in
+            value.passages.enumerated().compactMap { passage, row in
+                row.resourcePath == nil && !row.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? (chapter, passage) : nil
+            }
+        }
+        count = passages.count; indexChapters()
+        let next = forward ? passages.firstIndex { $0.chapter == index } : passages.lastIndex { $0.chapter == index }
+        guard let next else { stop(); return }
+        position = next; content = nil
+        speakCurrent(sourceOffset: 0, continuing: continuing)
+    }
+
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         Task { @MainActor [weak self] in
             guard let self, self.utterance === utterance else { return }
@@ -1036,7 +1073,9 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
                 self.speakCurrent(sourceOffset: 0, exactSpokenOffset: next, continuing: true)
                 return
             }
-            if self.canNext { self.position += 1; self.content = nil; self.speakCurrent(sourceOffset: 0, continuing: true) }
+            if let missing = self.missingPlaybackChapter(after: self.position) {
+                await self.continueIntoChapter(missing, forward: true, continuing: true)
+            } else if self.canNext { self.position += 1; self.content = nil; self.speakCurrent(sourceOffset: 0, continuing: true) }
             else { self.stop() }
         }
     }
