@@ -178,7 +178,10 @@ function pendingText(turn,view,t){
     if(turn.status==='failed'){const kind=({not_submitted:'notSubmitted',request_rejected:'rejected',generation_failed:'generation',pricing_unavailable:'pricing',save_failed:'save',result_invalid:'validation',context_changed:'context',no_character_evidence:'noEvidence'})[turn.failureCode];return t(kind?'chat.failure.'+kind:turn.failureCode==='interrupted'?'cs.noAnswerContinue':'cs.noAnswer');}
     if(turn.status==='cancelled')return t('chat.stopped');
     if(view.pending?.status==='stopping')return t('stopping');
-    if(view.retry?.uncertain&&view.retry.payload.id===turn.id)return view.retry.checked?t('n.cont'):t('n.cf');
+    if(view.retry?.uncertain&&view.retry.payload.id===turn.id){
+      if(turn.partial?.text)return t('chat.partialSaved');
+      return view.retry.checked?t('n.cont'):t('n.cf');
+    }
     if(turn.partial?.text)return t('chat.streaming');
     const activity=Array.isArray(turn.activity)?turn.activity:[];
     const active=activity.findLast(item=>item.status==='running');return active?t('chat.activity.'+activityKey(active.tool))+' · '+t('chat.activity.running'):t('th');
@@ -191,10 +194,10 @@ function renderGeneratedImage(row,turn,node){
   }
 }
 
-function updatePrefix(row,turn,node,marginal){
+function updatePrefix(row,turn,node,marginal,busy){
     let answer=[...row.children].find(child=>child.className.split(' ').includes('library-chat-stream'));
     if(!answer&&turn.partial?.text){answer=node('div','library-chat-answer library-chat-stream');const heading=node('div','library-chat-answer-heading'+(marginal?' sr-only':''));heading.append(node('p','library-chat-attribution','AI'));answer.append(heading,node('div','library-chat-stream-text'));row.insertBefore(answer,[...row.children].find(child=>child.className.includes('library-chat-turn-status'))||null);}
-    if(answer){const text=[...answer.children].find(child=>child.className==='library-chat-stream-text'),next=turn.partial?.text||'';if(text.textContent!==next){if(text.firstChild?.nodeType===3&&next.startsWith(text.textContent))text.firstChild.appendData(next.slice(text.textContent.length));else text.textContent=next;}answer.hidden=!next;answer.setAttribute('aria-busy','true');answer.setAttribute('aria-live','off');}
+    if(answer){const text=[...answer.children].find(child=>child.className==='library-chat-stream-text'),next=turn.partial?.text||'';if(text.textContent!==next){if(text.firstChild?.nodeType===3&&next.startsWith(text.textContent))text.firstChild.appendData(next.slice(text.textContent.length));else text.textContent=next;}answer.hidden=!next;answer.setAttribute('aria-busy',String(busy));answer.setAttribute('aria-live','off');}
   }
 
 renderChatMarkdown.decorations=Object.freeze({copyAnswer,revealAnswer,refreshExcerpts,renderSelectedSnapshot,mountRestingComposer,addAnswerFold,pendingText,renderGeneratedImage,updatePrefix,renderEvidence:renderChatEvidence,renderReferences:renderChatReferences,renderActivity:renderChatActivity,renderRecommendations:renderChatRecommendations,renderContext:renderChatContext});

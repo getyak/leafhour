@@ -18,6 +18,30 @@ function durableSetup(){
   const state=create();state.resolveLoad(state.beginLoad(),content);return {state,create,drafts,requests};
 }
 
+test('reload keeps an interrupted preview with its exact pending question until a terminal receipt',()=>{
+ const {state,create,requests}=durableSetup();
+ state.setDraft('What happened at the lighthouse?');
+ const sent=state.beginSend();
+ state.resolveProgress(sent.ticket,{id:sent.payload.id,sequence:4,text:'The lighthouse stood alone.'});
+ assert.equal(requests.get('alice/one').partial,undefined,'ordinary stream frames never write a preview to storage');
+ state.rejectSend(sent.ticket,{status:503},{uncertain:true});
+ const reloaded=create();
+ assert.deepEqual(create('bob','one').view().turns,[]);
+ assert.deepEqual(create('alice','two').view().turns,[]);
+ assert.equal(reloaded.beginSend(),null);
+ reloaded.resolveLoad(reloaded.beginLoad(),content);
+ assert.equal(reloaded.view().turns[0].partial.text,'The lighthouse stood alone.');
+ assert.equal(reloaded.view().turns[0].answer,null);
+ const retry=reloaded.beginSend();
+ assert.deepEqual(retry.payload,sent.payload);
+ assert.equal(reloaded.view().turns[0].partial.text,'The lighthouse stood alone.');
+ assert.ok(reloaded.resolveProgress(retry.ticket,{id:sent.payload.id,sequence:1,text:'The recovered stream starts here.'}));
+ assert.ok(reloaded.resolveSend(retry.ticket,{...sent.payload,status:'completed',answer:{summary:'The full answer.'}}));
+ assert.equal(reloaded.view().turns[0].partial,undefined);
+ assert.equal(reloaded.view().turns[0].answer.summary,'The full answer.');
+ assert.equal(requests.has('alice/one'),false);
+});
+
 test('AI companion messages never become pending user questions or overwrite drafts',()=>{
   const {state}=setup();state.setDraft('我还没写完的想法');
   const ai={id:'squirrel',kind:'companion',origin:'ai',text:null,passageId:'p1',status:'running',answer:null};
