@@ -361,6 +361,58 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertEqual(model.recentEntry?.id, local.id)
     }
 
+    func testContinueReadingKeepsTheWorkedInEditionAfterOpeningANewerCopy() async throws {
+        let directory = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let owner = DesktopFlowProtocol.owner
+        let storage = try OfflineLibrary(root: directory, scope: .account(try XCTUnwrap(UUID(uuidString: owner))))
+        let original = try JSONDecoder().decode(BookChapter.self, from: Data(#"{"id":"chapter-older","title":"Saved source","sourcePath":"older.txt","passages":[{"id":"passage-older","text":"Place saved on the older edition.","heading":false}]}"#.utf8))
+        let identity = CloudBookIdentity(ownerID: owner, bookID: "fixture-novel", contentVersion: "v1", sourceFormat: "txt")
+        let copy = CloudReadingCopy(identity: identity, title: "A Novel", author: "R. Reader",
+            chapters: [original], content: Data(#"{"contentVersion":"v1","sections":[]}"#.utf8))
+        let saved = try await storage.importCloud(copy)
+        let savedAnchor = ReadingAnchor(chapterID: original.id, passageID: original.passages[0].id, characterOffset: 19)
+        var state = try await storage.state(saved.id)
+        state.anchor = savedAnchor
+        state.lastActivityAt = Date(timeIntervalSinceNow: -60)
+        try await storage.saveState(state, bookID: saved.id)
+        try await storage.setLastOpenedBook(saved.id)
+
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DesktopFlowProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://edition-fixture.invalid")!, configuration: configuration)
+        let model = DesktopLibrary(root: directory, cloud: cloud)
+        await model.start()
+        try await model.signIn(email: "reader@example.invalid", password: "isolated-fixture")
+        let newEntry = try XCTUnwrap(model.entries.first(where: { $0.remote?.contentVersion == "v2" }))
+        await model.open(newEntry)
+        XCTAssertEqual(model.reader?.book.cloud?.contentVersion, "v2", model.error ?? "")
+        XCTAssertNil(model.reader?.state.lastActivityAt)
+        try await model.closeReader()
+
+        let continuation = try XCTUnwrap(model.recentEntry)
+        XCTAssertEqual(continuation.local?.id, saved.id)
+        XCTAssertEqual(continuation.remote?.contentVersion, "v2")
+        XCTAssertTrue(model.resumesSavedEdition(continuation))
+        await model.resume(continuation)
+        XCTAssertEqual(model.reader?.book.cloud?.contentVersion, "v1")
+        XCTAssertEqual(model.reader?.currentAnchor, savedAnchor)
+        try await model.closeReader()
+
+        await model.openCurrentEdition(continuation)
+        XCTAssertEqual(model.reader?.book.cloud?.contentVersion, "v2")
+        try await model.closeReader()
+        let retained = try await storage.state(saved.id)
+        XCTAssertEqual(retained.anchor, savedAnchor)
+
+        var currentShelf = try XCTUnwrap(model.shelf)
+        currentShelf.books[0].lastReadAt = Date(timeIntervalSinceNow: 1)
+        model.shelf = currentShelf
+        let currentContinuation = try XCTUnwrap(model.recentEntry)
+        XCTAssertFalse(model.resumesSavedEdition(currentContinuation))
+        XCTAssertEqual(currentContinuation.local?.cloud?.contentVersion, "v2")
+    }
+
     func testOverlappingShelfRefreshesShareTheAccountRequest() async throws {
         let directory = try testDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -848,7 +900,7 @@ private final class DesktopFlowProtocol: URLProtocol {
     static let finishExpiredRestore = DispatchSemaphore(value: 0)
     override class func canInit(with request: URLRequest) -> Bool {
         ["reader-fixture.invalid", "recency-fixture.invalid", "reconnect-fixture.invalid", "history-fixture.invalid",
-         "note-fixture.invalid", "account-notes-fixture.invalid", "receipt-fixture.invalid", "partial-reply-fixture.invalid"]
+         "note-fixture.invalid", "account-notes-fixture.invalid", "receipt-fixture.invalid", "partial-reply-fixture.invalid", "edition-fixture.invalid"]
             .contains(request.url?.host ?? "")
     }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -861,7 +913,8 @@ private final class DesktopFlowProtocol: URLProtocol {
         let activity: String
         if let stamp = retry?.position?["observedAt"].string { activity = #","lastReadAt":"\#(stamp)""# }
         else { activity = url.host == "recency-fixture.invalid" ? #","lastReadAt":"2026-10-10T10:00:00Z""# : "" }
-        let book = #"{"bookId":"fixture-novel","title":"A Novel","author":"R. Reader","contentVersion":"v1","source":{"format":"txt"},"visibility":"public"\#(activity)}"#
+        let version = url.host == "edition-fixture.invalid" ? "v2" : "v1"
+        let book = #"{"bookId":"fixture-novel","title":"A Novel","author":"R. Reader","contentVersion":"\#(version)","source":{"format":"txt"},"visibility":"public"\#(activity)}"#
         let body: String
         switch url.path {
         case "/api/auth/password":
@@ -879,9 +932,9 @@ private final class DesktopFlowProtocol: URLProtocol {
             status = 404
             body = #"{"error":"No prepared copy"}"#
         case "/api/library/books/fixture-novel/reading-manifest":
-            body = #"{"bookId":"fixture-novel","title":"A Novel","author":"R. Reader","contentVersion":"v1","chapters":[{"id":"chapter-1","title":"The River"}],"source":{"format":"txt"}}"#
+            body = #"{"bookId":"fixture-novel","title":"A Novel","author":"R. Reader","contentVersion":"\#(version)","chapters":[{"id":"chapter-1","title":"The River"}],"source":{"format":"txt"}}"#
         case "/api/library/books/fixture-novel/chapters/chapter-1":
-            body = #"{"bookId":"fixture-novel","chapterId":"chapter-1","contentVersion":"v1","sections":[{"chapterId":"chapter-1","paragraphs":[{"id":"passage-1","original":"A brisk passage on the river."},{"id":"passage-2","original":"The river carried them onward."}]}]}"#
+            body = #"{"bookId":"fixture-novel","chapterId":"chapter-1","contentVersion":"\#(version)","sections":[{"chapterId":"chapter-1","paragraphs":[{"id":"passage-1","original":"A brisk passage on the river."},{"id":"passage-2","original":"The river carried them onward."}]}]}"#
         case "/api/library/books/fixture-novel/records" where url.host == "account-notes-fixture.invalid":
             status = Self.notesStatus
             XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), Self.owner)
@@ -902,7 +955,7 @@ private final class DesktopFlowProtocol: URLProtocol {
                       let data = try? CloudJSON.encode(["bookId": .string("fixture-novel"), "contentVersion": .string("v1"), "position": .object(position)]) {
                 body = String(decoding: data, as: UTF8.self)
             } else {
-                body = #"{"bookId":"fixture-novel","contentVersion":"v1","notes":[],"comments":[],"records":{"notes":[],"comments":[]},"revision":0}"#
+                body = #"{"bookId":"fixture-novel","contentVersion":"\#(version)","notes":[],"comments":[],"records":{"notes":[],"comments":[]},"revision":0}"#
             }
         case "/api/library/books/fixture-novel/progress" where retry != nil:
             let position = try? requestBody().map(CloudJSON.decode)
