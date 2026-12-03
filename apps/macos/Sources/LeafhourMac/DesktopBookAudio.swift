@@ -48,12 +48,29 @@ struct DesktopBookAudioPassage {
 
     func selection(identity: CloudBookIdentity, chapterID: String, passageID: String, start: Int,
                    voice: NaturalNarrationVoice) -> NaturalNarrationSelection {
-        NaturalNarrationSelection(identity: identity, chapterID: chapterID, passageID: passageID,
-                                  sourceRange: NSRange(location: start, length: text.length - start),
-                                  expectedText: text as String, nativePlainText: markdown != nil,
-                                  editionSourceText: source, targetLanguage: targetLanguage?.rawValue, editionModel: voice.model,
-                                  editionVoiceID: voice.editionVoiceID,
-                                  sourceFingerprint: fingerprint)
+        let edition = voice.usesBookAudioEdition == true
+        let end = edition ? text.length : onlineWindowEnd(startingAt: start)
+        let range = NSRange(location: start, length: end - start)
+        return NaturalNarrationSelection(identity: identity, chapterID: chapterID, passageID: passageID,
+                                         sourceRange: range, expectedText: edition ? text as String : text.substring(with: range),
+                                         nativePlainText: markdown != nil, editionSourceText: edition ? source : nil,
+                                         targetLanguage: targetLanguage?.rawValue, editionModel: voice.model,
+                                         editionVoiceID: voice.editionVoiceID, sourceFingerprint: fingerprint)
+    }
+
+    private func onlineWindowEnd(startingAt start: Int) -> Int {
+        let limit = start + 1_000
+        guard limit < text.length else { return text.length }
+        // The online selection API accepts bounded UTF-16 ranges. Prefer a
+        // nearby sentence or word boundary and preserve the exact source text.
+        let end = text.rangeOfComposedCharacterSequence(at: limit).location
+        let search = NSRange(location: start + 500, length: max(0, end - start - 500))
+        let punctuation = CharacterSet(charactersIn: ".!?。！？\n")
+        for boundaries in [punctuation, .whitespacesAndNewlines] {
+            let boundary = text.rangeOfCharacter(from: boundaries, options: .backwards, range: search)
+            if boundary.location != NSNotFound { return NSMaxRange(boundary) }
+        }
+        return end
     }
 }
 
@@ -61,7 +78,7 @@ struct DesktopBookAudioPassage {
 final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
     enum Event {
         case preparing
-        case started(NaturalNarrationClip)
+        case started(NaturalNarrationClip, NSRange)
         case timed(NaturalNarrationClip, NaturalNarrationTiming)
         case finishedClip(Int)
         case finishedWindow(Int)
@@ -84,7 +101,7 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
 
     private final class Download {
         let window: Window
-        var clips: [NaturalNarrationClip] = []
+        var clips: [(audio: NaturalNarrationClip, range: NSRange)] = []
         var fetchedThrough: Int
         var finished = false
         var error: (any Error)?
@@ -248,8 +265,12 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
         guard clip.isOfflineEditionFallback || (clip.provider == voice.provider && clip.model == voice.model) else {
             throw LibraryError.invalid(String(localized: "The online narration voice changed. Try again."))
         }
-        download.fetchedThrough = NSMaxRange(clip.range)
-        download.clips.append(clip)
+        // Edition clips carry passage coordinates. On-demand model clips
+        // report offsets relative to their verified selection window.
+        let start = download.window.selection.editionSourceText == nil ? download.window.selection.sourceRange.location : 0
+        let range = NSRange(location: start + clip.range.location, length: clip.range.length)
+        download.fetchedThrough = NSMaxRange(range)
+        download.clips.append((clip, range))
         if download === active { playNext() }
     }
 
@@ -262,7 +283,7 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
             // Leave one verified window in reserve. A faster speed reduces the
             // remaining wall-clock listening time and moves preparation earlier.
             while let player, self.active === active, !Task.isCancelled {
-                let queued = active.clips.reduce(0) { $0 + ($1.durationSeconds ?? 0) }
+                let queued = active.clips.reduce(0) { $0 + ($1.audio.durationSeconds ?? 0) }
                 if (max(0, player.duration - player.currentTime) + queued) / speed <= 45 { break }
                 do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
             }
@@ -291,13 +312,13 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
             }
             return
         }
-        let clip = active.clips.removeFirst()
+        let (clip, range) = active.clips.removeFirst()
         do {
             let next = try AVAudioPlayer(data: clip.bytes)
             next.delegate = self
             next.enableRate = true
             next.rate = Float(speed)
-            if playedThrough > clip.range.location,
+            if playedThrough > range.location,
                let timing = clip.timings.first(where: { NSMaxRange($0.range) > playedThrough }),
                timing.startTime < next.duration {
                 next.currentTime = timing.startTime
@@ -307,8 +328,8 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
             }
             player = next
             playingClip = clip
-            activeClipEnd = NSMaxRange(clip.range)
-            receive(.started(clip))
+            activeClipEnd = NSMaxRange(range)
+            receive(.started(clip, range))
             monitorTiming()
             considerLookahead()
         } catch {
