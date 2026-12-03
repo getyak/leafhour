@@ -154,6 +154,7 @@ struct ListeningBar: View {
     var detached = false
     var locate: () -> Void
     var ask: (() -> Void)?
+    var showTranslation: Binding<Bool>?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -181,9 +182,20 @@ struct ListeningBar: View {
                         .labelStyle(.iconOnly).frame(width: 26, height: 32)
                         .help("Ask This Sentence")
                 }
-                Button("Return to Listening", systemImage: "location.circle", action: locate)
-                    .labelStyle(.iconOnly).frame(width: 26, height: 32)
-                    .help("Return to Listening")
+                if let showTranslation {
+                    Toggle("Listening Translation", isOn: showTranslation)
+                        .toggleStyle(.button)
+                        .font(.caption)
+                        .help("Show the translation of the spoken paragraph")
+                }
+                Button(action: locate) {
+                    ViewThatFits {
+                        Label("Locate Spoken Sentence", systemImage: "location.circle").fixedSize()
+                        Image(systemName: "location.circle")
+                    }.font(.caption.weight(.medium)).frame(minHeight: 32)
+                }
+                .accessibilityLabel("Locate Spoken Sentence")
+                .help("Return to Listening")
                 options
             }
         }

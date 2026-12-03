@@ -200,3 +200,11 @@
 "Stop Listening to Answer" = "停止朗读回答";
 "The sentence has changed. Choose it again." = "这句话已变化，请重新选择。";
 "Sentence Actions" = "句子操作";
+"Listen from Selection" = "从这里听";
+"Ask about Selection" = "问所选";
+"Listen to Original" = "听本段原文";
+"Copy Selection" = "复制选中文字";
+"Selection Actions" = "选区操作";
+"Listening Translation" = "译文对照";
+"Show the translation of the spoken paragraph" = "显示当前朗读段落的译文";
+"Locate Spoken Sentence" = "定位当前句";

@@ -80,9 +80,9 @@ struct DesktopRoom: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if (library.listening.reader !== library.reader && library.listening.phase != .stopped) || library.listening.error != nil {
                 let palette = ReadingPalette(theme: library.listening.reader?.state.preferences.theme ?? "", appearance: appearance)
-                ListeningBar(listening: library.listening, palette: palette, detached: true) {
+                ListeningBar(listening: library.listening, palette: palette, detached: true, locate: {
                     Task { await library.returnToListening() }
-                }
+                })
             }
         }
         .onChange(of: isLibraryInForeground) { _, visible in

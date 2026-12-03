@@ -17,6 +17,7 @@ struct DesktopReader: View {
     @State private var findQuery = ""
     @State private var notes: DesktopNotesRequest?
     @State private var pdfMode: Bool?
+    @State private var showListeningTranslation = true
     private var readPDF: Bool { pdfMode ?? (session.book.kind == .pdf) }
     private var originalPDF: Binding<Bool> {
         Binding(get: { readPDF }, set: { pdfMode = $0 })
@@ -43,6 +44,7 @@ struct DesktopReader: View {
                 } else {
                     ChapterPage(session: session, palette: palette, title: title, author: author, classic: library.readerClassic,
                                 conversation: conversation, listening: library.listening,
+                                showListeningTranslation: showListeningTranslation,
                                 onAsk: attachPassage, onAskSentence: attachSentence,
                                 onListen: { anchor, offset in
                                     library.listening.play(session, passageID: anchor.passageID, sourceOffset: offset)
@@ -53,7 +55,7 @@ struct DesktopReader: View {
                         if let anchor = library.listening.anchor, let sentence = library.listening.sentence {
                             attachSentence(anchor, sentence.quote)
                         }
-                    })
+                    }, showTranslation: $showListeningTranslation)
                 } else {
                     readerFooter
                 }
@@ -149,7 +151,10 @@ struct DesktopReader: View {
             Button { showFind = false; showType.toggle() } label: { Label("Reading Appearance", systemImage: "textformat.size") }
                 .popover(isPresented: $showType) { TypographyPane(session: session) }
                 .help("Typography, themes and translation")
-            Button { library.listening.toggle(session) } label: {
+            Button {
+                if readPDF && !(listeningHere && library.listening.phase == .playing) { pdfMode = false }
+                library.listening.toggle(session)
+            } label: {
                 let playing = listeningHere && library.listening.phase == .playing
                 Label(playing ? String(localized: "Pause Listening") : String(localized: "Listen"),
                       systemImage: playing ? "pause.circle" : "headphones")
@@ -338,6 +343,7 @@ private struct ChapterPage: View {
     var classic: DesktopClassic?
     let conversation: DesktopConversation
     let listening: DesktopListening
+    var showListeningTranslation: Bool
     var onAsk: (ReadingAnchor) -> Void
     var onAskSentence: (ReadingAnchor, String) -> Void
     var onListen: (ReadingAnchor, Int?) -> Void
@@ -349,7 +355,7 @@ private struct ChapterPage: View {
     @State private var passageFrames: [String: CGRect] = [:]
     @State private var viewportHeight: CGFloat = 0
     @State private var sourceRestore: DesktopSourceLine.Request?
-    private let coordinateSpace = "LeafhourPage"
+    static let coordinateSpace = "LeafhourPage"
     private var revealedOriginal: ReadingAnchor? { conversation.revealedOriginal }
     private var spokenAnchor: ReadingAnchor? { listening.reader === session ? listening.anchor : nil }
 
@@ -387,6 +393,10 @@ private struct ChapterPage: View {
                                    sourceRestore: sourceRestore?.anchor.passageID == passage.id ? sourceRestore : nil,
                                    spokenSentence: spokenAnchor?.passageID == passage.id ? listening.sentence : nil,
                                    speaking: listening.phase == .playing,
+                                   showListeningTranslation: showListeningTranslation,
+                                   onSelect: {
+                                       if listening.reader === session { listening.followAlong = false }
+                                   },
                                    ask: { onAsk(anchor) }, askSentence: { sentence in
                                        let offset = SourceTextOffsets(passage.text).scalarOffset(forUTF16Offset: sentence.sourceOffset)
                                        onAskSentence(ReadingAnchor(chapterID: anchor.chapterID, passageID: anchor.passageID,
@@ -395,7 +405,7 @@ private struct ChapterPage: View {
                             .id(passage.id)
                             .background {
                                 GeometryReader { frame in
-                                    Color.clear.preference(key: PassageBounds.self, value: [passage.id: frame.frame(in: .named(coordinateSpace))])
+                                    Color.clear.preference(key: PassageBounds.self, value: [passage.id: frame.frame(in: .named(Self.coordinateSpace))])
                                 }
                             }
                     }
@@ -406,7 +416,7 @@ private struct ChapterPage: View {
                 .frame(maxWidth: .infinity)
                 .coordinateSpace(name: DesktopSourceLine.contentSpace)
             })
-            .coordinateSpace(name: coordinateSpace)
+            .coordinateSpace(name: Self.coordinateSpace)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
             .onChange(of: spokenAnchor) { _, anchor in
                 guard !userScrolling, pendingRestore == nil, listening.followAlong, let anchor,
@@ -415,8 +425,7 @@ private struct ChapterPage: View {
                 let frame = frames[anchor.passageID]
                 let visible = frame.map { $0.maxY > 30 && $0.minY < viewportHeight - 48 } == true
                 if !visible { proxy.scrollTo(anchor.passageID, anchor: .center) }
-                if #available(macOS 15, *), anchor.characterOffset > 0, visible,
-                   let frame, frame.height > viewportHeight * 0.75 {
+                if #available(macOS 15, *) {
                     sourceRestore = DesktopSourceLine.Request(navigationID: UUID(), anchor: anchor, followIfOffscreen: true)
                 }
             }
@@ -457,7 +466,8 @@ private struct ChapterPage: View {
                    let passage = pagePassages.first(where: { $0.id == anchor.passageID }) {
                     let layers = ReadingLayers.segments(passage: passage, preferences: session.state.preferences,
                                                         translation: session.translations[passage.id])
-                    if revealedOriginal == anchor || layers.contains(where: { !$0.isTranslation }) {
+                    if spokenAnchor?.passageID == anchor.passageID || revealedOriginal == anchor
+                        || layers.contains(where: { !$0.isTranslation }) {
                         sourceRestore = DesktopSourceLine.Request(navigationID: revision, anchor: anchor)
                     }
                 }
@@ -503,52 +513,16 @@ private struct PassageRow: View {
     var sourceRestore: DesktopSourceLine.Request?
     var spokenSentence: DesktopSpokenSentence?
     var speaking: Bool
+    var showListeningTranslation: Bool
+    var onSelect: () -> Void
     var ask: () -> Void
     var askSentence: (DesktopSpokenSentence) -> Void
     var listen: (DesktopSpokenSentence?) -> Void
     var addNote: () -> Void
     private var preferences: ReaderPreferences { session.state.preferences }
     @State private var sourceExpanded = false
-    @State private var hoveredSentence: Int?
-    @State private var mouseInPassage = false
-    @FocusState private var focusOnActions: Bool
 
     var body: some View {
-        HStack(alignment: .top, spacing: 7) {
-            if passage.resourcePath == nil, !passage.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                sentenceMenu
-            } else { Color.clear.frame(width: 27, height: 1).accessibilityHidden(true) }
-            passageContent
-        }
-        .padding(.leading, -34)
-        .onHover { mouseInPassage = $0 }
-    }
-
-    private var sentenceMenu: some View {
-        let isSpoken = spokenSentence != nil
-        let visible = mouseInPassage || focusOnActions || isSpoken
-        return Menu {
-            let narration = DesktopNarrationText(passage.text, usesMarkdown: session.book.rendersMarkdown)
-            let target = narration.sentences.first { $0.id == hoveredSentence } ?? spokenSentence
-            passageActions(sentence: target, sentences: narration.sentences)
-        } label: {
-            Image(systemName: "ellipsis").font(.system(size: 12, weight: .semibold))
-                .frame(width: 27, height: 27)
-                .foregroundStyle(palette.accent)
-                .background(palette.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 7))
-        }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .frame(width: 27)
-        .focused($focusOnActions)
-        .opacity(visible ? 1 : 0)
-        .accessibilityLabel("Sentence Actions")
-        .help("Sentence Actions")
-        .padding(.top, 1)
-    }
-
-    private var passageContent: some View {
         Group {
             if let path = passage.resourcePath, session.canReadResource(path),
                let url = session.readableResourceURL(path), let image = NSImage(contentsOf: url) {
@@ -556,12 +530,12 @@ private struct PassageRow: View {
                     .frame(maxWidth: .infinity, maxHeight: 450)
                     .accessibilityLabel(passage.alternative ?? String(localized: "Book illustration"))
             } else {
-                let segments = ReadingLayers.segments(passage: passage, preferences: layerPreferences,
-                                                      translation: session.translations[passage.id], showingSource: sourceExpanded || spokenSentence != nil)
+                let segments = layers
                 VStack(alignment: .leading, spacing: 8) {
-                    ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
+                    ForEach(segments, id: \.isTranslation) { segment in
                         if revealsOriginal || segment.translationMissing || segment.isTranslation || segments.count > 1 {
-                            Text(layerLabel(segment)).font(.system(size: 10, weight: .medium))
+                            Text(layerLabel(segment))
+                                .font(.system(size: 11, weight: .medium))
                                 .foregroundStyle(palette.muted)
                         }
                         prose(segment)
@@ -576,101 +550,51 @@ private struct PassageRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .contextMenu {
             if !passage.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                passageActions(sentence: nil, sentences: [])
+                Button("Listen from Here", systemImage: "headphones") { listen(nil) }
+                Button("Ask About This Passage", systemImage: "bubble.left", action: ask)
+                Button("Add Note to This Passage", systemImage: "note.text", action: addNote)
             }
         }
     }
 
-    @ViewBuilder private func passageActions(sentence: DesktopSpokenSentence?, sentences: [DesktopSpokenSentence]) -> some View {
-        if let sentence {
-            Button("Listen from This Sentence", systemImage: "headphones") { listen(sentence) }
-            Button("Ask This Sentence", systemImage: "bubble.left") { askSentence(sentence) }
-            Divider()
-        } else if sentences.count == 1, let only = sentences.first {
-            Button("Listen from This Sentence", systemImage: "headphones") { listen(only) }
-            Button("Ask This Sentence", systemImage: "bubble.left") { askSentence(only) }
-            Divider()
-        }
-        if sentences.count > 1 {
-            Menu("Listen from Sentence", systemImage: "headphones") {
-                ForEach(sentences) { unit in
-                    Button(String(unit.text.prefix(105))) { listen(unit) }
-                }
-            }
-            Menu("Ask About a Sentence", systemImage: "bubble.left") {
-                ForEach(sentences) { unit in
-                    Button(String(unit.text.prefix(105))) { askSentence(unit) }
-                }
-            }
-        }
-        Button("Listen from Here", systemImage: "headphones") { listen(nil) }
-        Button("Ask About This Passage", systemImage: "bubble.left", action: ask)
-        Button("Add Note to This Passage", systemImage: "note.text", action: addNote)
-        Button("Copy Original", systemImage: "document.on.document") {
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(passage.text, forType: .string)
-        }
-    }
-
-    private var layerPreferences: ReaderPreferences {
+    private var layers: [ReadingLayerSegment] {
         var visible = preferences
         if revealsOriginal { visible.viewMode = .source }
-        return visible
-    }
-
-    @ViewBuilder private func prose(_ segment: ReadingLayerSegment) -> some View {
-        if segment.isTranslation {
-            styled(Text(rendered(segment)))
-        } else {
-            let narration = DesktopNarrationText(passage.text, usesMarkdown: session.book.rendersMarkdown)
-            let renderedText = rendered(segment)
-            let displayed = String(renderedText.characters)
-            let exact = narration.matchesDisplay(displayed)
-            var bodyText: AttributedString {
-                var text = renderedText
-                if exact, let spokenSentence,
-                   let range = DesktopSentenceTarget.range(in: text, displayRange: spokenSentence.displayRange) {
-                    text[range].backgroundColor = palette.accent.opacity(speaking ? 0.15 : 0.07)
-                }
-                return text
-            }
-            Group {
-                if #available(macOS 15, *), let request = sourceRestore,
-                   let fragments = DesktopSourceLine.fragments(original: passage.text, displayed: displayed,
-                                                               scalarOffset: request.anchor.characterOffset, markdown: session.book.rendersMarkdown) {
-                    DesktopSourceLine.markLine(styled(DesktopSourceLine.markedText(fragments, displayed: bodyText)), request: request)
-                } else if #available(macOS 15, *), exact {
-                    styled(DesktopSentenceTarget.text(bodyText, sentences: narration.sentences))
-                        .modifier(DesktopSentenceTarget.HitTest(sentence: $hoveredSentence))
-                } else {
-                    styled(Text(bodyText))
-                }
-            }
+        if spokenSentence != nil {
+            visible.viewMode = showListeningTranslation ? .parallel : .source
+            visible.parallelOrder = .sourceFirst
         }
+        return ReadingLayers.segments(passage: passage, preferences: visible,
+                                      translation: session.translations[passage.id], showingSource: sourceExpanded)
     }
 
-    private func styled(_ text: Text) -> some View {
-        text
-            .font(passage.heading ? bookFont(preferences.fontSize + 3, weight: .semibold) : readingFont)
-            .lineSpacing(preferences.lineSpacing)
-            .kerning(0.06)
-            .fixedSize(horizontal: false, vertical: true)
-            .textSelection(.enabled)
+    private func prose(_ segment: ReadingLayerSegment) -> some View {
+        let narration = DesktopNarrationText(segment.text, usesMarkdown: session.book.rendersMarkdown && !segment.isTranslation)
+        let document = DesktopProseDocument(narration: narration, font: readingFont, lineSpacing: preferences.lineSpacing,
+                                             color: NSColor(palette.ink))
+        let request = segment.isTranslation ? nil : sourceRestore
+        let sourceOffset = request.map { SourceTextOffsets(passage.text).utf16Offset(forScalarOffset: $0.anchor.characterOffset) }
+        let displayOffset = sourceOffset.map { min(narration.displayOffset($0), max(0, document.text.length - 1)) }
+        return SelectablePassageProse(
+            document: document, narration: narration, original: segment.isTranslation ? nil : passage.text,
+            highlight: segment.isTranslation ? nil : spokenSentence?.displayRange,
+            highlightColor: NSColor(palette.accent).withAlphaComponent(speaking ? 0.19 : 0.10),
+            palette: palette, sourceRestore: request, displayOffset: displayOffset,
+            onSelect: onSelect, listen: listen, ask: ask, askSelection: askSentence
+        )
     }
 
-    private func rendered(_ segment: ReadingLayerSegment) -> AttributedString {
-        guard session.book.rendersMarkdown, !segment.isTranslation else { return AttributedString(segment.text) }
-        let markdown = segment.text.trimmingCharacters(in: .whitespacesAndNewlines)
-        return (try? AttributedString(markdown: markdown, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
-            ?? AttributedString(markdown)
-    }
-
-    private var readingFont: Font {
+    private var readingFont: NSFont {
+        let size = preferences.fontSize + (passage.heading ? 3 : 0)
+        let base = NSFont.systemFont(ofSize: size, weight: passage.heading ? .semibold : .regular)
+        let design: NSFontDescriptor.SystemDesign
         switch preferences.fontStyle {
-        case .serif, .kai: bookFont(preferences.fontSize)
-        case .sans: .system(size: preferences.fontSize)
-        case .rounded: .system(size: preferences.fontSize, design: .rounded)
+        case .serif, .kai: design = .serif
+        case .sans: design = .default
+        case .rounded: design = .rounded
         }
+        guard let descriptor = base.fontDescriptor.withDesign(design) else { return base }
+        return NSFont(descriptor: descriptor, size: size) ?? base
     }
 
     private func layerLabel(_ segment: ReadingLayerSegment) -> String {
@@ -678,6 +602,106 @@ private struct PassageRow: View {
         if !segment.isTranslation { return String(localized: "Original") }
         let variant = preferences.translationVariant == .literal ? String(localized: "Literal translation") : String(localized: "Interpretive translation")
         return segment.status == "draft" ? String(localized: "\(variant) · draft") : variant
+    }
+}
+
+private struct SelectablePassageProse: View {
+    var document: DesktopProseDocument
+    var narration: DesktopNarrationText
+    var original: String?
+    var highlight: NSRange?
+    var highlightColor: NSColor
+    var palette: ReadingPalette
+    var sourceRestore: DesktopSourceLine.Request?
+    var displayOffset: Int?
+    var onSelect: () -> Void
+    var listen: (DesktopSpokenSentence?) -> Void
+    var ask: () -> Void
+    var askSelection: (DesktopSpokenSentence) -> Void
+    @State private var selection: DesktopProseSelection?
+    @State private var selectionReset = UUID()
+    @State private var sourceLine: DesktopSourceLine.Position?
+
+    var body: some View {
+        DesktopSelectableProse(text: document.text, highlight: highlight, highlightColor: highlightColor,
+                               sourcePoint: displayOffset, selectionReset: selectionReset, onSelection: { value in
+            selection = value
+            if value != nil { onSelect() }
+        }, onSourceLine: { y in
+            if let sourceRestore, let y {
+                sourceLine = DesktopSourceLine.Position(request: sourceRestore, y: y)
+            }
+        })
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            GeometryReader { geometry in
+                Color.clear.preference(key: DesktopSourceLine.LinePosition.self, value: sourceLine.flatMap { line in
+                    guard line.request == sourceRestore else { return nil }
+                    return DesktopSourceLine.Position(request: line.request,
+                        y: geometry.frame(in: .named(DesktopSourceLine.contentSpace)).minY + line.y)
+                })
+            }.allowsHitTesting(false).accessibilityHidden(true)
+        }
+        .overlay(alignment: .topLeading) {
+            if let selection {
+                GeometryReader { geometry in
+                    let available = geometry.size.width
+                    let top = geometry.frame(in: .named(ChapterPage.coordinateSpace)).minY + selection.rect.minY
+                    let y = top > 52 ? selection.rect.minY - 23 : selection.rect.maxY + 23
+                    let edge = min(150, available / 2)
+                    let x = min(max(selection.rect.midX, edge), available - edge)
+                    selectionTools(selection.range)
+                        .fixedSize()
+                        .position(x: x, y: y)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func selectionTools(_ range: NSRange) -> some View {
+        let selected = original.flatMap { narration.sourceSelection(range, in: $0) }
+        HStack(spacing: 1) {
+            if let selected {
+                action("Listen from Selection", image: "play.fill") { listen(selected) }
+                action("Ask about Selection", image: "bubble.left") { askSelection(selected) }
+            } else if original == nil {
+                action("Listen to Original", image: "play.fill") { listen(nil) }
+                action("Ask About This Passage", image: "bubble.left", perform: ask)
+            }
+            action("Copy Selection", image: "document.on.document") {
+                guard let range = Range(range, in: document.text.string) else { return }
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(String(document.text.string[range]), forType: .string)
+            }
+        }
+        .padding(4)
+        .background(palette.panel, in: Capsule())
+        .overlay { Capsule().strokeBorder(palette.line) }
+        .shadow(color: Color.black.opacity(0.12), radius: 8, x: 0, y: 3)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Selection Actions")
+    }
+
+    private func action(_ title: LocalizedStringKey, image: String, perform: @escaping () -> Void) -> some View {
+        Button {
+            perform()
+            if image != "document.on.document" {
+                selection = nil
+                selectionReset = UUID()
+            }
+        } label: {
+            Group {
+                if image == "document.on.document" {
+                    Label(title, systemImage: image).labelStyle(.iconOnly)
+                } else {
+                    Label(title, systemImage: image).labelStyle(.titleAndIcon)
+                }
+            }.font(.system(size: 11, weight: .medium))
+                .padding(.horizontal, 8).frame(minHeight: 29)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(palette.accent)
+        .help(title)
     }
 }
 
