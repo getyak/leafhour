@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import {Readable} from 'node:stream';
 import {createBillingRoutes,readWebhookBytes} from '../server/billing-routes.mjs';
 
-function fixture(user={id:'account-a',email:'reader@example.test',kind:'email',emailVerified:true}){
+function fixture(user={id:'account-a',email:'reader@example.test',kind:'email',emailVerified:true},usagePolicy='metered'){
  const calls=[];
- const billing=new Proxy({enabled:true},{get(target,key){return key in target?target[key]:async input=>{calls.push([key,input]);return key==='catalog'?{enabled:true,mode:'test',available:false,products:[]}:{ok:true};};}});
- const routes=createBillingRoutes({billing,publicOrigin:'https://reader.example.test'});
+ const billing=new Proxy({enabled:true,usagePolicy},{get(target,key){return key in target?target[key]:async input=>{calls.push([key,input]);return key==='catalog'?{enabled:true,mode:'test',available:false,products:[]}:{ok:true};};}});
+ const gate={async quote(user,input){calls.push(['quote',input]);return {id:'synthetic-quote'};}};
+ const routes=createBillingRoutes({billing,gate,publicOrigin:'https://reader.example.test'});
  const run=async(path,{method='GET',body=null,headers={},as=user}={})=>{
   let result;const req={method,headers:{origin:'https://reader.example.test',...headers}},res={setHeader(){}};
   const handled=await routes.handle({req,res,url:new URL(path,'https://reader.example.test'),user:as,body,send:(status,data)=>{result={status,data};}});
@@ -60,4 +61,14 @@ test('HTTP retry hints expose only confirmed terminal operation references',asyn
  assert.deepEqual(billingErrorDetails({billingOperation:{id,status:'released',reservationToken:'private',scope:{text:'private'}}}),{billingOperation:{id,status:'released'}});
  assert.deepEqual(billingErrorDetails({billingOperation:{id,status:'not_started'}}),{billingOperation:{id,status:'not_started'}});
  for(const op of [{id,status:'running'},{id:'foreign',status:'released'},{id,status:'settled'},null])assert.deepEqual(billingErrorDetails({billingOperation:op}),{});
+});
+
+
+test('beta never issues a new paid quote, trial grant or checkout through authenticated routes',async()=>{
+ const f=fixture(undefined,'beta');
+ for(const path of ['/api/billing/trial','/api/billing/quotes','/api/billing/checkouts']){
+  await assert.rejects(f.run(path,{method:'POST',body:{},headers:{'x-reader-owner':'account-a'}}),{status:409});
+ }
+ assert.deepEqual(f.calls,[]);
+ assert.equal((await f.run('/api/billing/account')).status,200);
 });
