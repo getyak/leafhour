@@ -52,6 +52,8 @@ final class DesktopLibrary {
     private(set) var readerPositionConflict: CloudSyncMetadata?
     private(set) var resolvingReaderPosition = false
     var conversation: DesktopConversation?
+    private(set) var shelfConversation: DesktopConversation?
+    private var openReadingNotesOnEntry = false
     var localBooks: [LocalBook] = []
     var shelf: CloudShelfSnapshot?
     var recentID: String?
@@ -96,6 +98,7 @@ final class DesktopLibrary {
         listening.willPlay = { [weak self] session in
             guard let self else { return }
             self.conversation?.stopAnswerAudio()
+            self.shelfConversation?.stopAnswerAudio()
             if let detached = self.detachedListening, detached.session !== session {
                 self.releaseDetachedListening()
             }
@@ -194,10 +197,11 @@ final class DesktopLibrary {
     }
 
     private func setScope(_ user: CloudAccount?) async throws {
-        let previousReader = reader, previousConversation = conversation
+        let previousReader = reader, previousConversation = conversation, previousShelfConversation = shelfConversation
         let previousSync = sync, previousToken = readerToken
         scopeID = UUID()
         openingEntryID = nil
+        openReadingNotesOnEntry = false
         offlineSaves.reset()
         previousReader?.stopLoadingChapters()
         shelfRefresh?.cancel()
@@ -210,6 +214,7 @@ final class DesktopLibrary {
         readerPositionConflict = nil
         resolvingReaderPosition = false
         conversation = nil
+        shelfConversation = nil
         readerToken = nil
         library = nil
         sync = nil
@@ -221,6 +226,7 @@ final class DesktopLibrary {
         status = nil
         error = nil
         await previousConversation?.stop()
+        await previousShelfConversation?.stop()
         if let reader = previousReader, let sync = previousSync, let token = previousToken {
             await sync.releaseReadingBook(reader.book.id, token: token)
         }
@@ -232,6 +238,10 @@ final class DesktopLibrary {
         let library = try OfflineLibrary(root: root, scope: scope)
         self.library = library
         sync = user == nil ? nil : CloudBookSync(client: cloud, library: library)
+        if let user {
+            shelfConversation = DesktopConversation(libraryOwnerID: user.id, cloud: cloud, settings: agentSettings,
+                                                    archive: await library.libraryConversationArchive())
+        }
         account = user
     }
 
@@ -321,11 +331,17 @@ final class DesktopLibrary {
         } catch { self.error = error.localizedDescription }
     }
 
-    func open(_ entry: ShelfEntry, currentEdition: Bool = false) async {
+    func open(_ entry: ShelfEntry, currentEdition: Bool = false, readingNotes: Bool = false) async {
         guard working == nil, openingEntryID == nil, let library else { return }
         let marker = scopeID
         openingEntryID = entry.id
-        defer { if marker == scopeID { openingEntryID = nil } }
+        openReadingNotesOnEntry = readingNotes
+        defer {
+            if marker == scopeID {
+                openingEntryID = nil
+                if reader == nil { openReadingNotesOnEntry = false }
+            }
+        }
         do {
             if let classic = entry.classic {
                 guard let url = resources.url(forResource: classic.resourceName, withExtension: "md") else {
@@ -351,8 +367,45 @@ final class DesktopLibrary {
         catch { if marker == scopeID { self.error = error.localizedDescription } }
     }
 
-    private func prepareChapter(_ remote: CloudShelfBook, owner: String, library: OfflineLibrary, scope: UUID) async throws -> LocalBook {
-        let copy = try await cloud.openingReadingCopy(remote, ownerID: owner)
+    func takeReadingNotesRequest() -> Bool {
+        defer { openReadingNotesOnEntry = false }
+        return openReadingNotesOnEntry
+    }
+
+    func canOpenShelfSource(_ source: DesktopSource) -> Bool {
+        guard account != nil, source.layer == "original", source.chapterID != nil,
+              let version = source.contentVersion, !source.quote.isEmpty else { return false }
+        return downloadedEditions[source.bookID]?.contains { source.destination(in: $0) != nil } == true
+            || shelf?.books.contains { $0.id == source.bookID && $0.contentVersion == version } == true
+    }
+
+    func openShelfSource(_ source: DesktopSource) async -> Bool {
+        guard reader == nil, working == nil, openingEntryID == nil, let library,
+              let owner = account?.id, let chapterID = source.chapterID, canOpenShelfSource(source) else { return false }
+        let marker = scopeID
+        openingEntryID = source.bookID
+        defer { if marker == scopeID { openingEntryID = nil } }
+        do {
+            let book: LocalBook
+            if let cached = downloadedEditions[source.bookID]?.first(where: { source.destination(in: $0) != nil }) {
+                book = cached
+            } else if let remote = shelf?.books.first(where: { $0.id == source.bookID && $0.contentVersion == source.contentVersion }) {
+                let requested = ReadingAnchor(chapterID: chapterID, passageID: source.passageID)
+                book = try await prepareChapter(remote, owner: owner, library: library, scope: marker, destination: requested)
+            } else { return false }
+            guard marker == scopeID, source.destination(in: book) != nil else { return false }
+            try await openLocal(book, source: source)
+            return marker == scopeID && reader?.book.id == book.id
+        } catch is CancellationError { return false }
+        catch {
+            if marker == scopeID { self.error = error.localizedDescription }
+            return false
+        }
+    }
+
+    private func prepareChapter(_ remote: CloudShelfBook, owner: String, library: OfflineLibrary, scope: UUID,
+                                destination: ReadingAnchor? = nil) async throws -> LocalBook {
+        let copy = try await cloud.openingReadingCopy(remote, ownerID: owner, destination: destination)
         try Task.checkCancellation()
         guard scope == scopeID else { throw CancellationError() }
         let book = try await library.importCloud(copy)
@@ -430,7 +483,7 @@ final class DesktopLibrary {
         return DesktopClassic.allCases.first { book.originalFilename == $0.resourceName + ".md" }
     }
 
-    private func openLocal(_ book: LocalBook, classic: DesktopClassic? = nil) async throws {
+    private func openLocal(_ book: LocalBook, classic: DesktopClassic? = nil, source: DesktopSource? = nil) async throws {
         guard let library else { return }
         if reader?.book.id == book.id, reader?.book.sourceVersion == book.sourceVersion { return }
         let marker = scopeID, owner = account?.id
@@ -444,6 +497,7 @@ final class DesktopLibrary {
         listeningLocationRequest = nil
         if let detached = detachedListening, detached.session.book.id == book.id,
            detached.session.book.sourceVersion == book.sourceVersion {
+            let sourceAnchor = try source.map { try verifiedSource($0, in: detached.session.book) }
             let archive = try await library.readingConversationArchive(book.id)
             try checkScope()
             try await library.setLastOpenedBook(book.id)
@@ -456,6 +510,10 @@ final class DesktopLibrary {
             reader = detached.session
             conversation = DesktopConversation(session: detached.session, cloud: cloud, settings: agentSettings,
                                                ownerID: owner, archive: archive)
+            if let sourceAnchor {
+                detached.session.protectOpeningPosition()
+                conversation?.openSourceInReader(sourceAnchor)
+            }
             return
         }
         let opening = try await library.readingOpening(book.id)
@@ -466,6 +524,7 @@ final class DesktopLibrary {
             throw LibraryError.invalid("This book belongs to a different account.")
         }
         guard !opening.book.chapters.isEmpty else { throw LibraryError.invalid("This book does not have readable chapters.") }
+        let sourceAnchor = try source.map { try verifiedSource($0, in: opening.book) }
         let store: any ReaderStateStore
         let openingSync = opening.book.cloud == nil ? nil : sync
         let token = UUID()
@@ -502,8 +561,12 @@ final class DesktopLibrary {
         readerPositionConflict = nil
         resolvingReaderPosition = false
         reader = session
-        session.prefetchNextChapter()
         conversation = DesktopConversation(session: session, cloud: cloud, settings: agentSettings, ownerID: owner, archive: archive)
+        if let sourceAnchor {
+            session.protectOpeningPosition()
+            conversation?.openSourceInReader(sourceAnchor)
+        }
+        session.prefetchNextChapter()
         if let openingSync {
             let checkpoint = session.state
             let intent = session.openingIntentRevision
@@ -511,7 +574,8 @@ final class DesktopLibrary {
                 let position = try? await openingSync.openingPosition(book.id, token: token, checkpoint: checkpoint)
                 guard self.reader === session else { return }
                 var accepted: ReadingPositionRecovery?
-                if let position, await session.loadOpeningPositionChapter(position, from: library, checkpoint: checkpoint, intent: intent),
+                if sourceAnchor == nil, let position,
+                   await session.loadOpeningPositionChapter(position, from: library, checkpoint: checkpoint, intent: intent),
                    self.reader === session {
                     session.resumeOpening(position)
                     let receipt = await session.flush()
@@ -529,6 +593,13 @@ final class DesktopLibrary {
                 await refreshActivePosition(for: session)
             }
         }
+    }
+
+    private func verifiedSource(_ source: DesktopSource, in book: LocalBook) throws -> ReadingAnchor {
+        guard let anchor = source.destination(in: book) else {
+            throw LibraryError.invalid(String(localized: "This source couldn’t be located in the book."))
+        }
+        return anchor
     }
 
     func closeReader() async throws {

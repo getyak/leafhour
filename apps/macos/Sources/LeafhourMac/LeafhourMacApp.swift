@@ -50,6 +50,8 @@ struct DesktopRoom: View {
     @State private var importer = false
     @State private var shelfPage: ShelfPage? = .library
     @State private var split: NavigationSplitViewVisibility = .all
+    @State private var showingShelfAgent = false
+    @State private var returnToShelfAgent = false
 
     private var isLibraryInForeground: Bool {
         scenePhase == .active && library.reader == nil && shelfPage != .classics
@@ -74,6 +76,18 @@ struct DesktopRoom: View {
                 } detail: {
                     DesktopShelf(library: library, page: shelfPage ?? .library, openImporter: { importer = true })
                         .navigationTitle(shelfPage == .classics ? String(localized: "Classics") : String(localized: "My Library"))
+                        .overlay(alignment: .bottomTrailing) {
+                            if shelfPage != .classics {
+                                DesktopShelfAgent(library: library, presented: $showingShelfAgent, signIn: {
+                                    showingShelfAgent = false
+                                    signIn = true
+                                }, onOpenSource: {
+                                    returnToShelfAgent = true
+                                    showingShelfAgent = false
+                                })
+                                .padding(20)
+                            }
+                        }
                 }
             }
         }
@@ -87,6 +101,16 @@ struct DesktopRoom: View {
         }
         .onChange(of: isLibraryInForeground) { _, visible in
             if visible { Task { await library.refresh() } }
+        }
+        .onChange(of: library.reader == nil) { _, onShelf in
+            if onShelf && returnToShelfAgent {
+                returnToShelfAgent = false
+                showingShelfAgent = true
+            }
+        }
+        .onChange(of: library.account?.id) { _, _ in
+            showingShelfAgent = false
+            returnToShelfAgent = false
         }
         .sheet(isPresented: $signIn) { DesktopSignIn(library: library) }
         .fileImporter(isPresented: $importer, allowedContentTypes: [.epub, .pdf, .plainText, UTType(filenameExtension: "md") ?? .plainText]) { result in

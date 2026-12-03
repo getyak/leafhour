@@ -842,6 +842,10 @@ public actor OfflineLibrary {
         return try migrateReadingConversationArchive(bookID, directory: directory)
     }
 
+    public func libraryConversationArchive() -> URL {
+        root.appendingPathComponent("states/macos-library-conversation.json")
+    }
+
     private func migrateReadingConversationArchive(_ bookID: String, directory: URL) throws -> URL {
         let destination = root.appendingPathComponent("states/" + bookID + "-macos-reading-conversation.json")
         let oldName = "macos-reading-conversation.json"

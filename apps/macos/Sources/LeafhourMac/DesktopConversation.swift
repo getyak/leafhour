@@ -93,8 +93,16 @@ struct DesktopTurn: Identifiable, Codable {
 
 @MainActor @Observable
 final class DesktopConversation {
-    let session: ReaderSession
+    private static let libraryID = "leafhour-library-chat"
+    private static let libraryVersion = "library-chat-v1"
+    private static let libraryPassage = "conversation"
+
+    let session: ReaderSession?
     let settings: AgentSettings
+    var isLibrary: Bool { session == nil }
+    var selectedEngine: Harness { isLibrary ? .leafhour : settings.selected }
+    private var archiveVersion: String { session?.book.sourceVersion ?? Self.libraryVersion }
+    private var cloudVersion: String { session?.book.cloud?.contentVersion ?? archiveVersion }
     var draft = "" {
         didSet { if draft != oldValue { scheduleComposerSave() } }
     }
@@ -126,14 +134,24 @@ final class DesktopConversation {
     @ObservationIgnored private var receivedPreview = false
     @ObservationIgnored private var stopping = false
 
-    init(session: ReaderSession, cloud: CloudLibraryClient, settings: AgentSettings, ownerID: String?, archive: URL? = nil) {
+    convenience init(session: ReaderSession, cloud: CloudLibraryClient, settings: AgentSettings, ownerID: String?, archive: URL? = nil) {
+        self.init(session: session, cloud: cloud, settings: settings, ownerID: ownerID,
+                  archiveURL: archive ?? session.directory.appendingPathComponent("macos-reading-conversation.json"))
+    }
+
+    convenience init(libraryOwnerID: String, cloud: CloudLibraryClient, settings: AgentSettings, archive: URL) {
+        self.init(session: nil, cloud: cloud, settings: settings, ownerID: libraryOwnerID, archiveURL: archive)
+    }
+
+    private init(session: ReaderSession?, cloud: CloudLibraryClient, settings: AgentSettings, ownerID: String?, archiveURL: URL) {
         self.session = session
         self.cloud = cloud
         self.settings = settings
         self.ownerID = ownerID
-        self.archiveURL = archive ?? session.directory.appendingPathComponent("macos-reading-conversation.json")
+        self.archiveURL = archiveURL
+        self.cloudScope = session == nil ? "library" : "book"
         if let data = try? Data(contentsOf: archiveURL),
-           let saved = try? JSONDecoder().decode(Archive.self, from: data), saved.version == session.book.sourceVersion {
+           let saved = try? JSONDecoder().decode(Archive.self, from: data), saved.version == archiveVersion {
             turns = saved.turns.map { stored in
                 var turn = stored
                 // Older archives stored streamed text in the answer field.
@@ -169,10 +187,10 @@ final class DesktopConversation {
     }
 
     var unavailableReason: String? {
-        if settings.selected == .leafhour {
+        if selectedEngine == .leafhour {
             return ownerID == nil ? String(localized: "Sign in to use Leafhour AI, or connect a local engine in Settings.") : nil
         }
-        return settings.connected(settings.selected) == nil ? String(localized: "Reconnect \(settings.selected.name) in Settings.") : nil
+        return settings.connected(selectedEngine) == nil ? String(localized: "Reconnect \(selectedEngine.name) in Settings.") : nil
     }
 
     var attachedText: String? {
@@ -182,7 +200,7 @@ final class DesktopConversation {
 
     @discardableResult
     func attachSentence(_ anchor: ReadingAnchor, quote: String) -> Bool {
-        guard session.packageVerificationError == nil,
+        guard let session, session.packageVerificationError == nil,
               let reference = passage(for: anchor.passageID, chapterID: anchor.chapterID),
               let verified = DesktopSentenceQuote(anchor, text: quote, chapter: reference.chapter, passage: reference.passage) else {
             error = String(localized: "The sentence has changed. Choose it again.")
@@ -195,6 +213,7 @@ final class DesktopConversation {
     }
 
     var revealedOriginal: ReadingAnchor? {
+        guard let session else { return nil }
         let preferences = session.state.preferences
         guard preferences.viewMode == .translation,
               let sourceVisit, sourceVisit.navigationID == session.navigationID,
@@ -203,7 +222,7 @@ final class DesktopConversation {
     }
 
     func openSourceInReader(_ anchor: ReadingAnchor) {
-        guard session.packageVerificationError == nil,
+        guard let session, session.packageVerificationError == nil,
               let index = session.book.chapters.firstIndex(where: { $0.id == anchor.chapterID }) else { return }
         session.go(to: index, anchor: anchor)
         session.recordReadingInteraction()
@@ -211,7 +230,7 @@ final class DesktopConversation {
     }
 
     func showTranslationAtSource() {
-        guard let anchor = revealedOriginal else { return }
+        guard let session, let anchor = revealedOriginal else { return }
         sourceVisit = nil
         guard session.currentAnchor?.passageID == anchor.passageID else { return }
         // Original and translated text have no shared character coordinate.
@@ -220,6 +239,7 @@ final class DesktopConversation {
     }
 
     private func passage(for id: String, chapterID: String? = nil) -> (chapter: BookChapter, passage: Passage)? {
+        guard let session else { return nil }
         for chapter in session.book.chapters where chapterID == nil || chapter.id == chapterID {
             if let passage = chapter.passages.first(where: { $0.id == id }) { return (chapter, passage) }
         }
@@ -227,24 +247,36 @@ final class DesktopConversation {
     }
 
     private var cloudPath: String {
-        session.book.cloud.map { "/api/library/books/" + CloudJSON.component($0.bookID) + "/chat" }
+        if isLibrary { return "/api/library/chat" }
+        return session?.book.cloud.map { "/api/library/books/" + CloudJSON.component($0.bookID) + "/chat" }
             ?? "/api/library/local-chat"
     }
 
     func updateScope() async {
-        guard activeID == nil, !stopping, let identity = session.book.cloud,
-              let ownerID, identity.ownerID == ownerID else { return }
+        guard activeID == nil, !stopping, let ownerID else { return }
+        let identity = session?.book.cloud
+        guard isLibrary || identity?.ownerID == ownerID else { return }
+        let bookID = identity?.bookID ?? Self.libraryID
+        let version = cloudVersion
         historyRevision += 1
         let revision = historyRevision
-        guard let bytes = try? await cloud.data(path: cloudPath, ownerID: ownerID),
-              let response = try? CloudJSON.decode(bytes),
-              revision == historyRevision, !Task.isCancelled, !stopping,
-              response["bookId"].string.map({ $0 == identity.bookID }) ?? true else { return }
+        let response: CloudJSON
+        do {
+            response = try await readCloudScope(ownerID: ownerID)
+        } catch {
+            if isLibrary, revision == historyRevision, !Task.isCancelled, !stopping {
+                self.error = error.localizedDescription
+            }
+            return
+        }
+        guard revision == historyRevision, !Task.isCancelled, !stopping else { return }
+        if isLibrary, !needsReadingAIConsent { error = nil }
         applyScope(response)
         let local = Dictionary(turns.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let restored = response["turns"].array.compactMap { value -> DesktopTurn? in
             guard let id = value["id"].string, let text = value["text"].string, let passage = value["passageId"].string,
-                  value["contentVersion"].string == identity.contentVersion, value["origin"].string != "ai" else { return nil }
+                  value["contentVersion"].string == version, value["origin"].string != "ai",
+                  !isLibrary || passage == Self.libraryPassage else { return nil }
             if let stored = local[id] {
                 guard stored.engine == .leafhour else { return nil }
                 if let request = stored.request {
@@ -256,7 +288,7 @@ final class DesktopConversation {
             let time = ReadingRecency.date(value["createdAt"].string)
             var turn = DesktopTurn(id: id, engine: .leafhour, question: text, passageID: passage, createdAt: time, answer: answer)
             if let sentence = local[id]?.sentence {
-                guard Self.matchesQuote(value["quote"], sentence.payload(bookID: identity.bookID, contentVersion: identity.contentVersion)) else { return nil }
+                guard Self.matchesQuote(value["quote"], sentence.payload(bookID: bookID, contentVersion: version)) else { return nil }
                 turn.sentence = sentence
             }
             turn.sources = Self.sources(value)
@@ -321,15 +353,30 @@ final class DesktopConversation {
         cloudScope = scope["mode"].string ?? scope["scope"].string ?? "book"
     }
 
+    private func readCloudScope(ownerID: String) async throws -> CloudJSON {
+        let response = try CloudJSON.decode(await cloud.data(path: cloudPath, ownerID: ownerID))
+        if isLibrary {
+            guard response["bookId"].string == Self.libraryID,
+                  response["contentVersion"].string == Self.libraryVersion,
+                  response["scope"]["mode"].string == "library" else {
+                throw HarnessFailure(message: String(localized: "The library conversation couldn’t be verified."))
+            }
+        } else if let bookID = response["bookId"].string, bookID != session?.book.cloud?.bookID {
+            throw HarnessFailure(message: "The conversation did not match this book.")
+        }
+        return response
+    }
+
     func send() {
         guard activeID == nil, !stopping else { return }
-        let engine = settings.selected
+        let engine = selectedEngine
         // A replaced CLI must not redirect this click to a different provider.
         guard unavailableReason == nil else { settings.refreshConnections(); return }
         let question = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        let anchor = attachment ?? session.currentAnchor
+        let anchor = attachment ?? session?.currentAnchor
         guard !question.isEmpty else { return }
-        guard let passageID = anchor?.passageID ?? session.chapter.passages.first?.id else {
+        let passageID = isLibrary ? Self.libraryPassage : anchor?.passageID ?? session?.chapter.passages.first?.id
+        guard let passageID else {
             error = String(localized: "Open a passage with text first.")
             return
         }
@@ -398,7 +445,7 @@ final class DesktopConversation {
     private func save() throws {
         composerSave?.cancel()
         composerSave = nil
-        let data = try JSONEncoder().encode(Archive(version: session.book.sourceVersion, turns: turns, draft: draft,
+        let data = try JSONEncoder().encode(Archive(version: archiveVersion, turns: turns, draft: draft,
                                                     attachment: attachment, sentence: attachedSentence))
         try data.write(to: archiveURL, options: .atomic)
     }
@@ -426,6 +473,10 @@ final class DesktopConversation {
             persist()
         }
         do {
+            if isLibrary {
+                try await runCloud(turn, reference: nil)
+                return
+            }
             guard let reference = passage(for: turn.passageID, chapterID: turn.sentence?.anchor.chapterID) else {
                 throw HarnessFailure(message: "The original passage has changed. Send a new question from the page.")
             }
@@ -434,7 +485,7 @@ final class DesktopConversation {
                 throw HarnessFailure(message: String(localized: "The sentence has changed. Choose it again."))
             }
             if turn.engine == .leafhour {
-                try await runCloud(turn, chapter: reference.chapter, passage: reference.passage)
+                try await runCloud(turn, reference: reference)
             } else {
                 try await runLocal(turn, chapter: reference.chapter, passage: reference.passage)
             }
@@ -481,7 +532,7 @@ final class DesktopConversation {
             .suffix(8)
             .map { ["question": String($0.question.prefix(1500)), "answer": String($0.answer.prefix(2500))] }
         var payload: [String: Any] = [
-            "title": session.book.title, "author": session.book.author, "chapter": chapter.title,
+            "title": session?.book.title ?? "", "author": session?.book.author ?? "", "chapter": chapter.title,
             "passage": String(passage.text.prefix(7000)), "previousTurns": history, "question": turn.question
         ]
         if let sentence = turn.sentence { payload["quotedSentence"] = sentence.text }
@@ -496,14 +547,17 @@ final class DesktopConversation {
         """
     }
 
-    private func runCloud(_ turn: DesktopTurn, chapter: BookChapter, passage: Passage) async throws {
+    private func runCloud(_ turn: DesktopTurn, reference: (chapter: BookChapter, passage: Passage)?) async throws {
         guard let ownerID else { throw HarnessFailure(message: "Sign in to send a question to Leafhour.") }
-        let book = session.book
-        let remote = book.cloud
-        let version = remote?.contentVersion ?? book.sourceVersion
+        let book = session?.book
+        let remote = book?.cloud
+        let version = cloudVersion
         let path = cloudPath
         let cloud = self.cloud
-        let tools = remote == nil ? LocalReadingTools(book: book, chapterID: chapter.id, passageID: passage.id) : nil
+        let tools: LocalReadingTools?
+        if let book, let reference, remote == nil {
+            tools = LocalReadingTools(book: book, chapterID: reference.chapter.id, passageID: reference.passage.id)
+        } else { tools = nil }
         let body: Data
         if let request = turn.request {
             body = request
@@ -513,15 +567,16 @@ final class DesktopConversation {
                 needsReadingAIConsent = privacy.deletion == nil
                 throw HarnessFailure(message: "Review the account’s AI sharing choice before using Leafhour AI.")
             }
-            if remote != nil { applyScope(try CloudJSON.decode(await cloud.data(path: path, ownerID: ownerID))) }
+            if tools == nil { applyScope(try await readCloudScope(ownerID: ownerID)) }
             var fields: [String: CloudJSON] = [
-                "id": .string(turn.id), "text": .string(turn.question), "passageId": .string(passage.id),
+                "id": .string(turn.id), "text": .string(turn.question), "passageId": .string(turn.passageID),
                 "contentVersion": .string(version)
             ]
-            if let sentence = turn.sentence {
+            if let book, let sentence = turn.sentence {
                 fields["quote"] = sentence.payload(bookID: remote?.bookID ?? book.id, contentVersion: version)
             }
-            if remote == nil {
+            if let book, let reference, tools != nil {
+                let (chapter, passage) = reference
                 fields["localBook"] = .object([
                     "bookId": .string(book.id), "contentVersion": .string(version), "title": .string(book.title),
                     "author": .string(book.author), "chapterId": .string(chapter.id), "chapterTitle": .string(chapter.title),
@@ -538,7 +593,7 @@ final class DesktopConversation {
             guard auth["user"]["id"].string == ownerID else { throw HarnessFailure(message: "The account changed. Reopen the book before sending.") }
             let billing = auth["billing"]
             if billing["enabled"] == .bool(true), billing["usagePolicy"].string != "beta" {
-                let bookID = remote?.bookID ?? "__leafhour_local_chat__"
+                let bookID = isLibrary ? Self.libraryID : remote?.bookID ?? "__leafhour_local_chat__"
                 let units = 4_000_000.0
                 let quote = try CloudJSON.decode(await cloud.data(path: "/api/billing/quotes", method: "POST", body: CloudJSON.encode([
                     "action": .string("conversation"), "bookId": .string(bookID), "input": .object(fields)
@@ -548,7 +603,7 @@ final class DesktopConversation {
                       let quoteID = quote["id"].string, !quoteID.isEmpty, quote["ownerId"].string == ownerID,
                       quote["action"].string == "conversation", quote["units"].number == units,
                       quote["scope"]["requestId"].string == turn.id, quote["scope"]["bookId"].string == bookID,
-                      quote["scope"]["passageId"].string == passage.id, quote["scope"]["contentVersion"].string == version,
+                      quote["scope"]["passageId"].string == turn.passageID, quote["scope"]["contentVersion"].string == version,
                       quote["mode"].string == nil || quote["mode"].string == billing["mode"].string,
                       ReadingRecency.date(quote["expiresAt"].string).map({ $0 > Date() }) ?? (quote["expiresAt"].string == nil) else {
                     throw HarnessFailure(message: "The reading-point quote couldn’t be verified. No question was sent.")
@@ -564,7 +619,7 @@ final class DesktopConversation {
             }
         }
         let receiveTool: @Sendable (CloudJSON) async throws -> Void = { event in
-            guard let tools, event["bookId"].string == book.id, event["contentVersion"].string == version,
+            guard let tools, let book, event["bookId"].string == book.id, event["contentVersion"].string == version,
                   let name = event["name"].string, let call = event["callId"].string else {
                 throw HarnessFailure(message: "Leafhour couldn’t verify a reading tool request.")
             }
@@ -573,7 +628,7 @@ final class DesktopConversation {
             _ = try await cloud.data(path: path + "/" + CloudJSON.component(turn.id) + "/tools/" + CloudJSON.component(call), method: "POST",
                 body: CloudJSON.encode(["bookId": .string(book.id), "contentVersion": .string(version), "result": result]), ownerID: ownerID)
         }
-        if turn.request != nil, remote == nil {
+        if turn.request != nil, tools != nil {
             cloudWasSubmitted = true
             if let recovered = try await recoverLocal(turn.id, ownerID: ownerID, receiveTool: receiveTool) {
                 try accept(recovered, turn: turn, version: version)
@@ -612,8 +667,13 @@ final class DesktopConversation {
         guard result["id"].string == turn.id, result["contentVersion"].string == version else {
             throw HarnessFailure(message: "The reply did not match this question and edition.")
         }
-        if let sentence = turn.sentence {
-            let book = session.book
+        if isLibrary {
+            guard result["passageId"].string == Self.libraryPassage,
+                  result["text"].string?.utf8.elementsEqual(turn.question.utf8) == true else {
+                throw HarnessFailure(message: "The reply did not match this question.")
+            }
+        }
+        if let sentence = turn.sentence, let book = session?.book {
             let submittedQuote = sentence.payload(bookID: book.cloud?.bookID ?? book.id, contentVersion: version)
             guard result["passageId"].string == turn.passageID,
                   result["text"].string?.utf8.elementsEqual(turn.question.utf8) == true,
@@ -701,7 +761,7 @@ final class DesktopConversation {
             do {
                 let receipt = try CloudJSON.decode(await cloud.data(path: cloudPath + "/" + CloudJSON.component(id) + "/cancel",
                     method: "POST", body: CloudJSON.encode([:]), ownerID: ownerID, timeout: 5))
-                try accept(receipt, turn: turn, version: session.book.cloud?.contentVersion ?? session.book.sourceVersion)
+                try accept(receipt, turn: turn, version: cloudVersion)
                 edit(id) { $0.error = nil }
             } catch let error as CloudRequestError where error.status == 404 {
                 // The original request may still be awaiting admission on the server.

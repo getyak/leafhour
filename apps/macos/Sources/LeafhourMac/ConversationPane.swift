@@ -7,6 +7,7 @@ struct ConversationPane: View {
     var palette: ReadingPalette
     var isActive: Bool
     var pauseBookAudio: () -> Void = {}
+    var librarySourceAction: ((DesktopSource) -> (() -> Void)?)? = nil
     var openSource: (ReadingAnchor) -> Void
     var close: () -> Void
     @Environment(\.scenePhase) private var scenePhase
@@ -40,7 +41,8 @@ struct ConversationPane: View {
         .foregroundStyle(palette.ink)
         .task(id: isActive) {
             if isActive {
-                conversation.settings.refreshConnections()
+                if conversation.isLibrary { focused = true }
+                else { conversation.settings.refreshConnections() }
                 await conversation.updateScope()
             }
         }
@@ -73,7 +75,7 @@ struct ConversationPane: View {
 
     private func header(jump: @escaping () -> Void) -> some View {
         HStack(spacing: 4) {
-            Text("Conversation")
+            Text(conversation.isLibrary ? "Reading Conversation" : "Conversation")
                 .font(.system(size: 13, weight: .semibold))
                 .accessibilityAddTraits(.isHeader)
             Spacer()
@@ -92,10 +94,12 @@ struct ConversationPane: View {
             LazyVStack(alignment: .leading, spacing: 22) {
                 if conversation.turns.isEmpty, conversation.draft.isEmpty, conversation.attachedText == nil, !dictation.isActive {
                     Button {
-                        conversation.draft = String(localized: "What is the main idea in this passage?")
+                        conversation.draft = conversation.isLibrary
+                            ? String(localized: "What should I read next?")
+                            : String(localized: "What is the main idea in this passage?")
                         focused = true
                     } label: {
-                        Label("What is the main idea here?", systemImage: "arrow.up.left")
+                        Label(conversation.isLibrary ? "What should I read next?" : "What is the main idea here?", systemImage: "arrow.up.left")
                             .font(.callout)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
@@ -343,8 +347,11 @@ struct ConversationPane: View {
                         Text(verbatim: source.attribution).foregroundStyle(palette.muted)
                     }
                     Text(verbatim: source.quote).textSelection(.enabled)
-                    if let destination = source.destination(in: conversation.session.book) {
+                    if let book = conversation.session?.book, let destination = source.destination(in: book) {
                         Button("View in Book", systemImage: "book") { openSource(destination) }
+                            .buttonStyle(.link)
+                    } else if let action = librarySourceAction?(source) {
+                        Button("View in Book", systemImage: "book", action: action)
                             .buttonStyle(.link)
                     }
                 }
@@ -377,7 +384,7 @@ struct ConversationPane: View {
                     .padding(.leading, 5)
                 }
 
-                TextField("Ask about this book", text: Binding(
+                TextField(conversation.isLibrary ? "Ask about your library" : "Ask about this book", text: Binding(
                     get: { conversation.draft },
                     set: { text in
                         conversation.draft = text
@@ -393,7 +400,14 @@ struct ConversationPane: View {
                     .padding(.vertical, 5)
 
                 HStack {
-                    engineMenu
+                    if conversation.isLibrary {
+                        Label("My Library", systemImage: "books.vertical")
+                            .font(.caption)
+                            .foregroundStyle(palette.muted)
+                            .padding(.leading, 5)
+                    } else {
+                        engineMenu
+                    }
                     Spacer(minLength: 4)
                     dictationStatus
                     composerAction
@@ -414,7 +428,7 @@ struct ConversationPane: View {
     private func composerNotice(_ message: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(message).fixedSize(horizontal: false, vertical: true)
-            if conversation.needsReadingAIConsent && conversation.settings.selected == .leafhour {
+            if conversation.needsReadingAIConsent && conversation.selectedEngine == .leafhour {
                 Button("Review") { reviewSharing = true }
                     .buttonStyle(.link)
                     .disabled(conversation.savingReadingAIConsent)
@@ -536,7 +550,7 @@ struct ConversationPane: View {
     }
 
     private func displayedQuote(_ source: String) -> String {
-        guard conversation.session.book.rendersMarkdown else { return source }
+        guard conversation.session?.book.rendersMarkdown == true else { return source }
         return MarkdownDocument(source: source).text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
