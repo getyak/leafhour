@@ -750,6 +750,7 @@
   "deploy/billing-store.mjs",
   "deploy/hosted-auth.mjs",
   "deploy/hosted-native-auth.mjs",
+  "deploy/hosted-pairing-auth.mjs",
   "deploy/hosted-store.mjs",
   "deploy/ingestion-worker.sql",
   "deploy/supabase-rest.mjs",

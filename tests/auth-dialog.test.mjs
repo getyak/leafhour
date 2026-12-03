@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import{readFile}from'node:fs/promises';
 import{mountAuthDialog}from'../app/auth-dialog.mjs';
+import qrcode from '../app/vendor/share-qr.mjs';
 import {requestUiRoute,t as uiText} from '../app/ui-locale.mjs';
 
 // Exercise the real controller with small DOM primitives; HTTP/provider behavior has separate tests.
@@ -21,7 +22,7 @@ async function fixture({api,locale='zh-Hans',session={passwordAvailable:true,ema
     const attributes=Object.fromEntries([...match[2].matchAll(/([\w-]+)="([^"]*)"/g)].map(x=>[x[1],x[2]]));
     const node=nodes.get(attributes.id)||new Node('marked-'+marked.length);for(const [key,value]of Object.entries(attributes))node.setAttribute(key,value);marked.push(node);
   }
-  const dialog=nodes.get('auth-dialog');dialog.querySelector=selector=>selector.startsWith('#')?nodes.get(selector.slice(1)):null;dialog.querySelectorAll=selector=>selector==='[data-password-toggle]'?toggles:marked;
+  const dialog=nodes.get('auth-dialog');dialog.ownerDocument={defaultView:new EventTarget()};dialog.querySelector=selector=>selector.startsWith('#')?nodes.get(selector.slice(1)):null;dialog.querySelectorAll=selector=>selector==='[data-password-toggle]'?toggles:marked;
 
   dialog.showModal=()=>{dialog.open=true;};dialog.close=()=>{dialog.open=false;dialog.dispatchEvent(new Event('close'));};
   let authenticated=0,settled=0;
@@ -130,4 +131,135 @@ test('language changes keep the absolute email cooldown and entered code without
   await f.fire('use-code');await f.input('email','reader@example.test');await f.fire('email-form','submit');await f.input('email-code','123456');
   const code=f.nodes.get('email-code');code.focus();await requestUiRoute('ja');
   assert.equal(calls,1);assert.equal(code.value,'123456');assert.equal(f.doc.active,code);assert.equal(f.nodes.get('auth-code-step').hidden,false);assert.equal(f.nodes.get('resend-code').disabled,true);assert.match(f.nodes.get('resend-code').textContent,/1[12][0-9]/);assert.equal(f.nodes.get('auth-expiry').textContent,uiText('auth.code.valid'));
+});
+
+const pairPrefix='/api/auth/pairing/';
+const pairSession={user:null,passwordAvailable:true,emailAvailable:true,providers:{google:true,apple:true},pairing:{version:1}};
+const pairReceipt={id:'A'.repeat(43),verifier:'E'.repeat(43),confirmationCode:'083956',expiresIn:180,pollInterval:2};
+const pairCredentials={id:pairReceipt.id,verifier:pairReceipt.verifier};
+const turn=()=>new Promise(setImmediate);
+const usePairClock=t=>t.mock.timers.enable({apis:['setTimeout','setInterval','Date'],now:Date.UTC(2026,11,3)});
+const advancePair=async(t,ms=2000)=>{t.mock.timers.tick(ms);await turn();};
+
+test('pairing requires a capability and renders a QR for the request ID only',async t=>{
+  const calls=[],session={...pairSession,pairing:undefined};
+  const f=await fixture({locale:'en',session,api:async(path,body)=>{calls.push({path,body});return pairReceipt;}});
+  t.after(()=>f.controller.dispose());f.controller.open();
+  assert.equal(f.nodes.get('login-pairing').hidden,true);
+  await f.fire('login-pairing');assert.deepEqual(calls,[]);
+  session.pairing={version:1};f.controller.updateCapabilities();
+  assert.equal(f.nodes.get('login-pairing').hidden,false);
+  await f.input('email','reader@example.test');await f.input('auth-password','fixture-password');
+  await f.fire('login-pairing');await turn();
+  assert.deepEqual(calls,[{path:pairPrefix+'start',body:{target:'web'}}]);
+  const expected=qrcode(0,'M');expected.addData('leafhour://pair/'+pairReceipt.id);expected.make();
+  assert.equal(f.nodes.get('auth-pairing-qr').innerHTML,expected.createSvgTag({cellSize:1,margin:4,scalable:true}));
+  assert.equal(f.nodes.get('auth-pairing-confirmation').textContent,'083956');
+  assert.equal(f.nodes.get('auth-pairing-status').textContent,uiText('auth.pairing.pending'));
+  assert.equal(f.nodes.get('auth-password').value,'');
+  assert.equal(f.nodes.get('auth-email-step').hidden,true);
+  assert.equal(f.doc.active?.id,'auth-title');
+  await requestUiRoute('ja');
+  assert.equal(calls.length,1);assert.equal(f.nodes.get('auth-pairing-status').textContent,uiText('auth.pairing.pending'));
+  assert.equal(f.nodes.get('auth-pairing-confirmation').textContent,'083956');
+  await f.fire('auth-pairing-back');
+  assert.equal(f.nodes.get('auth-email-step').hidden,false);
+  assert.equal(f.nodes.get('email').value,'reader@example.test');
+  assert.equal(f.doc.active?.id,'login-pairing');
+  assert.deepEqual(calls.at(-1),{path:pairPrefix+'cancel',body:pairCredentials});
+});
+
+test('pairing recovers a temporary poll failure with the same verifier and completes once',async t=>{
+  usePairClock(t);
+  const polls=[];
+  const f=await fixture({locale:'en',session:pairSession,api:async(path,body)=>{
+    if(path===pairPrefix+'start')return pairReceipt;
+    assert.equal(path,pairPrefix+'poll');
+    polls.push(body);
+    if(polls.length===1)throw Object.assign(Error('Temporary outage'),{status:503});
+    if(polls.length===2)return {status:'pending'};
+    return {status:'complete',user:{id:'reader'}};
+  }});
+  t.after(()=>f.controller.dispose());f.controller.open();
+  await f.fire('login-pairing');await turn();
+  await advancePair(t);
+  assert.equal(f.nodes.get('auth-pairing-status').textContent,uiText('auth.pairing.reconnecting'));
+  assert.equal(f.nodes.get('auth-pairing-code').hidden,false);
+  await advancePair(t,5000);
+  assert.equal(f.nodes.get('auth-pairing-status').textContent,uiText('auth.pairing.pending'));
+  await advancePair(t);
+  assert.equal(f.dialog.open,false);
+  assert.deepEqual(f.counts(),{authenticated:1,settled:1});
+  assert.deepEqual(polls,[pairCredentials,pairCredentials,pairCredentials]);
+  await advancePair(t,6000);
+  assert.equal(polls.length,3);
+});
+
+test('an expired QR is cleared before generating a replacement on request',async t=>{
+  usePairClock(t);
+  let started=0;const next={...pairReceipt,id:'I'.repeat(43),confirmationCode:'000302'};
+  const f=await fixture({locale:'en',session:pairSession,api:async path=>{
+    if(path===pairPrefix+'start')return ++started===1?pairReceipt:next;
+    if(path===pairPrefix+'poll')throw Object.assign(Error('Request expired'),{status:410});
+    return {};
+  }});
+  t.after(()=>f.controller.dispose());f.controller.open();
+  await f.fire('login-pairing');await turn();await advancePair(t);
+  assert.equal(f.nodes.get('auth-pairing-code').hidden,true);
+  assert.equal(f.nodes.get('auth-pairing-confirmation').textContent,'');
+  assert.equal(f.nodes.get('auth-pairing-status').textContent,uiText('auth.pairing.expired'));
+  assert.equal(f.nodes.get('auth-pairing-refresh').hidden,false);
+  assert.equal(started,1);
+  await f.fire('auth-pairing-refresh');await turn();
+  assert.equal(started,2);
+  assert.equal(f.nodes.get('auth-pairing-confirmation').textContent,next.confirmationCode);
+  assert.equal(f.doc.active?.id,'auth-title');
+});
+
+test('closing a QR step blocks competing sign-ins until its last poll reconciles',async t=>{
+  usePairClock(t);
+  let finishPoll;const poll=new Promise(resolve=>{finishPoll=resolve;});
+  const calls=[];
+  const f=await fixture({locale:'en',session:pairSession,api:async(path,body,options)=>{
+    calls.push({path,body,options});
+    if(path===pairPrefix+'start')return pairReceipt;
+    if(path===pairPrefix+'poll')return poll;
+    return {};
+  }});
+  t.after(()=>f.controller.dispose());f.controller.open();
+  await f.fire('login-pairing');await turn();await advancePair(t);
+  assert.equal(f.controller.hasPendingSessionChange(),true);
+  await f.fire('auth-dialog','cancel');
+  assert.equal(f.dialog.open,false);
+  assert.deepEqual(calls.at(-1),{path:pairPrefix+'cancel',body:pairCredentials,options:{keepalive:true}});
+  f.controller.open();
+  assert.equal(f.nodes.get('login-google').disabled,true);assert.equal(f.nodes.get('login-pairing').disabled,true);
+  await f.fire('login-google');
+  finishPoll({status:'complete',user:{id:'reader'}});await turn();
+  assert.equal(f.dialog.open,true);
+  assert.equal(f.controller.hasPendingSessionChange(),false);
+  assert.equal(f.nodes.get('login-google').disabled,false);
+  assert.deepEqual(f.counts(),{authenticated:0,settled:1});
+  await advancePair(t,6000);
+  assert.deepEqual(calls.map(({path})=>path),['start','poll','cancel'].map(action=>pairPrefix+action));
+});
+
+test('closing while the QR is created and leaving the page both cancel without polling',async t=>{
+  usePairClock(t);
+  let finishStart;const start=new Promise(resolve=>{finishStart=resolve;});
+  const calls=[];
+  const f=await fixture({locale:'en',session:pairSession,api:async(path,body,options)=>{
+    calls.push({path,body,options});
+    if(path===pairPrefix+'start')return calls.length===1?start:pairReceipt;
+    return {};
+  }});
+  t.after(()=>f.controller.dispose());f.controller.open();
+  await f.fire('login-pairing');await turn();
+  f.controller.close();finishStart(pairReceipt);await turn();
+  assert.deepEqual(calls.at(-1),{path:pairPrefix+'cancel',body:pairCredentials,options:{keepalive:true}});
+  f.controller.open();await f.fire('login-pairing');await turn();
+  f.dialog.ownerDocument.defaultView.dispatchEvent(new Event('pagehide'));
+  await advancePair(t,6000);
+  assert.equal(f.nodes.get('auth-pairing-step').hidden,true);
+  assert.deepEqual(calls.map(({path})=>path),['start','cancel','start','cancel'].map(action=>pairPrefix+action));
 });

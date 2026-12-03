@@ -4,7 +4,8 @@ export const AUTH_ACCEPTANCE_ORIGIN = 'https://acceptance.leafhour.com';
 const READS = new Set(['/api/auth/session', '/api/auth/identities', '/api/auth/native/authorize', '/api/auth/callback',
  '/api/account/profile', '/api/account/privacy', '/api/account/ui-preferences', '/api/account/reading-preferences', '/api/account/preference-memory']);
 const POSTS = new Set(['/api/auth/password', '/api/auth/code', '/api/auth/verify', '/api/auth/logout',
- '/api/auth/session/activity', '/api/auth/oauth', '/api/auth/native/start', '/api/auth/native/exchange', '/api/auth/native/cancel']);
+ '/api/auth/session/activity', '/api/auth/oauth', '/api/auth/native/start', '/api/auth/native/exchange', '/api/auth/native/cancel',
+ '/api/auth/pairing/start', '/api/auth/pairing/inspect', '/api/auth/pairing/approve', '/api/auth/pairing/poll', '/api/auth/pairing/cancel']);
 
 export function acceptanceEnvironment(env, {publicOrigin, candidateReadOnly, port}) {
  if(env.LEAFHOUR_AUTH_ACCEPTANCE !== undefined && !['0','1'].includes(env.LEAFHOUR_AUTH_ACCEPTANCE))throw Error('Invalid authentication acceptance mode');

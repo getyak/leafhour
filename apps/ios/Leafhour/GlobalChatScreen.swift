@@ -139,7 +139,12 @@ struct LeafhourRootScreen: View {
             model.shelfBookFeedContinuation = nil
             model.shelfBookFeed = nil
         }
-        .onOpenURL { url in tab = 0; model.receiveIncomingURL(url) }
+        .onOpenURL { url in
+            // The account scanner is the only entry point for pairing QR codes.
+            guard url.scheme != "leafhour" || url.host != "pair" else { return }
+            tab = 0
+            model.receiveIncomingURL(url)
+        }
             .fullScreenCover(item: $model.reader, onDismiss: {
                 Task { await model.reload(); await model.synchronize() }
             }) { session in

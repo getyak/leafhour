@@ -88,6 +88,15 @@ public actor CloudLibraryClient {
     private var passwordSetup: PasswordSetup?
     private var nativeStartingID: UUID?
     private var nativePending: NativePending?
+    private struct DesktopPairingPending {
+        let id: UUID
+        let generation: UUID
+        var challenge: [String: CloudJSON]?
+        var expiresAt: Date?
+        var polling = false
+        var receipt: CloudCredential?
+    }
+    private var desktopPairing: DesktopPairingPending?
     var bookAudioDownloads: BookAudioDownloadStore
     var naturalNarrationJournal: NaturalNarrationRequestJournal
     var naturalNarrationOwnersInFlight: [String: UUID] = [:]
@@ -247,6 +256,7 @@ public actor CloudLibraryClient {
 
     public func signOut() async {
         await cancelNativeOAuth()
+        await cancelDesktopPairing()
         let old = credential
         if let owner = old?.account.id { bookAudioDownloads.clear(ownerID: owner) }
         let pending = passwordSetup
@@ -325,7 +335,7 @@ public actor CloudLibraryClient {
     }
     public func beginNativeOAuth(provider: NativeOAuthProvider, mode: NativeOAuthMode, proof: NativeOAuthProof? = nil) async throws -> NativeOAuthFlow {
         guard nativeStartingID == nil, nativePending == nil else { throw CloudRequestError(status: 409, message: "请先完成或关闭当前登录窗口。") }
-        guard mode == .link ? credential != nil : credential == nil && passwordSetup == nil else { throw Self.changed() }
+        guard mode == .link ? credential != nil : credential == nil && passwordSetup == nil && desktopPairing == nil else { throw Self.changed() }
         let proof = try proof ?? NativeOAuthProof.generate(), id = UUID(), marker = generation
         let owner = credential?.account.id, parentToken = credential?.token, startedAt = Date()
         nativeStartingID = id
@@ -335,7 +345,7 @@ public actor CloudLibraryClient {
         guard let transaction = value["transactionId"].string, NativeOAuthPolicy.isOpaque(transaction), value["expiresIn"].number == 600,
               let address = value["url"].string else { throw NativeOAuthPolicy.invalid() }
         let url = try NativeOAuthPolicy.launchURL(address, origin: baseURL)
-        guard marker == generation, nativeStartingID == id, credential?.account.id == owner, credential?.token == parentToken else {
+        guard !Task.isCancelled, marker == generation, nativeStartingID == id, credential?.account.id == owner, credential?.token == parentToken else {
             _ = try? await data(path: "/api/auth/native/cancel", method: "POST", body: CloudJSON.encode(["transactionId": .string(transaction)]))
             throw Self.changed()
         }
@@ -365,19 +375,116 @@ public actor CloudLibraryClient {
         defer { if nativePending?.flow.id == flowID { nativePending = nil } }
         let (bytes, response) = try await perform(path: "/api/auth/native/exchange", method: "POST",
             body: CloudJSON.encode(["code": .string(code), "state": .string(pending.flow.proof.state), "codeVerifier": .string(pending.flow.proof.codeVerifier)]), ownerID: pending.flow.ownerID)
+        try Task.checkCancellation()
         guard nativePending?.flow.id == flowID, pending.generation == generation,
               credential?.account.id == pending.flow.ownerID, credential?.token == pending.parentToken else { throw Self.changed() }
-        let value = try CloudJSON.decode(bytes)
+        let next = try nativeSignInCredential(from: CloudJSON.decode(bytes), response: response)
+        if pending.flow.mode == .link {
+            guard next.account.id == pending.flow.ownerID, next.token == pending.parentToken else { throw Self.changed() }
+        }
+        try persist?(next)
+        credential = next
+        if pending.flow.mode == .signIn { generation = UUID() }
+        return next.account
+    }
+
+    public func beginDesktopPairing(flowID: UUID) async throws -> DesktopPairingFlow {
+        try Task.checkCancellation()
+        guard credential == nil, passwordSetup == nil, nativeStartingID == nil, nativePending == nil,
+              desktopPairing == nil else { throw Self.changed() }
+        let marker = generation, startedAt = Date()
+        desktopPairing = DesktopPairingPending(id: flowID, generation: marker)
+        do {
+            let body = try CloudJSON.encode(["target": .string("macos")])
+            let (bytes, _) = try await perform(path: "/api/auth/pairing/start", method: "POST", body: body,
+                                               ownerID: nil, anonymously: true)
+            let value = try CloudJSON.decode(bytes)
+            guard let id = value["id"].string, NativeOAuthPolicy.isOpaque(id),
+                  let verifier = value["verifier"].string, NativeOAuthPolicy.isOpaque(verifier) else { throw Self.invalidPairing() }
+            let challenge: [String: CloudJSON] = ["id": .string(id), "verifier": .string(verifier)]
+            guard !Task.isCancelled, desktopPairing?.id == flowID, marker == generation, credential == nil else {
+                Task { await cancelDesktopPairing(challenge: challenge) }
+                throw CancellationError()
+            }
+            guard let confirmationCode = value["confirmationCode"].string,
+                  confirmationCode.utf8.count == 6, confirmationCode.utf8.allSatisfy({ (48...57).contains($0) }),
+                  value["expiresIn"].number == 180, value["pollInterval"].number == 2,
+                  let scanURL = URL(string: "leafhour://pair/" + id) else {
+                await cancelDesktopPairing(challenge: challenge)
+                throw Self.invalidPairing()
+            }
+            let expiresAt = startedAt.addingTimeInterval(180)
+            desktopPairing?.challenge = challenge
+            desktopPairing?.expiresAt = expiresAt
+            return DesktopPairingFlow(scanURL: scanURL, confirmationCode: confirmationCode, expiresAt: expiresAt, pollInterval: 2)
+        } catch {
+            if desktopPairing?.id == flowID { desktopPairing = nil }
+            throw error
+        }
+    }
+
+    /// The completed receipt is provisional until the current sign-in UI accepts it.
+    public func pollDesktopPairing(flowID: UUID) async throws -> DesktopPairingStatus {
+        try Task.checkCancellation()
+        guard let pairing = desktopPairing, pairing.id == flowID, pairing.generation == generation,
+              credential == nil, !pairing.polling, let challenge = pairing.challenge,
+              let expiresAt = pairing.expiresAt else { throw Self.changed() }
+        guard expiresAt > Date() else { throw Self.expiredPairing() }
+        if pairing.receipt != nil { return .ready }
+        desktopPairing?.polling = true
+        defer { if desktopPairing?.id == flowID { desktopPairing?.polling = false } }
+        let (bytes, response) = try await perform(path: "/api/auth/pairing/poll", method: "POST", body: CloudJSON.encode(challenge),
+                                                  ownerID: nil, timeout: 12, anonymously: true)
+        try Task.checkCancellation()
+        guard desktopPairing?.id == flowID, pairing.generation == generation, credential == nil else { throw Self.changed() }
+        guard expiresAt > Date() else { throw Self.expiredPairing() }
+        let receipt = try CloudJSON.decode(bytes)
+        switch receipt["status"].string {
+        case "pending": return .pending
+        case "complete":
+            desktopPairing?.receipt = try nativeSignInCredential(from: receipt, response: response)
+            return .ready
+        default: throw Self.invalidPairing()
+        }
+    }
+
+    public func completeDesktopPairing(flowID: UUID, persist: (@Sendable (CloudCredential) throws -> Void)? = nil) throws -> CloudAccount {
+        try Task.checkCancellation()
+        guard let pairing = desktopPairing, pairing.id == flowID, pairing.generation == generation,
+              credential == nil, let receipt = pairing.receipt, let expiresAt = pairing.expiresAt else { throw Self.changed() }
+        guard expiresAt > Date() else { throw Self.expiredPairing() }
+        try persist?(receipt)
+        desktopPairing = nil
+        credential = receipt
+        generation = UUID()
+        return receipt.account
+    }
+
+    public func cancelDesktopPairing(flowID: UUID? = nil) async {
+        guard let pairing = desktopPairing, flowID == nil || pairing.id == flowID else { return }
+        desktopPairing = nil
+        if let challenge = pairing.challenge { await cancelDesktopPairing(challenge: challenge) }
+    }
+
+    private func cancelDesktopPairing(challenge: [String: CloudJSON]) async {
+        _ = try? await perform(path: "/api/auth/pairing/cancel", method: "POST", body: CloudJSON.encode(challenge),
+                               ownerID: nil, timeout: 8, anonymously: true)
+    }
+
+    private static func invalidPairing() -> CloudRequestError {
+        CloudRequestError(status: 502, message: InterfaceCopy.text("无法核对扫码登录回执，请重新生成二维码。"))
+    }
+
+    private static func expiredPairing() -> CloudRequestError {
+        CloudRequestError(status: 410, message: InterfaceCopy.text("二维码已过期，请重新生成。"))
+    }
+
+    private func nativeSignInCredential(from value: CloudJSON, response: HTTPURLResponse) throws -> CloudCredential {
         guard let account = Self.account(value["user"]), UUID(uuidString: account.id) != nil,
               let header = response.value(forHTTPHeaderField: "Set-Cookie"),
               let cookie = HTTPCookie.cookies(withResponseHeaderFields: ["Set-Cookie": header], for: baseURL).first(where: { $0.name == "marginalia_session" }),
               cookie.isSecure, cookie.isHTTPOnly, NativeOAuthPolicy.isOpaque(cookie.value) else { throw NativeOAuthPolicy.invalid() }
-        if pending.flow.mode == .link { guard account.id == pending.flow.ownerID, cookie.value == pending.parentToken else { throw Self.changed() } }
-        let next = CloudCredential(account: account, token: cookie.value)
-        try persist?(next)
-        credential = next
-        if pending.flow.mode == .signIn { generation = UUID() }
-        return account
+        return CloudCredential(account: account, token: cookie.value)
     }
     public func duplicateOriginal(_ bytes: Data, ownerID: String) async throws -> CloudJSON? {
         let result = try CloudJSON.decode(await data(path: "/api/library/upload/duplicate", method: "POST", body: CloudJSON.encode(["sha256": .string(Disk.hash(bytes))]), ownerID: ownerID))
@@ -475,13 +582,14 @@ public actor CloudLibraryClient {
         throw CloudRequestError(status: 502, message: "连接已中断，消息已保留，可重试查看结果。")
     }
 
-    private func perform(path: String, method: String, body: Data?, ownerID: String?, timeout: TimeInterval = 45, using temporaryCredential: CloudCredential? = nil) async throws -> (Data, HTTPURLResponse) {
+    private func perform(path: String, method: String, body: Data?, ownerID: String?, timeout: TimeInterval = 45, using temporaryCredential: CloudCredential? = nil, anonymously: Bool = false) async throws -> (Data, HTTPURLResponse) {
+        if path.hasPrefix("/api/auth/pairing/"), path != "/api/auth/pairing/cancel" { try Task.checkCancellation() }
         guard path.hasPrefix("/api/"), !path.hasPrefix("//"), let url = URL(string: path, relativeTo: baseURL)?.absoluteURL,
               url.host == baseURL.host, url.scheme == baseURL.scheme,
               url.scheme == "https" || ["localhost", "127.0.0.1", "::1"].contains(url.host ?? "") else {
             throw CloudRequestError(status: 400, message: "书房地址不安全或无效。")
         }
-        let credential = temporaryCredential ?? self.credential
+        let credential = anonymously ? nil : temporaryCredential ?? self.credential
         let requiresAccount = !path.hasPrefix("/api/auth/")
         let owner = ownerID ?? (requiresAccount ? credential?.account.id : nil)
         if requiresAccount && owner == nil { throw CloudRequestError(status: 401, message: "请先登录自己的书房。") }

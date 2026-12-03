@@ -45,6 +45,39 @@
 "OK" = "好";
 "Done" = "完成";
 
+"Close sign-in" = "关闭登录";
+"Welcome back to your reading room" = "回到你的书房";
+"Continue from where you left off." = "从上次停下的地方继续。";
+"No password needed. Keep reading." = "不用密码，也能接着读。";
+"Verify your email" = "验证你的邮箱";
+"Enter the verification code from your email." = "输入邮件中的验证码。";
+"Change email" = "更换邮箱";
+"Verification code" = "登录验证码";
+"Show" = "显示";
+"Hide" = "隐藏";
+"Show sign-in password" = "显示登录密码";
+"Hide sign-in password" = "隐藏登录密码";
+"Send verification code" = "发送验证码";
+"Enter reading room" = "进入书房";
+"Back to password sign-in" = "返回密码登录";
+"Resend in %llds" = "%lld 秒后可重发";
+"or" = "或";
+"Sign in with Google" = "使用 Google 登录";
+"Sign in with Apple" = "使用 Apple 登录";
+"Scan with iPhone" = "用 iPhone 扫码登录";
+"Sign in with your iPhone" = "用 iPhone 扫码登录";
+"In the Leafhour app on your signed-in iPhone, go to Account → Scan to sign in. Scan this QR code and confirm that the codes match." = "在已登录的 iPhone 上打开 Leafhour，进入「账号 → 扫码登录」，扫描二维码并确认两端的校验码一致。";
+"Sign-in QR code" = "登录二维码";
+"Confirmation code" = "校验码";
+"Waiting for confirmation on your iPhone…" = "等待你在 iPhone 上确认…";
+"This QR code has expired." = "二维码已过期。";
+"Creating a QR code…" = "正在生成二维码…";
+"Other sign-in methods" = "其他登录方式";
+"Get a new QR code" = "重新生成二维码";
+"QR sign-in is unavailable right now." = "扫码登录暂时不可用。";
+"This sign-in has expired. Start again." = "这次登录已过期，请重新开始。";
+"The system sign-in window is unavailable. Try again." = "暂时无法打开系统登录窗口，请重试。";
+
 /* 阅读 */
 "Contents" = "目录";
 "Show or hide contents" = "显示或隐藏目录";

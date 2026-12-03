@@ -17,12 +17,15 @@ bin="$(swift build "${build_args[@]}" --show-bin-path)"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 install -m 755 "$bin/LeafhourMac" "$app/Contents/MacOS/LeafhourMac"
 install -m 644 "$mac_dir/Info.plist" "$app/Contents/Info.plist"
+plutil -replace CFBundleExecutable -string LeafhourMac "$app/Contents/Info.plist"
 install -m 644 "$mac_dir/Resources/ArgmaxThirdPartyLicense.txt" "$app/Contents/Resources/ArgmaxThirdPartyLicense.txt"
 for localization in "$mac_dir"/Resources/*.lproj; do
   localized_resources="$app/Contents/Resources/${localization##*/}"
   mkdir -p "$localized_resources"
   install -m 644 "$localization"/*.strings "$localized_resources/"
 done
+install -m 644 "$repo_dir/app/auth-assets/google.png" "$repo_dir/app/auth-assets/apple.svg" \
+  "$repo_dir/app/brand-assets/leafhour-mark.svg" "$app/Contents/Resources/"
 for asset in reading-window; do
   install -m 644 "$repo_dir/app/brand-assets/$asset.webp" "$app/Contents/Resources/$asset.webp"
 done

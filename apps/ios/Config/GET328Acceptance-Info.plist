@@ -37,6 +37,10 @@
 	<false/>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>将你选择分享的书摘或书籍卡片保存到照片。</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Scan a Leafhour sign-in QR code on your computer.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Verify your identity before approving a Leafhour sign-in.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>录下你主动发送的语音消息；取消录音时不会上传。</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

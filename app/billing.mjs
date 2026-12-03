@@ -72,8 +72,8 @@ export function createBillingClient({fetcher=globalThis.fetch?.bind(globalThis),
   if(changed){revision++;sessionRevision++;intents.clear();intentOrders.clear();checkoutPending.clear();trialPending=null;Object.assign(state,{account:null,entries:[],orders:[],entriesStatus:'idle',ordersStatus:'idle',subscriptions:null,trialIssue:null,pendingProducts:[],entriesCursor:null,ordersCursor:null,returnOrder:null,summary:null});}
   emit();return changed;
  }
- async function raw(path,{method='GET',body,headers={}}={}){
-  const res=await fetcher(path,{method,credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json',...(body===undefined?{}:{'Content-Type':'application/json'}),...headers},...(body===undefined?{}:{body:JSON.stringify(body)})});
+ async function raw(path,{method='GET',body,headers={},keepalive=false}={}){
+  const res=await fetcher(path,{method,credentials:'same-origin',cache:'no-store',...(keepalive?{keepalive:true}:{}),headers:{Accept:'application/json',...(body===undefined?{}:{'Content-Type':'application/json'}),...headers},...(body===undefined?{}:{body:JSON.stringify(body)})});
   let data;try{data=await res.json();}catch{throw problem('BILLING_INVALID_RESPONSE',502);}
   if(!res.ok)throw problem(typeof data?.error?.code==='string'?data.error.code:typeof data?.code==='string'?data.code:'BILLING_REQUEST_FAILED',res.status);
   return data;
@@ -112,7 +112,7 @@ export function createBillingClient({fetcher=globalThis.fetch?.bind(globalThis),
  function expireIntent(productKey,orderId){if(!intentOrders.has(productKey)||intentOrders.get(productKey)===orderId){intents.delete(productKey);intentOrders.delete(productKey);state.pendingProducts=state.pendingProducts.filter(key=>key!==productKey);}}
  const client={
   snapshot,adoptSession,refreshSession,
-  authRequest:(path,body)=>{if(!/^\/api\/auth\/(?:code|password|verify|password\/setup|local|oauth)$/.test(path))throw problem('BILLING_INVALID_AUTH_REQUEST',400);return raw(path,{method:'POST',body});},
+  authRequest:(path,body,{keepalive=false}={})=>{if(!/^\/api\/auth\/(?:code|password|verify|password\/setup|local|oauth|pairing\/(?:start|poll|cancel))$/.test(path))throw problem('BILLING_INVALID_AUTH_REQUEST',400);return raw(path,{method:'POST',body,keepalive});},
   async loadCatalog(){state.catalog=null;emit();const data=await raw('/api/billing/catalog');if(typeof data?.enabled!=='boolean')throw problem('BILLING_INVALID_RESPONSE',502);state.catalog=data;emit();return state.catalog;},
   async loadAccount(){const ticket=revision,data=await protectedRequest('/api/billing/account');if(ticket!==revision)throw problem('BILLING_ACCOUNT_CHANGED');state.account=data?.account||data;emit();return state.account;},
   loadEntries:options=>loadPage('entries',options),loadOrders:options=>loadPage('orders',options),

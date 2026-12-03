@@ -143,3 +143,150 @@ private final class NativeAppAuthProtocol: URLProtocol, @unchecked Sendable {
     }
     override func stopLoading() { }
 }
+
+extension NativeAuthenticationTests {
+    func testPairingCodeAcceptsOnlyExactCanonicalLeafhourPayloads() throws {
+        let prefix = "leafhour://pair/"
+        let valid = "_-" + String(repeating: "A", count: 41)
+        XCTAssertEqual(CrossDeviceSignInCode(payload: prefix + valid)?.id, valid)
+
+        let withoutFirst = String(valid.dropFirst())
+        let withoutLast = String(valid.dropLast())
+        let rejected = [
+            "https://leafhour.com/pair/" + valid,
+            "LEAFHOUR://pair/" + valid,
+            "leafhour://pairing/" + valid,
+            "leafhour://pair:123/" + valid,
+            prefix + valid + "?source=web",
+            prefix + valid + "#macos",
+            prefix + valid + "/",
+            prefix + valid + "=",
+            prefix + "/" + withoutFirst,
+            prefix + "+" + withoutFirst,
+            prefix + "%5F" + withoutFirst,
+            prefix + "💧" + withoutFirst,
+            prefix + withoutLast + "B",
+            prefix + withoutLast,
+            " " + prefix + valid,
+        ]
+        for payload in rejected {
+            XCTAssertNil(CrossDeviceSignInCode(payload: payload), payload)
+        }
+    }
+
+    func testPairingInspectsWithCurrentAccountAndRequiresExplicitApproval() async throws {
+        let phase = ContinuousClock.Instant.now
+        let scan = try XCTUnwrap(CrossDeviceSignInCode(payload: "leafhour://pair/" + String(repeating: "A", count: 43)))
+        let expectedConfirmation = ["target": "macos", "confirmationCode": "042608", "expiresIn": 180] as [String: Any]
+        let approveRequested = expectation(description: "Explicitly authorized approval reached Leafhour")
+        NativeAppAuthProtocol.handler = { [self] request in
+            XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), owner)
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Cookie"), "marginalia_session=" + token)
+            switch request.url?.path {
+            case "/api/auth/session":
+                XCTAssertEqual(request.httpMethod, "GET")
+                return (200, ["user": ["id": owner], "pairing": ["version": 1]], [:])
+            case "/api/auth/pairing/inspect":
+                XCTAssertEqual(request.httpMethod, "POST")
+                XCTAssertEqual(try NativeAppAuthProtocol.body(request) as? [String: String], ["id": scan.id])
+                return (200, expectedConfirmation, [:])
+            case "/api/auth/pairing/approve":
+                XCTAssertEqual(request.httpMethod, "POST")
+                XCTAssertEqual(try NativeAppAuthProtocol.body(request) as? [String: String], ["id": scan.id, "confirmationCode": "042608"])
+                approveRequested.fulfill()
+                return (200, ["status": "approved"], [:])
+            default:
+                XCTFail("Unexpected request")
+                return (404, [:], [:])
+            }
+        }
+
+        var deviceVerifications = 0
+        let flow = CrossDeviceSignInFlow(account: credential.account, cloud: client(link: true), isCurrentAccount: { true }, authenticate: { _ in
+            deviceVerifications += 1
+            return true
+        })
+        await flow.perform(.checkAvailability)
+        XCTAssertEqual(flow.phase, .scanning)
+        flow.scan(scan)
+        XCTAssertEqual(flow.phase, .inspecting(scan))
+        await flow.perform(.inspect(scan))
+        guard case .confirming(let confirmation) = flow.phase else { return XCTFail("Expected confirmation before any approval") }
+        XCTAssertEqual(confirmation.target, .macos)
+        XCTAssertEqual(confirmation.comparison, "042608")
+        XCTAssertGreaterThan(confirmation.deadline, phase)
+        XCTAssertEqual(deviceVerifications, 0)
+
+        flow.approve()
+        XCTAssertEqual(flow.phase, .authenticating(confirmation))
+        await flow.perform(.approve(confirmation))
+        await fulfillment(of: [approveRequested], timeout: 1)
+        XCTAssertEqual(deviceVerifications, 1)
+        XCTAssertEqual(flow.phase, .approved)
+    }
+
+    func testPairingRejectsMalformedConfirmationAndUnsupportedServer() async throws {
+        let scan = try XCTUnwrap(CrossDeviceSignInCode(payload: "leafhour://pair/" + String(repeating: "A", count: 43)))
+        let now = ContinuousClock.Instant.now
+        for payload: [String: CloudJSON] in [
+            ["target": .string("ios"), "confirmationCode": .string("014637"), "expiresIn": .number(180)],
+            ["target": .string("web"), "confirmationCode": .string("０14637"), "expiresIn": .number(180)],
+            ["target": .string("web"), "confirmationCode": .string("14637"), "expiresIn": .number(180)],
+            ["target": .string("web"), "confirmationCode": .string("014637"), "expiresIn": .number(0)],
+            ["target": .string("web"), "confirmationCode": .string("014637"), "expiresIn": .number(181)],
+        ] {
+            XCTAssertNil(CrossDeviceSignInFlow.Confirmation(code: scan, response: .object(payload), requestedAt: now))
+        }
+
+        NativeAppAuthProtocol.handler = { [self] request in
+            XCTAssertEqual(request.url?.path, "/api/auth/session")
+            return (200, ["user": ["id": owner]], [:])
+        }
+        let flow = CrossDeviceSignInFlow(account: credential.account, cloud: client(link: true), isCurrentAccount: { true })
+        await flow.perform(.checkAvailability)
+        XCTAssertEqual(flow.phase, .failed(.unavailable))
+        flow.scan(scan)
+        XCTAssertEqual(flow.phase, .failed(.unavailable))
+    }
+
+    func testPairingCannotApproveAfterAuthenticationDeclineDismissalOrAccountChange() async throws {
+        let scan = try XCTUnwrap(CrossDeviceSignInCode(payload: "leafhour://pair/" + String(repeating: "A", count: 43)))
+        NativeAppAuthProtocol.handler = { [self] request in
+            switch request.url?.path {
+            case "/api/auth/session":
+                return (200, ["user": ["id": owner], "pairing": ["version": 1]], [:])
+            case "/api/auth/pairing/inspect":
+                return (200, ["target": "web", "confirmationCode": "000001", "expiresIn": 180], [:])
+            default:
+                XCTFail("Approval must never be sent in this test")
+                return (409, [:], [:])
+            }
+        }
+
+        var current = true
+        let declined = CrossDeviceSignInFlow(account: credential.account, cloud: client(link: true), isCurrentAccount: { true }, authenticate: { _ in false })
+        let changed = CrossDeviceSignInFlow(account: credential.account, cloud: client(link: true), isCurrentAccount: { current }, authenticate: { _ in
+            current = false
+            return true
+        })
+        weak var dismissingFlow: CrossDeviceSignInFlow?
+        let dismissed = CrossDeviceSignInFlow(account: credential.account, cloud: client(link: true), isCurrentAccount: { true }, authenticate: { _ in
+            dismissingFlow?.close()
+            return true
+        })
+        dismissingFlow = dismissed
+
+        for flow in [declined, changed, dismissed] {
+            await flow.perform(.checkAvailability)
+            flow.scan(scan)
+            await flow.perform(.inspect(scan))
+            guard case .confirming(let confirmation) = flow.phase else { return XCTFail("Expected confirmation") }
+            flow.approve()
+            await flow.perform(.approve(confirmation))
+        }
+        XCTAssertTrue(declined.authenticationIssue)
+        XCTAssertNil(declined.phase.operation)
+        XCTAssertFalse(current)
+        XCTAssertEqual(dismissed.phase, .closed)
+    }
+}

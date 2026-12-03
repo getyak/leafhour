@@ -1,5 +1,6 @@
 import {randomBytes,createHash} from 'node:crypto';
 import {createHostedNativeAuth,nativeOAuthFailure} from './hosted-native-auth.mjs';
+import {createHostedPairingAuth} from './hosted-pairing-auth.mjs';
 import {digest} from '../server/document-import.mjs';
 import {providerProfile} from '../server/account-profile.mjs';
 import {normalizeAuthEmail,OTP_POLICY,safeAuthReturn,authPurpose,validateAuthPassword,authFailure} from '../server/auth-policy.mjs';
@@ -140,10 +141,26 @@ export function createHostedAuth({store,env=process.env,fetcher=fetch,clock=Date
     return {...session,next:safeAuthReturn(flow.next)||'/library'};
   }
   async function freshSession(token){return freshSessionAt(sessionKey(token));}
+  const active = row => !!(row?.user?.id && !row.revoked && row.expiresAt > clock());
+  const pairingSourceActive = row => active(row) && row.client === 'ios' && !row.pairingSource &&
+    !row.passwordSetupUntil && !row.passwordSetupClaim;
   async function freshSessionAt(path){
+    const saved = await store.read(path,null);
+    if (!active(saved)) return null;
+    if (!saved.pairingSource) return freshPrimarySessionAt(path,saved);
+    // The new application session has its own cookie and sign-out. Keep the
+    // upstream refresh credential in exactly one row so rotation stays atomic.
+    const source = await freshPrimarySessionAt(saved.pairingSource);
+    if (!pairingSourceActive(source) || source.user.id !== saved.user.id) return null;
+    const current = await store.read(path,null);
+    return active(current) && current.pairingSource === saved.pairingSource &&
+      current.user.id === source.user.id ? {...current,access:source.access} : null;
+  }
+  async function freshPrimarySessionAt(path,initial){
     const leaseId=randomBytes(16).toString('hex'),deadline=Date.now()+18000;
     while(Date.now()<deadline){
-      const row=await store.read(path,null);if(!row||row.revoked||row.expiresAt<=clock())return null;
+      const row=initial??await store.read(path,null);initial=null;
+      if(!active(row)||row.pairingSource)return null;
       if(accessFresh(row))return row;
       if(row.refreshLease?.expiresAt>clock()){await wait(50);continue;}
       const claim=await store.mutate(path,{},saved=>{
@@ -176,18 +193,25 @@ export function createHostedAuth({store,env=process.env,fetcher=fetch,clock=Date
     }
     throw authFailure("auth.error.generic",'另一处正在更新登录，请稍后重试',503);
   }
+  async function matchesSession(token,prepared,ownerID){
+    const current = await store.read(sessionKey(token),null);
+    if (!active(current) || current.user.id !== ownerID || current.pairingSource !== prepared.pairingSource) return false;
+    if (!current.pairingSource) return true;
+    const source = await store.read(current.pairingSource,null);
+    return pairingSourceActive(source) && source.user.id === ownerID;
+  }
   async function userFor(token){
     if(!validToken(token))return null;const row=await freshSession(token);if(!row)return null;
     try{
-      const user=await request('user',null,row.access),current=await store.read(sessionKey(token),null);
-      return current&&!current.revoked&&current.expiresAt>clock()&&user.id===current.user.id?visible(user):null;
+      const user=await request('user',null,row.access);
+      return await matchesSession(token,row,user.id)?visible(user):null;
     }catch(error){if(error.status===401)return null;throw error;}
   }
   // Billing trials require fresh provider verification, not an email supplied
   // by the browser or an old profile snapshot. Public login shapes stay stable.
   async function emailVerifiedFor(token){
     if(!validToken(token))return false;const row=await freshSession(token);if(!row)return false;
-    try{const user=await request('user',null,row.access),current=await store.read(sessionKey(token),null);return !!(current&&!current.revoked&&current.expiresAt>clock()&&user.id===current.user.id&&typeof user.email_confirmed_at==='string'&&Number.isFinite(Date.parse(user.email_confirmed_at)));}catch(error){if(error.status===401)return false;throw error;}
+    try{const user=await request('user',null,row.access);return typeof user.email_confirmed_at==='string'&&Number.isFinite(Date.parse(user.email_confirmed_at))&&await matchesSession(token,row,user.id);}catch(error){if(error.status===401)return false;throw error;}
   }
   async function logout(token,{expectedOwner}={}){
     if(!validToken(token))return;
@@ -202,6 +226,33 @@ export function createHostedAuth({store,env=process.env,fetcher=fetch,clock=Date
       return renewSession(row,clock(),client);
     });
   }
+  async function sourceFor(token){
+    if (!validToken(token)) return null;
+    const sourceKey = sessionKey(token), initial = await store.read(sourceKey,null);
+    if (!pairingSourceActive(initial) || !await emailVerifiedFor(token)) return null;
+    const current = await store.read(sourceKey,null);
+    if (!pairingSourceActive(current) || current.user.id !== initial.user.id) return null;
+    return {sourceKey,ownerID:current.user.id};
+  }
+  async function createPairedSession(token,{sourceKey,ownerID,target,expiresAt}){
+    const expired = () => authFailure('auth.error.generic','这个扫码请求已失效，请在电脑上重新生成。',410);
+    const source = await freshPrimarySessionAt(sourceKey);
+    if (!pairingSourceActive(source) || source.user.id !== ownerID) throw expired();
+    const raw = await request('user',null,source.access);
+    if (raw.id !== ownerID || raw.is_anonymous === true || expiresAt <= clock()) throw expired();
+    const user = visible(raw);
+    await store.mutate(sessionKey(token),{},row=>{
+      if (expiresAt <= clock()) throw expired();
+      if (!row.pairingSource && !row.revoked && !row.user) {
+        Object.assign(row,{user,pairingSource:sourceKey,...sessionState(clock(),target === 'macos' ? 'ios' : 'web')});
+      }
+      if (!active(row) || row.pairingSource !== sourceKey || row.user.id !== ownerID) throw expired();
+    });
+    const current = await store.read(sourceKey,null);
+    if (!pairingSourceActive(current) || current.user.id !== ownerID || expiresAt <= clock()) throw expired();
+    return user;
+  }
+  const pairing = createHostedPairingAuth({store,clock,userFor,sourceFor,createPairedSession});
   const native=createHostedNativeAuth({store,env,clock,request,capabilities,createSession,freshSession,freshSessionAt,userFor,visible,sessionKey,validToken});
-  return {requestCode,verifyCode,signInPassword,setPassword,userFor,emailVerifiedFor,logout,touchSession,capabilities,beginOAuth,finishOAuth,cancelOAuth,...native,emailAvailable:env.READER_EMAIL_ENABLED==='true'};
+  return {requestCode,verifyCode,signInPassword,setPassword,userFor,emailVerifiedFor,logout,touchSession,capabilities,beginOAuth,finishOAuth,cancelOAuth,...native,pairing,emailAvailable:env.READER_EMAIL_ENABLED==='true'};
 }

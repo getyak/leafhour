@@ -1,3 +1,4 @@
+import {transform} from 'esbuild';
 import {buildHomeAssets} from './build-home-assets.mjs';
 import { cp, mkdir, rm, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -73,6 +74,15 @@ await rm(outputDir, { recursive: true, force: true });
 await mkdir(outputDir, { recursive: true });
 
 await cp(appDir, outputDir, { recursive: true });
+for (const {code} of homeLocales) {
+  const catalogue = path.join(outputDir, 'ui-catalogs', code + '.mjs');
+  const compiled = await transform(await readFile(catalogue, 'utf8'), {
+    loader: 'js',
+    charset: 'utf8',
+    minifyWhitespace: true
+  });
+  await writeFile(catalogue, compiled.code);
+}
 const readerWeb=await buildReaderWeb({root,outputDir,html:await readFile(path.join(appDir,'index.html'),'utf8')});
 await mkdir(uiTemplateDir,{recursive:true});
 await writeFile(path.join(uiTemplateDir,'read.html'),readerWeb.html);
