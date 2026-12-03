@@ -387,15 +387,12 @@ public final class ReaderSession: Identifiable {
     }
 
     public func prefetchNextChapter() {
-        guard !packageVerificationPending, packageVerificationError == nil, !loadingChapter, let chapterLoader else { return }
-        let next = book.chapters.indices.contains(chapterIndex + 1) ? book.chapters[chapterIndex + 1] : nil
-        let missing = next.flatMap { $0.passages.isEmpty ? $0.id : nil }
         chapterLookahead?.cancel()
-        chapterLookahead = Task(priority: .utility) {
-            guard !Task.isCancelled else { return }
-            await chapterLoader.cancel(except: missing)
-            if let missing { _ = try? await chapterLoader.load(missing) }
-        }
+        guard !packageVerificationPending, packageVerificationError == nil, !loadingChapter, let chapterLoader,
+              book.chapters.indices.contains(chapterIndex + 1) else { return }
+        let next = book.chapters[chapterIndex + 1]
+        guard next.passages.isEmpty else { return }
+        chapterLookahead = Task(priority: .utility) { _ = try? await chapterLoader.load(next.id) }
     }
 
     /// Listening may reach a chapter boundary independently of the viewport.
