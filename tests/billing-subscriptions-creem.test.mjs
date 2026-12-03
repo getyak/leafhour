@@ -61,3 +61,15 @@ test('new-sale product validation defaults to monthly and rejects legacy one-tim
  assert.throws(()=>validateBillingProduct(legacy,{productId:'prod_topup',mode:'test'}),{code:'billing_product_unverified'});
  assert.throws(()=>validateBillingProduct(legacy,{productId:'prod_topup',productKey:'reading_100',mode:'test'}),{code:'billing_product_unverified'});
 });
+
+test('the Creem sandbox customer portal stays restricted to test mode and the exact login path',async()=>{
+ const url='https://creem.io/test/my-orders/login/synthetic-sandbox-token';
+ const fetcher=async()=>Response.json({customer_portal_link:url});
+ const testClient=createCreemClient({env,fetcher});
+ assert.equal((await testClient.createPortal({customerId:'cust_synthetic'})).portalUrl,url);
+ const liveClient=createCreemClient({env:{...env,CREEM_MODE:'live'},fetcher});
+ await assert.rejects(liveClient.createPortal({customerId:'cust_synthetic'}),{code:'unsafe_portal_url'});
+ for(const unsafe of [url.replace('creem.io','creem.io.untrusted.test'),'https://creem.io/test/my-orders/login/','https://creem.io/test/my-orders/login/synthetic/extra']){
+  assert.throws(()=>supplier.safeCreemPortalUrl(unsafe,'test'),{code:'unsafe_portal_url'});
+ }
+});

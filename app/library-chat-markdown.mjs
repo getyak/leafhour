@@ -200,7 +200,18 @@ function updatePrefix(row,turn,node,marginal,busy){
     if(answer){const text=[...answer.children].find(child=>child.className==='library-chat-stream-text'),next=turn.partial?.text||'';if(text.textContent!==next){if(text.firstChild?.nodeType===3&&next.startsWith(text.textContent))text.firstChild.appendData(next.slice(text.textContent.length));else text.textContent=next;}answer.hidden=!next;answer.setAttribute('aria-busy',String(busy));answer.setAttribute('aria-live','off');}
   }
 
-renderChatMarkdown.decorations=Object.freeze({copyAnswer,revealAnswer,refreshExcerpts,renderSelectedSnapshot,mountRestingComposer,addAnswerFold,pendingText,renderGeneratedImage,updatePrefix,renderEvidence:renderChatEvidence,renderReferences:renderChatReferences,renderActivity:renderChatActivity,renderRecommendations:renderChatRecommendations,renderContext:renderChatContext});
+function updateBillingLink(link,visible,parent,ui,sourceHref){
+ if(!link&&visible){
+  link=sourceHref(ui('a','library-chat-billing','billing.accountLink'),'/billing');
+  link.target='_blank';
+  link.rel='noopener';
+  parent.append(link);
+ }
+ if(link)link.hidden=!visible;
+ return link;
+}
+
+renderChatMarkdown.decorations=Object.freeze({updateBillingLink,copyAnswer,revealAnswer,refreshExcerpts,renderSelectedSnapshot,mountRestingComposer,addAnswerFold,pendingText,renderGeneratedImage,updatePrefix,renderEvidence:renderChatEvidence,renderReferences:renderChatReferences,renderActivity:renderChatActivity,renderRecommendations:renderChatRecommendations,renderContext:renderChatContext});
 
 // This module is loaded with answer Markdown, outside reader startup.
 const activityKey=tool=>({reader_get_context:'context',reader_read_chapter:'chapter',reader_list_books:'library',reader_get_outline:'outline',reader_search:'search',reader_recommend_books:'books',reader_search_web:'web',reader_cite:'cite',get_preferences:'preferences',update_preference:'preferences',delete_preference:'preferences'})[tool]||'other';

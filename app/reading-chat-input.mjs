@@ -2,6 +2,7 @@ import {normalizeChatGuideContext} from './chat-guide-context.mjs';
 import {normalizeResolvedChatReactions} from './chat-reactions.mjs';
 import {normalizeReadingChatQuote} from './reading-chat-quote.mjs';
 import {normalizeChatReplyReference} from './portable-chat.mjs';
+export const READING_CONVERSATION_REQUEST_FIELDS=Object.freeze(['guideContext','id','text','passageId','contentVersion','scopeRevision','quote','selectionOnly','replyTo','reactions','preferenceWrites','peopleWrites','voice']);
 function historicalQuote(quote,bounded){
  const {purpose,...source}=normalizeReadingChatQuote(quote,{bounded,allowRecap:true});
  return source;

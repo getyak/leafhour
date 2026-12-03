@@ -2,8 +2,9 @@
 // and settings never pass this gate. Browser consent is presentation; the server
 // remains the authority for identity, quote scope, balance and settlement.
 import {LIBRARY_CHAT_ID} from './library-chat-context.mjs';
+import {READING_CONVERSATION_REQUEST_FIELDS} from './reading-chat-input.mjs';
 const PRICES={translation:1000000,conversation:4000000,annotation:4000000};
-const fields={translation:['id','passageId','contentVersion','sourceLanguage','targetLanguage','fillMissing'],conversation:['id','text','passageId','contentVersion','scopeRevision','quote','preferenceWrites','peopleWrites'],annotation:['id','threadId','quote','highlightId','text','responseLocale']};
+const fields={translation:['id','passageId','contentVersion','sourceLanguage','targetLanguage','fillMissing'],conversation:READING_CONVERSATION_REQUEST_FIELDS,annotation:['id','threadId','quote','highlightId','text','responseLocale']};
 const languages={
  en:{point:n=>n===1?'1 point':`${n} points`,names:{translation:'Dual translation',conversation:'Reading question',annotation:'AI annotation'},consent:(name,price)=>`${name} uses ${price}.\n\nA single-passage dual translation costs 1 point; a reading question or AI annotation costs 4 points. Points are reserved during processing and consumed only after a valid result is saved. Failed, cancelled or undelivered work does not consume purchased points. Saved results, reading, notes and export remain free. Automatic companion messages never use purchased points. Future action buttons show their point price.\n\nUse reading points for this request?`,test:'Test mode: these are sandbox points, not a real payment.\n\n',changed:'Your account changed. Reopen your reading room before using points.',cancelled:'Point use was cancelled. Nothing was submitted.',funds:'Not enough reading points for this request. Open Points & billing or keep reading.',signin:'Sign in before using reading points.',unavailable:'Paid AI is unavailable. You can keep reading and export your records.',invalid:'This quote changed or could not be verified. Refresh before trying again.'},
  'zh-Hans':{point:n=>`${n} 点`,names:{translation:'单段双译',conversation:'阅读对话',annotation:'AI 注解'},consent:(name,price)=>`${name}使用 ${price}。\n\n单段双译 1 点，一次阅读对话或 AI 注解 4 点。处理中先预留，结果校验并保存后才消费。失败、取消或未交付不消费购买点。已有结果、阅读、笔记与导出免费。自动松鼠陪读绝不使用购买点。后续操作按钮会显示点数。\n\n确认本次使用阅读点？`,test:'测试模式：仅使用沙盒点数，不涉及真实付款。\n\n',changed:'账户已变化，请重新进入自己的书房后使用点数。',cancelled:'已取消使用阅读点，本次尚未提交。',funds:'本次阅读点不足。可以打开“额度与账单”，也可以继续阅读。',signin:'请先登录再使用阅读点。',unavailable:'收费 AI 暂不可用，阅读与导出仍可使用。',invalid:'报价已变化或无法核验，请刷新后重试。'},
@@ -38,7 +39,7 @@ const saveConsent=(storage,key)=>{try{if(storage)storage.setItem(key,'confirmed'
 const originalStillMatches=(data,serialized)=>{try{return JSON.stringify(data)===serialized;}catch{return false;}};
 async function prepare({url,data,session,owner,isCurrent=()=>true,fetcher=globalThis.fetch?.bind(globalThis),confirm=globalThis.confirm?.bind(globalThis),locale='en',storage=defaultStorage()}={}){
  // Preserve disabled instances exactly, including payload identity and missing IDs.
- if(session?.billing?.enabled!==true)return data;
+ if(session?.billing?.enabled!==true||session.billing.usagePolicy==='beta')return data;
  const route=actionRoute(url);if(!route)return data;
  const {action,bookId}=route,capturedOwner=ownerId(owner)||session?.user?.id,mode=session.billing.mode;
  if(!capturedOwner||capturedOwner==='guest'||session?.user?.id!==capturedOwner)throw fail('BILLING_SIGN_IN_REQUIRED',401,locale);
