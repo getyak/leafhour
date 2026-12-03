@@ -84,12 +84,22 @@ final class DesktopLibrary {
         self.cloud = cloud ?? CloudLibraryClient(credential: credential)
     }
 
+    private var downloadedEditions: [String: [LocalBook]] {
+        var result: [String: [LocalBook]] = [:]
+        for book in localBooks {
+            guard let identity = book.cloud, identity.ownerID == account?.id else { continue }
+            result[identity.bookID, default: []].append(book)
+        }
+        return result
+    }
+
     var entries: [ShelfEntry] {
         let remote = shelf?.books ?? []
         let cloudIDs = Set(remote.map(\.id)).union(shelf?.archivedBookIDs ?? [])
+        let editions = downloadedEditions
         return remote.map {
             let book = $0
-            let copies = localBooks.filter { $0.cloud?.bookID == book.id }
+            let copies = editions[book.id] ?? []
             let saved = copies.first { $0.cloud?.contentVersion == book.contentVersion }
                 ?? copies.max { $0.importedAt < $1.importedAt }
             return ShelfEntry(id: book.id, local: saved, remote: book)
@@ -302,7 +312,14 @@ final class DesktopLibrary {
     }
 
     var recentEntry: ShelfEntry? {
-        let available = entries
+        let editions = downloadedEditions
+        let available = entries.map { entry in
+            guard let remote = entry.remote, let copies = editions[remote.id] else { return entry }
+            let latest = ReadingRecency.latest(copies.map { .init(id: $0.id, activityAt: localReadingActivity[$0.id]) })
+            guard let saved = copies.first(where: { $0.id == (latest?.id ?? recentID) }) else { return entry }
+            let alternate = ShelfEntry(id: entry.id, local: saved, remote: remote)
+            return resumesSavedEdition(alternate) ? alternate : entry
+        }
         let lastOpened = available.first { $0.id == recentID || $0.local?.id == recentID }
         let candidates = available.map { entry in
             let localActivity = entry.local.flatMap { localReadingActivity[$0.id] }
@@ -310,6 +327,27 @@ final class DesktopLibrary {
         }
         guard let newest = ReadingRecency.latest(candidates) else { return lastOpened }
         return available.first { $0.id == newest.id }
+    }
+
+    func resumesSavedEdition(_ entry: ShelfEntry) -> Bool {
+        guard let local = entry.local, let identity = local.cloud, let remote = entry.remote,
+              identity.ownerID == account?.id, identity.bookID == remote.id,
+              identity.contentVersion != remote.contentVersion else { return false }
+        guard let localDate = localReadingActivity[local.id] else { return remote.activityAt == nil && recentID == local.id }
+        return remote.activityAt.map { localDate >= $0 } ?? true
+    }
+
+    func resume(_ entry: ShelfEntry) async {
+        if resumesSavedEdition(entry) {
+            await open(ShelfEntry(id: entry.id, local: entry.local, remote: nil))
+        } else {
+            await open(entry)
+        }
+    }
+
+    func openCurrentEdition(_ entry: ShelfEntry) async {
+        guard let current = entries.first(where: { $0.id == entry.id }) else { return }
+        await open(current)
     }
 
     var readerClassic: DesktopClassic? {
