@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
@@ -87,6 +88,8 @@ public struct BookGift: Identifiable, Sendable {
     public let bookID: String
     public let title: String
     public let author: String
+    public let description: String
+    public let publicRead: Bool
     public let sender: String
     public let message: String
     public let recipient: String
@@ -104,6 +107,8 @@ public struct BookGift: Identifiable, Sendable {
         guard title.utf8.count <= 4096 else { throw LibraryError.invalid("赠书书名较长，暂时无法显示。") }
         self.token = token; bookID = book; self.title = title; includeTranslations = includes
         author = String((json["author"].string ?? "").prefix(500))
+        description = String((json["description"].string ?? "").prefix(2000))
+        publicRead = json["readUrl"].string == "/read?book=" + CloudJSON.component(book)
         sender = String((json["sender"].string ?? "一位读者").prefix(200))
         message = String((json["message"].string ?? "").prefix(500))
         recipient = String((json["recipient"].string ?? "").prefix(80))
@@ -192,22 +197,87 @@ public extension CloudLibraryClient {
     }
 
     func bookGift(token: String) async throws -> BookGift {
-        guard NativeBookLink.isGiftToken(token), baseURL.scheme == "https" || ["localhost", "127.0.0.1"].contains(baseURL.host ?? "") else { throw LibraryError.invalid("赠书链接无效。") }
-        // Public previews deliberately use an isolated, cookie-free session.
-        let configuration = publicPreviewConfiguration.copy() as! URLSessionConfiguration
-        let transport = URLSession(configuration: configuration, delegate: BookGiftRedirectPolicy(), delegateQueue: nil)
+        let transport = giftTransport()
         defer { transport.invalidateAndCancel() }
-        var parts = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)!
-        parts.path = "/api/book-gifts/" + token; parts.query = nil; parts.fragment = nil
-        var request = URLRequest(url: parts.url!); request.timeoutInterval = 30; request.cachePolicy = .reloadIgnoringLocalCacheData
-        let (bytes, response) = try await transport.data(for: request)
-        try Task.checkCancellation()
-        guard let response = response as? HTTPURLResponse, response.statusCode == 200 else { throw CloudRequestError(status: (response as? HTTPURLResponse)?.statusCode ?? 502, message: "赠书信已收回，或暂时无法打开。可稍后重试。") }
-        guard bytes.count <= 64 * 1024 else { throw LibraryError.invalid("赠书预览较大，请在网页中查看。") }
-        let gift = try BookGift(json: CloudJSON.decode(bytes))
+        let value = try await publicGiftJSON(token: token, transport: transport)
+        let gift = try BookGift(json: value)
         guard gift.token == token else { throw LibraryError.invalid("赠书链接与预览无法对应。") }
         return gift
     }
+
+    func downloadGiftPackage(token: String, onProgress: @Sendable (Double) async -> Void) async throws -> Data {
+        let transport = giftTransport()
+        defer { transport.invalidateAndCancel() }
+        let invalid = LibraryError.invalid("阅读包校验未通过，请重新下载。")
+        var package = Data()
+        var snapshot: String?
+        var total: Int?
+        for _ in 0..<32 {
+            var query = [URLQueryItem(name: "offset", value: String(package.count))]
+            if let snapshot { query.append(URLQueryItem(name: "snapshot", value: snapshot)) }
+            let part = try await publicGiftJSON(token: token, transport: transport, packageQuery: query)
+            guard part["kind"].string == "marginalia-book-gift-part", part["schemaVersion"].number == 1,
+                  part["offset"].number == Double(package.count),
+                  let byteCount = part["totalBytes"].number, (1...20 * 1024 * 1024).contains(byteCount),
+                  byteCount.rounded() == byteCount, total == nil || total == Int(byteCount),
+                  let digest = part["snapshot"].string, digest.utf8.count == 64,
+                  digest.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
+                  snapshot == nil || snapshot == digest,
+                  let base64 = part["data"].string, base64.utf8.count <= 1_000_000,
+                  let bytes = Data(base64Encoded: base64), bytes.base64EncodedString() == base64,
+                  (1...700 * 1024).contains(bytes.count),
+                  Self.giftPackageDigest(bytes) == part["sha256"].string else { throw invalid }
+            let end = package.count + bytes.count
+            guard end <= Int(byteCount),
+                  part["nextOffset"] == (end < Int(byteCount) ? .number(Double(end)) : .null) else { throw invalid }
+            snapshot = digest
+            total = Int(byteCount)
+            package.append(bytes)
+            await onProgress(Double(end) / byteCount)
+            if end == total {
+                try Task.checkCancellation()
+                guard Self.giftPackageDigest(package) == digest,
+                      let document = try? CloudJSON.decode(package), document["kind"].string == "marginalia-library",
+                      document["schemaVersion"].number == 1, document["books"].array.count == 1 else { throw invalid }
+                return package
+            }
+        }
+        throw invalid
+    }
+
+    // The same public transport serves letter previews and reading-package exports.
+    // Neither path forwards the current account cookie, even if the app is signed in.
+    private func giftTransport() -> URLSession {
+        URLSession(configuration: publicPreviewConfiguration.copy() as! URLSessionConfiguration,
+                   delegate: BookGiftRedirectPolicy(), delegateQueue: nil)
+    }
+
+    private func publicGiftJSON(token: String, transport: URLSession, packageQuery: [URLQueryItem]? = nil) async throws -> CloudJSON {
+        guard NativeBookLink.isGiftToken(token), baseURL.scheme == "https" || ["localhost", "127.0.0.1"].contains(baseURL.host ?? ""),
+              var parts = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) else {
+            throw LibraryError.invalid("赠书链接无效。")
+        }
+        parts.path = "/api/book-gifts/" + token + (packageQuery == nil ? "" : "/download-part")
+        parts.queryItems = packageQuery
+        parts.fragment = nil
+        var request = URLRequest(url: parts.url!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        let (bytes, response) = try await transport.data(for: request)
+        try Task.checkCancellation()
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 502
+        guard status == 200 else {
+            throw CloudRequestError(status: status, message: "赠书信已收回，或暂时无法打开。可稍后重试。")
+        }
+        guard bytes.count <= (packageQuery == nil ? 64 * 1024 : 1_024_000) else {
+            throw LibraryError.invalid("赠书内容较大，请在网页中查看。")
+        }
+        return try CloudJSON.decode(bytes)
+    }
+
+    private static func giftPackageDigest(_ bytes: Data) -> String {
+        SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+    }
+
     func acceptBookGift(token: String, ownerID: String) async throws -> AcceptedBookGift {
         guard NativeBookLink.isGiftToken(token) else { throw LibraryError.invalid("赠书链接无效。") }
         let value = try CloudJSON.decode(await data(path: "/api/book-gifts/" + token + "/accept", method: "POST", body: CloudJSON.encode([:]), ownerID: ownerID))

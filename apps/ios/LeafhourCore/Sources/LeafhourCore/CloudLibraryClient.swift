@@ -44,8 +44,16 @@ public struct CloudRequestError: Error, LocalizedError, Sendable {
     public var status: Int
     public var message: String
     public var billingOperationStatus: String?
+    public let retryAfter: Int?
+    public let messageID: String?
     public var errorDescription: String? { message }
-    public init(status: Int, message: String, billingOperationStatus: String? = nil) { self.status = status; self.message = status == 428 ? InterfaceCopy.text("请前往账号 → 隐私与 AI 服务，阅读说明并选择是否开启对应服务。") : message; self.billingOperationStatus = billingOperationStatus }
+    public init(status: Int, message: String, billingOperationStatus: String? = nil, retryAfter: Int? = nil, messageID: String? = nil) {
+        self.status = status
+        self.message = status == 428 ? InterfaceCopy.text("请前往账号 → 隐私与 AI 服务，阅读说明并选择是否开启对应服务。") : message
+        self.billingOperationStatus = billingOperationStatus
+        self.retryAfter = retryAfter
+        self.messageID = messageID
+    }
 }
 
 /// Cookies are private to this client and never enter the shared browser cookie store.
@@ -72,6 +80,12 @@ public actor CloudLibraryClient {
         let parentToken: String?
         var exchanging = false
     }
+    private struct PasswordSetup {
+        let id = UUID()
+        let credential: CloudCredential
+        let proof: String
+    }
+    private var passwordSetup: PasswordSetup?
     private var nativeStartingID: UUID?
     private var nativePending: NativePending?
     var bookAudioDownloads: BookAudioDownloadStore
@@ -140,6 +154,7 @@ public actor CloudLibraryClient {
         return account
     }
     public func signIn(email: String, password: String) async throws -> CloudAccount {
+        guard passwordSetup == nil else { throw Self.changed() }
         nativeStartingID = nil; nativePending = nil
         if let owner = credential?.account.id { bookAudioDownloads.clear(ownerID: owner) }
         credential = nil; generation = UUID()
@@ -154,28 +169,92 @@ public actor CloudLibraryClient {
         credential = CloudCredential(account: account, token: token)
         return account
     }
-    public func requestCode(email: String, purpose: String = "login") async throws {
-        _ = try await data(path: "/api/auth/code", method: "POST", body: CloudJSON.encode(["email": .string(email), "purpose": .string(purpose)]))
+    @discardableResult
+    public func requestCode(email: String, purpose: String = "login") async throws -> Int {
+        let value = try CloudJSON.decode(await data(path: "/api/auth/code", method: "POST",
+            body: CloudJSON.encode(["email": .string(email), "purpose": .string(purpose)])))
+        return Self.cooldown(value["retryAfter"].number) ?? 60
     }
+
     public func verifyCode(email: String, code: String) async throws -> CloudAccount {
+        guard passwordSetup == nil else { throw Self.changed() }
         nativeStartingID = nil; nativePending = nil
         if let owner = credential?.account.id { bookAudioDownloads.clear(ownerID: owner) }
         credential = nil; generation = UUID()
+        let (verified, _) = try await verifyEmail(email: email, code: code, purpose: "login")
+        credential = verified
+        return verified.account
+    }
+
+    public func verifyEmailForPassword(email: String, code: String, recovery: Bool) async throws -> UUID {
+        guard credential == nil, passwordSetup == nil, nativeStartingID == nil, nativePending == nil else { throw Self.changed() }
+        generation = UUID()
         let marker = generation
-        let (bytes, response) = try await perform(path: "/api/auth/verify", method: "POST", body: CloudJSON.encode(["email": .string(email), "code": .string(code), "purpose": .string("login"), "client": .string("ios")]), ownerID: nil)
-        guard marker == generation else { throw Self.changed() }
+        let (verified, receipt) = try await verifyEmail(email: email, code: code, purpose: recovery ? "recovery" : "signup")
+        guard NativeOAuthPolicy.isOpaque(verified.token) else {
+            throw CloudRequestError(status: 502, message: "邮箱验证回执不完整，请重新验证。")
+        }
+        guard receipt["passwordSetup"] == .bool(true), let proof = receipt["passwordSetupToken"].string,
+              NativeOAuthPolicy.isOpaque(proof) else {
+            await revokeSession(verified)
+            throw CloudRequestError(status: 502, message: "邮箱验证回执不完整，请重新验证。")
+        }
+        guard generation == marker, credential == nil, nativeStartingID == nil, nativePending == nil else {
+            await revokeSession(verified)
+            throw Self.changed()
+        }
+        // The setup session is never visible to ordinary account requests or the keychain.
+        let setup = PasswordSetup(credential: verified, proof: proof)
+        passwordSetup = setup
+        return setup.id
+    }
+
+    public func saveVerifiedPassword(_ password: String, verificationID: UUID) async throws -> CloudAccount {
+        guard credential == nil, let setup = passwordSetup, setup.id == verificationID else { throw Self.changed() }
+        let (bytes, _) = try await perform(path: "/api/auth/password/setup", method: "POST",
+            body: CloudJSON.encode(["password": .string(password), "setupToken": .string(setup.proof)]),
+            ownerID: setup.credential.account.id, using: setup.credential)
+        let value = try CloudJSON.decode(bytes)
+        guard value["passwordUpdated"] == .bool(true), let user = Self.account(value["user"]),
+              user.id == setup.credential.account.id else {
+            throw CloudRequestError(status: 502, message: "密码保存尚未确认，请尝试用新密码登录。")
+        }
+        guard passwordSetup?.id == setup.id, credential == nil else { throw Self.changed() }
+        passwordSetup = nil
+        credential = CloudCredential(account: user, token: setup.credential.token)
+        generation = UUID()
+        return user
+    }
+
+    public func cancelPasswordSetup(verificationID: UUID) async {
+        guard let setup = passwordSetup, setup.id == verificationID else { return }
+        passwordSetup = nil
+        generation = UUID()
+        await revokeSession(setup.credential)
+    }
+
+    private func verifyEmail(email: String, code: String, purpose: String) async throws -> (CloudCredential, CloudJSON) {
+        let (bytes, response) = try await perform(path: "/api/auth/verify", method: "POST",
+            body: CloudJSON.encode(["email": .string(email), "code": .string(code), "purpose": .string(purpose), "client": .string("ios")]),
+            ownerID: nil)
         let value = try CloudJSON.decode(bytes)
         guard let account = Self.account(value["user"]), UUID(uuidString: account.id) != nil,
               let header = response.value(forHTTPHeaderField: "Set-Cookie"),
-              let token = HTTPCookie.cookies(withResponseHeaderFields: ["Set-Cookie": header], for: baseURL).first(where: { $0.name == "marginalia_session" })?.value else { throw CloudRequestError(status: 502, message: "登录回执不完整。") }
-        credential = CloudCredential(account: account, token: token); return account
+              let token = HTTPCookie.cookies(withResponseHeaderFields: ["Set-Cookie": header], for: baseURL).first(where: { $0.name == "marginalia_session" })?.value,
+              !token.isEmpty else { throw CloudRequestError(status: 502, message: "登录回执不完整。") }
+        return (CloudCredential(account: account, token: token), value)
     }
+
     public func signOut() async {
         await cancelNativeOAuth()
         let old = credential
-        if let owner = credential?.account.id { bookAudioDownloads.clear(ownerID: owner) }
-        credential = nil; generation = UUID()
-        guard let old else { return }
+        if let owner = old?.account.id { bookAudioDownloads.clear(ownerID: owner) }
+        let pending = passwordSetup
+        passwordSetup = nil; credential = nil; generation = UUID()
+        if let old { await revokeSession(old) }
+        if let pending { await revokeSession(pending.credential) }
+    }
+    private func revokeSession(_ old: CloudCredential) async {
         var request = URLRequest(url: baseURL.appendingPathComponent("api/auth/logout"))
         request.httpMethod = "POST"; request.httpBody = Data("{}".utf8)
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -246,7 +325,7 @@ public actor CloudLibraryClient {
     }
     public func beginNativeOAuth(provider: NativeOAuthProvider, mode: NativeOAuthMode, proof: NativeOAuthProof? = nil) async throws -> NativeOAuthFlow {
         guard nativeStartingID == nil, nativePending == nil else { throw CloudRequestError(status: 409, message: "请先完成或关闭当前登录窗口。") }
-        guard mode == .link ? credential != nil : credential == nil else { throw Self.changed() }
+        guard mode == .link ? credential != nil : credential == nil && passwordSetup == nil else { throw Self.changed() }
         let proof = try proof ?? NativeOAuthProof.generate(), id = UUID(), marker = generation
         let owner = credential?.account.id, parentToken = credential?.token, startedAt = Date()
         nativeStartingID = id
@@ -396,12 +475,13 @@ public actor CloudLibraryClient {
         throw CloudRequestError(status: 502, message: "连接已中断，消息已保留，可重试查看结果。")
     }
 
-    private func perform(path: String, method: String, body: Data?, ownerID: String?, timeout: TimeInterval = 45) async throws -> (Data, HTTPURLResponse) {
+    private func perform(path: String, method: String, body: Data?, ownerID: String?, timeout: TimeInterval = 45, using temporaryCredential: CloudCredential? = nil) async throws -> (Data, HTTPURLResponse) {
         guard path.hasPrefix("/api/"), !path.hasPrefix("//"), let url = URL(string: path, relativeTo: baseURL)?.absoluteURL,
               url.host == baseURL.host, url.scheme == baseURL.scheme,
               url.scheme == "https" || ["localhost", "127.0.0.1", "::1"].contains(url.host ?? "") else {
             throw CloudRequestError(status: 400, message: "书房地址不安全或无效。")
         }
+        let credential = temporaryCredential ?? self.credential
         let requiresAccount = !path.hasPrefix("/api/auth/")
         let owner = ownerID ?? (requiresAccount ? credential?.account.id : nil)
         if requiresAccount && owner == nil { throw CloudRequestError(status: 401, message: "请先登录自己的书房。") }
@@ -421,10 +501,17 @@ public actor CloudLibraryClient {
         guard let response = response as? HTTPURLResponse else { throw CloudRequestError(status: 502, message: "书房暂时没有回应。") }
         guard (200..<300).contains(response.statusCode) else {
             let error = try? CloudJSON.decode(bytes)
-            throw CloudRequestError(status: response.statusCode, message: error?["error"].string ?? "暂时无法连接书房，请稍后重试。", billingOperationStatus: error?["billingOperation"]["status"].string)
+            throw CloudRequestError(status: response.statusCode, message: error?["error"].string ?? "暂时无法连接书房，请稍后重试。", billingOperationStatus: error?["billingOperation"]["status"].string,
+                                    retryAfter: Self.cooldown(error?["retryAfter"].number ?? response.value(forHTTPHeaderField: "Retry-After").flatMap(Double.init)),
+                                    messageID: error?["messageId"].string)
         }
         return (bytes, response)
     }
+    private static func cooldown(_ value: Double?) -> Int? {
+        guard let value, value.isFinite, value >= 1 else { return nil }
+        return Int(min(3600, ceil(value)))
+    }
+
     private static func identifyNativeClient(_ request: inout URLRequest) {
         request.setValue("ios", forHTTPHeaderField: "X-Leafhour-Client-Platform")
         #if os(macOS)

@@ -75,8 +75,18 @@ public enum NativeOAuthPolicy {
 public struct NativeAuthenticationStatus: Equatable, Sendable {
     public let available: Bool
     public let providers: Set<NativeOAuthProvider>
+    public let emailAvailable: Bool?
+    public let passwordAvailable: Bool?
+    public let codeLength: Int
+    public let codeLifetime: TimeInterval
     init(_ json: CloudJSON) {
         available = json["nativeOAuth"]["version"].number == 1
+        if case .bool(let email) = json["emailAvailable"] { emailAvailable = email } else { emailAvailable = nil }
+        if case .bool(let password) = json["passwordAvailable"] { passwordAvailable = password } else { passwordAvailable = nil }
+        let digits = json["otp"]["digits"].number
+        codeLength = digits == 8 ? 8 : digits == 7 ? 7 : 6
+        let lifetime = json["otp"]["expiresIn"].number ?? 600
+        codeLifetime = (60...3600).contains(lifetime) ? lifetime : 600
         providers = Set(NativeOAuthProvider.allCases.filter { json["providers"][$0.rawValue] == .bool(true) })
     }
 }
