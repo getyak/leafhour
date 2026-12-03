@@ -636,6 +636,80 @@ final class ReaderInteractionTests: XCTestCase {
         XCTAssertTrue(NaturalNarrationVoice.isNatural("natural-seed"))
     }
 
+    func testSeedVoiceListShowsTheEditionOnceAndPreservesAStandaloneSeed() throws {
+        let voices = try JSONDecoder().decode([NaturalNarrationVoice].self, from: Data(#"[{"id":"natural-auto","label":"Standard","provider":"volcengine-seed-tts-3.0","model":"doubao-seed-tts-3.0","usesBookAudioEdition":true},{"id":"natural-seed","label":"Seed","provider":"volcengine-seed-tts-3.0","model":"doubao-seed-tts-3.0"},{"id":"natural-qwen","label":"Qwen","provider":"qwen","model":"qwen3-tts-flash"}]"#.utf8))
+        XCTAssertEqual(ReaderSpeech.visibleNaturalVoices(voices).map(\.id), ["natural-auto", "natural-qwen"])
+        XCTAssertEqual(ReaderSpeech.visibleNaturalVoices(Array(voices.dropFirst())).map(\.id), ["natural-seed", "natural-qwen"])
+    }
+
+    func testSpeechConsentPreservesOtherGrantsAndRequiresARecognizedDisclosure() throws {
+        func snapshot(disclosure: String) throws -> AccountPrivacy {
+            let data = Data("""
+                {"revision":"2026-11-10","stateVersion":42,"speechDisclosure":"\(disclosure)",
+                 "grants":{"readingAI":true,"speech":false,"transcription":false}}
+                """.utf8)
+            return try JSONDecoder().decode(AccountPrivacy.self, from: data)
+        }
+        let current = try snapshot(disclosure: AccountPrivacy.volcengineSpeechDisclosure)
+        XCTAssertEqual(current.grantsForEnablingSpeech, .init(readingAI: true, speech: true, transcription: false))
+        XCTAssertFalse(current.grants.speech)
+        XCTAssertNil(try snapshot(disclosure: "future-unrecognized").grantsForEnablingSpeech)
+    }
+
+    func testSeedAuthorizationRefusalPausesAtTheSentenceAndResumesAfterConsent() async throws {
+        let imported = try await session(source: "First sentence. Continue with the second sentence.")
+        let owner = "00000000-0000-4000-8000-000000000685"
+        var book = imported.book
+        book.cloud = CloudBookIdentity(ownerID: owner, bookID: "seed-consent-fixture", contentVersion: "v1", sourceFormat: "txt")
+        let session = ReaderSession(book: book, state: imported.state, original: imported.original,
+            directory: imported.directory, library: SpeechStateStoreProbe())
+        let engine = SpeechSynthesizerProbe()
+        let speech = ReaderSpeech(synthesizer: engine, audioSession: SpeechAudioSessionProbe())
+        let passage = try XCTUnwrap(session.chapter.passages.first)
+        let offset = (passage.text as NSString).range(of: "Continue").location
+        let requests = NSLock()
+        var starts: [Int] = []
+        StandardMarkdownAudioProtocol.responseStatus = { request in
+            request.url!.path.hasSuffix("/prepare") ? 428 : 200
+        }
+        StandardMarkdownAudioProtocol.handler = { request in
+            let path = request.url!.path
+            if path.hasSuffix("/capabilities") {
+                return Data(#"{"speechAvailable":true,"naturalVoices":[{"id":"natural-seed","label":"Seed","provider":"volcengine-seed-tts-3.0","model":"seed","languages":["en","zh"]}],"bookAudio":{"available":true,"provider":"volcengine-seed-tts-3.0","model":"seed","voice":"fixture"}}"#.utf8)
+            }
+            if path.hasSuffix("book-audio-preferences") { return Data(#"{"autoPrepareFirstChapter":false}"#.utf8) }
+            if path.hasSuffix("/cancel") {
+                return try JSONSerialization.data(withJSONObject: ["status": "cancelled", "idempotencyKey": request.url!.pathComponents.dropLast().last!])
+            }
+            XCTAssertTrue(path.hasSuffix("/prepare"))
+            let input = try JSONSerialization.jsonObject(with: StandardMarkdownAudioProtocol.body(request)) as? [String: Any]
+            requests.withLock { starts.append((input?["from"] as? [String: Any])?["start"] as? Int ?? -1) }
+            return Data(#"{"error":"Consent required","code":"ai_consent_required","scope":"speech"}"#.utf8)
+        }
+        defer { speech.stop(); StandardMarkdownAudioProtocol.handler = nil; StandardMarkdownAudioProtocol.responseStatus = nil }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [StandardMarkdownAudioProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://standard-markdown.test")!,
+            credential: CloudCredential(account: CloudAccount(id: owner, email: nil), token: "synthetic-listening-fixture"), configuration: configuration)
+        await speech.prepareNaturalVoices(session, cloud: cloud)
+        speech.updateVisible(.init(chapterID: session.chapter.id, passageID: passage.id, layer: "original",
+                                  snapshot: passage.text, utf16Offset: offset))
+        speech.start(session)
+        for _ in 0..<100 where !speech.requiresSpeechConsent { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(speech.speechConsentAccount(for: session)?.ownerID, owner)
+        XCTAssertTrue(speech.paused)
+        XCTAssertTrue(engine.spoken.isEmpty)
+        let intent = speech.playbackCommandRevision
+        speech.resumeAfterSpeechConsent(session, revision: intent &+ 1)
+        XCTAssertEqual(requests.withLock { starts }, [offset])
+        speech.resumeAfterSpeechConsent(session, revision: intent)
+        for _ in 0..<100 where !speech.requiresSpeechConsent { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(requests.withLock { starts }, [offset, offset])
+        speech.continueWithSystemVoice()
+        XCTAssertTrue(engine.spoken.last?.speechString.hasPrefix("Continue") == true)
+        XCTAssertFalse(speech.requiresSpeechConsent)
+    }
+
     private func session(source: String = "A quiet passage to read aloud.", filename: String = "reader.txt") async throws -> ReaderSession {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
@@ -1285,13 +1359,14 @@ private final class ListeningBufferPendingResponse: @unchecked Sendable {
 
 private final class StandardMarkdownAudioProtocol: URLProtocol {
     static var handler: ((URLRequest) throws -> Data)?
+    static var responseStatus: ((URLRequest) -> Int)?
     override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "standard-markdown.test" }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
         do {
             guard let handler = Self.handler else { throw URLError(.cancelled) }
             let bytes = try handler(request)
-            client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: Self.responseStatus?(request) ?? 200, httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
             client?.urlProtocol(self, didLoad: bytes); client?.urlProtocolDidFinishLoading(self)
         } catch { client?.urlProtocol(self, didFailWithError: error) }
     }

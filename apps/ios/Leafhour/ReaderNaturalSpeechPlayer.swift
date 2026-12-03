@@ -21,6 +21,7 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
         didSet { if oldValue != isOutputPlaying { onOutputStateChange?(isOutputPlaying) } }
     }
     private(set) var errorNotice: String?
+    private(set) var failureStatus: Int?
     private(set) var failureStatusBeforeAudio: Int?
     private(set) var offlineBeforeAudio = false
     private(set) var fallbackSpokenOffset: Int?
@@ -116,7 +117,7 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
             _ = stopSpeaking(at: .immediate)
         }
         lookaheadAllowed = allowsLookahead
-        self.utterance = utterance; errorNotice = nil; failureStatusBeforeAudio = nil; offlineBeforeAudio = false; fallbackSpokenOffset = nil
+        self.utterance = utterance; errorNotice = nil; failureStatus = nil; failureStatusBeforeAudio = nil; offlineBeforeAudio = false; fallbackSpokenOffset = nil
         guard let client, let selection, selection.expectedText == utterance.speechString else {
             fail(L("请先同步这本书，再使用自然朗读；系统声音可离线使用。")); return
         }
@@ -421,6 +422,7 @@ extension CloudLibraryClient: NaturalSpeechLoading { }
         let failedBeforeReceivingAudio = active?.receivedRanges.isEmpty == true
         _ = stopSpeaking(at: .immediate)
         errorNotice = message
+        failureStatus = status
         fallbackSpokenOffset = fallbackOffset
         failureStatusBeforeAudio = failedBeforeReceivingAudio ? status : nil
         offlineBeforeAudio = failedBeforeReceivingAudio && offline

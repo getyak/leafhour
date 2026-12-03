@@ -174,7 +174,7 @@ struct ReaderScreen: View {
     // These are page margins. Transient tools overlay the native viewport so
     // showing them keeps TextKit pagination and PDFKit page fitting intact.
     private var readingInsets: UIEdgeInsets {
-        let quietBottom = max(52, session.state.preferences.alwaysShowReadingProgress ? quietProgressHeight + 8 : 8)
+        let quietBottom = max(24, session.state.preferences.alwaysShowReadingProgress ? quietProgressHeight + 8 : 8)
         return UIEdgeInsets(top: 4, left: 22, bottom: paragraphBatch == nil ? quietBottom : paragraphDockHeight + 10, right: 22)
     }
     private var presentedReader: some View {
@@ -296,7 +296,6 @@ struct ReaderScreen: View {
                                     quickAI: AnyView(quickAIControl(unframed: false, selectedQuote: quote)))
                             } else {
                                 HStack {
-                                    inlineListeningControls
                                     Text(progressCaption).font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
                                         .accessibilityLabel(progressDescription).accessibilityIdentifier("reader-progress-caption")
                                     Spacer()
@@ -339,8 +338,7 @@ struct ReaderScreen: View {
                     .allowsHitTesting(showingBottom || session.selection != nil || paragraphBatch != nil)
                     .disabled(!showingBottom && session.selection == nil && paragraphBatch == nil)
                     if !showingBottom && session.selection == nil && paragraphBatch == nil {
-                        HStack(alignment: .bottom, spacing: 4) {
-                            inlineListeningControls
+                        HStack(alignment: .bottom) {
                             quietReadingControl
                             Spacer(minLength: 0)
                         }.padding(.leading, 12).padding(.bottom, 4)
@@ -841,22 +839,6 @@ struct ReaderScreen: View {
         session.go(to: index, anchor: ReadingAnchor(chapterID: highlight.location.chapterID, passageID: highlight.location.passageID, characterOffset: offset))
         speechNavigationID = session.navigationID
     }
-    private var inlineListeningControls: some View {
-        ReaderInlineListeningControls(playing: speech.playing, preparing: speech.playing && !speech.isOutputPlaying,
-            paused: speech.paused, canAsk: speech.highlight != nil && !session.packageVerificationPending,
-            canLocate: speech.highlight != nil && !speech.following, available: !session.packageVerificationPending && quickCapture.canBegin,
-            toggle: toggleInlineListening, locate: locateSpokenSentence, ask: askSpokenSentence,
-            openListening: { present(.listening) })
-    }
-
-    private func toggleInlineListening() {
-        autoPage.pause(.interaction)
-        if speech.playing || speech.paused { speech.toggle(session) }
-        else { speech.startFromVisibleSentence(session) }
-        playback?.preferReader(true, for: speech)
-        if let error = speech.displayMessage { session.message = error }
-    }
-
     private func locateSpokenSentence() {
         guard speech.highlight != nil else { return }
         speech.following = true

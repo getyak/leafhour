@@ -26,7 +26,6 @@
 		1F7D8529BE292CC9307F09D6 /* ImmersiveReaderUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20F8982CA0E1C9A7878704BA /* ImmersiveReaderUITests.swift */; };
 		1FFBABE74322076FB9123D5E /* ListeningActivityPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECCE34854DC84CFA4568965D /* ListeningActivityPresentation.swift */; };
 		211E66FB038AD086C48BE0AE /* ReadingJournalCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5C469621A039D07DB1A0EA9 /* ReadingJournalCalendar.swift */; };
-		2269E644127B9ED063779C73 /* ReaderInlineListeningControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E4A2F45151566A872F73ECF /* ReaderInlineListeningControls.swift */; };
 		22DA8FD4AF2DACA7EBF72C01 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 26736FE5A8D7DA1CE1FEC4BC /* Assets.xcassets */; };
 		23FC67F459ABE6BA500C47A2 /* VideoAcceptanceFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D93FACE9B176A0467FD9C1A /* VideoAcceptanceFixture.swift */; };
 		2494A2E5038AB137B4E4FDA6 /* ListeningLocalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C98F5ECFA6EB34631D747BF /* ListeningLocalization.swift */; };
@@ -319,7 +318,6 @@
 		5C0BE5E1184153D53220E3EE /* LeafhourShareCardTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LeafhourShareCardTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5C7589B4E02534E97DD36795 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		5CFD5C7BB0B8E51957FFF0F8 /* ReaderGlassControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderGlassControls.swift; sourceTree = "<group>"; };
-		5E4A2F45151566A872F73ECF /* ReaderInlineListeningControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderInlineListeningControls.swift; sourceTree = "<group>"; };
 		5EC9D00689528BA9887DCA69 /* ReaderNaturalSpeechPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderNaturalSpeechPlayer.swift; sourceTree = "<group>"; };
 		61652C5C0334636C53C21BA2 /* ReaderAutoPagePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderAutoPagePanel.swift; sourceTree = "<group>"; };
 		61E087460D41217FEAE7CC0B /* MarkdownTextRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownTextRenderer.swift; sourceTree = "<group>"; };
@@ -611,7 +609,6 @@
 				BCF573520407A93144E699EC /* ReaderCloudTools.swift */,
 				CADA0D1791AEB52BC864A5F7 /* ReaderContentsPanel.swift */,
 				5CFD5C7BB0B8E51957FFF0F8 /* ReaderGlassControls.swift */,
-				5E4A2F45151566A872F73ECF /* ReaderInlineListeningControls.swift */,
 				72A7C8F5B220688C184002B2 /* ReaderListeningActivity.swift */,
 				8E707B8E3427E6B978CD122C /* ReaderListeningArtwork.swift */,
 				1D27716E77433B429B8246A9 /* ReaderListeningControls.swift */,
@@ -1042,7 +1039,6 @@
 				EDC4D5A3E43E9336BFC60FFE /* ReaderCloudTools.swift in Sources */,
 				542A7A474316C979650CFF57 /* ReaderContentsPanel.swift in Sources */,
 				88F29CA6A606E9E039D412BA /* ReaderGlassControls.swift in Sources */,
-				2269E644127B9ED063779C73 /* ReaderInlineListeningControls.swift in Sources */,
 				352BFC70444A1A5D0F7FD86A /* ReaderListeningActivity.swift in Sources */,
 				7552883649D4AED7DD18C9DA /* ReaderListeningArtwork.swift in Sources */,
 				41AC6532E2F62DA63F743DA8 /* ReaderListeningControls.swift in Sources */,
@@ -1288,7 +1284,7 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.14.0;
+				MARKETING_VERSION = 0.15.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -1519,7 +1515,7 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.14.0;
+				MARKETING_VERSION = 0.15.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -1725,7 +1721,7 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.14.0;
+				MARKETING_VERSION = 0.15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
