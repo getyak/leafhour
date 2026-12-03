@@ -135,7 +135,9 @@ final class ReaderCloudTools {
     private var quickReadID: String?
     private(set) var quickVoiceDraft: ReaderQuickVoiceDraft?
     private(set) var quickVoiceOutbox: [ReaderQuickVoiceDraft] = []
-    var queuedVoiceMessages: [ReaderQuickVoiceDraft] { quickVoiceOutbox.filter { draft in !turns.contains { $0.id == draft.id } } }
+    var queuedVoiceMessages: [ReaderQuickVoiceDraft] {
+        quickVoiceOutbox.filter { draft in !turns.contains { Self.matchesQuickVoice($0, draft: draft) } }
+    }
     private(set) var pendingQuickRecording: ReaderPendingQuickRecording?
     var captureOwnerID: String? { draftBook?.ownerID }
     private(set) var quickSubmitting = false
@@ -874,10 +876,12 @@ final class ReaderCloudTools {
                 error = L("原文版本已变化，语音尚未发送。"); pauseQueuedVoice(draft.id); return
             }
             guard await cloud.activeAccount()?.id == draft.context.identity.ownerID else { error = L("账号已变化，语音尚未提交。"); return }
-            var knownTurn = turns.first { $0.id == draft.id && $0.status == "completed" }
-            if knownTurn == nil, localConversationBook == nil {
+            let knownTurn: ReaderConversationTurn?
+            if localConversationBook == nil {
                 do { knownTurn = try await loadQuickVoiceHistory(draft, cloud: cloud) }
                 catch { self.error = error.localizedDescription; pauseQueuedVoice(draft.id); return }
+            } else {
+                knownTurn = turns.first { $0.status == "completed" && Self.matchesQuickVoice($0, draft: draft) }
             }
             if let knownTurn, !["completed", "failed", "cancelled"].contains(knownTurn.status) {
                 error = L("回答仍在处理中，可稍后查看。"); pauseQueuedVoice(draft.id); return
@@ -905,8 +909,24 @@ final class ReaderCloudTools {
         loading = true; preparingConversation = true
         defer { preparingConversation = false; loading = false }
         let value = try object(await cloud.data(path: bookPath(draft.context.identity.bookID) + "/chat?passageId=" + component(draft.context.passageID), ownerID: draft.context.identity.ownerID))
+        let matchingIDs = (value["turns"] as? [[String: Any]])?.filter { $0["id"] as? String == draft.id } ?? []
+        if let row = matchingIDs.first {
+            let text = draft.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard matchingIDs.count == 1, row["origin"] as? String == "user",
+                  row["passageId"] as? String == draft.context.passageID,
+                  row["contentVersion"] as? String == draft.context.identity.contentVersion,
+                  (row["text"] as? String)?.utf8.elementsEqual(text.utf8) == true,
+                  Self.voiceReceipt(row["voice"]) == draft.voice else {
+                throw LibraryError.invalid(L("回答暂时无法核对，请重试查看本次结果。"))
+            }
+        }
         try readConversation(value, ownerID: draft.context.identity.ownerID, bookID: draft.context.identity.bookID)
-        return turns.first { $0.id == draft.id }
+        return turns.first { Self.matchesQuickVoice($0, draft: draft) }
+    }
+
+    private static func matchesQuickVoice(_ turn: ReaderConversationTurn, draft: ReaderQuickVoiceDraft) -> Bool {
+        turn.id == draft.id && turn.voice == draft.voice && turn.contentVersion == draft.context.identity.contentVersion
+            && turn.question.utf8.elementsEqual(draft.text.trimmingCharacters(in: .whitespacesAndNewlines).utf8)
     }
 
     func attachVoice(_ recording: ChatRecordedVoice, cloud: CloudLibraryClient? = nil) async throws {

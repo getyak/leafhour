@@ -1641,7 +1641,7 @@ struct TextReadingView: UIViewRepresentable {
                     self.parent.onExplain?(value)
                 }, at: 0)
             }
-            if parent.onTranslate != nil, let selected, selected.origin == nil || parent.session.state.preferences.viewMode != .translation {
+            if parent.onTranslate != nil, selected?.origin == nil || parent.session.state.preferences.viewMode != .translation {
                 actions.append(UIAction(title: L("翻译此段"), image: UIImage(systemName: "character.bubble")) { [weak self] _ in
                     guard let self, let value = quote(), let passage = self.parent.session.chapter.passages.first(where: { $0.id == value.anchor.passageID }) else { return }
                     self.openTranslation(for: passage)
