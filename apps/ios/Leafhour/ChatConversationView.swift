@@ -227,6 +227,12 @@ private struct ChatTargetFrameKey: PreferenceKey {
 }
 
 /// One conversation surface serves both global Chat and an anchored selection.
+private struct ChatAnswerSpeechSnapshot: Equatable {
+    let turnID: String
+    let text: String
+    let isFinal: Bool
+}
+
 struct ChatConversationView: View {
     @Environment(\.locale) private var interfaceLocale
     @Bindable var tools: ReaderCloudTools
@@ -264,6 +270,7 @@ struct ChatConversationView: View {
     @State private var referenceExpanded = false
     @State private var voiceRecoveryExpanded = false
     @State private var speech = ChatSpeechRecorder()
+    @State private var answerSpeech = ChatAnswerSpeech()
     @State private var sendingVoice = false
     @State private var scrollPosition = ChatScrollState()
     @State private var latestRequest = UUID()
@@ -286,6 +293,26 @@ struct ChatConversationView: View {
     private var canAsk: Bool {
         !localOnly && !sendingVoice && !tools.loading && !tools.generating && !tools.sendingFollowUp && tools.retry == nil && tools.canSubmitVoice && tools.conversationAvailable && !tools.question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
+    private var speakingSnapshot: ChatAnswerSpeechSnapshot? {
+        guard let id = answerSpeech.turnID, let turn = tools.turns.last(where: { $0.id == id }) else { return nil }
+        return answerSpeechSnapshot(for: turn)
+    }
+
+    private func answerSpeechSnapshot(for turn: ReaderConversationTurn) -> ChatAnswerSpeechSnapshot? {
+        if turn.status == "completed", let text = turn.answer, !text.isEmpty {
+            return ChatAnswerSpeechSnapshot(turnID: turn.id, text: text, isFinal: true)
+        }
+        guard turn.id == activeTurnID, turn.status == "running", tools.generating || tools.loading else { return nil }
+        return ChatAnswerSpeechSnapshot(turnID: turn.id, text: tools.responseText, isFinal: false)
+    }
+
+    private func speakAnswer(_ turn: ReaderConversationTurn) {
+        if answerSpeech.turnID == turn.id { answerSpeech.stop(); return }
+        guard !speech.isActive, !sendingVoice, let snapshot = answerSpeechSnapshot(for: turn) else { return }
+        answerSpeech.onError = { showNotice(L("回答暂时无法播放。")) }
+        answerSpeech.start(turnID: snapshot.turnID, text: snapshot.text, final: snapshot.isFinal)
+    }
+
     var body: some View {
         let _ = interfaceLocale
         ScrollViewReader { proxy in
@@ -377,7 +404,16 @@ struct ChatConversationView: View {
             .onChange(of: verticalSizeClass) { _, value in
                 if value == .compact && focused { sourceExpanded = false; referenceExpanded = false }
             }
+            .onChange(of: speakingSnapshot) { _, snapshot in
+                if let snapshot {
+                    answerSpeech.receive(turnID: snapshot.turnID, text: snapshot.text, final: snapshot.isFinal)
+                } else { answerSpeech.stop() }
+            }
+            .onChange(of: tools.answerAudioStopRevision) { _, _ in answerSpeech.stop() }
+            .onChange(of: tools.captureOwnerID) { _, _ in answerSpeech.stop() }
+            .onChange(of: sourceBook?.sourceVersion) { _, _ in answerSpeech.stop() }
             .onChange(of: scenePhase) { _, phase in
+                if phase != .active { answerSpeech.stop() }
                 if phase != .active && speech.recording { Task { await captureVoice(sendAfter: false) } }
             }
             .task(id: scenePhase) {
@@ -386,7 +422,10 @@ struct ChatConversationView: View {
             }
             .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { notification in
                 let kind = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
-                if kind == AVAudioSession.InterruptionType.began.rawValue && speech.recording { Task { await captureVoice(sendAfter: false) } }
+                if kind == AVAudioSession.InterruptionType.began.rawValue {
+                    answerSpeech.stop()
+                    if speech.recording { Task { await captureVoice(sendAfter: false) } }
+                }
             }
             .onReceive(NotificationCenter.default.publisher(for: .AVAudioEngineConfigurationChange)) { _ in
                 if speech.needsCaptureRecovery { Task { await captureVoice(sendAfter: false) } }
@@ -395,6 +434,8 @@ struct ChatConversationView: View {
                 focused = false
                 onComposerFocusChange?(false)
                 if speech.isActive { tools.question = speech.cancel() }
+                answerSpeech.stop()
+                answerSpeech.onError = nil
             }
     }
     private func conversationTurn(_ turn: ReaderConversationTurn) -> some View {
@@ -404,6 +445,9 @@ struct ChatConversationView: View {
             responseStatus: tools.responseStatus,
             error: turn.id == failedTurnID ? tools.error : nil,
             retry: retryAction(for: turn),
+            answerSpeaking: answerSpeech.turnID == turn.id,
+            toggleAnswerSpeech: !selectingMessages && !speech.isActive && !sendingVoice && answerSpeechSnapshot(for: turn) != nil
+                ? { speakAnswer(turn) } : nil,
             followUpsEnabled: !localOnly && tools.canSendFollowUps && !speech.isActive && !sendingVoice && !selectingMessages,
             onFollowUp: { item in
                 guard !speech.isActive, !sendingVoice, !selectingMessages else { return }
@@ -496,6 +540,7 @@ struct ChatConversationView: View {
     }
     private func retryRequest() {
         guard let retry = tools.retry else { return }
+        if answerSpeech.turnID == retry.id { answerSpeech.stop() }
         Task { await tools.perform(retry, cloud: cloud) }
     }
     private func acknowledgeVisibleTarget() {
@@ -1122,6 +1167,8 @@ private struct ChatTurnView: View {
     var responseStatus: String?
     var error: String?
     var retry: (() -> Void)?
+    var answerSpeaking = false
+    var toggleAnswerSpeech: (() -> Void)?
     let followUpsEnabled: Bool
     let onFollowUp: (ChatFollowUp) -> Void
     let resolveImage: (ChatGeneratedImage) async throws -> Data
@@ -1210,6 +1257,14 @@ private struct ChatTurnView: View {
                 } else if let partialReply = turn.partialReply {
                     Text(L("回答未完成 · 暂存片段")).font(.caption).foregroundStyle(.secondary)
                     Text(partialReply).textSelection(.enabled).accessibilityIdentifier("chat-partial-reply-" + turn.id)
+                }
+                if let toggleAnswerSpeech {
+                    Button(action: toggleAnswerSpeech) {
+                        Label(answerSpeaking ? L("停止播报") : L("听回答"),
+                              systemImage: answerSpeaking ? "stop.fill" : "speaker.wave.2")
+                            .font(.caption.weight(.medium)).frame(minHeight: 44).contentShape(Rectangle())
+                    }.buttonStyle(.plain).foregroundStyle(Color.leafInk)
+                        .accessibilityIdentifier("chat-listen-answer-" + turn.id)
                 }
                 ForEach(turn.generatedImages ?? []) { image in
                     ChatGeneratedImageView(image: image, resolve: { try await resolveImage(image) })

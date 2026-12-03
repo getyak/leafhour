@@ -107,6 +107,7 @@ struct ReaderScreen: View {
     @State private var quickCapture = ReaderQuickCapture()
     @State private var fullScreenAI = false
     @State private var aiQuote: SelectedQuote?
+    @State private var aiSpokenTranslationPart: ReaderChatQuotePart?
     @State private var aiParagraphs: ReaderParagraphBatch?
     @State private var aiTargetID: String?
     @State private var citationReturnTurnID: String?
@@ -173,7 +174,7 @@ struct ReaderScreen: View {
     // These are page margins. Transient tools overlay the native viewport so
     // showing them keeps TextKit pagination and PDFKit page fitting intact.
     private var readingInsets: UIEdgeInsets {
-        let quietBottom = session.state.preferences.alwaysShowReadingProgress ? quietProgressHeight + 8 : 8
+        let quietBottom = max(52, session.state.preferences.alwaysShowReadingProgress ? quietProgressHeight + 8 : 8)
         return UIEdgeInsets(top: 4, left: 22, bottom: paragraphBatch == nil ? quietBottom : paragraphDockHeight + 10, right: 22)
     }
     private var presentedReader: some View {
@@ -295,6 +296,7 @@ struct ReaderScreen: View {
                                     quickAI: AnyView(quickAIControl(unframed: false, selectedQuote: quote)))
                             } else {
                                 HStack {
+                                    inlineListeningControls
                                     Text(progressCaption).font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
                                         .accessibilityLabel(progressDescription).accessibilityIdentifier("reader-progress-caption")
                                     Spacer()
@@ -336,7 +338,13 @@ struct ReaderScreen: View {
                     .modifier(ReaderChromeVisibility(isVisible: showingBottom || session.selection != nil || paragraphBatch != nil))
                     .allowsHitTesting(showingBottom || session.selection != nil || paragraphBatch != nil)
                     .disabled(!showingBottom && session.selection == nil && paragraphBatch == nil)
-                    if !showingBottom && session.selection == nil && paragraphBatch == nil { quietReadingControl }
+                    if !showingBottom && session.selection == nil && paragraphBatch == nil {
+                        HStack(alignment: .bottom, spacing: 4) {
+                            inlineListeningControls
+                            quietReadingControl
+                            Spacer(minLength: 0)
+                        }.padding(.leading, 12).padding(.bottom, 4)
+                    }
                 }
             }
         }
@@ -357,7 +365,7 @@ struct ReaderScreen: View {
                 if quote != nil || session.selection != nil { session.selection = quote }
                 if quote != nil { session.protectOpeningPosition(); speech.userNavigated() }
             }, onParagraphCandidate: receiveParagraphCandidate, paragraphBatch: paragraphBatch, onToggleParagraph: toggleParagraph,
-                onWake: wake, onReadingScroll: readingDidScroll, onPageChange: { pagePosition = $0 }, onVisiblePage: receiveVisiblePage, speechHighlight: speech.highlight, followsSpeech: speech.following && !speech.readerIsInteracting,
+                onWake: wake, onReadingScroll: readingDidScroll, onPageChange: { pagePosition = $0 }, onVisiblePage: receiveVisiblePage, speechHighlight: speech.inlineHighlight, followsSpeech: speech.following && !speech.readerIsInteracting,
                 onReadingPosition: { speech.updateVisible($0) }, onTouchActivity: readingTouchChanged,
                 isReadingSurfaceActive: !returningToLibrary && surfaceMode == .reading && panel == nil && !fullScreenAI && !voiceDrawerPresented && scenePhase == .active,
                 isSurfaceVisible: surfaceMode == .reading,
@@ -385,7 +393,7 @@ struct ReaderScreen: View {
                     session.selection = quote; hasNativeTextSelection = active
                     if active { session.protectOpeningPosition(); speech.userNavigated() }
                 }, onParagraphCandidate: receiveParagraphCandidate, paragraphBatch: paragraphBatch, onToggleParagraph: toggleParagraph,
-                onPageChange: { pagePosition = $0 }, onVisiblePage: receiveVisiblePage, speechHighlight: speech.highlight, followsSpeech: speech.following && !speech.readerIsInteracting,
+                onPageChange: { pagePosition = $0 }, onVisiblePage: receiveVisiblePage, speechHighlight: speech.inlineHighlight, followsSpeech: speech.following && !speech.readerIsInteracting,
                 onReadingPosition: { speech.updateVisible($0) }, onTouchActivity: readingTouchChanged,
                 isReadingSurfaceActive: !returningToLibrary && surfaceMode == .reading && panel == nil && !fullScreenAI && !voiceDrawerPresented && scenePhase == .active,
                 isSurfaceVisible: surfaceMode == .reading, translatedPassageIDs: viewedTranslations, originalRevealNavigationID: originalRevealNavigationID,
@@ -423,7 +431,7 @@ struct ReaderScreen: View {
                         onRead: returnToReading, onContents: { present(.contents) },
                         onBack: playback == nil ? nil : { Task { await finishAndDismiss() } },
                         onStop: { if playback?.owns(speech) == true { playback?.stop() } else { speech.stop() } },
-                        canEndListening: playback?.owns(speech) == true)
+                        canEndListening: playback?.owns(speech) == true, onAskSentence: askSpokenSentence)
                         .allowsHitTesting(surfaceMode == .listening && panel == nil)
                         .accessibilityHidden(surfaceMode != .listening || panel?.id == "contents")
                 }
@@ -467,6 +475,8 @@ struct ReaderScreen: View {
         VideoAcceptanceFixture.traceReaderNavigation("reader.return-to-reading")
         guard !returningToLibrary else { return }
         speech.pause(); surfaceMode = .reading; panel = nil; chrome = .tools; clockID = UUID()
+        playback?.preferReader(true, for: speech)
+        locateSpokenSentence()
         session.setReadingVisible(scenePhase == .active && !fullScreenAI)
         reading.setForeground(translationForeground)
     }
@@ -490,11 +500,13 @@ struct ReaderScreen: View {
             chrome = .asleep
             session.setReadingVisible(!returningToLibrary && scenePhase == .active && surfaceMode == .reading && panel == nil && !speech.playing)
             reading.setForeground(translationForeground)
+            followSpeechChapter()
         }) {
             NavigationStack {
                 ReaderConversationPanel(session: session, tools: tools, cloud: cloud, selection: aiQuote, paragraphBatch: aiParagraphs, library: library,
                                         readingGuide: !aiVoiceEntry && aiTargetID == nil && tools.pendingQuickRecording == nil && tools.quickVoiceDraft == nil ? guide : nil, targetTurnID: aiTargetID,
-                                        startsAtLatest: aiVoiceEntry, onOpenSource: openAnswerSource, expandedSourcesTurnID: expandedSourcesTurnID)
+                                        startsAtLatest: aiVoiceEntry, onOpenSource: openAnswerSource, expandedSourcesTurnID: expandedSourcesTurnID,
+                                        spokenTranslationPart: aiSpokenTranslationPart)
                     .toolbar { ToolbarItem(placement: .cancellationAction) {
                         Button { fullScreenAI = false } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
                             .accessibilityLabel(L("继续读")).accessibilityIdentifier("reader-chat-return")
@@ -589,7 +601,7 @@ struct ReaderScreen: View {
             reading.enteredChapter(session.chapter.id)
             if chrome == .progress || chrome == .tools { clockID = UUID() }
         }
-        .onChange(of: speech.highlight) { _, _ in followSpeechChapter() }
+        .onChange(of: speech.inlineHighlight) { _, _ in followSpeechChapter() }
         .onChange(of: speech.following) { _, _ in followSpeechChapter() }
         .onChange(of: session.contentRevision) { _, _ in speech.contentChanged() }
         .onChange(of: session.state.preferences.translationVariant) { _, _ in speech.stop() }
@@ -601,7 +613,7 @@ struct ReaderScreen: View {
         .onChange(of: scenePhase) { _, phase in
             quickCapture.applicationStateChanged(active: phase == .active, background: phase == .background)
             if phase != .active { cancelAIPullPreview(); recordingResumeRevision = nil }
-            else { Task { await tools.reconcileQuickQuestion(cloud: cloud) } }
+            else { followSpeechChapter(); Task { await tools.reconcileQuickQuestion(cloud: cloud) } }
             if phase != .active { readerIsTouching = false; speech.readerIsInteracting = false; speech.applicationDidBackground(); session.save(); chrome = .asleep }
         }
     }
@@ -640,6 +652,7 @@ struct ReaderScreen: View {
             playback?.connect(session, speech: speech, library: library)
             quickCapture.applicationStateChanged(active: scenePhase == .active, background: scenePhase == .background)
             configureReading()
+            followSpeechChapter()
         }
         .onChange(of: "\(session.book.id):\(session.book.sourceVersion):\(session.book.cloud?.ownerID ?? tools.captureOwnerID ?? "")") { _, _ in
             invalidateAIVoiceSource()
@@ -820,13 +833,41 @@ struct ReaderScreen: View {
         }
     }
     private func followSpeechChapter() {
-        guard !returningToLibrary, speech.following, speech.playing || speech.paused, !hasNativeTextSelection, !speech.readerIsInteracting,
-              let highlight = speech.highlight, highlight.location.chapterID != session.chapter.id,
+        guard !returningToLibrary, scenePhase == .active, surfaceMode == .reading, panel == nil, !fullScreenAI,
+              speech.following, speech.playing || speech.paused, !hasNativeTextSelection, !speech.readerIsInteracting,
+              let highlight = speech.inlineHighlight, highlight.location.chapterID != session.chapter.id,
               let index = session.book.chapters.firstIndex(where: { $0.id == highlight.location.chapterID }) else { return }
         let offset = highlight.location.layer == "original" ? SourceTextOffsets(highlight.location.snapshot).scalarOffset(forUTF16Offset: highlight.location.utf16Offset) : 0
         session.go(to: index, anchor: ReadingAnchor(chapterID: highlight.location.chapterID, passageID: highlight.location.passageID, characterOffset: offset))
         speechNavigationID = session.navigationID
     }
+    private var inlineListeningControls: some View {
+        ReaderInlineListeningControls(playing: speech.playing, preparing: speech.playing && !speech.isOutputPlaying,
+            paused: speech.paused, canAsk: speech.highlight != nil && !session.packageVerificationPending,
+            canLocate: speech.highlight != nil && !speech.following, available: !session.packageVerificationPending && quickCapture.canBegin,
+            toggle: toggleInlineListening, locate: locateSpokenSentence, ask: askSpokenSentence,
+            openListening: { present(.listening) })
+    }
+
+    private func toggleInlineListening() {
+        autoPage.pause(.interaction)
+        if speech.playing || speech.paused { speech.toggle(session) }
+        else { speech.startFromVisibleSentence(session) }
+        playback?.preferReader(true, for: speech)
+        if let error = speech.displayMessage { session.message = error }
+    }
+
+    private func locateSpokenSentence() {
+        guard speech.highlight != nil else { return }
+        speech.following = true
+        followSpeechChapter()
+    }
+
+    private func askSpokenSentence() {
+        guard let quote = speech.currentSentenceQuote(in: session) else { return }
+        showCompanion(quote.selection, spokenTranslationPart: quote.translatedPart, isSpokenSentence: true)
+    }
+
     private var translationPreparing: Bool {
         session.state.preferences.viewMode != .source
             && (reading.running || (reading.isFollowing && (reading.loading || reading.refreshing)))
@@ -924,7 +965,7 @@ struct ReaderScreen: View {
         }
     }
     private func backButton(compact: Bool) -> some View {
-        Button { speech.pause(); Task { await finishAndDismiss() } } label: {
+        Button { Task { await finishAndDismiss() } } label: {
             Group {
                 if returningToLibrary { ProgressView() }
                 else { Image(systemName: "arrow.left") }
@@ -1068,6 +1109,7 @@ struct ReaderScreen: View {
             closeParagraphSelection()
             session.clearTransientSelection(); hasNativeTextSelection = false; selectionDismissalID = UUID()
             hasOpenedListening = true; surfaceMode = .listening; panel = nil; chrome = .tools
+            playback?.preferReader(false, for: speech)
             reading.setForeground(false)
         } else { panel = value; chrome = value.id == "contents" ? .tools : .asleep }
     }
@@ -1362,16 +1404,18 @@ struct ReaderScreen: View {
         panel = nil
     }
 
-    private func showCompanion(_ quote: SelectedQuote?, paragraphs: ReaderParagraphBatch? = nil, reopenAnswer: String? = nil) {
+    private func showCompanion(_ quote: SelectedQuote?, paragraphs: ReaderParagraphBatch? = nil, reopenAnswer: String? = nil,
+                               spokenTranslationPart: ReaderChatQuotePart? = nil, isSpokenSentence: Bool = false) {
         session.protectOpeningPosition()
         guard !quickCapture.isCapturing else { return }
         citationReturnTurnID = nil
         expandedSourcesTurnID = reopenAnswer
         session.setReadingVisible(false); autoPage.pause(.panel)
         let finishing = quickCapture.phase == .finishing
-        aiVoiceEntry = reopenAnswer == nil && paragraphs == nil && (finishing || tools.quickQuestionStatus != .idle)
+        aiVoiceEntry = !isSpokenSentence && reopenAnswer == nil && paragraphs == nil && (finishing || tools.quickQuestionStatus != .idle)
         aiTargetID = reopenAnswer ?? (aiVoiceEntry && !finishing ? tools.quickTargetID : nil)
         aiQuote = aiVoiceEntry ? nil : quote
+        aiSpokenTranslationPart = aiVoiceEntry ? nil : spokenTranslationPart
         aiParagraphs = paragraphs
         quickCapture.dismissError()
         hasNativeTextSelection = false; session.selection = nil; selectionDismissalID = UUID()

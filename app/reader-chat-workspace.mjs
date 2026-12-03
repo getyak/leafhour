@@ -87,13 +87,14 @@ export function openCharacterEvidenceQuote(context,snapshot,{checkVisibility,...
 
 export function openAudioQuestion(detail,{bookId,ownerId,current,quoteContext}){
  if(!current||detail?.ownerId!==ownerId||detail.bookId!==bookId||!current.passages.has(detail.passageId))return false;
- const {excerpt,draft,focusOnClose}=detail;
+ const {excerpt,draft,focusOnClose,liveSentence}=detail;
  const focus=typeof focusOnClose==='function'?{focusOnClose}:{};
- if(excerpt&&ownerId){
-  if(excerpt.parts?.length!==1||excerpt.parts[0]?.passageId!==detail.passageId||excerpt.parts[0].language!=='en')return false;
-  // The expanded player supplied the current clip's displayed text.
+ if(excerpt&&(ownerId||liveSentence)){
+  if(excerpt.parts?.length!==1||excerpt.parts[0]?.passageId!==detail.passageId||(!liveSentence&&excerpt.parts[0].language!=='en'))return false;
+  // The audio player may be ahead of the open page. Validate its exact
+  // slice against the current edition through the existing quote contract.
   const checkVisibility=(reader,snapshot)=>reader?.getBook?.()?.contentVersion===snapshot.contentVersion;
-  return openReaderQuote({...quoteContext,checkVisibility},()=>excerpt,{selectionOnly:true,...focus});
+  return openReaderQuote({...quoteContext,checkVisibility},()=>excerpt,{selectionOnly:true,...(liveSentence?{draft}:{}),...focus});
  }
  if(typeof draft!=='string'||!draft.trim()||draft.length>2000)return false;
  quoteContext.chat.open?.({bookId,passageId:detail.passageId,draft,...focus});

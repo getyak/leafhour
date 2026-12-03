@@ -1037,6 +1037,8 @@ final class LibraryModel {
                 // Keep narration playing at its own position after an explicit
                 // reading jump from the shelf.
                 listening.speech?.userNavigated()
+            } else if listening.opensInReader {
+                listening.speech?.following = true
             }
             configurePublicCatalogPresentation(retained)
             readerOpensFromAnswer = destination?.opensFromAnswer == true

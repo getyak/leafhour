@@ -46,6 +46,7 @@ struct ShelfEntry: Identifiable {
 final class DesktopLibrary {
     let cloud: CloudLibraryClient
     let listening = DesktopListening()
+    private(set) var listeningLocationRequest: UUID?
     private(set) var account: CloudAccount?
     var reader: ReaderSession?
     private(set) var readerPositionConflict: CloudSyncMetadata?
@@ -68,6 +69,8 @@ final class DesktopLibrary {
     @ObservationIgnored private var library: OfflineLibrary?
     @ObservationIgnored private var sync: CloudBookSync?
     @ObservationIgnored private var readerToken: UUID?
+    @ObservationIgnored private var detachedListening: (session: ReaderSession, token: UUID?)?
+    @ObservationIgnored private var releasedListening: Task<Void, Never>?
     @ObservationIgnored private var positionRefreshID = UUID()
     @ObservationIgnored private var scopeID = UUID()
     @ObservationIgnored private var shelfRefresh: Task<Void, Never>?
@@ -86,6 +89,13 @@ final class DesktopLibrary {
             catch { self.status = error.localizedDescription }
         }
         self.cloud = cloud ?? CloudLibraryClient(credential: credential)
+        listening.willPlay = { [weak self] session in
+            guard let self else { return }
+            self.conversation?.stopAnswerAudio()
+            if let detached = self.detachedListening, detached.session !== session {
+                self.releaseDetachedListening()
+            }
+        }
     }
 
     private var downloadedEditions: [String: [LocalBook]] {
@@ -189,6 +199,9 @@ final class DesktopLibrary {
         shelfRefresh?.cancel()
         shelfRefresh = nil
         listening.stop()
+        releaseDetachedListening()
+        await releasedListening?.value
+        listeningLocationRequest = nil
         reader = nil
         readerPositionConflict = nil
         resolvingReaderPosition = false
@@ -422,7 +435,25 @@ final class DesktopLibrary {
             guard marker == scopeID, owner == account?.id else { throw CancellationError() }
         }
         try await closeReader()
+        await releasedListening?.value
         try checkScope()
+        listeningLocationRequest = nil
+        if let detached = detachedListening, detached.session.book.id == book.id,
+           detached.session.book.sourceVersion == book.sourceVersion {
+            let archive = try await library.readingConversationArchive(book.id)
+            try checkScope()
+            try await library.setLastOpenedBook(book.id)
+            try checkScope()
+            detachedListening = nil
+            recentID = book.id
+            readerToken = detached.token
+            readerPositionConflict = nil
+            resolvingReaderPosition = false
+            reader = detached.session
+            conversation = DesktopConversation(session: detached.session, cloud: cloud, settings: agentSettings,
+                                               ownerID: owner, archive: archive)
+            return
+        }
         let opening = try await library.readingOpening(book.id)
         let archive = try await library.readingConversationArchive(book.id)
         try await library.verifyReadingOpening(opening)
@@ -498,8 +529,8 @@ final class DesktopLibrary {
 
     func closeReader() async throws {
         guard let session = reader else { return }
-        session.stopLoadingChapters()
-        listening.stop()
+        let keepListening = listening.reader === session && listening.phase != .stopped
+        if keepListening { listening.checkpoint() } else { session.stopLoadingChapters() }
         session.finishReadingTime()
         let timeSaved = await session.flushReadingTime()
         let receipt = await session.flush()
@@ -510,12 +541,46 @@ final class DesktopLibrary {
         if session.book.usesChapterCache == true, let library,
            let saved = try? await library.books().first(where: { $0.id == session.book.id }) { publishLocalBook(saved) }
         await conversation?.stop()
-        if let token = readerToken, let sync { await sync.releaseReadingBook(session.book.id, token: token) }
+        if keepListening {
+            detachedListening = (session, readerToken)
+        } else if let token = readerToken, let sync {
+            await sync.releaseReadingBook(session.book.id, token: token)
+        }
         readerToken = nil
+        listeningLocationRequest = nil
         conversation = nil
         reader = nil
         readerPositionConflict = nil
         resolvingReaderPosition = false
+    }
+
+    private func releaseDetachedListening() {
+        guard let detached = detachedListening else { return }
+        detachedListening = nil
+        detached.session.stopLoadingChapters()
+        let previous = releasedListening
+        let sync = self.sync
+        releasedListening = Task {
+            await previous?.value
+            _ = await detached.session.flush()
+            if let token = detached.token, let sync {
+                await sync.releaseReadingBook(detached.session.book.id, token: token)
+            }
+        }
+    }
+
+    func returnToListening() async {
+        guard let active = listening.reader, listening.anchor != nil, openingEntryID == nil, working == nil else { return }
+        if reader !== active {
+            let scope = scopeID
+            openingEntryID = active.book.id
+            defer { if scope == scopeID { openingEntryID = nil } }
+            do { try await openLocal(active.book) }
+            catch is CancellationError { return }
+            catch { self.error = error.localizedDescription; return }
+        }
+        guard reader === active, listening.reader === active else { return }
+        listeningLocationRequest = UUID()
     }
 
     func refreshActivePosition(for session: ReaderSession) async {
@@ -541,7 +606,7 @@ final class DesktopLibrary {
             if isCurrent() { resolvingReaderPosition = false }
         }
         do {
-            if !useDevice { listening.stop() }
+            if !useDevice, listening.reader === session { listening.stop() }
             if let metadata = try await session.resolveOpenCloudPosition(conflict, useDevice: useDevice, storage: library,
                                                                          sync: sync, isCurrent: isCurrent) {
                 readerPositionConflict = metadata.pendingPositionChoice == nil ? nil : metadata

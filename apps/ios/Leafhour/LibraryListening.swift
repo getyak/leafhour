@@ -4,7 +4,9 @@ import LeafhourCore
 extension LibraryModel {
     func showListening(contents: Bool = false) {
         guard let session = listening.session else { return }
-        readerSurfaceMode = .listening; listeningOpensContents = contents
+        readerSurfaceMode = !contents && listening.opensInReader ? .reading : .listening
+        listeningOpensContents = contents
+        if readerSurfaceMode == .reading { listening.speech?.following = true }
         reader = session
     }
 

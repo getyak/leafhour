@@ -8,6 +8,7 @@ enum DesktopSourceLine {
     struct Request: Equatable, Sendable {
         let navigationID: UUID
         let anchor: ReadingAnchor
+        var followIfOffscreen = false
     }
 
     struct Fragments {
@@ -96,12 +97,17 @@ struct DesktopSourceLineScroller: ViewModifier {
     let request: DesktopSourceLine.Request?
     let didRestore: (DesktopSourceLine.Request) -> Void
     @State private var scrollPosition = ScrollPosition()
+    @State private var visibleRect = CGRect.zero
 
     func body(content: Content) -> some View {
         content.scrollPosition($scrollPosition)
+            .onScrollGeometryChange(for: CGRect.self) { $0.visibleRect } action: { _, rect in visibleRect = rect }
             .onPreferenceChange(DesktopSourceLine.LinePosition.self) { position in
                 guard let position, position.request == request, position.y.isFinite else { return }
-                scrollPosition.scrollTo(y: max(0, position.y - 20))
+                let lineInView = position.y >= visibleRect.minY + 22 && position.y <= visibleRect.maxY - 55
+                if !position.request.followIfOffscreen || !lineInView {
+                    scrollPosition.scrollTo(y: max(0, position.y - 28))
+                }
                 didRestore(position.request)
             }
     }

@@ -17,6 +17,11 @@ struct ReaderSpeechHighlight: Equatable {
     let wordRange: NSRange
 }
 
+struct ReaderSpokenSentenceQuote {
+    let selection: SelectedQuote
+    let translatedPart: ReaderChatQuotePart?
+}
+
 /// Spoken/displayed text and raw-layer offsets share the reader's full Markdown
 /// parse, including cross-paragraph references and retained-source boundaries.
 struct ReaderSpeechContent {
@@ -87,5 +92,29 @@ struct ReaderSpeechContent {
     }
     func location(at spokenOffset: Int) -> ReaderSpeechLocation {
         ReaderSpeechLocation(chapterID: chapterID, passageID: passageID, layer: layer, snapshot: source, utf16Offset: sourceOffset(at: spokenOffset))
+    }
+
+    func sentenceQuote(at spokenOffset: Int, passage: Passage, translation: ReadingTranslation?, targetLanguage: ReadingLanguage) -> ReaderSpokenSentenceQuote? {
+        guard passage.id == passageID, let sentence = sentence(at: spokenOffset) else { return nil }
+        let displayed = (text as NSString).substring(with: sentence)
+        let raw = sourceRange(sentence)
+        guard raw.length > 0, raw.location >= 0, NSMaxRange(raw) <= source.utf16.count else { return nil }
+        if layer == "original" {
+            guard source == passage.text else { return nil }
+            let offset = SourceTextOffsets(source).scalarOffset(forUTF16Offset: raw.location)
+            return ReaderSpokenSentenceQuote(selection: SelectedQuote(
+                anchor: ReadingAnchor(chapterID: chapterID, passageID: passageID, characterOffset: offset),
+                text: displayed, sourceText: (source as NSString).substring(with: raw)), translatedPart: nil)
+        }
+        guard let variant = ReaderTranslationVariant(rawValue: layer), let translation,
+              translation.original == passage.text, translation.text(variant) == source,
+              (translation.targetLanguage ?? targetLanguage) == targetLanguage else { return nil }
+        let selection = SelectedQuote(anchor: ReadingAnchor(chapterID: chapterID, passageID: passageID),
+            text: displayed, sourceText: passage.text, origin: "translation", variant: layer, translationOffset: raw.location)
+        // The current Agent quote contract covers the default Chinese layer.
+        // Other targets retain the exact displayed sentence with its paragraph anchor.
+        let part = targetLanguage == .zh ? ReaderChatQuotePart(passageID: passageID, variant: variant, range: raw,
+            text: displayed, status: translation.status(variant)) : nil
+        return ReaderSpokenSentenceQuote(selection: selection, translatedPart: part)
     }
 }

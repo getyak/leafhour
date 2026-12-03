@@ -6,6 +6,7 @@ struct ConversationPane: View {
     @Bindable var conversation: DesktopConversation
     var palette: ReadingPalette
     var isActive: Bool
+    var beginAnswerAudio: () -> Void = {}
     var openSource: (ReadingAnchor) -> Void
     var close: () -> Void
     @FocusState private var focused: Bool
@@ -31,7 +32,13 @@ struct ConversationPane: View {
         .foregroundStyle(palette.ink)
         .task(id: isActive) { if isActive { await conversation.updateScope() } }
         .onChange(of: isActive) { _, active in if !active { conversation.flushComposer() } }
-        .onDisappear { conversation.persist() }
+        .onChange(of: conversation.attachedSentence, initial: true) { _, sentence in
+            if sentence != nil { focused = true }
+        }
+        .onDisappear {
+            conversation.stopAnswerAudio()
+            conversation.persist()
+        }
         .confirmationDialog("Enable Leafhour Reading AI?", isPresented: $reviewSharing, titleVisibility: .visible) {
             Button("Enable and Send") { Task { await conversation.enableReadingAI() } }
             Button("Cancel", role: .cancel) {}
@@ -134,17 +141,41 @@ struct ConversationPane: View {
 
     private func turnView(_ turn: DesktopTurn) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(turn.question).font(.system(size: 13, weight: .medium))
-                .textSelection(.enabled).padding(10)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(palette.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 7))
-            Label(turn.engine.name, systemImage: turn.engine.icon)
-                .font(.system(size: 10, weight: .semibold)).foregroundStyle(palette.accent)
+            VStack(alignment: .leading, spacing: 7) {
+                if let sentence = turn.sentence {
+                    let quote = displayedQuote(sentence.text)
+                    Label {
+                        Text(verbatim: quote).lineLimit(3).help(quote)
+                    } icon: {
+                        Image(systemName: "text.quote")
+                    }
+                    .font(.caption).foregroundStyle(palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                Text(turn.question).font(.system(size: 13, weight: .medium))
+            }
+            .textSelection(.enabled).padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(palette.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 7))
+            HStack {
+                Label(turn.engine.name, systemImage: turn.engine.icon)
+                    .font(.system(size: 10, weight: .semibold)).foregroundStyle(palette.accent)
+                Spacer(minLength: 6)
+                if turn.error == nil, conversation.activeID == turn.id || !turn.answer.isEmpty {
+                    let listening = conversation.listeningAnswerID == turn.id
+                    Button(listening ? String(localized: "Stop Listening to Answer") : String(localized: "Listen to Answer"),
+                           systemImage: listening ? "stop.circle" : "speaker.wave.2") {
+                        conversation.toggleAnswerAudio(turnID: turn.id, begin: beginAnswerAudio)
+                    }
+                    .buttonStyle(.borderless).font(.caption)
+                }
+            }
             if !turn.replyText.isEmpty {
                 if turn.answer.isEmpty && conversation.activeID != turn.id {
                     Text("Partial Reply").font(.caption.weight(.semibold)).foregroundStyle(palette.muted)
                 }
-                Text(answerText(turn.replyText)).lineSpacing(5)
+                let spoken = conversation.spokenAnswerSentence(turnID: turn.id)
+                Text(answerText(turn.replyText, spoken: spoken)).lineSpacing(5)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
             }
@@ -200,7 +231,12 @@ struct ConversationPane: View {
         VStack(alignment: .leading, spacing: 8) {
             if let text = conversation.attachedText {
                 HStack {
-                    Label(text, systemImage: "text.quote").font(.caption).lineLimit(2)
+                    Label {
+                        Text(verbatim: displayedQuote(text))
+                    } icon: {
+                        Image(systemName: "text.quote")
+                    }
+                    .font(.caption).lineLimit(2)
                     Spacer()
                     Button { conversation.attachment = nil } label: { Image(systemName: "xmark.circle.fill") }
                         .buttonStyle(.plain).accessibilityLabel("Remove Attached Passage")
@@ -248,7 +284,12 @@ struct ConversationPane: View {
         }.padding(12)
     }
 
-    private func answerText(_ text: String) -> AttributedString {
+    private func displayedQuote(_ source: String) -> String {
+        guard conversation.session.book.rendersMarkdown else { return source }
+        return MarkdownDocument(source: source).text.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private func answerText(_ text: String, spoken: AnswerSentenceBuffer.Sentence?) -> AttributedString {
         let document = MarkdownDocument(source: text)
         var result = AttributedString(document.text)
         result.font = bookFont(17)
@@ -262,6 +303,10 @@ struct ConversationPane: View {
             if style.italic { font = font.italic() }
             result[start..<end].font = font
             if style.strikethrough { result[start..<end].strikethroughStyle = .single }
+        }
+        if let spoken, let range = DesktopSentenceTarget.range(in: result, displayRange: spoken.displayRange),
+           String(result[range].characters).utf8.elementsEqual(spoken.text.utf8) {
+            result[range].backgroundColor = palette.accent.opacity(0.14)
         }
         return result
     }

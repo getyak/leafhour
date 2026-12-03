@@ -53,6 +53,17 @@ struct ReaderChatQuotePart: Codable, Equatable {
     let start: Int
     let end: Int
     let text: String
+    let translationStatus: String?
+
+    init?(passageID: String, variant: ReaderTranslationVariant, range: NSRange, text: String, status: String?) {
+        guard let status, ["draft", "reviewed"].contains(status), !text.isEmpty, range.length == text.utf16.count else { return nil }
+        passageId = passageID
+        layer = variant.rawValue
+        start = range.location
+        end = NSMaxRange(range)
+        self.text = text
+        translationStatus = status
+    }
 
     init?(_ quote: SelectedQuote, in original: String) {
         let quotedSource = quote.sourceText ?? quote.text
@@ -68,6 +79,7 @@ struct ReaderChatQuotePart: Codable, Equatable {
         self.start = start
         self.end = start + length
         self.text = quotedSource
+        self.translationStatus = nil
     }
 }
 struct ReaderGenerationConsent: Identifiable, Codable {
@@ -91,9 +103,10 @@ struct ReaderChatContext: Codable, Equatable {
     var selection: SelectedQuote? = nil
     var quoteParts: [ReaderChatQuotePart]? = nil
     var sourceLabel: String {
-        if let quoteParts { return L("引用的原文 · \(quoteParts.count) 段") }
+        if let quoteParts, quoteParts.first?.layer == "original" { return L("引用的原文 · \(quoteParts.count) 段") }
         if let selection, selection.origin == "translation" {
             let variant = selection.variant == "literal" ? L("直译") : selection.variant == "interpretive" ? L("意译") : L("译文")
+            if let part = quoteParts?.first, part.layer == selection.variant { return L("选中的译文（\(variant)）") }
             return L("选中的译文（\(variant)） · 提问时引用对应原文")
         }
         return selection == nil ? L("引用的原文") : L("选中的原文")
@@ -231,6 +244,7 @@ final class ReaderCloudTools {
     var generating = false
     var responseText = ""
     var responseStatus: String?
+    private(set) var answerAudioStopRevision = 0
     var error: String?
     var consent: ReaderGenerationConsent?
     private(set) var retry: ReaderGenerationConsent? { didSet { queueDraftSave() } }
@@ -547,8 +561,9 @@ final class ReaderCloudTools {
         await loadLocalConversation(session, cloud: cloud, selection: nil, attachSelection: false)
     }
 
-    func loadConversation(_ session: ReaderSession, cloud: CloudLibraryClient?, selection: SelectedQuote? = nil, attachSelection: Bool = false, paragraphBatch: ReaderParagraphBatch? = nil) async {
-        let quoteParts = paragraphBatch?.chatParts(in: session.book)
+    func loadConversation(_ session: ReaderSession, cloud: CloudLibraryClient?, selection: SelectedQuote? = nil, attachSelection: Bool = false,
+                          paragraphBatch: ReaderParagraphBatch? = nil, spokenTranslationPart: ReaderChatQuotePart? = nil) async {
+        let quoteParts = paragraphBatch?.chatParts(in: session.book) ?? spokenTranslationPart.map { [$0] }
         if paragraphBatch != nil && quoteParts == nil { error = L("所选文字已变化，请重新选择后再提问。"); return }
         if session.book.cloud == nil, let cloud {
             await loadLocalConversation(session, cloud: cloud, selection: selection, attachSelection: attachSelection, quoteParts: quoteParts)
@@ -1407,6 +1422,7 @@ final class ReaderCloudTools {
     }
     func cancelConversation(cloud: CloudLibraryClient?) async {
         guard generating, let intent = retry, intent.action == "conversation", let cloud else { return }
+        answerAudioStopRevision &+= 1
         do {
             _ = try await cloud.data(path: intent.path + "/" + component(intent.id) + "/cancel", method: "POST", body: Data("{}".utf8), ownerID: intent.ownerID)
         } catch { self.error = L("暂时无法确认是否已停止，消息仍保留。") }

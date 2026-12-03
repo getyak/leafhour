@@ -1,0 +1,93 @@
+::highlight(leafhour-speaking) {
+  background-color: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--ink);
+}
+.live-listening-bar {
+  position: fixed;
+  z-index: 13;
+  inset: auto max(15px, env(safe-area-inset-right)) max(15px, env(safe-area-inset-bottom)) max(15px, env(safe-area-inset-left));
+  width: min(620px, calc(100% - 30px));
+  margin-inline: auto;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line-control);
+  border-radius: 10px;
+  box-shadow: var(--shadow-popover);
+  font: 13px/1.35 var(--interface, system-ui);
+}
+/* Leave the dock's measured bottom space available while listening. The
+   shelf owns its player independently and uses the ordinary safe-area inset. */
+body.has-reader-dock:has(> .live-listening-bar:not([hidden])) {
+  --live-listening-bottom: clamp(72px, var(--reader-controls-clearance, 80px), calc(100dvh - 140px));
+}
+body.has-reader-dock > .live-listening-bar:not([hidden]) {
+  bottom: max(var(--live-listening-bottom), env(safe-area-inset-bottom));
+}
+body.has-reader-dock:has(> .live-listening-bar:not([hidden])) .reading-session {
+  bottom: calc(var(--live-listening-bottom) + 80px);
+}
+body.has-reader-chat > .live-listening-bar {
+  right: calc(var(--reader-chat-width) + 15px);
+  width: min(620px, calc(100% - var(--reader-chat-width) - 30px));
+}
+#reading-tools-panel .listening-entry:has(#listen-current-sentence:not([hidden])) {
+  grid-column: 1 / -1;
+  gap: 6px;
+}
+#reading-tools-panel .listening-entry #listen-current-sentence { padding-right: 10px; }
+.live-listening-bar[hidden] { display: none; }
+.live-listening-bar button {
+  flex: none;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+.live-listening-bar button:disabled { color: var(--muted); cursor: default; }
+.live-listening-bar .live-listening-toggle,
+.live-listening-bar .live-listening-close { font-size: 17px; }
+.live-listening-context { flex: 1; min-width: 0; }
+.live-listening-context > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.live-listening-context > span { color: var(--muted); }
+.listen-answer { min-height: 44px; }
+.listen-answer[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 4px; }
+.live-listening-shelf {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: clamp(24px, 5vw, 64px) clamp(18px, 6vw, 84px) 104px;
+  border: 0;
+  color: var(--ink);
+  background: var(--paper);
+  overscroll-behavior: contain;
+}
+.live-listening-shelf header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; }
+.live-listening-shelf h1 { margin: 0 0 28px; font-size: clamp(25px, 4vw, 42px); }
+.live-listening-shelf a { color: inherit; text-underline-offset: 4px; }
+.live-listening-shelf-books {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(130px, 42vw), 1fr));
+  gap: 24px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.live-listening-shelf-books a { display: grid; align-content: start; gap: 8px; max-width: 180px; }
+.live-listening-cover { position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; background: var(--panel); }
+.live-listening-cover img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 460px) {
+  .live-listening-bar { gap: 0; }
+  .live-listening-bar button { max-width: 90px; }
+}

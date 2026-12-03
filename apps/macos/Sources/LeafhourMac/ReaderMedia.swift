@@ -149,53 +149,83 @@ struct NativePDF: NSViewRepresentable {
 }
 
 struct ListeningBar: View {
-    let session: ReaderSession
     @Bindable var listening: DesktopListening
     var palette: ReadingPalette
-    var jump: (ReadingAnchor) -> Void
+    var detached = false
+    var locate: () -> Void
+    var ask: (() -> Void)?
 
     var body: some View {
-        HStack(spacing: 13) {
+        HStack(spacing: 12) {
             if let error = listening.error {
                 Label(error, systemImage: "exclamationmark.circle").lineLimit(2)
                 Spacer()
                 Button("Dismiss", systemImage: "xmark") { listening.error = nil }.labelStyle(.iconOnly)
             } else {
-                Button { listening.skip(-1) } label: { Image(systemName: "backward.end.fill") }
-                    .accessibilityLabel("Previous passage")
-                Button { listening.toggle(session) } label: {
-                    Image(systemName: listening.phase == .playing ? "pause.fill" : "play.fill")
-                        .frame(width: 22, height: 24)
-                }.accessibilityLabel(listening.phase == .playing ? String(localized: "Pause playback") : String(localized: "Resume playback"))
-                Button { listening.skip(1) } label: { Image(systemName: "forward.end.fill") }
-                    .accessibilityLabel("Next passage")
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(listening.phase == .paused ? String(localized: "Paused · Mac voice") : String(localized: "Listening · Mac voice"))
-                        .font(.system(size: 11, weight: .semibold))
-                    Text(listening.preview).lineLimit(1).font(bookFont(12)).foregroundStyle(palette.muted)
-                }.frame(maxWidth: .infinity, alignment: .leading)
-                Menu {
-                    Picker("Speed", selection: $listening.speed) {
-                        ForEach([0.75, 1.0, 1.25, 1.5, 1.75, 2.0], id: \.self) { value in
-                            Text(value.formatted() + "×").tag(value)
-                        }
-                    }
-                    Toggle("Follow Along", isOn: $listening.followAlong)
-                    Button("Go to Spoken Passage") {
-                        if let anchor = listening.anchor { jump(anchor) }
-                    }
-                } label: { Text(listening.speed.formatted() + "×").monospacedDigit() }
-                .menuStyle(.borderlessButton)
-                .fixedSize()
-                .accessibilityLabel("Playback settings")
-                Button { listening.stop() } label: { Image(systemName: "stop.circle") }
-                    .accessibilityLabel("Stop playback")
+                transport
+                Rectangle().fill(palette.line).frame(width: 1, height: 28).accessibilityHidden(true)
+                Button(action: locate) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(verbatim: detached ? listening.title : listening.chapterTitle)
+                            .font(.system(size: 10, weight: .semibold)).lineLimit(1)
+                            .foregroundStyle(palette.accent)
+                        Text(verbatim: listening.preview)
+                            .lineLimit(1).font(bookFont(13)).foregroundStyle(palette.ink)
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .help("Return to Listening")
+                .accessibilityLabel("Return to Listening")
+                .accessibilityValue(listening.preview)
+                if let ask, listening.sentence != nil {
+                    Button("Ask This Sentence", systemImage: "bubble.left", action: ask)
+                        .labelStyle(.iconOnly).frame(width: 26, height: 32)
+                        .help("Ask This Sentence")
+                }
+                Button("Return to Listening", systemImage: "location.circle", action: locate)
+                    .labelStyle(.iconOnly).frame(width: 26, height: 32)
+                    .help("Return to Listening")
+                options
             }
         }
         .buttonStyle(.plain)
         .foregroundStyle(palette.accent)
-        .padding(.horizontal, 18).frame(minHeight: 53)
+        .padding(.horizontal, 17).frame(minHeight: 62)
         .background(palette.panel)
         .overlay(alignment: .top) { Rectangle().fill(palette.line).frame(height: 1) }
+    }
+
+    private var transport: some View {
+        HStack(spacing: 8) {
+            Button { listening.skip(-1) } label: {
+                Image(systemName: "backward.end.fill").frame(width: 24, height: 30)
+            }.accessibilityLabel("Previous passage")
+            Button {
+                if listening.phase == .playing { listening.pause() } else { listening.resume() }
+            } label: {
+                Image(systemName: listening.phase == .playing ? "pause.fill" : "play.fill")
+                    .font(.system(size: 12, weight: .semibold))
+                    .frame(width: 33, height: 33)
+                    .foregroundStyle(palette.paper)
+                    .background(palette.accent, in: Circle())
+            }.accessibilityLabel(listening.phase == .playing ? String(localized: "Pause playback") : String(localized: "Resume playback"))
+            Button { listening.skip(1) } label: {
+                Image(systemName: "forward.end.fill").frame(width: 24, height: 30)
+            }.accessibilityLabel("Next passage")
+        }
+    }
+
+    private var options: some View {
+        Menu {
+            Picker("Speed", selection: $listening.speed) {
+                ForEach([0.75, 1.0, 1.25, 1.5, 1.75, 2.0], id: \.self) { value in
+                    Text(value.formatted() + "×").tag(value)
+                }
+            }
+            Toggle("Follow Along", isOn: $listening.followAlong)
+            Button("Stop playback", systemImage: "stop.circle") { listening.stop() }
+        } label: { Text(listening.speed.formatted() + "×").monospacedDigit() }
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+        .accessibilityLabel("Playback settings")
     }
 }

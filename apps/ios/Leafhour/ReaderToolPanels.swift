@@ -222,6 +222,7 @@ struct ReaderConversationPanel: View {
     var startsAtLatest = false
     var onOpenSource: ((Int, ReadingAnchor, String) -> Void)? = nil
     var expandedSourcesTurnID: String? = nil
+    var spokenTranslationPart: ReaderChatQuotePart? = nil
     @State private var initialSelectionAttached = false
     private var source: String {
         let context = tools.chatContext
@@ -251,7 +252,8 @@ struct ReaderConversationPanel: View {
                 if let identity = session.book.cloud { await tools.restoreConversationDraft(identity: identity, library: library) }
                 let attach = !initialSelectionAttached && selection != nil
                 initialSelectionAttached = true
-                await tools.loadConversation(session, cloud: cloud, selection: selection, attachSelection: attach, paragraphBatch: paragraphBatch)
+                await tools.loadConversation(session, cloud: cloud, selection: selection, attachSelection: attach,
+                                             paragraphBatch: paragraphBatch, spokenTranslationPart: spokenTranslationPart)
             },
             send: { await tools.prepare("conversation", session: session, cloud: cloud, selection: selection, paragraphBatch: paragraphBatch) })
     }

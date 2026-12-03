@@ -37,6 +37,7 @@ struct ReaderListeningPanel: View {
     var onBack: (() -> Void)? = nil
     var onStop: (() -> Void)? = nil
     var canEndListening = false
+    var onAskSentence: (() -> Void)? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -167,6 +168,13 @@ struct ReaderListeningPanel: View {
                         .accessibilityIdentifier("reader-listening-reveal")
                 }.padding(6).accessibilityElement(children: .contain)
                     .accessibilityIdentifier("reader-listening-mini-transport")
+            }
+            if speech.highlight != nil, let onAskSentence {
+                Button(action: onAskSentence) {
+                    Label(L("问这一句"), systemImage: "text.bubble")
+                        .font(.subheadline.weight(.medium)).frame(minHeight: 44)
+                }.buttonStyle(.plain).foregroundStyle(Color.leafInk)
+                    .accessibilityIdentifier("reader-listening-ask-sentence")
             }
         }
         .frame(maxWidth: controls.navigationVisible ? 560 : 208)

@@ -1,2 +1,11 @@
 /* English is the development language. Swift source supplies the default labels. */
 "My Library" = "My Library";
+"Listen from This Sentence" = "Listen from This Sentence";
+"Listen from Sentence" = "Listen from Sentence";
+"Ask This Sentence" = "Ask This Sentence";
+"Ask About a Sentence" = "Ask About a Sentence";
+"Return to Listening" = "Return to Listening";
+"Listen to Answer" = "Listen to Answer";
+"Stop Listening to Answer" = "Stop Listening to Answer";
+"The sentence has changed. Choose it again." = "The sentence has changed. Choose it again.";
+"Sentence Actions" = "Sentence Actions";

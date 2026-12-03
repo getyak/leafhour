@@ -26,14 +26,21 @@ struct ChatRecordedVoice: Codable {
     private let readerGeneration: UInt
     let intentRevision: UInt
     private var released = false
-    init(session: any ReaderSpeechAudioSession = AVAudioSession.sharedInstance()) {
+    private let onSuperseded: (() -> Void)?
+    init(session: any ReaderSpeechAudioSession = AVAudioSession.sharedInstance(), onSuperseded: (() -> Void)? = nil) {
         self.session = session
+        self.onSuperseded = onSuperseded
         ReaderSpeech.prepareExternalAudio(session)
         readerGeneration = ReaderSpeech.audioGeneration(for: session)
         let key = ObjectIdentifier(session)
         Self.intents[key, default: 0] &+= 1
         intentRevision = Self.intents[key]!
+        let previous = Self.owners[key]?.lease
         Self.owners[key] = Owner(self)
+        previous?.onSuperseded?()
+    }
+    static func interruptNarration(_ session: any ReaderSpeechAudioSession) {
+        owners[ObjectIdentifier(session)]?.lease?.onSuperseded?()
     }
     var isCurrent: Bool { !released && Self.owners[ObjectIdentifier(session)]?.lease === self && readerGeneration == ReaderSpeech.audioGeneration(for: session) }
     static func hasOwner(_ session: any ReaderSpeechAudioSession) -> Bool { owners[ObjectIdentifier(session)]?.lease?.isCurrent == true }

@@ -42,7 +42,11 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     private(set) var text = ""
     private(set) var activeSentence = ""
     private(set) var spokenWordRange: NSRange?
-    private(set) var highlight: ReaderSpeechHighlight?
+    private(set) var highlight: ReaderSpeechHighlight? {
+        didSet { if highlight == nil { canonicalHighlight = nil } }
+    }
+    private var canonicalHighlight: ReaderSpeechHighlight?
+    var inlineHighlight: ReaderSpeechHighlight? { canonicalHighlight ?? highlight }
     private(set) var playbackCommandRevision: UInt = 0
     private var quickResumeOwnership: (revision: UInt, generation: UInt, audioIntent: UInt)?
     private(set) var position = 0
@@ -397,6 +401,17 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         return current.layer == saved.layer && current.fingerprint == saved.textFingerprint && (0...current.source.utf16.count).contains(saved.utf16Offset)
     }
     func updateVisible(_ location: ReaderSpeechLocation) { visible = location }
+    func startFromVisibleSentence(_ session: ReaderSession) {
+        start(session, useSavedPosition: false, preferVisibleLayer: true)
+    }
+
+    func currentSentenceQuote(in session: ReaderSession) -> ReaderSpokenSentenceQuote? {
+        guard self.session === session, session.packageVerificationError == nil, !session.packageVerificationPending,
+              highlight != nil, let content,
+              let passage = session.book.chapters.first(where: { $0.id == content.chapterID })?.passages.first(where: { $0.id == content.passageID }) else { return nil }
+        return content.sentenceQuote(at: spokenOffset, passage: passage, translation: session.translations[passage.id],
+                                     targetLanguage: session.translationSettings.targetLanguage)
+    }
     func userNavigated() {
         // Browsing changes the viewport, not the source selected for playback.
         playbackCommandRevision &+= 1; manuallyMoved = true
@@ -407,7 +422,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         manuallyMoved = false
         start(session, independentPosition: true)
     }
-    func start(_ session: ReaderSession, useSavedPosition: Bool = true, independentPosition: Bool = false) {
+    func start(_ session: ReaderSession, useSavedPosition: Bool = true, independentPosition: Bool = false, preferVisibleLayer: Bool = false) {
         guard session.packageVerificationError == nil else { stop(); return }
         session.protectOpeningPosition()
         playbackCommandRevision &+= 1
@@ -420,6 +435,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         case .translation: variant = session.state.preferences.translationVariant
         case .parallel: variant = location?.layer == session.state.preferences.translationVariant.rawValue ? session.state.preferences.translationVariant : nil
         }
+        if preferVisibleLayer, location?.layer == "original" { variant = nil }
         if independentPosition, let saved { variant = ReaderTranslationVariant(rawValue: saved.layer) }
         passages = session.book.chapters.enumerated().flatMap { chapter, value in
             value.passages.enumerated().compactMap { passage, item in
@@ -833,7 +849,9 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     private func claimAudioSession() {
         wasSuperseded = false
         if nowPlaying?.isCurrentOwner == false { nowPlaying = nil }
-        guard let previous = ReaderSpeechAudioOwnership.claim(audioSession, owner: audioOwnershipID, reader: self) else { return }
+        let previous = ReaderSpeechAudioOwnership.claim(audioSession, owner: audioOwnershipID, reader: self)
+        ChatAudioSessionLease.interruptNarration(audioSession)
+        guard let previous else { return }
         // The lease changes before pausing: the old reader must release only its
         // engine, without deactivating the replacement's shared audio session.
         previous.pause()
@@ -951,16 +969,18 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
               let sentence = content.sentence(at: word.location) else { return }
         spokenOffset = word.location
         activeSentence = (content.text as NSString).substring(with: sentence)
+        let precise = ReaderSpeechHighlight(location: content.location(at: word.location),
+            sentenceRange: content.sourceRange(sentence), wordRange: content.sourceRange(word))
         if usesParagraphSpeechHighlight {
-            // The raw parallel transcript can contain Markdown absent from the
-            // audio. Keep this as a paragraph anchor, never a guessed word offset.
+            // The listening transcript may show raw Markdown. The reader can
+            // project the canonical audio offsets through its source map.
+            canonicalHighlight = precise
             spokenWordRange = nil
             let paragraph = NSRange(location: 0, length: content.source.utf16.count)
-            highlight = ReaderSpeechHighlight(location: ReaderSpeechLocation(chapterID: content.chapterID, passageID: content.passageID,
-                layer: content.layer, snapshot: content.source, utf16Offset: 0), sentenceRange: paragraph, wordRange: paragraph)
+            highlight = ReaderSpeechHighlight(location: content.location(at: 0), sentenceRange: paragraph, wordRange: paragraph)
         } else {
             spokenWordRange = word
-            highlight = ReaderSpeechHighlight(location: content.location(at: word.location), sentenceRange: content.sourceRange(sentence), wordRange: content.sourceRange(word))
+            highlight = precise
         }
         checkpoint()
     }
