@@ -6,7 +6,7 @@ import {createMcpOAuth} from './mcp-oauth.mjs';
 import {createMcpPeopleServer} from './people-mcp.mjs';
 import {peopleConsentHTML,peopleConsentLocale} from './people-consent.mjs';
 import {createLockedJsonStore} from './locked-json-store.mjs';
-import {validateAgentReadInput,scopedAgentRead} from './scoped-agent-reading.mjs';
+import {validateAgentReadInput,scopedAgentRead,AGENT_EVIDENCE_CHAPTERS,AGENT_EVIDENCE_PER_CHAPTER} from './scoped-agent-reading.mjs';
 
 const cookie=req=>(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('marginalia_session='))?.slice(19);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -50,6 +50,11 @@ export function createMcpReadingServer({oauth,identity,token,library,annotations
   if(args.bookId!==identity.bookId)throw failure('This book is outside the connection’s permission.',403);
   validateAgentReadInput(action,args);const owner=await library.authorize(token,args.bookId,'content'),book=await library.getBook(owner,args.bookId);
   return scopedAgentRead({action,args,book,records:()=>{throw failure('Private records are not authorized.',403);},activityAllowed:false});
+ });
+ tool('reader_get_evidence','Read exact original passages grouped by explicitly selected chapters. Supply a keyword to match, or omit it for opening excerpts. Each chapter reports its own coverage and source links.',{bookId:stable(),chapterIds:z.array(stable()).min(1).max(AGENT_EVIDENCE_CHAPTERS),query:z.string().trim().min(1).max(160).optional(),limit:z.number().int().min(1).max(AGENT_EVIDENCE_PER_CHAPTER).optional(),contentVersion:common.contentVersion,snapshot:common.snapshot},async args=>{
+  if(args.bookId!==identity.bookId)throw failure('This book is outside the connection’s permission.',403);
+  const owner=await library.authorize(token,args.bookId,'content'),book=await library.getBook(owner,args.bookId);
+  return scopedAgentRead({action:'evidence',args,book});
  });
  const quotePart=z.strictObject({passageId:stable(),layer:z.enum(['original','literal','interpretive']),start:z.number().int().min(0),end:z.number().int().min(1),text:z.string().min(1).max(2000),translationStatus:z.enum(['draft','reviewed']).optional()});
  const quote=z.strictObject({kind:z.literal('leafhour-reading-quote'),schemaVersion:z.literal(1),bookId:stable(),contentVersion:z.string().min(1).max(256),chapterId:stable(),parts:z.array(quotePart).min(1).max(8)});

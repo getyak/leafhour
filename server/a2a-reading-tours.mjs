@@ -1,4 +1,4 @@
-import {AGENT_DATA_BYTES} from './scoped-agent-reading.mjs';
+import {AGENT_DATA_BYTES, AGENT_EVIDENCE_CHAPTERS, AGENT_EVIDENCE_PER_CHAPTER, validateAgentReadInput} from './scoped-agent-reading.mjs';
 
 export const stableReadingId = value => typeof value === 'string' && /^[A-Za-z0-9_.:-]{1,128}$/.test(value);
 const bookId = value => stableReadingId(value) && /^[A-Za-z0-9_-]+$/.test(value);
@@ -10,7 +10,7 @@ const stale = () => readingError(409, 'Leafhour 资料已更新，请重新运�
 const MAX_PAGES = 24;
 const MAX_BOOKS = 8;
 const MAX_CHAPTERS = 24;
-const tourNames = ['catalog', 'notes', 'recap'];
+const tourNames = ['catalog', 'notes', 'recap', 'evidence', 'chapter'];
 const noteKinds = ['comment', 'question'];
 const label = value => typeof value === 'string' ? value : value?.zh || value?.en || '';
 const normalized = value => value.normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim();
@@ -62,7 +62,7 @@ export function createReadingTours({origin, scopes}) {
         throw readingError(502, 'Leafhour 暂时无法读取这项资料。');
       }
       const page = await responseBody(response);
-      const field = action === 'manifest' ? 'chapters' : 'records';
+      const field = {evidence: 'groups', chapter: 'passages', manifest: 'chapters', notes: 'records'}[action];
       if (page?.bookId !== scope.bookId || typeof page.contentVersion !== 'string' || !page.contentVersion ||
           typeof page.snapshot !== 'string' || !/^[a-f0-9]{64}$/.test(page.snapshot) || !Array.isArray(page[field]) ||
           (args.contentVersion && args.contentVersion !== page.contentVersion) || (args.snapshot && args.snapshot !== page.snapshot)) throw stale();
@@ -115,7 +115,7 @@ export function createReadingTours({origin, scopes}) {
     if (named && books.length !== chosen.length) throw loaded.find(row => row.status === 'rejected').reason;
     if (!books.length) throw loaded[0].reason;
     const unavailableBooks = loaded.length - books.length;
-    const selection = named ? books.map((book, index) => ({book, chapters: selectChapters(book, command.books[index].chapterIds)})) : selectTextBooks(command, books);
+    const selection = named ? books.map((book, index) => ({book, chapters: selectChapters(book, command.books[index].chapterIds, {inputOrder: command.tour === 'evidence'})})) : selectTextBooks(command, books);
     if (!selection) return {clarification: '请用《书名》指定要回顾的书籍。也可以先问「我可以查哪些书和章节？」。'};
     const proofs = [];
     const projectChapter = (book, chapter) => ({chapterId: chapter.chapterId, number: chapter.number, title: chapter.title,
@@ -125,6 +125,32 @@ export function createReadingTours({origin, scopes}) {
       chapters: chapters.map(chapter => projectChapter(book, chapter)), chapterCount
     });
     for (const {book} of selection) proofs.push({bookId: book.bookId, action: 'manifest', snapshot: book.snapshot, contentVersion: book.contentVersion});
+    if (command.tour === 'chapter') {
+      const [{book, chapters: [chapter]}] = selection;
+      const {contentVersion, snapshot, ...position} = command.cursor || {};
+      const args = {...position, chapterId: chapter.chapterId, limit: command.limit};
+      const page = await get(allowed.get(book.bookId), 'chapter',
+        {...args, contentVersion: contentVersion || book.contentVersion, ...(snapshot && {snapshot})}, signal);
+      if (page.chapterId !== chapter.chapterId) throw stale();
+      const data = chapterArtifact(book, chapter, page, args, passageId => sourceURL(book, passageId));
+      proofs.push({bookId: book.bookId, action: 'chapter', contentVersion: page.contentVersion, snapshot: page.snapshot, args});
+      const text = [`**${markdown(book.title)} · ${markdown(data.chapterTitle)}**`, ...data.passages.map(passage=>
+        `- ${markdown(readable(passage.original, 180) || '段落资料')} [打开原文](${passage.citation.url})`),
+        ...(data.nextCursor ? ['本章还有下一页。'] : [])].join('\n');
+      return {text, data, proofs};
+    }
+    if (command.tour === 'evidence') {
+      if (selection.length !== 1) throw readingError(400, '请选择一本书及明确的章节。');
+      const [{book, chapters}] = selection;
+      if (!chapters.length || chapters.length > AGENT_EVIDENCE_CHAPTERS) throw readingError(400, '请指定一至六章。');
+      const chapterIds = chapters.map(chapter => chapter.chapterId);
+      const args = {chapterIds, limit: command.limit, ...(command.query !== undefined && {query: command.query})};
+      validateAgentReadInput('evidence', {bookId: book.bookId, ...args});
+      const page = await get(allowed.get(book.bookId), 'evidence', {...args, contentVersion: book.contentVersion}, signal);
+      const data = evidenceArtifact(book, chapters, page, args, passageId => sourceURL(book, passageId));
+      proofs.push({bookId: book.bookId, action: 'evidence', snapshot: page.snapshot, contentVersion: book.contentVersion, args});
+      return {text: evidenceMarkdown(data), data, proofs};
+    }
     if (command.catalog) {
       const outputBooks = selection.map(({book, chapters}) => projectBook(book, chapters.slice(0, MAX_CHAPTERS), chapters.length));
       const text = ['**Leafhour 可查书籍与章节**', ...outputBooks.flatMap(book => [`\n**${markdown(book.title)}**`,
@@ -168,14 +194,14 @@ export function createReadingTours({origin, scopes}) {
 
   async function verify(proofs, signal) {
     await Promise.all(proofs.map(proof => get(allowed.get(proof.bookId), proof.action,
-      {contentVersion: proof.contentVersion, snapshot: proof.snapshot, limit: 1}, signal)));
+      {contentVersion: proof.contentVersion, snapshot: proof.snapshot, limit: 1, ...proof.args}, signal)));
   }
 
   return {execute, verify};
 }
 
 function structuredCommand(input) {
-  if (!matchesFields(input, ['tour', 'books', 'limit', 'query', 'kind']) || !tourNames.includes(input.tour) ||
+  if (!matchesFields(input, ['tour', 'books', 'limit', 'query', 'kind', 'cursor']) || !tourNames.includes(input.tour) ||
       (input.limit !== undefined && (!Number.isInteger(input.limit) || input.limit < 1 || input.limit > 12)) ||
       (input.query !== undefined && !validAlias(input.query)) || (input.kind !== undefined && !noteKinds.includes(input.kind)) ||
       (input.books !== undefined && (!Array.isArray(input.books) || !input.books.length || input.books.length > MAX_BOOKS || input.books.some(item =>
@@ -184,12 +210,31 @@ function structuredCommand(input) {
         new Set(input.books.map(item => item.bookId)).size !== input.books.length)) || (!input.books && input.tour !== 'catalog')) {
     throw readingError(400, '请提供有效的阅读路线、书籍与章节。');
   }
-  return {...input, text: '', quoted: [], catalog: input.tour === 'catalog', limit: input.limit ?? 6};
+  if (input.tour === 'chapter') {
+    const [{bookId, chapterIds}] = input.books;
+    if (input.books.length !== 1 || chapterIds?.length !== 1 || input.query !== undefined || input.kind !== undefined ||
+      (input.cursor !== undefined && (!matchesFields(input.cursor, ['chapterId', 'contentVersion', 'snapshot', 'offset', 'passageId', 'layer', 'charOffset', 'limit']) ||
+        input.cursor.chapterId !== chapterIds[0] || !input.cursor.contentVersion || !input.cursor.snapshot ||
+        input.cursor.offset === undefined && input.cursor.charOffset === undefined ||
+        input.cursor.limit !== undefined && (input.cursor.limit > 12 || input.limit !== undefined && input.limit !== input.cursor.limit)))) {
+      throw readingError(400, '章节读取需要一本书、一个授权章节及该章节的原样分页游标。');
+    }
+    validateAgentReadInput('chapter', {...input.cursor, bookId, chapterId: chapterIds[0]});
+    return {...input, catalog: false, limit: input.cursor?.limit ?? input.limit ?? 6};
+  }
+  if (input.cursor !== undefined) throw readingError(400, '分页游标仅用于章节读取。');
+  if (input.tour === 'evidence' && (input.books.length !== 1 || !input.books[0].chapterIds?.length ||
+    input.books[0].chapterIds.length > AGENT_EVIDENCE_CHAPTERS || new Set(input.books[0].chapterIds).size !== input.books[0].chapterIds.length ||
+    input.kind !== undefined || input.limit > AGENT_EVIDENCE_PER_CHAPTER)) {
+    throw readingError(400, '原文证据任务需要一本书及一至六个不同章节，每章最多两段。');
+  }
+  return {...input, text: '', quoted: [], catalog: input.tour === 'catalog',
+    limit: input.limit ?? (input.tour === 'evidence' ? AGENT_EVIDENCE_PER_CHAPTER : 6)};
 }
 
 function textCommand(text) {
   const keyword = text.match(/(?:关键词|搜索词|keyword)\s*[:：]\s*(?:“([^”]+)”|"([^"]+)"|'([^']+)'|([^，,。！？!?;；\n]+))/iu);
-  const query = keyword && (keyword[1] || keyword[2] || keyword[3] || keyword[4]).trim();
+  const query = keyword ? (keyword[1] || keyword[2] || keyword[3] || keyword[4]).trim() : undefined;
   if (keyword?.[4] && /《|第[^章]{1,24}章|\bchapters?\s+\d/iu.test(query)) {
     throw readingError(400, '请用引号标明关键词，或用逗号把书章范围和关键词分开。');
   }
@@ -199,6 +244,13 @@ function textCommand(text) {
   const notes = /笔记|问题|notes?|questions?/iu.test(scopeText);
   const count = Number(scopeText.match(/(?:最近|最新|前|last\s+|latest\s+)(\d{1,2})(?:\s*[条份则]|\s|$)/iu)?.[1]);
   const kind = /只(?:看|列|找).{0,6}问题|only questions/iu.test(scopeText) ? 'question' : undefined;
+  const intent = scopeText.replace(/《[^》]+》/gu, '');
+  const originalRequest = (/原文/u.test(intent) && /对照|比较|查找|查阅|查看|找|读|取/u.test(intent)) ||
+    /(?:find|compare|read)\s+(?:the\s+)?(?:original|source passages)/iu.test(intent);
+  if (!catalog && originalRequest) {
+    if (/笔记|\bnotes?\b/iu.test(intent)) throw readingError(400, '请分别指定原文查阅和笔记回顾。');
+    return {tour: 'evidence', text: scopeText, quoted, query, limit: AGENT_EVIDENCE_PER_CHAPTER};
+  }
   return {tour: catalog ? 'catalog' : notes && !/回顾|复习|总结|摘要|recap|summarize/iu.test(scopeText) ? 'notes' : 'recap',
     text: scopeText, quoted, catalog, limit: count > 0 ? Math.min(count, 12) : 6, query, kind};
 }
@@ -267,17 +319,22 @@ function chapterReferences(text, book) {
   return distinct(exact);
 }
 
-function selectChapters(book, ids) {
+function selectChapters(book, ids, {inputOrder = false} = {}) {
   if (!ids?.length) return book.chapters;
   const selected = new Set(ids);
   const chapters = book.chapters.filter(chapter => selected.has(chapter.chapterId));
   if (chapters.length !== selected.size) throw denied();
-  return chapters;
+  return inputOrder ? ids.map(id => chapters.find(chapter => chapter.chapterId === id)) : chapters;
 }
 
 function selectTextBooks(command, books) {
   const text = normalized(command.text);
-  let hits = matchBooks(text, books);
+  const hits = matchBooks(text, books);
+  const select = (book, idText) => {
+    const ids = chapterReferences(idText, book);
+    if (command.tour === 'evidence' && !ids.length) throw readingError(400, '请指定要查阅的章号、章节标题或章节 ID。');
+    return {book, chapters: selectChapters(book, ids, {inputOrder: command.tour === 'evidence'})};
+  };
   for (const name of command.quoted) {
     const matches = books.filter(book => book.aliases.some(alias => normalized(alias) === normalized(name)));
     if (!matches.length) throw denied();
@@ -286,13 +343,66 @@ function selectTextBooks(command, books) {
   if (hits.some((hit, index) => index > 0 && hits[index - 1].start === hit.start)) return null;
   if (!hits.length) {
     if (!command.catalog && !/所有(?:授权)?书|全部(?:授权)?书|跨书|all books|across (?:my |the )?books/iu.test(text)) return null;
-    return books.map(book => ({book, chapters: selectChapters(book, chapterReferences(text, book))}));
+    return books.map(book => select(book, text));
   }
-  if (hits.length === 1) return hits.map(({book}) => ({book, chapters: selectChapters(book, chapterReferences(text, book))}));
+  if (hits.length === 1) return hits.map(({book}) => select(book, text));
   const prefix = text.slice(0, hits[0].start);
   const parsed = hits.map((hit, index) => ({book: hit.book, before: prefix, segment: text.slice(hit.end, hits[index + 1]?.start)}));
   const hasEarlySelection = parsed.slice(0, -1).some(({segment}) => [...segment.matchAll(chineseChapters)].length || /\bchapters?\s+\d+/u.test(segment) || books.some(book => book.chapters.some(chapter => chapter.title && segment.includes(normalized(chapter.title)))));
-  return parsed.map(({book, before, segment}) => ({book, chapters: selectChapters(book, chapterReferences(before + ' ' + (hasEarlySelection ? segment : parsed.at(-1).segment), book))}));
+  return parsed.map(({book, before, segment}) => select(book, before + ' ' + (hasEarlySelection ? segment : parsed.at(-1).segment)));
+}
+
+function chapterArtifact(book, chapter, page, args, link) {
+  const passages = page.passages.map(value => {
+    const ref = value?.citation;
+    if (!stableReadingId(value?.id) || value.chapterId !== chapter.chapterId || ref?.passageId !== value.id ||
+        ref.bookId !== book.bookId || ref.chapterId !== chapter.chapterId || ref.contentVersion !== book.contentVersion) throw stale();
+    return {id: value.id, original: value.original, translations: value.translations, translationStatus: value.translationStatus,
+      ranges: value.ranges, citation: {bookId: book.bookId, chapterId: chapter.chapterId, passageId: value.id,
+        contentVersion: book.contentVersion, layer: 'original', url: link(value.id)}};
+  });
+  const nextCursor = page.nextCursor ?? (Number.isSafeInteger(page.nextOffset) && page.nextOffset >= 0
+    ? {chapterId: chapter.chapterId, offset: page.nextOffset, contentVersion: page.contentVersion, snapshot: page.snapshot, limit: args.limit}
+    : null);
+  if (nextCursor && (nextCursor.chapterId !== chapter.chapterId || nextCursor.contentVersion !== page.contentVersion ||
+      nextCursor.snapshot !== page.snapshot || nextCursor.limit !== args.limit)) throw stale();
+  return {tour: 'chapter', bookId: book.bookId, chapterId: chapter.chapterId, chapterTitle: chapterLabel(chapter, false),
+    contentVersion: page.contentVersion, snapshot: page.snapshot, passages, nextCursor};
+}
+
+function evidenceArtifact(book, chapters, page, args, link) {
+  const query = args.query?.trim() ?? null;
+  if (page.query !== query || page.mode !== (query ? 'keyword' : 'opening') || page.groups.length !== chapters.length) throw stale();
+  const groups = chapters.map((chapter, index) => {
+    const group = page.groups[index];
+    if (group?.chapterId !== chapter.chapterId || !['found', 'no_match', 'no_text'].includes(group.status) ||
+        !Array.isArray(group.evidence) || group.evidence.length > args.limit || typeof group.hasMore !== 'boolean' ||
+        (group.status === 'found') !== Boolean(group.evidence.length)) throw stale();
+    const evidence = group.evidence.map(item => {
+      const {citation: ref, text, range} = item || {};
+      if (ref?.bookId !== book.bookId || ref.chapterId !== chapter.chapterId || !stableReadingId(ref.passageId) ||
+          ref.contentVersion !== book.contentVersion || ref.layer !== 'original' || typeof text !== 'string' || !text.isWellFormed() ||
+          range?.unit !== 'unicode-code-points' || ![range.charOffset, range.charEnd, range.totalChars].every(Number.isSafeInteger) ||
+          range.charOffset < 0 || range.charEnd > range.totalChars || range.charEnd - range.charOffset !== Array.from(text).length || !text.trim()) throw stale();
+      return {text, range: {charOffset: range.charOffset, charEnd: range.charEnd, totalChars: range.totalChars, unit: range.unit},
+        citation: {bookId: book.bookId, chapterId: chapter.chapterId, passageId: ref.passageId, contentVersion: book.contentVersion,
+          layer: 'original', url: link(ref.passageId)}};
+    });
+    return {chapterId: chapter.chapterId, title: chapterLabel(chapter, false), status: group.status, hasMore: group.hasMore, evidence};
+  });
+  return {tour: 'evidence', bookId: book.bookId, title: book.title, contentVersion: book.contentVersion, mode: page.mode, query,
+    groups, missingChapterIds: groups.filter(group => group.status !== 'found').map(group => group.chapterId)};
+}
+
+function evidenceMarkdown(data) {
+  const lines = [`**${markdown(data.title)} · 原文片段**`, data.mode === 'opening' ? '以下是各章开头片段。' : `关键词 ${markdown(data.query)}`];
+  for (const group of data.groups) {
+    lines.push(`\n**${markdown(group.title)}**`);
+    if (!group.evidence.length) lines.push(group.status === 'no_match' ? '本章未找到该关键词。' : '本章无可检索的原文。');
+    for (const item of group.evidence) lines.push(`- ${markdown(item.text)} [打开原文](${item.citation.url})`);
+    if (group.hasMore) lines.push('本章还有其他符合条件的片段。');
+  }
+  return lines.join('\n');
 }
 
 function recapMarkdown(data, query) {
