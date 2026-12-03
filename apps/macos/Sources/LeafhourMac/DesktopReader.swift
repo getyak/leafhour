@@ -9,6 +9,7 @@ struct DesktopReader: View {
     let session: ReaderSession
     let conversation: DesktopConversation
     var requestSignIn: (() -> Void)?
+    var toggleListeningWindow: (() -> Void)?
     @Environment(\.colorScheme) private var appearance
     @Environment(\.scenePhase) private var scenePhase
     @State private var sidebar: DesktopReaderSidebarTab?
@@ -23,7 +24,7 @@ struct DesktopReader: View {
     @State private var toolbarVisibility = DesktopReaderToolbarVisibility()
     @State private var pdfMode: Bool?
     @State private var showListeningTranslation = true
-    @State private var listeningLocateRevision: UUID?
+    @State private var listeningRestore: DesktopSourceLine.Request?
     @State private var translation = DesktopReadingTranslation()
     private var readPDF: Bool { pdfMode ?? (session.book.kind == .pdf) }
     private var originalPDF: Binding<Bool> {
@@ -68,7 +69,7 @@ struct DesktopReader: View {
                                 conversation: conversation, listening: library.listening, library: library,
                                 translation: translation, translationActive: windowActive, contentsVisible: showContents,
                                 contentsChapters: visibleContentsChapters, toolbarVisibility: toolbarVisibility,
-                                showListeningTranslation: showListeningTranslation, listeningLocateRevision: listeningLocateRevision,
+                                showListeningTranslation: showListeningTranslation, listeningRestore: listeningRestore,
                                 onAsk: attachPassage, onAskSentence: attachSentence,
                                 onListen: { anchor, offset in
                                     library.listening.play(session, passageID: anchor.passageID, sourceOffset: offset)
@@ -85,7 +86,8 @@ struct DesktopReader: View {
                         if let anchor = library.listening.anchor, let sentence = library.listening.sentence {
                             attachSentence(anchor, sentence.quote)
                         }
-                    }, showTranslation: $showListeningTranslation, requestSignIn: requestSignIn)
+                    }, showTranslation: $showListeningTranslation, requestSignIn: requestSignIn,
+                       showCompanion: toggleListeningWindow)
                 } else {
                     readerFooter
                 }
@@ -156,7 +158,7 @@ struct DesktopReader: View {
             }
         }
         .task(id: library.listeningLocationRequest) {
-            if library.listeningLocationRequest != nil { locateListening() }
+            if let position = library.listeningLocationRequest { locateListening(at: position) }
         }
         .onChange(of: library.listening.anchor) { _, anchor in
             guard listeningHere, !readPDF, library.listening.followAlong, let anchor,
@@ -424,13 +426,16 @@ struct DesktopReader: View {
     }
 
     private func locateListening() {
-        guard listeningHere, let anchor = library.listening.anchor else { return }
+        if let position = library.listening.locationRequest() { locateListening(at: position) }
+    }
+
+    private func locateListening(at position: DesktopSourceLine.Request) {
+        guard listeningHere, let index = session.book.chapters.firstIndex(where: { $0.id == position.anchor.chapterID }) else { return }
         pdfMode = false
         library.listening.followAlong = true
-        if let index = session.book.chapters.firstIndex(where: { $0.id == anchor.chapterID }) {
-            navigate(to: index, anchor: anchor, userDriven: false)
-            listeningLocateRevision = session.navigationID
-        }
+        navigate(to: index, anchor: position.anchor, userDriven: false)
+        listeningRestore = DesktopSourceLine.Request(navigationID: session.navigationID, anchor: position.anchor,
+                                                    translatedUTF16Offset: position.translatedUTF16Offset)
     }
 
     private func openNote(_ anchor: ReadingAnchor) {
@@ -486,7 +491,7 @@ private struct ChapterPage: View {
     var contentsChapters: Set<String>
     let toolbarVisibility: DesktopReaderToolbarVisibility
     var showListeningTranslation: Bool
-    var listeningLocateRevision: UUID?
+    var listeningRestore: DesktopSourceLine.Request?
     var onAsk: (ReadingAnchor) -> Void
     var onAskSentence: (ReadingAnchor, String) -> Void
     var onListen: (ReadingAnchor, Int?) -> Void
@@ -662,10 +667,9 @@ private struct ChapterPage: View {
                 } else { proxy.scrollTo("chapter-heading", anchor: .top) }
                 // Mount the target row before reading its exact layout so the
                 // paragraph jump cannot overwrite the last source-line restore.
-                if #available(macOS 15, *), !userScrolling, listeningLocateRevision == revision,
-                   let position = spokenPosition, position.anchor.chapterID == session.chapter.id {
-                    sourceRestore = DesktopSourceLine.Request(navigationID: revision, anchor: position.anchor,
-                                                              translatedUTF16Offset: position.translatedUTF16Offset)
+                if #available(macOS 15, *), !userScrolling, let listeningRestore,
+                   listeningRestore.navigationID == revision, listeningRestore.anchor.chapterID == session.chapter.id {
+                    sourceRestore = listeningRestore
                 } else if #available(macOS 15, *), !userScrolling, let anchor, anchor.chapterID == session.chapter.id,
                    anchor.characterOffset > 0, anchor.pageY == nil, anchor.resourceY == nil,
                    let passage = pagePassages.first(where: { $0.id == anchor.passageID }) {
@@ -833,8 +837,10 @@ private struct PassageRow: View {
         var visible = preferences
         if revealsOriginal { visible.viewMode = .source }
         if listeningHere {
-            visible.viewMode = showListeningTranslation ? .parallel : (spokenClip?.variant == nil ? .source : .translation)
-            visible.parallelOrder = .sourceFirst
+            if preferences.viewMode != .parallel {
+                visible.viewMode = showListeningTranslation ? .parallel : (spokenClip?.variant == nil ? .source : .translation)
+                visible.parallelOrder = .sourceFirst
+            }
             if let variant = spokenClip?.variant { visible.translationVariant = variant }
         }
         return ReadingLayers.segments(passage: passage, preferences: visible,

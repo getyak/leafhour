@@ -164,6 +164,7 @@ struct ListeningBar: View {
     var ask: (() -> Void)?
     var showTranslation: Binding<Bool>?
     var requestSignIn: (() -> Void)?
+    var showCompanion: (() -> Void)?
 
     private var locateTitle: LocalizedStringKey {
         listening.sentence == nil ? "Locate Playback" : "Locate Spoken Sentence"

@@ -414,3 +414,12 @@
 "Qwen could not generate this audio. Try again or choose another voice." = "Qwen 无法生成这段朗读。请重试，或选择其他声音。";
 "Automatic" = "自动";
 "Download Online Chapter Audio" = "下载在线章节音频";
+"Listening Window" = "听书浮窗";
+"Show Listening Window" = "显示听书浮窗";
+"Hide Listening Window" = "隐藏听书浮窗";
+"Show Spoken Text" = "展开听读文字";
+"Hide Spoken Text" = "收起听读文字";
+"Replay Excerpt" = "重听当前片段";
+"Narrated text" = "朗读文本";
+"Translation unavailable" = "本段暂无译文";
+"Preparing audio…" = "正在准备音频…";

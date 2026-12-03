@@ -6,7 +6,9 @@ import UniformTypeIdentifiers
 
 @main
 struct LeafhourMacApp: App {
+    @NSApplicationDelegateAdaptor(LeafhourMacDelegate.self) private var appDelegate
     @State private var library = makeLibrary()
+    @State private var listeningCompanion = DesktopListeningCompanion()
 
     private static func makeLibrary() -> DesktopLibrary {
         #if DEBUG
@@ -22,20 +24,18 @@ struct LeafhourMacApp: App {
 
     var body: some Scene {
         Window("Leafhour", id: "reading-room") {
-            DesktopRoom(library: library)
+            DesktopRoom(library: library, listeningCompanion: listeningCompanion)
                 .frame(minWidth: 760, minHeight: 590)
                 .task {
+                    appDelegate.listening = library.listening
                     library.listening.enableSystemControls()
                     await library.start()
                 }
-                .task {
-                    while !Task.isCancelled {
-                        do { try await Task.sleep(for: .seconds(12)) } catch { break }
-                        library.listening.checkpoint()
-                    }
-                }
         }
         .defaultSize(width: 1210, height: 790)
+        .commands {
+            ListeningWindowCommands(library: library, presentation: listeningCompanion)
+        }
 
         Settings {
             TabView {
@@ -48,8 +48,41 @@ struct LeafhourMacApp: App {
     }
 }
 
+@MainActor
+final class LeafhourMacDelegate: NSObject, NSApplicationDelegate {
+    weak var listening: DesktopListening?
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        listening?.phase == nil || listening?.phase == .stopped
+    }
+}
+
+private struct ListeningWindowCommands: Commands {
+    let library: DesktopLibrary
+    let presentation: DesktopListeningCompanion
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some Commands {
+        CommandGroup(after: .windowArrangement) {
+            Button(presentation.isVisible ? "Hide Listening Window" : "Show Listening Window") {
+                presentation.toggle(library: library) { showReadingRoom(using: openWindow) }
+            }
+            .keyboardShortcut("l", modifiers: [.command, .option, .shift])
+            .disabled(!presentation.isVisible && library.listening.phase == .stopped)
+        }
+    }
+}
+
+@MainActor
+private func showReadingRoom(using openWindow: OpenWindowAction) {
+    NSApp.activate()
+    openWindow(id: "reading-room")
+}
+
 struct DesktopRoom: View {
     let library: DesktopLibrary
+    let listeningCompanion: DesktopListeningCompanion
+    @Environment(\.openWindow) private var openWindow
     @Environment(\.colorScheme) private var appearance
     @Environment(\.scenePhase) private var scenePhase
     @State private var signIn = false
@@ -58,6 +91,10 @@ struct DesktopRoom: View {
     @State private var split: NavigationSplitViewVisibility = .all
     @State private var showingShelfAgent = false
     @State private var returnToShelfAgent = false
+
+    private func toggleListeningWindow() {
+        listeningCompanion.toggle(library: library) { showReadingRoom(using: openWindow) }
+    }
 
     private var isLibraryInForeground: Bool {
         scenePhase == .active && library.reader == nil && shelfPage != .classics
@@ -70,7 +107,8 @@ struct DesktopRoom: View {
     var body: some View {
         Group {
             if let session = library.reader, let conversation = library.conversation {
-                DesktopReader(library: library, session: session, conversation: conversation, requestSignIn: { signIn = true })
+                DesktopReader(library: library, session: session, conversation: conversation,
+                              requestSignIn: { signIn = true }, toggleListeningWindow: toggleListeningWindow)
                     .id(session.book.id + ":" + session.book.sourceVersion)
             } else {
                 NavigationSplitView(columnVisibility: $split) {
@@ -119,7 +157,7 @@ struct DesktopRoom: View {
                 let palette = ReadingPalette(theme: library.listening.reader?.state.preferences.theme ?? "", appearance: appearance)
                 ListeningBar(listening: library.listening, palette: palette, detached: true, locate: {
                     Task { await library.returnToListening() }
-                }, requestSignIn: { signIn = true })
+                }, requestSignIn: { signIn = true }, showCompanion: toggleListeningWindow)
             }
         }
         .onChange(of: isLibraryInForeground) { _, visible in
