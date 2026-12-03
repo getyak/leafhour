@@ -7,7 +7,8 @@ import Observation
 @MainActor @Observable
 final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
     enum Phase { case stopped, playing, paused }
-    private enum Voice { case automatic, mac, seed(NaturalNarrationVoice) }
+    enum VoiceChoice: Hashable { case mac(String?), online(String) }
+    private enum Voice { case automatic, mac, online(NaturalNarrationVoice) }
     var phase: Phase = .stopped
     var passageID: String?
     private(set) var sentence: DesktopSpokenSentence?
@@ -18,11 +19,31 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
     var followAlong = true
     var error: String?
     private var voice = Voice.automatic
-    var usingSeed: Bool {
-        if case .seed = voice { return true }
-        return false
+    private var macVoiceID: String?
+    private var speechLanguage: String?
+    private(set) var checkingOnlineVoice = false
+    private(set) var voiceSwitchNotice: String?
+    var canSelectOnlineVoice: Bool {
+        guard let reader else { return false }
+        return cloud != nil && reader.book.cloud != nil
+            && !reader.packageVerificationPending && reader.packageVerificationError == nil
     }
-    private(set) var preparingSeed = false
+    var macVoices: [AVSpeechSynthesisVoice] {
+        guard let language = Self.languageCode(speechLanguage ?? AVSpeechSynthesisVoice(language: nil)?.language) else { return [] }
+        return installedMacVoices.filter { Self.languageCode($0.language) == language }
+    }
+    var voiceChoice: VoiceChoice {
+        onlineVoice.map { .online($0.id) } ?? .mac(selectedMacVoice?.identifier)
+    }
+    var macVoiceName: String? { selectedMacVoice?.name }
+    private var selectedMacVoice: AVSpeechSynthesisVoice? {
+        macVoices.first { $0.identifier == macVoiceID }
+    }
+    var onlineVoice: NaturalNarrationVoice? {
+        if case .online(let voice) = voice { return voice }
+        return nil
+    }
+    private(set) var preparingOnline = false
     private(set) var waitingForMoreAudio = false
     private(set) var usingPreviousDownload = false
     private(set) var needsSpeechPermission = false
@@ -43,7 +64,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
     @ObservationIgnored private var chapterPreparationID = UUID()
     @ObservationIgnored private var chapterTask: Task<Void, Never>?
     var textLayerLabel: String? {
-        if let variant = seedSource?.variant {
+        if let variant = activeSource?.variant {
             return variant == .literal ? String(localized: "Literal translation") : String(localized: "Interpretive translation")
         }
         return preferredTranslation != nil ? String(localized: "Original") : nil
@@ -53,6 +74,9 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         return URL(string: "/library?settings=data", relativeTo: cloud.baseURL)?.absoluteURL
     }
     @ObservationIgnored private let speaker = AVSpeechSynthesizer()
+    @ObservationIgnored private lazy var installedMacVoices = AVSpeechSynthesisVoice.speechVoices()
+        .filter { !$0.voiceTraits.contains(.isNoveltyVoice) }
+        .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     @ObservationIgnored private(set) var reader: ReaderSession?
     @ObservationIgnored var willPlay: (ReaderSession) -> Void = { _ in }
     @ObservationIgnored private var narration: DesktopNarrationText?
@@ -60,9 +84,10 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
     @ObservationIgnored private let cloud: CloudLibraryClient?
     @ObservationIgnored private let bookAudio = DesktopBookAudio()
     @ObservationIgnored private var capabilityTask: Task<Void, Never>?
+    @ObservationIgnored private var retryMacOnOnlineFailure = false
     @ObservationIgnored private var passageAdvance: Task<Void, Never>?
     @ObservationIgnored private var playbackID = UUID()
-    @ObservationIgnored private var seedOutputActive = false
+    @ObservationIgnored private var onlineOutputActive = false
     @ObservationIgnored private var cursor: NarrationCursor?
     @ObservationIgnored private var current: AVSpeechUtterance?
     @ObservationIgnored private var spokenOffset = 0
@@ -72,7 +97,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
     @ObservationIgnored private var timedStart: Int?
     @ObservationIgnored private var forceOriginal = false
     private var preferredTranslation: ReaderTranslationVariant?
-    private var seedSource: DesktopBookAudioPassage?
+    private var activeSource: DesktopBookAudioPassage?
 
     init(cloud: CloudLibraryClient? = nil) {
         self.cloud = cloud
@@ -91,12 +116,12 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
 
     func pause() {
         guard phase == .playing else { return }
-        if preparingSeed { capabilityTask?.cancel(); capabilityTask = nil }
+        if preparingOnline, !checkingOnlineVoice { capabilityTask?.cancel(); capabilityTask = nil }
         if !bookAudio.pause(), !speaker.pauseSpeaking(at: .immediate) {
             current = nil
             speaker.stopSpeaking(at: .immediate)
         }
-        preparingSeed = false
+        preparingOnline = false
         phase = .paused
         checkpoint()
         updateNowPlaying()
@@ -109,23 +134,62 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         phase = .playing
         defer { updateNowPlaying() }
         guard passageAdvance == nil else { return }
-        if !bookAudio.resume(), !speaker.continueSpeaking() { speak() }
+        if !bookAudio.resume(), current == nil || !speaker.continueSpeaking() { speak() }
     }
 
-    func useMacVoice() {
-        guard let reader, cursor != nil else { return }
-        willPlay(reader)
+    func selectVoice(_ choice: VoiceChoice) {
+        guard reader != nil, cursor != nil, phase != .stopped else { return }
+        switch choice {
+        case .mac(let identifier):
+            if case .mac = voice, macVoiceID == identifier, !checkingOnlineVoice { return }
+            macVoiceID = identifier
+            switchVoice(to: .mac)
+        case .online(let id):
+            requestOnlineVoice(id)
+        }
+    }
+
+    private func switchVoice(to voice: Voice, retryMac: Bool = false) {
         retireCloudPlayback()
-        voice = .mac
+        stopMacOutput()
+        self.voice = voice
+        retryMacOnOnlineFailure = retryMac
         error = nil
-        phase = .playing
-        speak()
+        voiceSwitchNotice = nil
+        if phase == .playing, let reader {
+            willPlay(reader)
+            speak()
+        }
         updateNowPlaying()
+    }
+
+    private func requestOnlineVoice(_ voiceID: String) {
+        guard canSelectOnlineVoice, voiceChoice != .online(voiceID), let identity = reader?.book.cloud else { return }
+        guard capabilityTask == nil || checkingOnlineVoice else { return }
+        capabilityTask?.cancel()
+        let id = playbackID
+        checkingOnlineVoice = true
+        voiceSwitchNotice = nil
+        // Keep the current voice playing while checking the requested model.
+        capabilityTask = Task { [weak self] in
+            let choices = await self?.availableOnlineVoices()
+            guard let self, !Task.isCancelled, playbackID == id else { return }
+            capabilityTask = nil
+            checkingOnlineVoice = false
+            guard canSelectOnlineVoice, reader?.book.cloud == identity,
+                  let voice = choices?.first(where: { $0.id == voiceID }) else {
+                voiceSwitchNotice = String(localized: "Online voice unavailable")
+                return
+            }
+            switchVoice(to: .online(voice), retryMac: true)
+        }
     }
 
     /// Explicit source points belong to the original and override the saved checkpoint.
     func play(_ session: ReaderSession, passageID: String? = nil, sourceOffset: Int? = nil) {
+        let previousVoice = reader === session ? voice : .automatic
         stop()
+        voice = previousVoice
         willPlay(session)
         reader = session
         followAlong = true
@@ -162,8 +226,9 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         let source = chapter.passages[cursor.passage].text
         let sentenceStart = sentence.flatMap { narration?.sourceOffset($0.displayRange.location) }
         let originalClipStart = spokenClip.flatMap { $0.variant == nil ? $0.sourceRange.location : nil }
+        let originalOffset = activeSource?.variant == nil ? spokenOffset : 0
         return ReadingAnchor(chapterID: chapter.id, passageID: passageID,
-                             characterOffset: SourceTextOffsets(source).scalarOffset(forUTF16Offset: sentenceStart ?? originalClipStart ?? 0))
+                             characterOffset: SourceTextOffsets(source).scalarOffset(forUTF16Offset: sentenceStart ?? originalClipStart ?? originalOffset))
     }
 
     var title: String { reader?.displayTitle ?? "" }
@@ -199,7 +264,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
             center.playbackState = .stopped
             center.nowPlayingInfo = nil
         } else {
-            let outputPlaying = phase == .playing && (current != nil || seedOutputActive)
+            let outputPlaying = phase == .playing && (current != nil || onlineOutputActive)
             center.nowPlayingInfo = [MPMediaItemPropertyTitle: chapterTitle, MPMediaItemPropertyAlbumTitle: title,
                                      MPNowPlayingInfoPropertyPlaybackRate: outputPlaying ? speed : 0,
                                      MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue]
@@ -216,12 +281,13 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         checkpoint()
         retireCloudPlayback()
         needsSpeechPermission = false
+        voiceSwitchNotice = nil
         voice = .automatic
+        speechLanguage = nil
         forceOriginal = false
         preferredTranslation = nil
         clearPassagePosition()
-        current = nil
-        speaker.stopSpeaking(at: .immediate)
+        stopMacOutput()
         phase = .stopped
         passageID = nil
         sentence = nil
@@ -238,8 +304,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         if chapterTask != nil { cancelChapterPreparation() }
         willPlay(reader)
         retireCloudPlayback()
-        current = nil
-        speaker.stopSpeaking(at: .immediate)
+        stopMacOutput()
         self.cursor = next
         error = nil
         clearPassagePosition()
@@ -250,9 +315,13 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         bookAudio.setSpeed(speed)
         defer { updateNowPlaying() }
         guard current != nil else { return }
+        stopMacOutput()
+        if phase == .playing { speak() }
+    }
+
+    private func stopMacOutput() {
         current = nil
         speaker.stopSpeaking(at: .immediate)
-        if phase == .playing { speak() }
     }
 
     private func seek() {
@@ -272,38 +341,43 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         guard let reader, let cursor else { return }
         let chapter = reader.book.chapters[cursor.chapter]
         let passage = chapter.passages[cursor.passage]
+        let source = bookAudioSource(passage, in: reader)
+        speechLanguage = source.targetLanguage?.rawValue ?? reader.detectedSourceLanguage?.rawValue
+            ?? NLLanguageRecognizer.dominantLanguage(for: passage.text)?.rawValue
         if let cloud, let identity = reader.book.cloud, !reader.packageVerificationPending,
            reader.packageVerificationError == nil {
             switch voice {
             case .automatic:
-                discoverSeedVoice(cloud, identity: identity, passage: passage)
+                discoverBookVoice(passage: passage)
                 return
-            case .seed(let voice):
-                playBookAudio(cloud, identity: identity, voice: voice, reader: reader, cursor: cursor)
-                return
+            case .online(let model):
+                if Self.supports(model, language: speechLanguage) {
+                    playBookAudio(cloud, identity: identity, voice: model, reader: reader, cursor: cursor, source: source)
+                    return
+                }
+                voiceSwitchNotice = String(localized: "Online voice unavailable")
             case .mac:
                 break
             }
         }
-        useOriginalOffsets()
-        let narration = DesktopNarrationText(passage.text, usesMarkdown: reader.book.rendersMarkdown)
-        let source = narration.text as NSString
-        let offset = min(max(narration.displayOffset(spokenOffset), 0), source.length)
-        if source.length == 0 || spokenOffset >= passage.text.utf16.count || offset >= source.length {
+        voice = .mac
+        adoptSource(source)
+        let narration = DesktopNarrationText(source.source, usesMarkdown: source.variant == nil && reader.book.rendersMarkdown)
+        let text = narration.text as NSString
+        let offset = min(max(narration.displayOffset(spokenOffset), 0), text.length)
+        if text.length == 0 || spokenOffset >= source.source.utf16.count || offset >= text.length {
             phase = .playing
             advance(after: cursor, reader: reader)
             return
         }
         self.narration = narration
-        baseOffset = source.rangeOfComposedCharacterSequence(at: offset).location
-        let utterance = AVSpeechUtterance(string: source.substring(from: baseOffset))
+        baseOffset = text.rangeOfComposedCharacterSequence(at: offset).location
+        let utterance = AVSpeechUtterance(string: text.substring(from: baseOffset))
         utterance.rate = min(AVSpeechUtteranceMaximumSpeechRate, Float(speed) * AVSpeechUtteranceDefaultSpeechRate)
-        let language = reader.detectedSourceLanguage?.rawValue ?? NLLanguageRecognizer.dominantLanguage(for: passage.text)?.rawValue
-        if let language { utterance.voice = AVSpeechSynthesisVoice(language: language) }
+        utterance.voice = selectedMacVoice ?? AVSpeechSynthesisVoice(language: speechLanguage)
         current = utterance
         passageID = passage.id
-        sentence = narration.spokenSentence(at: baseOffset, startingAt: baseOffset)
-        preview = sentence?.text ?? narration.text
+        showMacSentence(at: baseOffset, in: narration)
         phase = .playing
         persistPosition()
         updateNowPlaying()
@@ -314,17 +388,21 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         playbackID = UUID()
         capabilityTask?.cancel()
         capabilityTask = nil
+        checkingOnlineVoice = false
+        retryMacOnOnlineFailure = false
         passageAdvance?.cancel()
         passageAdvance = nil
         bookAudio.stop()
-        seedOutputActive = false
-        preparingSeed = false
+        onlineOutputActive = false
+        preparingOnline = false
         waitingForMoreAudio = false
         usingPreviousDownload = false
+        timedClipText = nil
+        timedStart = nil
     }
 
     private func clearPassagePosition() {
-        seedSource = nil
+        activeSource = nil
         spokenClip = nil
         narration = nil
         sentence = nil
@@ -332,11 +410,42 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         spokenOffset = 0
     }
 
-    private func useOriginalOffsets() {
-        if seedSource?.variant != nil { spokenOffset = 0 }
-        seedSource = nil
-        spokenClip = nil
+    private func adoptSource(_ source: DesktopBookAudioPassage) {
+        let changed = activeSource?.layer != source.layer || activeSource?.fingerprint != source.fingerprint
+        if let pendingResume {
+            spokenOffset = source.matches(pendingResume) ? pendingResume.utf16Offset : 0
+        } else if changed && (activeSource != nil || source.variant != nil) {
+            spokenOffset = 0
+        }
+        if changed {
+            sentence = nil
+            narration = nil
+            spokenClip = nil
+            preview = source.text as String
+        }
         pendingResume = nil
+        activeSource = source
+    }
+
+    private static func languageCode(_ tag: String?) -> String? {
+        tag.flatMap { Locale.Language(identifier: $0).languageCode?.identifier }
+    }
+
+    private func showMacSentence(at offset: Int, in narration: DesktopNarrationText) {
+        guard let source = activeSource, let spoken = narration.spokenSentence(at: offset, startingAt: baseOffset) else {
+            sentence = nil
+            spokenClip = nil
+            preview = narration.text
+            return
+        }
+        if let variant = source.variant {
+            sentence = nil
+            spokenClip = DesktopSpokenClip(source: source.source, variant: variant, sourceRange: spoken.displayRange)
+        } else {
+            sentence = spoken
+            spokenClip = nil
+        }
+        preview = spoken.text
     }
 
     private func bookAudioSource(_ passage: Passage, in reader: ReaderSession) -> DesktopBookAudioPassage {
@@ -359,13 +468,14 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
 
     func readingLayerChanged(in session: ReaderSession) {
         if chapterPreparation?.reader === session { cancelChapterPreparation() }
-        guard reader === session, phase != .stopped, usingSeed || preparingSeed, cursor != nil else { return }
+        guard reader === session, phase != .stopped, cursor != nil else { return }
         let choice = Self.translationPreference(session.state.preferences)
         let hadChoice = forceOriginal ? nil : preferredTranslation
-        guard choice != hadChoice || (seedSource?.targetLanguage != nil &&
-              seedSource?.targetLanguage != session.translationSettings.targetLanguage) else { return }
+        guard choice != hadChoice || (activeSource?.targetLanguage != nil &&
+              activeSource?.targetLanguage != session.translationSettings.targetLanguage) else { return }
         let playing = phase == .playing
         retireCloudPlayback()
+        stopMacOutput()
         clearPassagePosition()
         preferredTranslation = choice
         forceOriginal = false
@@ -469,7 +579,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         return bookAudioSource(passage, in: reader).matches(checkpoint)
     }
 
-    private func discoverSeedVoice(_ cloud: CloudLibraryClient, identity: CloudBookIdentity, passage: Passage) {
+    private func discoverBookVoice(passage: Passage) {
         guard capabilityTask == nil else { return }
         let id = playbackID
         passageID = passage.id
@@ -477,50 +587,52 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         narration = nil
         preview = passage.text
         phase = .playing
-        preparingSeed = true
+        preparingOnline = true
         updateNowPlaying()
         capabilityTask = Task { [weak self] in
-            var voice: NaturalNarrationVoice?
-            if await cloud.activeAccount()?.id == identity.ownerID,
-               let voices = try? await cloud.naturalNarrationVoices(identity: identity) {
-                voice = voices.first {
-                    $0.id == "natural-auto" && $0.usesBookAudioEdition == true
-                        && $0.provider == NaturalNarrationVoice.volcengineProvider
-                }
-            }
-            guard let self, !Task.isCancelled, playbackID == id, reader?.book.cloud == identity else { return }
+            let voices = await self?.availableOnlineVoices()
+            guard let self, !Task.isCancelled, playbackID == id else { return }
             capabilityTask = nil
-            self.voice = voice.map(Voice.seed) ?? .mac
-            preparingSeed = false
+            let standard = voices?.first {
+                $0.usesBookAudioEdition == true && $0.provider == NaturalNarrationVoice.volcengineProvider
+            }
+            self.voice = standard.map(Voice.online) ?? .mac
+            preparingOnline = false
             speak()
         }
     }
 
+    func availableOnlineVoices() async -> [NaturalNarrationVoice] {
+        guard canSelectOnlineVoice, let cloud, let identity = reader?.book.cloud,
+              await cloud.activeAccount()?.id == identity.ownerID,
+              let voices = try? await cloud.naturalNarrationVoices(identity: identity),
+              !Task.isCancelled, reader?.book.cloud == identity, canSelectOnlineVoice else { return [] }
+        let supported = voices.filter { Self.supports($0, language: speechLanguage) }
+        let standard = supported.first { $0.id == "natural-auto" && $0.usesBookAudioEdition == true }
+        let alternatives = supported.filter {
+            ["natural-qwen", "natural-minimax", "natural-elevenlabs", "natural-seed"].contains($0.id)
+                && !($0.provider == standard?.provider && $0.model == standard?.model)
+        }
+        return [standard].compactMap { $0 } + alternatives
+    }
+
+    private static func supports(_ voice: NaturalNarrationVoice, language: String?) -> Bool {
+        voice.languages == nil || voice.supports(language: language)
+    }
+
     private func playBookAudio(_ cloud: CloudLibraryClient, identity: CloudBookIdentity, voice: NaturalNarrationVoice,
-                               reader: ReaderSession, cursor: NarrationCursor, continuingAt: Int? = nil) {
+                               reader: ReaderSession, cursor: NarrationCursor,
+                               source: DesktopBookAudioPassage, continuingAt: Int? = nil) {
         let chapter = reader.book.chapters[cursor.chapter]
         let passage = chapter.passages[cursor.passage]
-        let source = bookAudioSource(passage, in: reader)
-        if let pendingResume {
-            spokenOffset = source.matches(pendingResume) ? pendingResume.utf16Offset : 0
-        } else if let seedSource {
-            if seedSource.layer != source.layer || seedSource.fingerprint != source.fingerprint { spokenOffset = 0 }
-        } else if source.variant != nil {
-            spokenOffset = 0
-        }
-        pendingResume = nil
-        seedSource = source
-        spokenClip = nil
+        adoptSource(source)
         let start = continuingAt ?? source.displayOffset(spokenOffset)
         let id = playbackID
-        if start >= source.text.length || (source.text as String).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        if start >= source.text.length || source.text.substring(from: start).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             advance(after: cursor, reader: reader)
             return
         }
         passageID = passage.id
-        sentence = nil
-        narration = nil
-        preview = source.text as String
         phase = .playing
         usingPreviousDownload = false
         error = nil
@@ -536,22 +648,27 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
             defer { updateNowPlaying() }
             switch event {
             case .preparing:
-                preparingSeed = true
-                waitingForMoreAudio = waitingForMoreAudio || usingSeed && seedOutputActive
-                seedOutputActive = false
-            case .started(let clip):
-                preparingSeed = false
+                preparingOnline = true
+                waitingForMoreAudio = waitingForMoreAudio || onlineOutputActive
+                onlineOutputActive = false
+            case .started(let clip, let range):
+                preparingOnline = false
                 waitingForMoreAudio = false
-                seedOutputActive = true
+                onlineOutputActive = true
+                retryMacOnOnlineFailure = false
                 usingPreviousDownload = clip.isOfflineEditionFallback
+                sentence = nil
+                narration = nil
                 timedClipText = clip.timings.isEmpty ? nil : DesktopNarrationText(clip.text, usesMarkdown: false)
-                timedStart = max(start, clip.range.location)
+                let displayedStart = max(start, range.location)
+                timedStart = displayedStart
                 preview = clip.text
-                spokenOffset = source.sourceOffset(clip.range.location)
+                spokenOffset = source.sourceOffset(displayedStart)
                 spokenClip = nil
                 let raw = source.source as NSString
-                if clip.range.length > 0, NSMaxRange(clip.range) <= source.text.length {
-                    let last = source.sourceOffset(NSMaxRange(clip.range) - 1)
+                if displayedStart < NSMaxRange(range), NSMaxRange(range) <= source.text.length {
+                    preview = source.text.substring(with: NSRange(location: displayedStart, length: NSMaxRange(range) - displayedStart))
+                    let last = source.sourceOffset(NSMaxRange(range) - 1)
                     if spokenOffset >= 0, last >= spokenOffset, last < raw.length {
                         let end = NSMaxRange(raw.rangeOfComposedCharacterSequence(at: last))
                         spokenClip = DesktopSpokenClip(source: source.source, variant: source.variant,
@@ -580,20 +697,21 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
                 }
                 persistPosition(save: false)
             case .finishedClip(let end):
-                seedOutputActive = false
+                onlineOutputActive = false
                 waitingForMoreAudio = true
                 spokenOffset = source.sourceOffset(end)
                 persistPosition()
             case .finishedWindow(let end):
                 if end < source.text.length {
-                    playBookAudio(cloud, identity: identity, voice: voice, reader: reader, cursor: cursor, continuingAt: end)
+                    playBookAudio(cloud, identity: identity, voice: voice, reader: reader, cursor: cursor,
+                                  source: source, continuingAt: end)
                 } else {
                     advance(after: cursor, reader: reader)
                 }
             case .failed(let failure):
-                preparingSeed = false
+                preparingOnline = false
                 waitingForMoreAudio = false
-                seedOutputActive = false
+                onlineOutputActive = false
                 guard window.isCurrent() else {
                     self.cursor = nil
                     stop()
@@ -602,12 +720,15 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
                 }
                 if (failure as? CloudRequestError)?.status == 428 {
                     needsSpeechPermission = true
-                    useMacVoice()
+                    switchVoice(to: .mac)
                     return
                 }
-                if let network = failure as? URLError,
-                   [.notConnectedToInternet, .networkConnectionLost, .timedOut].contains(network.code) {
-                    useMacVoice()
+                let connectionLost = (failure as? URLError).map {
+                    [.notConnectedToInternet, .networkConnectionLost, .timedOut].contains($0.code)
+                } ?? false
+                if retryMacOnOnlineFailure || connectionLost {
+                    switchVoice(to: .mac)
+                    voiceSwitchNotice = String(localized: "Online voice unavailable")
                     return
                 }
                 phase = .paused
@@ -669,8 +790,8 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         let passage = chapter.passages[cursor.passage]
         reader.state.listeningPosition = ReaderListeningPosition(
             sourceVersion: reader.book.sourceVersion, chapterID: chapter.id, passageID: passage.id,
-            layer: seedSource?.layer ?? "original", utf16Offset: spokenOffset,
-            textFingerprint: seedSource?.fingerprint ?? ReaderBookmarkPresentation.fingerprint(passage.text),
+            layer: activeSource?.layer ?? "original", utf16Offset: spokenOffset,
+            textFingerprint: activeSource?.fingerprint ?? ReaderBookmarkPresentation.fingerprint(passage.text),
             viewport: reader.currentAnchor)
         if save { reader.save() }
     }
@@ -680,6 +801,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
             guard self.phase == .playing, self.current === utterance,
                   let reader, let selfCursor = self.cursor else { return }
             self.current = nil
+            self.spokenOffset = self.activeSource?.source.utf16.count ?? self.spokenOffset
             self.updateNowPlaying()
             self.advance(after: selfCursor, reader: reader)
         }
@@ -695,7 +817,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
             var loaded = true
             if reader.book.hasOnlySomeChapters, cursor.passage + 1 == reader.book.chapters[cursor.chapter].passages.count,
                reader.book.chapters.indices.contains(nextIndex), reader.book.chapters[nextIndex].passages.isEmpty {
-                preparingSeed = usingSeed
+                preparingOnline = onlineVoice != nil
                 loaded = await reader.loadChapterForListening(nextIndex)
             }
             guard self.reader === reader, self.cursor == cursor, playbackID == id, !Task.isCancelled else { return }
@@ -716,13 +838,10 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
                                        willSpeakRangeOfSpeechString characterRange: NSRange, utterance: AVSpeechUtterance) {
         Task { @MainActor in
             guard self.current === utterance else { return }
-            guard let narration = self.narration else { return }
+            guard self.phase == .playing, let narration = self.narration else { return }
             let offset = self.baseOffset + characterRange.location
             self.spokenOffset = narration.sourceOffset(offset)
-            if let sentence = narration.spokenSentence(at: offset, startingAt: self.baseOffset), self.sentence != sentence {
-                self.sentence = sentence
-                self.preview = sentence.text
-            }
+            self.showMacSentence(at: offset, in: narration)
             self.persistPosition(save: false)
         }
     }

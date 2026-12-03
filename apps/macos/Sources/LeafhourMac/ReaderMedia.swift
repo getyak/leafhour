@@ -165,9 +165,12 @@ struct ListeningBar: View {
             if let error = listening.error {
                 Label(error, systemImage: "exclamationmark.circle").lineLimit(2)
                 Spacer()
-                if listening.usingSeed {
+                if listening.onlineVoice != nil {
                     Button("Resume playback", systemImage: "arrow.clockwise") { listening.resume() }.labelStyle(.iconOnly)
-                    Button("Use Mac Voice") { listening.useMacVoice() }
+                    Button("Use Mac Voice") {
+                        listening.selectVoice(.mac(nil))
+                        listening.resume()
+                    }
                 }
                 Button("Dismiss", systemImage: "xmark") { listening.error = nil }.labelStyle(.iconOnly)
             } else {
@@ -209,6 +212,7 @@ struct ListeningBar: View {
                 }
                 .accessibilityLabel(Text(locateTitle))
                 .help("Return to Listening")
+                ListeningVoiceControl(listening: listening, palette: palette)
                 options
             }
         }
@@ -247,12 +251,6 @@ struct ListeningBar: View {
                 }
             }
             Toggle("Follow Along", isOn: $listening.followAlong)
-            if let url = listening.speechPrivacyURL {
-                Link("Online Voice Privacy", destination: url)
-            }
-            if listening.usingSeed || listening.preparingSeed {
-                Button("Use Mac Voice") { listening.useMacVoice() }
-            }
             Button("Stop playback", systemImage: "stop.circle") { listening.stop() }
         } label: { Text(listening.speed.formatted() + "×").monospacedDigit() }
         .menuStyle(.borderlessButton)
@@ -262,14 +260,16 @@ struct ListeningBar: View {
 
     private var playbackCaption: String {
         let onlineNotice = listening.needsSpeechPermission ? String(localized: "Online voice needs permission") : nil
-        return [playbackStatus, listening.textLayerLabel, onlineNotice].compactMap { $0 }.joined(separator: " · ")
+        let voiceName = listening.usingPreviousDownload ? nil : listening.onlineVoice?.displayLabel ?? listening.macVoiceName
+        let change = listening.checkingOnlineVoice ? String(localized: "Checking online voice…") : listening.voiceSwitchNotice
+        return [playbackStatus, voiceName, change ?? onlineNotice, listening.textLayerLabel].compactMap { $0 }.joined(separator: " · ")
     }
 
     private var playbackStatus: String {
-        if listening.preparingSeed {
+        if listening.preparingOnline {
             if listening.waitingForMoreAudio { return String(localized: "Preparing next audio…") }
-            return listening.usingSeed
-                ? String(localized: "Preparing · Seed TTS 3.0")
+            return listening.onlineVoice != nil
+                ? String(localized: "Preparing online audio…")
                 : String(localized: "Checking online narration…")
         }
         if listening.usingPreviousDownload {
@@ -277,10 +277,10 @@ struct ListeningBar: View {
                 ? String(localized: "Paused · Downloaded audio")
                 : String(localized: "Listening · Downloaded audio")
         }
-        if listening.usingSeed {
+        if listening.onlineVoice != nil {
             return listening.phase == .paused
-                ? String(localized: "Paused · Seed TTS 3.0")
-                : String(localized: "Listening · Seed TTS 3.0")
+                ? String(localized: "Paused")
+                : String(localized: "Reading Aloud")
         }
         return listening.phase == .paused ? String(localized: "Paused · Mac voice") : String(localized: "Listening · Mac voice")
     }
