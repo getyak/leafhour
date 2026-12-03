@@ -81,14 +81,16 @@ struct ConversationPane: View {
             .onGeometryChange(for: TranscriptViewport?.self) { geometry in
                 guard let visible = geometry.bounds(of: .scrollView(axis: .vertical)), visible.height > 0 else { return nil }
                 return TranscriptViewport(contentHeight: geometry.size.height, visibleHeight: visible.height,
-                                          atLatest: geometry.size.height - visible.maxY < 44)
+                                          offset: visible.minY, atLatest: geometry.size.height - visible.maxY < 44)
             } action: { next in
                 guard let next else { return }
                 defer { viewport = next }
-                // Resizes and incoming text can move the bottom without a scroll.
-                guard let viewport else { return }
-                if viewport.contentHeight == next.contentHeight, viewport.visibleHeight == next.visibleHeight {
-                    if viewport.atLatest != next.atLatest { followsLatest = next.atLatest }
+                guard let viewport, viewport.atLatest != next.atLatest else { return }
+                let unchangedLayout = viewport.contentHeight == next.contentHeight && viewport.visibleHeight == next.visibleHeight
+                // Scrolling into older lazy rows can revise the height estimate
+                // in the same update. Start following only at the visible end.
+                if next.atLatest || unchangedLayout || next.offset < viewport.offset - 1 {
+                    followsLatest = next.atLatest
                 }
             }
         }, proxy: proxy)
@@ -126,6 +128,7 @@ struct ConversationPane: View {
     private struct TranscriptViewport: Equatable {
         let contentHeight: CGFloat
         let visibleHeight: CGFloat
+        let offset: CGFloat
         let atLatest: Bool
     }
 

@@ -41,13 +41,16 @@ final class DesktopConversationViewportTests: XCTestCase {
 
         scroll.contentView.scroll(to: CGPoint(x: 0, y: 205))
         scroll.reflectScrolledClipView(scroll.contentView)
-        try await waitForLayout { abs(scroll.documentVisibleRect.minY - 205) < 4 }
+        // AppKit can revise a lazy stack's estimated height as these older
+        // rows materialize. Measure the established position before appending.
+        try await waitForLayout { scroll.documentVisibleRect.minY < 700 && Self.distanceFromLatest(scroll) > 700 }
+        let historicalOffset = scroll.documentVisibleRect.minY
         let historyHeight = scroll.documentView?.frame.height ?? 0
         conversation.turns.append(DesktopTurn(engine: .leafhour, question: "Question on another device",
                                               passageID: passageID, answer: body))
         try await waitForLayout { (scroll.documentView?.frame.height ?? 0) > historyHeight + 40 }
         try await Task.sleep(for: .milliseconds(250))
-        XCTAssertEqual(scroll.documentVisibleRect.minY, 205, accuracy: 8, "A new reply must preserve the historical viewport.")
+        XCTAssertEqual(scroll.documentVisibleRect.minY, historicalOffset, accuracy: 8, "A new reply must preserve the historical viewport.")
         XCTAssertEqual(conversation.draft, "An unsent follow-up stays here.")
 
         let pending = DesktopTurn(engine: .leafhour, question: "New question from here", passageID: passageID)
