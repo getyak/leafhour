@@ -12,5 +12,6 @@ Interaction references: [Signal's linked devices](https://support.signal.org/hc/
 
 - The Node 22 authentication regression run passed 166 tests. The HTTP pairing coverage includes Web and Mac redemption, duplicate receipt recovery, origin and owner checks, expiration, cancellation, and logout.
 - A Chromium session used the real pairing backend over isolated HTTPS. The library, reader, billing, and pricing dialogs opened the QR flow. A second client approved with a fixture account, the browser received its signed-in session, and decoding the rendered QR recovered the request identifier. Narrow dark mode, expiration, replacement, keyboard dismissal, and cancelled requests were exercised.
-- The Mac suite passed 56 tests. An ad-hoc-signed app was packaged with the Web brand assets and OAuth callback scheme. The isolated app profile displayed the password form, provider buttons and email-code fallback.
+- The Mac suite passed 56 tests and the shared native authentication suite passed 15 tests. An ad-hoc-signed app was packaged with the Web brand assets and OAuth callback scheme. The isolated app profile displayed the password form, provider buttons and email-code fallback.
+- The new iOS scanner and approval screen passed a targeted iOS SDK type check against the compiled shared core.
 - Production advertises both OAuth providers. Real Google and Apple account sign-ins from the new Mac build, and physical iPhone camera and biometric approval, remain to be verified.
