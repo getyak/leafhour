@@ -186,7 +186,7 @@ struct DesktopReader: View {
             if session.book.cloud != nil {
                 Menu {
                     Button(action: toggleListening) { listeningLabel }
-                    Button("Prepare Chapter Audio", systemImage: "arrow.down.circle") {
+                    Button("Download Online Chapter Audio", systemImage: "arrow.down.circle") {
                         library.listening.prepareChapter(in: session)
                     }
                     .disabled(library.listening.phase == .playing || library.listening.isPreparingChapter)

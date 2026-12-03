@@ -189,6 +189,32 @@ final class DesktopBookAudioTests: XCTestCase {
         }
     }
 
+    func testConfiguredLoopbackModelStartsAtSelectedPointWhenRequested() async throws {
+        guard let endpoint = ProcessInfo.processInfo.environment["LEAFHOUR_LOOPBACK_TTS_SMOKE_URL"] else {
+            throw XCTSkip("Requires the loopback speech fixture.")
+        }
+        let voice = try DesktopCustomListeningVoice(endpoint: endpoint, model: "fixture-model", voice: "fixture-voice")
+        try await withRollingAudio { listening, reader, passages, fixture in
+            listening.saveCustomVoice(voice)
+            let target = passages[2]
+            let offset = (target.text as NSString).range(of: "Selected").location
+            listening.play(reader, passageID: target.id, sourceOffset: offset)
+            for _ in 0..<100 where listening.spokenClip == nil && listening.error == nil {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            XCTAssertNil(listening.error)
+            XCTAssertEqual(listening.localVoice, .custom(voice))
+            XCTAssertEqual(listening.spokenClip?.sourceRange.location, offset)
+            XCTAssertEqual(listening.preview, "Selected sentence.")
+            XCTAssertEqual(reader.state.listeningPosition?.utf16Offset, offset)
+            XCTAssertEqual(fixture.requests.withLock { $0.count }, 0)
+            listening.pause()
+            XCTAssertEqual(listening.phase, .paused)
+            listening.resume()
+            XCTAssertEqual(listening.phase, .playing)
+        }
+    }
+
     private func withRollingAudio(acrossChapters: Bool = false, holdNext: Bool = false, advertiseModels: Bool = false,
         check: (DesktopListening, ReaderSession, [Passage], DesktopBookAudioFixture) async throws -> Void
     ) async throws {
