@@ -34,11 +34,14 @@ const downloadPlatforms=doc.querySelector('[data-download-platforms]');
 if(downloadPlatforms){
  const {userAgent,platform,maxTouchPoints}=navigator;
  const isMac=/Mac/i.test(platform||userAgent);
- const isIOS=/iPhone|iPad|iPod/i.test(userAgent)||(isMac&&maxTouchPoints>1);
+ const isIOS=/iPhone|iPad|iPod/i.test(`${platform} ${userAgent}`)||(isMac&&maxTouchPoints>1);
  const linkedPlatform=location.hash.slice(1);
  const preferred=['macos','ios','web'].includes(linkedPlatform)
   ? linkedPlatform
   : isIOS?'ios':isMac?'macos':'web';
  const option=doc.getElementById(preferred);
- if(option&&option!==downloadPlatforms.firstElementChild)downloadPlatforms.prepend(option);
+ if(option){
+  downloadPlatforms.querySelector('[data-featured]')?.removeAttribute('data-featured');
+  option.setAttribute('data-featured','');
+ }
 }
