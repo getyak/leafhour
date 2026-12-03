@@ -155,6 +155,7 @@ struct ListeningBar: View {
     var locate: () -> Void
     var ask: (() -> Void)?
     var showTranslation: Binding<Bool>?
+    var requestSignIn: (() -> Void)?
 
     private var locateTitle: LocalizedStringKey {
         listening.sentence == nil ? "Locate Playback" : "Locate Spoken Sentence"
@@ -213,7 +214,7 @@ struct ListeningBar: View {
                 }
                 .accessibilityLabel(Text(locateTitle))
                 .help("Return to Listening")
-                ListeningVoiceControl(listening: listening, palette: palette)
+                ListeningVoiceControl(listening: listening, palette: palette, requestSignIn: requestSignIn)
                 options
             }
         }
