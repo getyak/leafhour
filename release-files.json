@@ -1636,6 +1636,7 @@
   "app/fonts/newsreader/newsreader-home-italic.woff2",
   "app/brand-assets/product/ios-reading.webp",
   "app/brand-assets/product/ios-listening.webp",
+  "app/brand-assets/product/macos-alice-reader.webp",
   "tools/prepare-home-fonts.py",
   "app/home-locale-codec.mjs",
   "app/brand-assets/product/web-reader-640.webp",

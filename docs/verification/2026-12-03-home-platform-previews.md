@@ -4,4 +4,4 @@ The section shows chapter one of Lewis Carroll’s *Alice’s Adventures in Wond
 
 Chromium loaded the built public home in English, Simplified Chinese, Traditional Chinese and Japanese at 320, 390, 768, 1280 and 1440 CSS pixels. The checks switched platforms by touch and keyboard, opened a full-size capture, verified that the images fit their containers and checked the exact public excerpt and platform links. The 768 px check used a dark system appearance. The 320 and 1280 px checks ran without JavaScript. No JavaScript or console errors were observed in those runs.
 
-All 190 focused Web tests passed, covering the homepage, beta, billing navigation, discovery, support navigation and shared UI. The production Web build and public-build check passed. No new Apple builds or account data were required.
+All 211 focused Web tests passed, including the shared focus and release snapshot checks. The Web build, public-build check and release manifest verification passed. WebKit also switched all three previews on a 390 px dark viewport with touch and JavaScript disabled. No new Apple builds or account data were required.

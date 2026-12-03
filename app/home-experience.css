@@ -225,9 +225,11 @@
 
 /* Real platform captures share a stable frame while the native radio group changes views. */
 #home-view .experience-platforms {
+  --ink: #f0f2e7;
+  --accent: #e6eddd;
   padding: clamp(3rem, 6vw, 5.5rem) max(18px, calc((100% - 1160px) / 2));
   background: #233c31;
-  color: #f0f2e7;
+  color: var(--ink);
 }
 .platform-inner { max-width: 1160px; margin-inline: auto; }
 .platform-heading { margin-bottom: 24px; }
@@ -271,10 +273,9 @@
 }
 #preview-web:focus-visible ~ .platform-options label[for="preview-web"],
 #preview-ios:focus-visible ~ .platform-options label[for="preview-ios"],
-#preview-macos:focus-visible ~ .platform-options label[for="preview-macos"],
-.platform-preview a:focus-visible {
-  outline: 2px solid #e6eddd;
-  outline-offset: 3px;
+#preview-macos:focus-visible ~ .platform-options label[for="preview-macos"] {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
 }
 .platform-preview {
   display: none;
@@ -299,7 +300,7 @@
 }
 .platform-copy p.platform-beta { margin: 12px 0 0; color: #c0cdc1; font-size: 12px; }
 .platform-actions { display: flex; flex-wrap: wrap; gap: 0 18px; }
-.platform-copy .experience-action { color: #e6eddd; border-color: #829488; font-size: 13px; }
+.platform-copy .experience-action { color: var(--accent); border-color: #829488; font-size: 13px; }
 .platform-image {
   display: grid;
   place-items: center;
