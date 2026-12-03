@@ -28,17 +28,33 @@ test('feedback uses one direct email action with no form or draft preparation in
  }
 });
 
-test('missing installation eligibility stays unavailable while anonymous Web and email remain usable',async()=>{
+test('invalid or missing beta invitations leave the public channels usable',async()=>{
  const {betaPage}=await import('../app/beta-page.mjs');
  for(const locale of ['en','zh-Hans','zh-Hant','ja']){
   const html=betaPage({locale,testflightUrl:null});
   assert.doesNotMatch(html,/<a[^>]*data-beta-install/);
-  assert.match(html,/<button[^>]*disabled[^>]*data-beta-unavailable/);
+  assert.match(html,/href="https:\/\/apps\.apple\.com\/app\/leafhour\/id6828101923"/);
   assert.ok(html.includes('href="/read?book=gutenberg-alice&amp;ui='+locale+'"'));
   assert.match(html,/mailto:support@leafhour\.com/);
   assert.doesNotMatch(html,/<input[^>]*type="email"/,'Direct installation has no signup form');
  }
  const available=betaPage({locale:'zh-Hans',testflightUrl:'https://testflight.apple.com/join/Ab12Cd34'});
  assert.match(available,/<a[^>]*data-beta-install[^>]*href="https:\/\/testflight\.apple\.com\/join\/Ab12Cd34"/);
- assert.doesNotMatch(available,/data-beta-unavailable/);
+ assert.match(available,/href="https:\/\/apps\.apple\.com\/app\/leafhour\/id6828101923"/);
+});
+
+test('the download section shows localized Web and MCP routes, App Store and source setup',async()=>{
+ const {betaPage}=await import('../app/beta-page.mjs');
+ for(const [locale,slug] of [['en','en'],['zh-Hans','zh-hans'],['zh-Hant','zh-hant'],['ja','ja']]){
+  const html=betaPage({locale,testflightUrl:null});
+  const downloads=html.match(/<section[^>]*id="downloads"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(downloads);
+  assert.ok(downloads.includes(`href="/library?ui=${locale}"`));
+  assert.ok(downloads.includes(`href="/read?book=gutenberg-alice&amp;ui=${locale}"`));
+  assert.ok(downloads.includes(`href="/${slug}/mcp"`));
+  assert.match(downloads,/href="https:\/\/github\.com\/getyak\/leafhour#running-locally"/);
+  assert.match(downloads,/href="https:\/\/apps\.apple\.com\/app\/leafhour\/id6828101923"/);
+  assert.match(downloads,/href="https:\/\/github\.com\/getyak\/leafhour\/tree\/main\/apps\/macos#build-and-run"/);
+  assert.doesNotMatch(downloads,/TestFlight|\bundefined\b/);
+ }
 });

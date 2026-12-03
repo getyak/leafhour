@@ -66,6 +66,7 @@ test('platform previews keep the actual captures and a localized link to the Ali
    assert.ok(platforms.includes('src="'+image+'"'));
    assert.ok(readFileSync(new URL('../app'+image,import.meta.url)).length>0);
   }
+  assert.ok(platforms.includes('href="/'+({'zh-Hans':'zh-hans','zh-Hant':'zh-hant'}[locale]||locale)+'/beta#macos"'));
   assert.ok(platforms.includes('book=gutenberg-alice&amp;passage=01b38ea4c710a84b-p00008&amp;layer=original&amp;ui='+locale));
  }
 });
