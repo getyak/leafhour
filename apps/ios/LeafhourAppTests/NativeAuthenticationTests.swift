@@ -150,7 +150,9 @@ extension NativeAuthenticationTests {
         let valid = "_-" + String(repeating: "A", count: 41)
         XCTAssertEqual(CrossDeviceSignInCode(payload: prefix + valid)?.id, valid)
 
-        for payload in [
+        let withoutFirst = String(valid.dropFirst())
+        let withoutLast = String(valid.dropLast())
+        let rejected = [
             "https://leafhour.com/pair/" + valid,
             "LEAFHOUR://pair/" + valid,
             "leafhour://pairing/" + valid,
@@ -159,14 +161,15 @@ extension NativeAuthenticationTests {
             prefix + valid + "#macos",
             prefix + valid + "/",
             prefix + valid + "=",
-            prefix + "/" + valid.dropFirst(),
-            prefix + "+" + valid.dropFirst(),
-            prefix + "%5F" + valid.dropFirst(),
-            prefix + "💧" + valid.dropFirst(),
-            prefix + valid.dropLast() + "B",
-            prefix + valid.dropLast(),
+            prefix + "/" + withoutFirst,
+            prefix + "+" + withoutFirst,
+            prefix + "%5F" + withoutFirst,
+            prefix + "💧" + withoutFirst,
+            prefix + withoutLast + "B",
+            prefix + withoutLast,
             " " + prefix + valid,
-        ] {
+        ]
+        for payload in rejected {
             XCTAssertNil(CrossDeviceSignInCode(payload: payload), payload)
         }
     }
