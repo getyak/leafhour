@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "model": "deepseek-flash",
   "modelVersion": "DeepSeek-V4.1-Flash-1017",
-  "observedAt": "2026-11-27T08:52:45.685Z",
-  "reviewer": "PR #454 official CNY/USD recheck; model and standalone rates unchanged",
+  "observedAt": "2026-12-03T10:33:55.685Z",
+  "reviewer": "Official CNY and USD pricing rechecked. The model version, token rates and standalone tool fees match the previous receipt.",
   "sources": [
     {
       "currency": "CNY",
