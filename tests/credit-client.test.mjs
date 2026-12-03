@@ -161,3 +161,20 @@ test('a paid passage repair binds the quote and retries to the selected custom l
  assert.deepEqual(again.billing,first.billing);
  assert.equal(t.calls.filter(call=>call.url==='/api/billing/quotes').length,1);
 });
+
+test('a paid reading question quotes the same selected-source payload the reader sends',async()=>{
+ const t=conversationSetup();
+ const data={...input,text:'Explain this sentence.',selectionOnly:true,quote:{parts:[{passageId:input.passageId}]}};
+ const prepared=await helper('prepareCreditRequest')({...t.f,url:'/api/library/books/book-1/chat',data});
+ assert.deepEqual(JSON.parse(t.calls.find(c=>c.url==='/api/billing/quotes').options.body).input,data);
+ assert.deepEqual({...prepared,billing:undefined},{...data,billing:undefined});
+ assert.equal(prepared.billing.quoteId,'q-'+data.id);
+});
+
+test('beta sessions leave explicit generation outside the browser credit gate',async()=>{
+ const data={...input,text:'Keep my beta request unchanged.',selectionOnly:true};
+ const beta={...session,billing:{...session.billing,usagePolicy:'beta'}};
+ const prepared=await helper('prepareCreditRequest')({url:'/api/library/books/book-1/chat',data,session:beta,
+  fetcher:()=>assert.fail('beta should never request a quote'),confirm:()=>assert.fail('beta should never ask for spend consent')});
+ assert.equal(prepared,data);
+});
