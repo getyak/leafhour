@@ -165,7 +165,8 @@ import LeafhourCore
         switch step {
         case .email:
             field(L("邮箱"), focused: focused == .email) {
-                TextField("you@example.com", text: $email).textContentType(.username)
+                TextField("", text: $email, prompt: Text(verbatim: "you@example.com").foregroundStyle(muted))
+                    .textContentType(.username)
                     .keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
                     .focused($focused, equals: .email).accessibilityLabel(L("邮箱"))
                     .accessibilityIdentifier("leafhour-login-email")
