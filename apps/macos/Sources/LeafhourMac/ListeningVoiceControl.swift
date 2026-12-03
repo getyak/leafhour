@@ -5,7 +5,7 @@ import SwiftUI
 struct ListeningVoiceControl: View {
     let listening: DesktopListening
     let palette: ReadingPalette
-    let requestSignIn: (() -> Void)?
+    var requestSignIn: (() -> Void)?
     @State private var isPresented = false
 
     var body: some View {
@@ -42,6 +42,7 @@ private struct ListeningVoicePanel: View {
     @State var tab: Tab
     let requestSignIn: (() -> Void)?
     let choose: (DesktopListening.VoiceChoice) -> Void
+    @State private var editingCustom = false
     @State private var languageTag: String?
     @State private var onlineVoices: [NaturalNarrationVoice]?
 
@@ -64,7 +65,19 @@ private struct ListeningVoicePanel: View {
         let groups = groups
         let choice = listening.voiceChoice
         VStack(alignment: .leading, spacing: 10) {
-            if let group = groups.first(where: { $0.id == languageTag }) {
+            if editingCustom {
+                Button { editingCustom = false } label: {
+                    Label("All Voices", systemImage: "chevron.left")
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 8)
+                CustomListeningVoiceForm(configuration: listening.customVoice) {
+                    listening.saveCustomVoice($0)
+                    editingCustom = false
+                    choose(.local(.custom($0)))
+                }
+                .padding(.horizontal, 8)
+            } else if let group = groups.first(where: { $0.id == languageTag }) {
                 voiceList(group)
             } else {
                 Text("Listening Voice")
@@ -79,13 +92,14 @@ private struct ListeningVoicePanel: View {
                 .padding(.horizontal, 8)
                 if tab == .mac {
                     choiceRow("Mac System Voice", icon: "desktopcomputer", choice: .mac(nil))
+                    localModels
                     if !groups.isEmpty {
                         Rectangle().fill(palette.line).frame(height: 1).padding(.horizontal, 8)
                         Text("Voices by Region")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(palette.muted)
                             .padding(.horizontal, 8)
-                        list(count: groups.count) {
+                        list(count: groups.count, maxHeight: 130) {
                             ForEach(groups) { group in
                                 let current = group.voices.first { choice == .mac($0.identifier) }?.name
                                 VoiceRow(title: Text(verbatim: group.title), detail: current,
@@ -111,6 +125,31 @@ private struct ListeningVoicePanel: View {
         }
     }
 
+    @ViewBuilder private var localModels: some View {
+        if DesktopQwenListeningModel.isSupported {
+            ForEach(DesktopQwenListeningModel.allCases, id: \.self) { model in
+                VoiceRow(title: Text(verbatim: model.name), detail: model.downloadSize, leadingIcon: "cpu",
+                         selected: listening.voiceChoice == .local(.qwen(model)), palette: palette) {
+                    choose(.local(.qwen(model)))
+                }
+                .help("Downloads the model on first use")
+            }
+        }
+        if let custom = listening.customVoice {
+            HStack(spacing: 2) {
+                VoiceRow(title: Text(verbatim: custom.model), leadingIcon: "server.rack",
+                         selected: listening.voiceChoice == .local(.custom(custom)), palette: palette) {
+                    choose(.local(.custom(custom)))
+                }
+                Button("Edit Custom Model", systemImage: "pencil") { editingCustom = true }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.borderless)
+            }
+        } else {
+            VoiceRow(title: Text("Add Custom Local Model…"), leadingIcon: "plus", palette: palette) { editingCustom = true }
+        }
+    }
+
     @ViewBuilder private var onlineModels: some View {
         if let onlineVoices, !onlineVoices.isEmpty {
             list(count: onlineVoices.count) {
@@ -122,7 +161,7 @@ private struct ListeningVoicePanel: View {
                 }
             }
         } else if !listening.canSelectOnlineVoice {
-            modelStatus("This copy can be read aloud with a Mac voice.")
+            modelStatus("Choose a voice for this copy under On This Mac.")
         } else if onlineVoices == nil {
             HStack(spacing: 8) {
                 ProgressView().controlSize(.small)
@@ -188,11 +227,11 @@ private struct ListeningVoicePanel: View {
                  palette: palette) { choose(choice) }
     }
 
-    private func list<Content: View>(count: Int, @ViewBuilder content: () -> Content) -> some View {
+    private func list<Content: View>(count: Int, maxHeight: CGFloat = 234, @ViewBuilder content: () -> Content) -> some View {
         ScrollView {
             VStack(spacing: 2, content: content)
         }
-        .frame(height: min(CGFloat(count * 34 - 2), 234))
+        .frame(height: min(CGFloat(count * 34 - 2), maxHeight))
     }
 }
 
@@ -234,5 +273,87 @@ private struct VoiceRow: View {
         .buttonStyle(.plain)
         .onHover { hovered = $0 }
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+struct ListeningVoiceSettingsView: View {
+    let listening: DesktopListening
+
+    var body: some View {
+        Form {
+            Section("Default Listening Voice") {
+                settingRow(String(localized: "Automatic"), selected: listening.preferredLocalVoice == nil) {
+                    listening.useAutomaticVoice()
+                }
+                if DesktopQwenListeningModel.isSupported {
+                    ForEach(DesktopQwenListeningModel.allCases, id: \.self) { model in
+                        settingRow(model.name, detail: model.downloadSize, selected: listening.preferredLocalVoice == .qwen(model)) {
+                            listening.useLocalVoice(.qwen(model))
+                        }
+                    }
+                    Text("Qwen downloads its model on first use. Book text stays on this Mac.")
+                        .font(.caption).foregroundStyle(.secondary)
+                } else {
+                    Text("Qwen narration requires an Apple silicon Mac with macOS 15 or later.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Section("Custom Local Model") {
+                CustomListeningVoiceForm(configuration: listening.customVoice) { listening.saveCustomVoice($0) }
+                    .id(listening.customVoice)
+            }
+        }
+        .formStyle(.grouped)
+        .frame(width: 550, height: 425)
+    }
+
+    private func settingRow(_ title: String, detail: String? = nil, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                Text(verbatim: title)
+                Spacer()
+                if let detail { Text(verbatim: detail).foregroundStyle(.secondary) }
+                if selected { Image(systemName: "checkmark").accessibilityHidden(true) }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+private struct CustomListeningVoiceForm: View {
+    @State private var endpoint: String
+    @State private var model: String
+    @State private var voice: String
+    @State private var error: String?
+    let save: (DesktopCustomListeningVoice) -> Void
+
+    init(configuration: DesktopCustomListeningVoice?, save: @escaping (DesktopCustomListeningVoice) -> Void) {
+        _endpoint = State(initialValue: configuration?.endpoint.absoluteString ?? "http://127.0.0.1:8000/v1/audio/speech")
+        _model = State(initialValue: configuration?.model ?? "")
+        _voice = State(initialValue: configuration?.voice ?? "")
+        self.save = save
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Connect an OpenAI-compatible speech server running on this Mac.")
+                .font(.caption).foregroundStyle(.secondary)
+            TextField("Local server URL", text: $endpoint)
+            TextField("Model name", text: $model)
+            TextField("Voice name", text: $voice)
+            if let error {
+                Text(verbatim: error).font(.caption).foregroundStyle(.secondary)
+            }
+            Button("Save and Use Model") {
+                do {
+                    let configuration = try DesktopCustomListeningVoice(endpoint: endpoint, model: model, voice: voice)
+                    error = nil
+                    save(configuration)
+                } catch { self.error = error.localizedDescription }
+            }
+        }
+        .textFieldStyle(.roundedBorder)
     }
 }

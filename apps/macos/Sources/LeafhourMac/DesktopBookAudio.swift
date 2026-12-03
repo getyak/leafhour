@@ -68,6 +68,25 @@ struct DesktopBookAudioPassage {
                                          editionVoiceID: voice.editionVoiceID, sourceFingerprint: fingerprint)
     }
 
+    func localAudioRange(start: Int, limit: Int = 200) -> NSRange {
+        let remaining = NSRange(location: start, length: text.length - start)
+        let first = text.rangeOfCharacter(from: CharacterSet.whitespacesAndNewlines.inverted, range: remaining)
+        guard first.location != NSNotFound else { return remaining }
+        let cap = min(first.location + limit, text.length)
+        guard cap < text.length else { return NSRange(location: start, length: cap - start) }
+        let boundary = text.rangeOfComposedCharacterSequence(at: cap)
+        let end = max(start, boundary.location)
+        let searchStart = min(first.location + limit / 3, end)
+        let search = NSRange(location: searchStart, length: end - searchStart)
+        for separators in [CharacterSet(charactersIn: ".!?。！？\n"), .whitespacesAndNewlines] {
+            let separator = text.rangeOfCharacter(from: separators, options: .backwards, range: search)
+            if separator.location != NSNotFound {
+                return NSRange(location: start, length: NSMaxRange(separator) - start)
+            }
+        }
+        return NSRange(location: start, length: (end == start ? NSMaxRange(boundary) : end) - start)
+    }
+
     private func onlineWindowEnd(startingAt start: Int) -> Int {
         let limit = start + 1_000
         guard limit < text.length else { return text.length }
@@ -88,30 +107,40 @@ struct DesktopBookAudioPassage {
 final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
     enum Event {
         case preparing
-        case started(NaturalNarrationClip, NSRange)
-        case timed(NaturalNarrationClip, NaturalNarrationTiming)
+        case started(Clip)
+        case timed(Clip, NaturalNarrationTiming)
         case finishedClip(Int)
         case finishedWindow(Int)
         case failed(any Error)
     }
 
-    struct Window {
-        let selection: NaturalNarrationSelection
-        let layer: String
-        let isCurrent: @MainActor () -> Bool
+    struct Clip: Sendable {
+        let bytes: Data
+        let range: NSRange
+        let text: String
+        var durationSeconds: Double?
+        var timings: [NaturalNarrationTiming] = []
+        var isOfflineEditionFallback = false
+    }
 
-        func matches(_ other: Window) -> Bool {
-            let a = selection, b = other.selection
-            return layer == other.layer && a.identity == b.identity && a.chapterID == b.chapterID
-                && a.passageID == b.passageID && a.sourceRange == b.sourceRange
-                && a.targetLanguage == b.targetLanguage && a.editionModel == b.editionModel
-                && a.editionVoiceID == b.editionVoiceID && a.sourceFingerprint == b.sourceFingerprint
+    struct Window {
+        struct Key: Equatable {
+            let playbackID: UUID
+            let chapterID: String
+            let passageID: String
+            let layer: String
+            let sourceFingerprint: String
+            let range: NSRange
         }
+
+        let key: Key
+        let isCurrent: @MainActor () -> Bool
+        let load: @MainActor (@escaping @MainActor @Sendable (Clip) throws -> Void) async throws -> Void
     }
 
     private final class Download {
         let window: Window
-        var clips: [(audio: NaturalNarrationClip, range: NSRange)] = []
+        var clips: [Clip] = []
         var fetchedThrough: Int
         var finished = false
         var error: (any Error)?
@@ -119,7 +148,7 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
 
         init(_ window: Window) {
             self.window = window
-            fetchedThrough = window.selection.sourceRange.location
+            fetchedThrough = window.key.range.location
         }
 
         func cancel() {
@@ -135,10 +164,8 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
     private var lookahead: Task<Void, Never>?
     private var receive: (@MainActor (Event) -> Void)?
     private var nextWindow: (@MainActor (Int) async -> Window?)?
-    private var client: CloudLibraryClient?
-    private var voice: NaturalNarrationVoice?
     private var player: AVAudioPlayer?
-    private var playingClip: NaturalNarrationClip?
+    private var playingClip: Clip?
     private var timingTask: Task<Void, Never>?
     private var timingRange: NSRange?
     private var activeClipEnd: Int?
@@ -146,10 +173,10 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
     private var paused = false
     private var speed = 1.0
 
-    func start(_ window: Window, client: CloudLibraryClient, voice: NaturalNarrationVoice, speed: Double,
+    func start(_ window: Window, speed: Double,
                next: @escaping @MainActor (Int) async -> Window?, receive: @escaping @MainActor (Event) -> Void) {
         let ready = prepared.flatMap {
-            $0.window.matches(window) && $0.window.isCurrent() && $0.error == nil ? $0 : nil
+            $0.window.key == window.key && $0.window.isCurrent() && $0.error == nil ? $0 : nil
         }
         if ready == nil { prepared?.cancel() }
         prepared = nil
@@ -162,12 +189,10 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
         activeClipEnd = nil
         self.receive = receive
         self.nextWindow = next
-        self.client = client
-        self.voice = voice
         self.speed = speed
         paused = false
-        playedThrough = window.selection.sourceRange.location
-        active = ready ?? download(window, using: client, voice: voice)
+        playedThrough = window.key.range.location
+        active = ready ?? download(window)
         playNext()
     }
 
@@ -192,7 +217,7 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
         paused = false
         if let player {
             if player.play() { monitorTiming(); considerLookahead() }
-            else { fail(LibraryError.invalid(String(localized: "The online audio could not play."))) }
+            else { fail(LibraryError.invalid(String(localized: "The listening audio could not play."))) }
         } else {
             playNext()
         }
@@ -215,8 +240,6 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
         activeClipEnd = nil
         receive = nil
         nextWindow = nil
-        client = nil
-        voice = nil
         paused = false
     }
 
@@ -239,7 +262,7 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
         prepared = nil
     }
 
-    private func download(_ window: Window, using client: CloudLibraryClient, voice: NaturalNarrationVoice) -> Download {
+    private func download(_ window: Window) -> Download {
         let result = Download(window)
         let preceding = serialDownload
         let task = Task { [weak self, weak result] in
@@ -248,9 +271,9 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
             guard let self, let result, !Task.isCancelled else { return }
             do {
                 guard window.isCurrent() else { throw Self.sourceChanged() }
-                try await client.streamNaturalNarration(window.selection, voiceID: voice.id, requestID: UUID(), layer: window.layer) { [weak self, weak result] clip in
+                try await window.load { [weak self, weak result] clip in
                     guard let self, let result else { throw CancellationError() }
-                    try await self.enqueue(clip, into: result, voice: voice)
+                    try enqueue(clip, into: result)
                 }
             } catch {
                 guard !Task.isCancelled else { return }
@@ -269,31 +292,24 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
         return result
     }
 
-    private func enqueue(_ clip: NaturalNarrationClip, into download: Download, voice: NaturalNarrationVoice) throws {
+    private func enqueue(_ clip: Clip, into download: Download) throws {
         guard !Task.isCancelled, download === active || download === prepared else { throw CancellationError() }
         guard download.window.isCurrent() else { throw Self.sourceChanged() }
-        guard clip.isOfflineEditionFallback || (clip.provider == voice.provider && clip.model == voice.model) else {
-            throw LibraryError.invalid(String(localized: "The online narration voice changed. Try again."))
-        }
-        // Edition clips carry passage coordinates. On-demand model clips
-        // report offsets relative to their verified selection window.
-        let start = download.window.selection.editionSourceText == nil ? download.window.selection.sourceRange.location : 0
-        let range = NSRange(location: start + clip.range.location, length: clip.range.length)
-        download.fetchedThrough = NSMaxRange(range)
-        download.clips.append((clip, range))
+        download.fetchedThrough = NSMaxRange(clip.range)
+        download.clips.append(clip)
         if download === active { playNext() }
     }
 
     private func considerLookahead() {
         guard !paused, let active, active.finished, active.error == nil, player != nil,
-              active.fetchedThrough > active.window.selection.sourceRange.location,
-              lookahead == nil, prepared == nil, let nextWindow, let client, let voice else { return }
+              active.fetchedThrough > active.window.key.range.location,
+              lookahead == nil, prepared == nil, let nextWindow else { return }
         lookahead = Task { [weak self, weak active] in
             guard let self, let active else { return }
             // Leave one verified window in reserve. A faster speed reduces the
             // remaining wall-clock listening time and moves preparation earlier.
             while let player, self.active === active, !Task.isCancelled {
-                let queued = active.clips.reduce(0) { $0 + ($1.audio.durationSeconds ?? 0) }
+                let queued = active.clips.reduce(0) { $0 + ($1.durationSeconds ?? 0) }
                 if (max(0, player.duration - player.currentTime) + queued) / speed <= 45 { break }
                 do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
             }
@@ -302,7 +318,7 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
             guard self.active === active, !paused, !Task.isCancelled else { return }
             lookahead = nil
             guard let next, next.isCurrent() else { return }
-            prepared = download(next, using: client, voice: voice)
+            prepared = download(next)
         }
     }
 
@@ -322,7 +338,8 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
             }
             return
         }
-        let (clip, range) = active.clips.removeFirst()
+        let clip = active.clips.removeFirst()
+        let range = clip.range
         do {
             let next = try AVAudioPlayer(data: clip.bytes)
             next.delegate = self
@@ -334,12 +351,12 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
                 next.currentTime = timing.startTime
             }
             guard next.prepareToPlay(), next.play() else {
-                throw LibraryError.invalid(String(localized: "The online audio could not play."))
+                throw LibraryError.invalid(String(localized: "The listening audio could not play."))
             }
             player = next
             playingClip = clip
             activeClipEnd = NSMaxRange(range)
-            receive(.started(clip, range))
+            receive(.started(clip))
             monitorTiming()
             considerLookahead()
         } catch {
@@ -382,7 +399,7 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
     }
 
     private static func sourceChanged() -> LibraryError {
-        .invalid(String(localized: "The source changed while preparing online audio."))
+        .invalid(String(localized: "The source changed while preparing listening audio."))
     }
 
     nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
@@ -393,7 +410,7 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
                 return
             }
             guard flag else {
-                fail(LibraryError.invalid(String(localized: "The online audio could not play.")))
+                fail(LibraryError.invalid(String(localized: "The listening audio could not play.")))
                 return
             }
             self.player = nil
@@ -408,7 +425,7 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
     nonisolated func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: (any Error)?) {
         Task { @MainActor [weak self] in
             guard let self, self.player === player else { return }
-            fail(error ?? LibraryError.invalid(String(localized: "The online audio could not play.")))
+            fail(error ?? LibraryError.invalid(String(localized: "The listening audio could not play.")))
         }
     }
 }

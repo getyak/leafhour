@@ -166,13 +166,14 @@ struct ListeningBar: View {
             if let error = listening.error {
                 Label(error, systemImage: "exclamationmark.circle").lineLimit(2)
                 Spacer()
-                if listening.onlineVoice != nil {
+                if listening.onlineVoice != nil || listening.localVoice != nil {
                     Button("Resume playback", systemImage: "arrow.clockwise") { listening.resume() }.labelStyle(.iconOnly)
                     Button("Use Mac Voice") {
                         listening.selectVoice(.mac(nil))
                         listening.resume()
                     }
                 }
+                ListeningVoiceControl(listening: listening, palette: palette)
                 Button("Dismiss", systemImage: "xmark") { listening.error = nil }.labelStyle(.iconOnly)
             } else {
                 transport
@@ -261,12 +262,16 @@ struct ListeningBar: View {
 
     private var playbackCaption: String {
         let onlineNotice = listening.needsSpeechPermission ? String(localized: "Online voice needs permission") : nil
-        let voiceName = listening.usingPreviousDownload ? nil : listening.onlineVoice?.displayLabel ?? listening.macVoiceName
+        let voiceName = listening.usingPreviousDownload ? nil : listening.localVoice?.name ?? listening.onlineVoice?.displayLabel ?? listening.macVoiceName
         let change = listening.checkingOnlineVoice ? String(localized: "Checking online voice…") : listening.voiceSwitchNotice
         return [playbackStatus, voiceName, change ?? onlineNotice, listening.textLayerLabel].compactMap { $0 }.joined(separator: " · ")
     }
 
     private var playbackStatus: String {
+        if listening.localVoice != nil {
+            if listening.preparingOnline { return String(localized: "Preparing local audio…") }
+            return listening.phase == .paused ? String(localized: "Paused") : String(localized: "Reading Aloud")
+        }
         if listening.preparingOnline {
             if listening.waitingForMoreAudio { return String(localized: "Preparing next audio…") }
             return listening.onlineVoice != nil

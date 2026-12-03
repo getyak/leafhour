@@ -37,7 +37,12 @@ struct LeafhourMacApp: App {
         .defaultSize(width: 1210, height: 790)
 
         Settings {
-            EngineSettingsView(settings: library.agentSettings)
+            TabView {
+                EngineSettingsView(settings: library.agentSettings)
+                    .tabItem { Label("Reading Engines", systemImage: "book") }
+                ListeningVoiceSettingsView(listening: library.listening)
+                    .tabItem { Label("Listening Voice", systemImage: "waveform") }
+            }
         }
     }
 }
