@@ -10,6 +10,7 @@ export {CREDIT_UNITS} from './billing-plans.mjs';
 const PRICE_VERSION='2026-10-21-v1';
 const PRICES={translation:CREDIT_UNITS,conversation:4*CREDIT_UNITS,annotation:4*CREDIT_UNITS};
 const fail=(code,status=400)=>{throw billingError(code,status);};
+const positiveMinorAmount=value=>Number.isSafeInteger(value)&&value>0;
 const identifier=value=>{if(typeof value!=='string'||!value||value.length>200)fail('invalid_input');return value;};
 const supplierId=value=>typeof value==='string'?value:value?.id;
 const supplierMode=value=>value==='sandbox'?'test':value==='prod'?'live':value;
@@ -59,6 +60,40 @@ export function createBillingService({store,creem,enabled=false,checkoutEnabled=
     return {...status,enabled:true,mode,ready:Boolean(mode==='test'&&status.backend==='reference'||status.ready&&(mode!=='live'||status.durable&&status.backend==='postgres'))};
   }
   const subscriptionFulfillment=createBillingSubscriptions({command,creem,mode,now});
+  async function refundAmounts(event,local,subscription){
+    const {currency,paidAmount,refundAmount,cumulativeRefundAmount,refundId}=event;
+    if(currency!==undefined&&currency!==local.currency)fail('refund_binding_mismatch',409);
+    if(currency===local.currency&&positiveMinorAmount(paidAmount)&&positiveMinorAmount(refundAmount)
+      && positiveMinorAmount(cumulativeRefundAmount)&&refundAmount<=cumulativeRefundAmount&&cumulativeRefundAmount<=paidAmount){
+      return {refundId,paidAmount,refundAmount,cumulativeRefundAmount};
+    }
+
+    const transactionId=event.transactionId||local.transactionId;
+    if(!transactionId||!local.providerOrderId||typeof creem?.retrieveTransaction!=='function')fail('refund_amount_unverified',503);
+    if(local.transactionId&&transactionId!==local.transactionId)fail('refund_binding_mismatch',409);
+    const transaction=await creem.retrieveTransaction({transactionId});
+    const binding=subscription||(local.subscriptionId&&await command('lookupSubscription',{subscriptionId:local.subscriptionId}));
+    if(local.subscriptionId&&!binding)fail('payment_binding_pending',503);
+    if(transaction?.id!==transactionId||supplierId(transaction.order)!==local.providerOrderId||transaction.currency!==local.currency
+      || ![mode,mode==='test'?'sandbox':'prod'].includes(transaction.mode)
+      || binding&&(supplierId(transaction.subscription)!==binding.subscriptionId||supplierId(transaction.customer)!==binding.customerId)){
+      fail('refund_binding_mismatch',409);
+    }
+    const supplierPaid=transaction.amount_paid,supplierRefunded=transaction.refunded_amount;
+    if(paidAmount!==undefined&&paidAmount!==supplierPaid||local.paidAmount!==undefined&&local.paidAmount!==supplierPaid)fail('refund_binding_mismatch',409);
+    if(!['refunded','partialRefund','partially_refunded'].includes(transaction.status)||!positiveMinorAmount(supplierPaid)
+      || !positiveMinorAmount(supplierRefunded)||supplierRefunded>supplierPaid
+      || transaction.status==='refunded'&&supplierRefunded!==supplierPaid
+      || positiveMinorAmount(refundAmount)&&refundAmount>supplierRefunded){
+      fail('refund_amount_unverified',503);
+    }
+    if(refundId&&positiveMinorAmount(refundAmount)){
+      return {refundId,refundAmount,paidAmount:supplierPaid,cumulativeRefundAmount:supplierRefunded};
+    }
+    // A sparse event can verify the original transaction's aggregate without
+    // inventing an amount for the individual refund.
+    return {refundId:'reconciled:'+transactionId+':'+supplierRefunded,refundAmount:supplierRefunded,paidAmount:supplierPaid,cumulativeRefundAmount:supplierRefunded};
+  }
   async function fulfill(event,{recheck=true}={}){
     if(event.ignored)return {received:true,ignored:true};
     if(event.mode!==mode)fail('payment_environment_mismatch',409);
@@ -102,8 +137,7 @@ export function createBillingService({store,creem,enabled=false,checkoutEnabled=
     }
     if(event.type==='refund.created'){
       if(event.refundStatus!=='succeeded')return {received:true,ignored:true};
-      if(event.currency!==local.currency||!Number.isSafeInteger(event.paidAmount)||!Number.isSafeInteger(event.cumulativeRefundAmount)||!Number.isSafeInteger(event.refundAmount))fail('refund_amount_unverified',409);
-      return command('refund',{...common,refundId:event.refundId,refundAmount:event.refundAmount,cumulativeRefundAmount:event.cumulativeRefundAmount,paidAmount:event.paidAmount});
+      return command('refund',{...common,...await refundAmounts(event,local,subscription)});
     }
     return command('dispute',common);
   }

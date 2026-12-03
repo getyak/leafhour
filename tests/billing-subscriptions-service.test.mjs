@@ -105,6 +105,38 @@ test('renewal refunds target their transaction order even when checkout metadata
  await f.send({id:'evt_refund',eventType:'refund.created',object});assert.equal((await f.service.account({ownerId})).availableUnits,150*U);
  const orders=(await f.service.orders({ownerId})).orders;assert.equal(orders.find(o=>o.transactionId==='tran_initial').status,'paid');assert.equal(orders.find(o=>o.transactionId==='tran_renewal').status,'partially_refunded');
 });
+test('a sparse signed refund verifies the bound provider transaction and adjusts the balance once',async()=>{
+ const f=await fixture();
+ await f.complete();
+ const event={id:'evt_sparse_refund',eventType:'refund.created',object:{
+  id:'ref_sparse',mode:'test',status:'succeeded',refund_amount:550,refund_currency:'USD',
+  transaction:{id:'tran_initial',order:'ord_initial',subscription:'sub_synthetic',customer:'cust_synthetic'},
+ }};
+ await assert.rejects(f.send(event),{code:'refund_amount_unverified',status:503});
+ assert.equal((await f.service.account({ownerId})).availableUnits,100*U);
+ f.transactions.set('tran_initial',transaction('tran_initial',{status:'refunded',refunded_amount:550}));
+ await f.send(event);
+ await f.send(event);
+ assert.equal((await f.service.account({ownerId})).availableUnits,0);
+ const {entries}=await f.service.entries({ownerId});
+ assert.equal(entries.filter(entry=>entry.type==='refund').length,1);
+ assert.equal(entries.filter(entry=>entry.type==='refund_cash').length,1);
+ const {orders}=await f.service.orders({ownerId});
+ assert.equal(orders[0].status,'refunded');
+});
+test('a sparse signed refund cannot settle from a foreign or mixed-environment provider transaction',async()=>{
+ const f=await fixture();
+ await f.complete();
+ const event={id:'evt_unbound_refund',eventType:'refund.created',object:{
+  id:'ref_unbound',mode:'test',status:'succeeded',refund_amount:550,
+  transaction:{id:'tran_initial',order:'ord_initial',subscription:'sub_synthetic'},
+ }};
+ for(const mismatch of [{id:'tran_other'},{order:'ord_other'},{customer:'cust_other'},{subscription:'sub_other'},{mode:'prod'},{currency:'EUR'}]){
+  f.transactions.set('tran_initial',transaction('tran_initial',{status:'refunded',refunded_amount:550,...mismatch}));
+  await assert.rejects(f.send(event),{code:'refund_binding_mismatch',status:409});
+ }
+ assert.equal((await f.service.account({ownerId})).availableUnits,100*U);
+});
 test('concurrent legacy and monthly requests cannot reuse the monthly checkout',async()=>{
  const f=await fixture(),results=await Promise.allSettled([f.service.checkout({ownerId,productKey:'reading_100',intentKey:'shared-intent'}),f.service.checkout({ownerId,productKey:'reading_monthly_100',intentKey:'shared-intent'})]);
  assert.equal(results.filter(r=>r.status==='fulfilled').length,1);assert.equal(results.find(r=>r.status==='rejected').reason.code,'unknown_product');assert.equal(f.creations,1);
