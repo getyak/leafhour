@@ -237,29 +237,48 @@ struct EngineSettingsView: View {
     var body: some View {
         Form {
             Picker("Default reading engine", selection: $settings.selected) {
-                ForEach(Harness.allCases) { Text($0.name).tag($0) }
+                ForEach(settings.availableEngines) { Text($0.name).tag($0) }
             }
             Text("Leafhour uses your account. Local engines use the CLI and provider you set up on this Mac.")
                 .foregroundStyle(.secondary)
             Section("Local Engines") {
                 Picker("Configure", selection: $engine) {
-                    ForEach(Harness.allCases.filter { $0 != .leafhour }) { Text($0.name).tag($0) }
+                    ForEach(Harness.localEngines) { Text($0.name).tag($0) }
                 }
-                LabeledContent("Executable") {
-                    HStack {
-                        TextField("Detect automatically", text: binding(\.paths))
-                            .labelsHidden()
-                        Button("Choose…") { importer = true }
+                Group {
+                    LabeledContent("Executable") {
+                        HStack {
+                            TextField("Detect automatically", text: binding(\.paths))
+                                .labelsHidden()
+                            Button("Choose…") { importer = true }
+                        }
                     }
-                }
-                TextField("Model", text: binding(\.models), prompt: Text("Use CLI default"))
+                    TextField("Model", text: binding(\.models), prompt: Text("Use CLI default"))
+                }.disabled(settings.checking.contains(engine))
                 LabeledContent("Status") {
-                    if let url = settings.executable(for: engine) {
-                        Label("Executable found", systemImage: "checkmark.circle").foregroundStyle(.green)
-                            .help(url.path)
+                    if settings.checking.contains(engine) {
+                        ProgressView("Checking connection…").controlSize(.small)
+                    } else if let connection = settings.connected(engine) {
+                        Label("Connected", systemImage: "checkmark.circle").foregroundStyle(.green)
+                            .help(connection.configuration.executable.path)
+                    } else if let error = settings.connectionErrors[engine] {
+                        Text(error).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    } else if let executable = settings.executable(for: engine) {
+                        Label("Ready to test", systemImage: "terminal").foregroundStyle(.secondary).help(executable.path)
                     } else {
                         Label("Executable not found", systemImage: "exclamationmark.circle").foregroundStyle(.secondary)
                     }
+                }
+                if settings.connected(engine) != nil {
+                    Button("Disconnect") { settings.disconnect(engine) }
+                } else {
+                    Button("Test and Connect") {
+                        let selectedEngine = engine
+                        Task { await settings.connect(selectedEngine) }
+                    }
+                    .disabled(settings.checking.contains(engine) || settings.executable(for: engine) == nil)
+                    Text("The test sends a short sample prompt to the model provider. It contains no book content.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
                 if let url = engine.installURL {
                     Button("Setup instructions ↗") { openURL(url) }.buttonStyle(.link)
@@ -267,7 +286,9 @@ struct EngineSettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 550, height: 350)
+        .frame(width: 550, height: 425)
+        .onAppear { settings.refreshConnections() }
+        .onChange(of: settings.availableEngines) { _, _ in settings.refreshConnections() }
         .fileImporter(isPresented: $importer, allowedContentTypes: [.item]) { result in
             if let file = try? result.get() { settings.paths[engine.id] = file.path }
         }

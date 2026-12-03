@@ -9,6 +9,7 @@ struct ConversationPane: View {
     var beginAnswerAudio: () -> Void = {}
     var openSource: (ReadingAnchor) -> Void
     var close: () -> Void
+    @Environment(\.scenePhase) private var scenePhase
     @FocusState private var focused: Bool
     @State private var reviewSharing = false
     @State private var followsLatest = true
@@ -30,7 +31,16 @@ struct ConversationPane: View {
             }
         }
         .foregroundStyle(palette.ink)
-        .task(id: isActive) { if isActive { await conversation.updateScope() } }
+        .task(id: isActive) {
+            if isActive {
+                conversation.settings.refreshConnections()
+                await conversation.updateScope()
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, isActive { conversation.settings.refreshConnections() }
+        }
+        .onChange(of: conversation.settings.availableEngines) { _, _ in conversation.settings.refreshConnections() }
         .onChange(of: isActive) { _, active in if !active { conversation.flushComposer() } }
         .onChange(of: conversation.attachedSentence, initial: true) { _, sentence in
             if sentence != nil { focused = true }
@@ -187,10 +197,12 @@ struct ConversationPane: View {
             }
             if let error = turn.error {
                 Text(error).font(.caption).foregroundStyle(palette.muted).textSelection(.enabled)
-                Button(turn.terminalCloudFailure == true
-                       ? String(localized: "Ask again with \(turn.engine.name)")
-                       : String(localized: "Retry with \(turn.engine.name)")) { conversation.retry(turn) }
-                    .buttonStyle(.link).disabled(conversation.activeID != nil)
+                if conversation.canRetry(turn) {
+                    Button(turn.terminalCloudFailure == true
+                           ? String(localized: "Ask again with \(turn.engine.name)")
+                           : String(localized: "Retry with \(turn.engine.name)")) { conversation.retry(turn) }
+                        .buttonStyle(.link).disabled(conversation.activeID != nil)
+                }
             }
             if !turn.answer.isEmpty && !turn.sources.isEmpty {
                 DisclosureGroup("Answer Sources") {
@@ -249,7 +261,7 @@ struct ConversationPane: View {
                         Button("Review") { reviewSharing = true }
                             .buttonStyle(.link)
                             .disabled(conversation.savingReadingAIConsent)
-                    } else if conversation.unavailableReason != nil, conversation.settings.selected != .leafhour {
+                    } else if conversation.unavailableReason != nil {
                         SettingsLink { Text("Settings") }.buttonStyle(.link)
                     }
                 }
@@ -265,11 +277,13 @@ struct ConversationPane: View {
                 .padding(8).background(palette.paper, in: RoundedRectangle(cornerRadius: 6))
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(focused ? palette.accent : palette.line))
             HStack {
-                Picker("Engine", selection: Bindable(conversation.settings).selected) {
-                    ForEach(Harness.allCases) { engine in
-                        Label(engine.name, systemImage: engine.icon).tag(engine)
-                    }
-                }.labelsHidden().fixedSize().accessibilityLabel("Reading engine")
+                if conversation.settings.availableEngines.count > 1 {
+                    Picker("Engine", selection: Bindable(conversation.settings).selected) {
+                        ForEach(conversation.settings.availableEngines) { engine in
+                            Label(engine.name, systemImage: engine.icon).tag(engine)
+                        }
+                    }.labelsHidden().fixedSize().accessibilityLabel("Reading engine")
+                }
                 Spacer()
                 if conversation.activeID != nil {
                     Button("Stop", systemImage: "stop.circle") { Task { await conversation.stop() } }

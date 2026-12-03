@@ -18,7 +18,7 @@ The Classics shelf includes public-domain reading editions of *Alice’s Adventu
 
 ## AI engines
 
-Open a book and press **⌘J**. Choose **Leafhour**, **Claude Code**, **Codex**, **Pi**, or **OpenCode** in the conversation footer. Use **Settings → AI Engines** to choose an executable and optionally override its model. Local engines use the credentials supported by that CLI. Messages to a local engine include the current passage, the question, and relevant turns from that engine. Usage depends on the CLI's model provider.
+Open a book and press **⌘J** for the reading conversation. To add **Claude Code**, **Codex**, **Pi**, or **OpenCode**, find it in **Settings → AI Engines**, choose an executable and optional model, then select **Test and Connect**. This sends a short sample prompt to the configured provider. After a verified reply, the engine appears in the conversation footer. Changes to the executable or model require another connection test. Messages to a local engine include the current passage, question, and relevant turns from that engine. Usage depends on the CLI’s model provider.
 
 The conversation panel displays available cloud citations and suggested follow-up questions. Source links for the current edition return to the cited passage. The app keeps local drafts and records the original request before a potentially billable cloud submission so recovery can use the same request.
 

@@ -222,3 +222,23 @@
 "Show the original and translation of the spoken paragraph" = "显示当前朗读段落的原文和译文";
 "Locate Spoken Sentence" = "定位当前句";
 "Locate Playback" = "定位朗读位置";
+
+/* 本机引擎连接 */
+"Sign in to use Leafhour AI, or connect a local engine in Settings." = "请登录后使用 Leafhour AI，或在设置中连接本机引擎。";
+"Reconnect %@ in Settings." = "请在设置中重新连接 %@。";
+"Checking connection…" = "正在检查连接…";
+"Connected" = "已连接";
+"Ready to test" = "可以测试连接";
+"Disconnect" = "断开连接";
+"Test and Connect" = "测试并连接";
+"The test sends a short sample prompt to the model provider. It contains no book content." = "测试会向模型服务发送一条简短的示例提问，内容与书籍无关。";
+"Couldn’t start %@. Check its executable in Settings." = "无法启动 %@，请检查设置中的可执行文件。";
+"%@ couldn’t authenticate with its model provider. Check the CLI’s sign-in or API key." = "%@ 无法登录模型服务，请检查 CLI 登录状态或 API 密钥。";
+"%@ couldn’t find the configured model. Check the model in AI Engines settings." = "%@ 找不到配置的模型，请检查引擎设置。";
+"%@ couldn’t reach its model provider. Check your connection and provider settings." = "%@ 无法连到模型服务，请检查网络及服务商配置。";
+"This version of %@ isn’t compatible with the reading adapter. Check the CLI version." = "当前 %@ 版本不兼容 Leafhour 的阅读对话，请检查 CLI 版本。";
+"%@ couldn’t start its local runtime. Check that it can run from this Mac." = "%@ 无法启动，请检查它能否在这台 Mac 上运行。";
+"%@ returned no reply. Check its sign-in, model and CLI version in Terminal." = "%@ 没有返回回复，请在终端检查登录状态、模型及 CLI 版本。";
+"Choose a supported OpenCode 1.x or 2.x executable in Settings." = "请在设置中选择受支持的 OpenCode 1.x 或 2.x 可执行文件。";
+"The engine took too long to reply. You can retry or choose another engine." = "等待回复超时，可以重试或选择其他引擎。";
+"OpenCode’s provider configuration isn’t a JSON object." = "OpenCode 的服务商配置需要是 JSON 对象。";
