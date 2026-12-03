@@ -24,6 +24,7 @@ import LeafhourCore
         for _ in 0..<100 where reader.packageVerificationPending { try await Task.sleep(for: .milliseconds(5)) }
         reader.go(to: 0)
         for _ in 0..<100 where reader.loadingChapter { try await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertNil(reader.chapterLoadError)
         XCTAssertEqual(reader.chapter.id, "c1")
         XCTAssertEqual(reader.chapter.passages.first?.text, "An earlier chapter.")
         XCTAssertEqual(model.reader?.book.hasOnlySomeChapters, false)

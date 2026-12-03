@@ -149,6 +149,7 @@ public actor CloudChapterLoader {
     }
 
     public func cancel(except chapterID: String? = nil) {
+        guard !Task.isCancelled else { return }
         for (key, job) in pending where key != chapterID { job.task.cancel() }
     }
 }
