@@ -5,6 +5,7 @@ import SwiftUI
 struct ListeningVoiceControl: View {
     let listening: DesktopListening
     let palette: ReadingPalette
+    var requestSignIn: (() -> Void)?
     @State private var isPresented = false
 
     var body: some View {
@@ -20,7 +21,13 @@ struct ListeningVoiceControl: View {
         .help("Change the listening voice")
         // Leave space on the right when the bar sits flush with the window edge.
         .popover(isPresented: $isPresented, attachmentAnchor: .point(UnitPoint(x: -0.8, y: 0)), arrowEdge: .top) {
-            ListeningVoicePanel(listening: listening, palette: palette, tab: listening.onlineVoice == nil ? .mac : .online) {
+            ListeningVoicePanel(listening: listening, palette: palette, tab: listening.onlineVoice == nil ? .mac : .online,
+                                requestSignIn: requestSignIn.map { action in
+                {
+                    isPresented = false
+                    action()
+                }
+            }) {
                 listening.selectVoice($0)
                 isPresented = false
             }
@@ -33,6 +40,7 @@ private struct ListeningVoicePanel: View {
     let listening: DesktopListening
     let palette: ReadingPalette
     @State var tab: Tab
+    let requestSignIn: (() -> Void)?
     let choose: (DesktopListening.VoiceChoice) -> Void
     @State private var editingCustom = false
     @State private var languageTag: String?
@@ -153,12 +161,19 @@ private struct ListeningVoicePanel: View {
                 }
             }
         } else if !listening.canSelectOnlineVoice {
-            modelStatus("Online models are available for cloud books.")
+            modelStatus("Choose a voice for this copy under On This Mac.")
         } else if onlineVoices == nil {
             HStack(spacing: 8) {
                 ProgressView().controlSize(.small)
                 modelStatus("Checking online models…")
             }.padding(.leading, 8)
+        } else if listening.onlineVoiceNeedsSignIn {
+            modelStatus("Sign in to choose an online voice.")
+            if let requestSignIn {
+                Button("Sign In", action: requestSignIn)
+                    .buttonStyle(DesktopActionStyle(palette: palette))
+                    .padding(.horizontal, 8)
+            }
         } else {
             modelStatus("No online models are available for this text.")
         }

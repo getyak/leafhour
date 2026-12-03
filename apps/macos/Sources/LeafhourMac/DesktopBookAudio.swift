@@ -21,6 +21,15 @@ struct DesktopBookAudioPassage {
         text = (markdown?.text ?? source) as NSString
     }
 
+    init(localSource: String, catalogText: String) {
+        source = localSource
+        text = catalogText as NSString
+        fingerprint = ReaderBookmarkPresentation.fingerprint(localSource)
+        variant = nil
+        targetLanguage = nil
+        markdown = nil
+    }
+
     static func translation(_ value: ReadingTranslation?, of passage: Passage,
                             variant: ReaderTranslationVariant, targetLanguage: ReadingLanguage) -> String? {
         guard !passage.heading, passage.resourcePath == nil, let value,
@@ -53,7 +62,8 @@ struct DesktopBookAudioPassage {
         let range = NSRange(location: start, length: end - start)
         return NaturalNarrationSelection(identity: identity, chapterID: chapterID, passageID: passageID,
                                          sourceRange: range, expectedText: edition ? text as String : text.substring(with: range),
-                                         nativePlainText: markdown != nil, editionSourceText: edition ? source : nil,
+                                         nativePlainText: markdown != nil,
+                                         editionSourceText: edition ? (markdown == nil ? text as String : source) : nil,
                                          targetLanguage: targetLanguage?.rawValue, editionModel: voice.model,
                                          editionVoiceID: voice.editionVoiceID, sourceFingerprint: fingerprint)
     }

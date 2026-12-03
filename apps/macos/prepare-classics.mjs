@@ -27,5 +27,18 @@ for (const name of ['alice', 'meditations', 'walden']) {
     return ['# ' + chapter.title.en, ...prose].join('\n\n');
   });
   const notice = ['# Source and license', entry.edition, entry.scopeNote, entry.sourceUrl, 'Project Gutenberg license and credits are included in the bundled original ' + entry.file + '.'].join('\n\n');
-  await writeFile(join(destination, 'leafhour-classic-' + name + '.md'), [...chapters, notice].join('\n\n') + '\n');
+  const markdown = [...chapters, notice].join('\n\n') + '\n';
+  const resource = join(destination, 'leafhour-classic-' + name);
+  await writeFile(resource + '.md', markdown);
+  await writeFile(resource + '.audio.json', JSON.stringify({
+    localSourceVersion: 'sha256-' + digest(markdown),
+    bookID: entry.id,
+    contentVersion: book.contentVersion,
+    sourceFormat: book.source.format,
+    chapters: book.chapters.map((chapter, index) => ({
+      id: chapter.id,
+      title: chapter.title.en,
+      passages: book.sections[index].paragraphs.map(row => ({ id: row.id, digest: digest(row.original) }))
+    }))
+  }));
 }
