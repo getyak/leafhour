@@ -79,7 +79,6 @@ struct ReaderListeningPanel: View {
     @State private var selectedLines: Set<String> = []
     @State private var projection = ReaderListeningProjection()
     @State private var browsingChapterID: String?
-    @State private var visiblePassageID: String?
     @State private var requestedScrollID: String?
     @State private var chosenStartAnchor: ReadingAnchor?
     @State private var followRevision = UUID()
@@ -267,13 +266,18 @@ struct ReaderListeningPanel: View {
     private func endListening() {
         if let onStop { onStop() } else { speech.stop() }
     }
+    private var identityLayout: AnyLayout {
+        verticalSizeClass == .compact
+            ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+    }
     private var navigationHeader: some View {
         HStack(spacing: 4) {
             Button(action: { if let onBack { onBack() } else { returnToReading() } }) {
                 Image(systemName: onBack == nil ? "chevron.left" : "chevron.down").font(.system(size: 18, weight: .regular))
                     .frame(width: 44, height: 52).contentShape(Rectangle())
             }.accessibilityLabel(onBack == nil ? L("继续读") : L("返回书房，保留听书")).accessibilityIdentifier("reader-listening-return")
-            VStack(alignment: .leading, spacing: 4) {
+            identityLayout {
                 Text(session.displayTitle).font(.subheadline.weight(.medium)).lineLimit(1)
                 if session.displayChapterTitle(chapter) != session.displayTitle {
                     Text(session.displayChapterTitle(chapter)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
@@ -429,9 +433,10 @@ struct ReaderListeningPanel: View {
                     if heights != paragraphHeights { paragraphHeights = heights }
                 }
                 .background(ListeningScrollIntentObserver(onBrowse: pauseFollowing))
-                .scrollTargetLayout().padding(.top, 24).padding(.bottom, expandedTrayClearance).frame(maxWidth: 600)
+                .padding(.top, 24).padding(.bottom, expandedTrayClearance).frame(maxWidth: 600)
                 .padding(.horizontal, typeSize.isAccessibilitySize ? 20 : 30).frame(maxWidth: .infinity)
-            }.clipped().contentShape(Rectangle()).scrollIndicators(.hidden).scrollPosition(id: $visiblePassageID, anchor: .center)
+                .contentShape(Rectangle())
+            }.clipped().contentShape(Rectangle()).scrollIndicators(.hidden)
                 .accessibilityIdentifier("reader-listening-transcript")
                 .simultaneousGesture(TapGesture().onEnded { wakeNavigation() })
                 .simultaneousGesture(DragGesture(minimumDistance: 12).updating($touchingTranscript) { _, state, _ in state = true })

@@ -302,14 +302,19 @@ final class ImmersiveReaderUITests: XCTestCase {
         require(app.buttons["reader-speech-voice-system"])
         capture("grouped-narration-voices")
     }
-    private func scrollListeningTextUp(_ transcript: XCUIElement, above ceiling: CGFloat) {
+    private func scrollListeningTextUp(_ transcript: XCUIElement, beside tray: XCUIElement, above ceiling: CGFloat) {
         let frame = transcript.frame
-        let startY = min(ceiling - 12, frame.maxY - 12) - frame.minY
-        XCTAssertGreaterThan(startY, 20, "An exposed strip of transcript must remain available for scrolling")
+        XCTAssertGreaterThan(ceiling - frame.minY, 32, "An exposed strip of transcript must remain available for scrolling")
+        let gutterX: CGFloat = 8
+        let landscape = XCUIDevice.shared.orientation.isLandscape
+        let canSwipeBesideTray = landscape && frame.minX + gutterX < tray.frame.minX
+        let safeBottom = landscape ? frame.maxY - 44 : frame.minY + frame.height * 0.76
+        let bottom = canSwipeBesideTray ? safeBottom : min(ceiling, safeBottom)
+        let startY = bottom - frame.minY - 12
         let origin = transcript.coordinate(withNormalizedOffset: .zero)
         // A swipe in the gutter cannot become native text selection when the simulator is busy.
-        origin.withOffset(CGVector(dx: 8, dy: startY)).press(forDuration: 0.01,
-            thenDragTo: origin.withOffset(CGVector(dx: 8, dy: 8)), withVelocity: .fast, thenHoldForDuration: 0)
+        origin.withOffset(CGVector(dx: gutterX, dy: startY)).press(forDuration: 0.01,
+            thenDragTo: origin.withOffset(CGVector(dx: gutterX, dy: 8)), withVelocity: .fast, thenHoldForDuration: 0)
     }
     func testReadingGuideShowsThreeDirectFollowUpsAndKeepsThemAfterAnAnswer() {
         open(title: "GET317 合成验收 · 双译")
@@ -862,16 +867,14 @@ final class ImmersiveReaderUITests: XCTestCase {
         let last = transcript.textViews.matching(NSPredicate(format: "identifier == %@ AND value CONTAINS %@", "reader-listening-comparison", "这条路她走过许多次")).firstMatch
         for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
             XCUIDevice.shared.orientation = orientation
-            let hide = app.buttons["reader-listening-hide"]
-            if hide.exists && hide.isHittable { hide.tap() }
-            require(app.buttons["reader-listening-reveal"])
+            require(app.buttons["reader-listening-reveal"], timeout: 12)
             XCTAssertEqual(app.buttons["reader-speech-play"].label, "继续朗读")
             for _ in 0..<24 {
                 // The scroll view extends behind the tray. Start on exposed
                 // text so the gesture scrolls, rather than dragging the tray.
                 let locate = app.buttons["reader-listening-locate"]
                 let ceiling = locate.exists ? min(tray.frame.minY, locate.frame.minY) : tray.frame.minY
-                scrollListeningTextUp(transcript, above: ceiling)
+                scrollListeningTextUp(transcript, beside: tray, above: ceiling)
                 if last.exists && locate.exists && last.frame.maxY < locate.frame.minY - 8 { break }
             }
             let reveal = app.buttons["reader-listening-reveal"]
@@ -882,7 +885,7 @@ final class ImmersiveReaderUITests: XCTestCase {
             // Expansion adds scrollable clearance without moving the current
             // text. The user can then scroll the newly exposed tail distance.
             for _ in 0..<4 where last.frame.maxY > locate.frame.minY - 8 {
-                scrollListeningTextUp(transcript, above: locate.frame.minY)
+                scrollListeningTextUp(transcript, beside: tray, above: locate.frame.minY)
             }
             XCTAssertLessThanOrEqual(last.frame.maxY, locate.frame.minY - 8, "The final translation must clear the whole overlay, including return to narration")
             capture(orientation == .portrait ? "last-translation-large-type" : "last-translation-large-type-landscape")
