@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="/gift-compose.css">
 <link rel="stylesheet" href="/interaction-craft.css"><script type="module" src="/interaction-craft.mjs"></script>
 <link rel="stylesheet" href="/leafhour-brand.css"><link rel="stylesheet" href="/discovery.css"><link rel="stylesheet" href="/library-filters.css"><link rel="stylesheet" href="/choice-control.css"><link rel="stylesheet" href="/home-navigation.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://leafhour.com/#organization","name":"Leafhour","url":"https://leafhour.com/","logo":"https://leafhour.com/brand-assets/leafhour-mark.svg"},{"@type":"WebSite","@id":"https://leafhour.com/#website","name":"Leafhour","url":"https://leafhour.com/","inLanguage":["en","zh-Hans","zh-Hant","ja"],"publisher":{"@id":"https://leafhour.com/#organization"}},{"@type":"SoftwareApplication","@id":"https://leafhour.com/#application","name":"Leafhour","url":"https://leafhour.com/","applicationCategory":"EducationalApplication","operatingSystem":"Web, iOS","description":"试读公版书，听原文，按段对照译文。"},{"@type":"WebPage","@id":"https://leafhour.com/#page","url":"https://leafhour.com/","name":"AI 时代，深度读完一本书 | Leafhour","inLanguage":"zh-Hans","isPartOf":{"@id":"https://leafhour.com/#website"},"about":{"@id":"https://leafhour.com/#application"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://leafhour.com/#organization","name":"Leafhour","url":"https://leafhour.com/","logo":"https://leafhour.com/brand-assets/leafhour-mark.svg"},{"@type":"WebSite","@id":"https://leafhour.com/#website","name":"Leafhour","url":"https://leafhour.com/","inLanguage":["en","zh-Hans","zh-Hant","ja"],"publisher":{"@id":"https://leafhour.com/#organization"}},{"@type":"SoftwareApplication","@id":"https://leafhour.com/#application","name":"Leafhour","url":"https://leafhour.com/","applicationCategory":"EducationalApplication","operatingSystem":"Web, iOS, macOS","description":"试读公版书，听原文，按段对照译文。"},{"@type":"WebPage","@id":"https://leafhour.com/#page","url":"https://leafhour.com/","name":"AI 时代，深度读完一本书 | Leafhour","inLanguage":"zh-Hans","isPartOf":{"@id":"https://leafhour.com/#website"},"about":{"@id":"https://leafhour.com/#application"}}]}</script>
 <link rel="stylesheet" href="/library-data.css">
 <script type="module" src="/palette-bootstrap.mjs"></script>
 <link rel="stylesheet" href="/leafhour-surfaces.css">
@@ -33,7 +33,7 @@
 <a class="skip" href="#main">跳到正文</a>
 <header class="site-header" id="library-sidebar">
   <div class="sidebar-brand"><a class="brand" href="/" aria-label="Leafhour 首页"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 32V20A13 13 0 0 1 21 7h11v11a14 14 0 0 1-14 14H8Z"/><path d="M16 23h7v-9"/></svg></span><span class="brand-name" lang="en">Leafhour</span></a><button class="sidebar-toggle library-only" id="sidebar-toggle" type="button" aria-label="收起侧栏" aria-expanded="true"><span data-icon="panel-left-close" aria-hidden="true"></span></button></div>
-  <nav class="home-navigation" data-ui-aria-label="nav.main" aria-label="主导航"><a class="home-nav" data-ui="nav.method" href="#how">阅读的方法</a><a class="home-nav" data-ui="nav.agent" data-public-page="mcp" href="/mcp">Agent 接入</a><a class="home-nav" data-ui="nav.pricing" data-public-page="pricing" href="/zh-hans/pricing">价格</a><a class="home-nav" href="#platforms">iPhone</a></nav>
+  <nav class="home-navigation" data-ui-aria-label="nav.main" aria-label="主导航"><a class="home-nav" data-ui="nav.method" href="#how">阅读的方法</a><a class="home-nav" data-ui="nav.agent" data-public-page="mcp" href="/mcp">Agent 接入</a><a class="home-nav" data-ui="nav.pricing" data-public-page="pricing" href="/zh-hans/pricing">价格</a><a class="home-nav" href="#platforms">各端体验</a></nav>
   <div class="library-side-controls library-only">
     <button id="sidebar-search-open" class="sidebar-search-shortcut palette-entry" data-palette-open type="button" aria-label="搜索与命令" data-hint="搜索与命令"><span data-icon="search" aria-hidden="true"></span><span class="sidebar-label">搜索与命令</span> <kbd data-palette-keycap></kbd></button>
     <nav class="shelf-tabs" aria-label="书籍筛选"><button type="button" aria-pressed="true" data-shelf="all" data-hint="我的书房"><span data-icon="library" aria-hidden="true"></span><span class="sidebar-label">我的书房</span><span class="sidebar-book-count" id="sidebar-book-count"></span></button><button type="button" aria-pressed="false" data-shelf="private" data-hint="我上传的"><span data-icon="folder-open" aria-hidden="true"></span><span class="sidebar-label">我上传的</span></button></nav>
@@ -66,6 +66,66 @@
     <div class="hero-capabilities"><a href="#books">浏览公版书 <span aria-hidden="true">↓</span></a></div>
   </section>
 
+  <section class="experience-platforms" id="platforms" aria-labelledby="platforms-title">
+    <div class="platform-inner">
+      <header class="platform-heading">
+        <h2 id="platforms-title">同一本书，三种读法。</h2>
+        <p>《爱丽丝梦游仙境》第一章 · 应用实拍</p>
+      </header>
+      <fieldset class="platform-picker">
+        <legend class="sr-only">选择要预览的平台</legend>
+        <input class="sr-only" type="radio" name="home-platform" id="preview-web" checked>
+        <input class="sr-only" type="radio" name="home-platform" id="preview-ios">
+        <input class="sr-only" type="radio" name="home-platform" id="preview-macos">
+        <div class="platform-options">
+          <label for="preview-web">Web</label>
+          <label for="preview-ios">iPhone</label>
+          <label for="preview-macos">macOS</label>
+        </div>
+        <article class="platform-preview platform-preview-web">
+          <div class="platform-copy">
+            <h3>在浏览器里，对照着读。</h3>
+            <p>把英文原文和中文译文并排打开，读到难句时可以逐段核对。</p>
+            <a class="experience-action" href="/read?book=gutenberg-alice&amp;passage=01b38ea4c710a84b-p00008&amp;layer=original">在 Web 试读这一页 <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="platform-image">
+            <a href="/brand-assets/product/web-translation.webp" target="_blank" rel="noopener">
+              <img src="/brand-assets/product/web-translation.webp" srcset="/brand-assets/product/web-translation-640.webp 640w, /brand-assets/product/web-translation.webp 1320w" sizes="(max-width: 48rem) calc(100vw - 36px), 700px" alt="放大 Web 截图：英文原文和中文译文并排阅读" width="1320" height="840" loading="lazy" decoding="async">
+            </a>
+          </div>
+        </article>
+        <article class="platform-preview platform-preview-ios">
+          <div class="platform-copy">
+            <h3>在 iPhone 上，接着听。</h3>
+            <p>从正在读的段落开始听，跟着屏幕上的原文走，也可以调节语速。</p>
+            <div class="platform-actions">
+              <a class="experience-action app-store-link" href="https://apps.apple.com/us/app/leafhour/id6828101923">在 App Store 下载 <span aria-hidden="true">↗</span></a>
+              <a class="experience-action" href="/beta#ios">参加 TestFlight 测试 <span aria-hidden="true">→</span></a>
+            </div>
+            <p class="platform-beta">App Store 下载取决于 Apple 账户所在地区。也可以在浏览器中阅读。</p>
+          </div>
+          <div class="platform-image">
+            <a href="/brand-assets/product/ios-listening.webp" target="_blank" rel="noopener">
+              <img src="/brand-assets/product/ios-listening.webp" alt="放大 iPhone 截图：英文原文和听书控制" width="480" height="1044" loading="lazy" decoding="async">
+            </a>
+          </div>
+        </article>
+        <article class="platform-preview platform-preview-macos">
+          <div class="platform-copy">
+            <h3>在 Mac 上，专心读。</h3>
+            <p>原生阅读窗口把正文放在中央，目录、搜索和字号设置就在工具栏里。</p>
+            <a class="experience-action" href="/beta#macos">获取 macOS 版 <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="platform-image">
+            <a href="/brand-assets/product/reading-room-900.webp?v=1a9c0942be4a" target="_blank" rel="noopener">
+              <img src="/brand-assets/product/reading-room-900.webp?v=1a9c0942be4a" alt="放大 macOS 截图：原生阅读窗口里的《爱丽丝梦游仙境》" width="900" height="587" loading="lazy" decoding="async">
+            </a>
+          </div>
+        </article>
+      </fieldset>
+    </div>
+  </section>
+
   <section class="experience-capabilities" id="capabilities" aria-labelledby="capabilities-title">
     <div class="capabilities-intro"><p class="experience-kicker">阅读，换一种感觉。</p><h2 id="capabilities-title">读到哪里，帮助就在哪里。</h2><p>原文 · 译文 · 自己的思考</p></div>
     <div class="capabilities-grid">
@@ -74,7 +134,6 @@
       <article class="capability ai-capability"><div class="capability-art ai-art" aria-hidden="true"><span class="ai-passage">“Alice was beginning…”</span><span class="ai-connection"></span><span class="ai-thought">为什么故事从无聊开始？</span></div><h3>一个问题，顺着原句问下去。</h3><p>阅读前导帮你进入一本书。对着难句继续问，沿引用返回正文。在 iOS，也可以把问题说出来。</p><a class="experience-action" href="#product-stage" data-demo-jump="ask" hidden>看对话示例 <span aria-hidden="true">↑</span></a></article>
     </div>
   </section>
-  <section class="experience-platforms" id="platforms" aria-labelledby="platforms-title"><div><p class="experience-kicker">Web + iOS</p><h2 id="platforms-title">在电脑上展开，在手心里继续。</h2><p>Web 留给原文、对照和长一点的思考。iPhone 把逐句听读、随读翻译与语音提问，放进随身的阅读时间。</p><div class="platform-actions"><a class="primary" href="/library">打开 Web 书房 <span aria-hidden="true">↗</span></a><a class="experience-action app-store-link" href="https://apps.apple.com/us/app/leafhour/id6828101923">在 App Store 下载 <span aria-hidden="true">↗</span></a></div><p class="platform-beta">App Store 下载取决于 Apple 账户所在地区。也可以在浏览器中阅读。</p><a class="experience-action platform-testflight" href="/beta#ios">参加 TestFlight 测试 <span aria-hidden="true">→</span></a></div><figure class="platform-illustration" aria-hidden="true"><div class="platform-desktop"><div class="platform-screen"><img src="/brand-assets/product/web-translation.webp" srcset="/brand-assets/product/web-translation-640.webp 640w, /brand-assets/product/web-translation.webp 1320w" sizes="(max-width: 700px) calc(100vw - 36px), 900px" alt="" width="1320" height="840" loading="lazy"></div><div class="platform-stand"></div></div><div class="platform-pocket"><img src="/brand-assets/product/ios-reading.webp" alt="" width="1206" height="2622" loading="lazy"></div></figure></section>
   <section class="story-reading" id="how">
     <div class="section-copy"><h2>读到难句，<br>也不用离开书页。</h2><p>在一句话旁边停一停，用自己的话记下理解。还没想通的，就先留成问题，下一次回到原页。</p><p class="muted">原文、直译与意译分别保存，切换已有译文不必重译。AI 译文标为草稿；缺译处保留原文。</p></div>
     <div class="story-reading-art" aria-hidden="true"><img src="/brand-assets/reading-window.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div>
@@ -131,7 +190,7 @@
         <p class="home-footer-description">把原文、译文和自己的思考留在一起。</p>
         <a class="home-footer-cta" href="/read?book=gutenberg-alice"><span>先读几页</span><span aria-hidden="true">→</span></a>
       </div>
-      <div class="home-footer-group"><h2>开始阅读</h2><nav aria-label="开始阅读"><a href="/library">Web 书房</a><a href="#how">阅读的方法</a><a href="#platforms">iPhone</a></nav></div>
+      <div class="home-footer-group"><h2>开始阅读</h2><nav aria-label="开始阅读"><a href="/library">Web 书房</a><a href="#how">阅读的方法</a><a href="#platforms">各端体验</a></nav></div>
       <div class="home-footer-group"><h2>使用帮助</h2><nav aria-label="使用帮助"><a href="#questions">常见问题</a><a href="/mcp">Agent 接入</a><a href="/beta#ios">TestFlight</a></nav></div>
       <div class="home-footer-group home-footer-policies"><h2>阅读保障</h2><nav aria-label="阅读保障"><a href="/privacy">隐私说明</a><a href="/terms">服务条款</a><a href="/refunds">退款政策</a><a href="mailto:support@leafhour.com"><span>联系支持</span><span aria-hidden="true">↗</span></a></nav></div>
     </div>

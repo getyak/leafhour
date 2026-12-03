@@ -45,13 +45,7 @@ export function homeReadingExamples(html,locale){
  if(!copy[locale])return html;
  const labels=copy[locale];
  let rendered=html.replace(/<div class="web-reader-demo"[\s\S]*?(?=<div class="floating-voice")/,()=>showcase(locale));
- const images=rendered;
- rendered=images.replace(/<img\b[^>]*src="\/brand-assets\/product\/(web-reader|web-translation|ios-listening|ios-reading)\.webp"[^>]*>/g,(_,kind,offset)=>{
-   const figureStart=images.lastIndexOf('<figure',offset),figureEnd=figureStart<0?-1:images.indexOf('</figure>',figureStart);
-   const decorative=figureStart>=0&&figureEnd>offset&&/aria-hidden="true"/.test(images.slice(figureStart,images.indexOf('>',figureStart)));
-   return example(locale,{originalOnly:kind==='web-reader',compact:kind.startsWith('ios-'),interactive:!decorative});
- })
-   .replace(/(<div class="stage-caption">)[\s\S]*?(<\/div>)/,(_,before,after)=>before+'<span>'+escape(labels.web)+'</span><span class="stage-caption-phone">'+escape(labels.phone)+'</span>'+after);
+ rendered=rendered.replace(/(<div class="stage-caption">)[\s\S]*?(<\/div>)/,(_,before,after)=>before+'<span>'+escape(labels.web)+'</span><span class="stage-caption-phone">'+escape(labels.phone)+'</span>'+after);
  if(locale==='en'){
    const books=[['gutenberg-tao-te-ching-zh','tao-te-ching-zh','Tao Te Ching','Laozi (traditional attribution)'],['gutenberg-analects-zh','analects-zh','The Analects','Confucius and disciples'],['gutenberg-zhuangzi-zh','zhuangzi-zh','Zhuangzi','Zhuang Zhou and his school (traditional attribution)']];
    const cards=books.map(([id,cover,title,author])=>'<a class="book-card public-sample-book" href="/read?book='+id+'"><div class="book-art '+cover+'"><img src="/book-covers/'+cover+'-320.webp" alt="" width="160" height="240" loading="lazy" decoding="async"></div><h3 lang="en">'+title+'</h3><p>'+author+'</p><span class="book-audio-note">Chinese original</span></a>').join('');
