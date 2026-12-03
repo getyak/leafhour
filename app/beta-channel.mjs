@@ -2,7 +2,7 @@
 export const betaChannels=Object.freeze({
  testflightUrl:'https://testflight.apple.com/join/b5vYwr4Z',
  appStoreUrl:'https://apps.apple.com/app/leafhour/id6828101923',
- macBuildUrl:'https://github.com/getyak/leafhour/tree/main/apps/macos#build-and-run',
+ macDownloadUrl:'https://github.com/getyak/leafhour/releases/download/macos-v0.2.0/Leafhour.dmg',
  localSetupUrl:'https://github.com/getyak/leafhour#running-locally',
  supportEmail:'support@leafhour.com'
 });
