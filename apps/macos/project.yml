@@ -6,6 +6,9 @@ options:
 packages:
   LeafhourCore:
     path: ../ios/LeafhourCore
+  ArgmaxSpeech:
+    url: https://github.com/argmaxinc/argmax-oss-swift.git
+    exactVersion: 1.1.1
 targets:
   LeafhourMac:
     type: application
@@ -42,6 +45,8 @@ targets:
         basedOnDependencyAnalysis: false
     dependencies:
       - package: LeafhourCore
+      - package: ArgmaxSpeech
+        product: TTSKit
     settings:
       base:
         PRODUCT_NAME: Leafhour
