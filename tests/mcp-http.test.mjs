@@ -49,10 +49,16 @@ test('real hosted HTTP flow discovers, logs in, consents, lists and calls read-o
  const anonymous=await f.post('/api/mcp',{jsonrpc:'2.0',id:1,method:'tools/list'});assert.equal(anonymous.status,401);assert.match(anonymous.headers.get('www-authenticate'),/oauth-protected-resource\/api\/mcp/);
  const {token,html}=await f.authorize();assert.ok(!html.includes('FOREIGN_PRIVATE_TEXT'));assert.ok(!html.includes('refresh-fixture'));assert.match(html,/frame|Connect one book/);
  const transport=new StreamableHTTPClientTransport(new URL(f.base+'/api/mcp'),{requestInit:{headers:{Authorization:'Bearer '+token}}}),client=new Client({name:'integration-fixture',version:'1'});t.after(()=>client.close());await client.connect(transport);
- const {tools}=await client.listTools();assert.equal(tools.length,5);for(const tool of tools){assert.equal(tool.annotations.readOnlyHint,true);assert.deepEqual(tool._meta.securitySchemes,[{type:'oauth2',scopes:['content']}]);}
+ const {tools}=await client.listTools();assert.equal(tools.length,6);for(const tool of tools){assert.equal(tool.annotations.readOnlyHint,true);assert.deepEqual(tool._meta.securitySchemes,[{type:'oauth2',scopes:['content']}]);}
  const connection=(await client.callTool({name:'reader_get_connection',arguments:{}})).structuredContent;assert.equal(connection.bookId,readingBook.bookId);
  const manifest=await client.callTool({name:'reader_get_manifest',arguments:{bookId:connection.bookId}});assert.ok(!manifest.isError,manifest.content[0].text);assert.equal(manifest.structuredContent.contentVersion,readingBook.contentVersion);
  const chapter=await client.callTool({name:'reader_get_chapter',arguments:{bookId:connection.bookId,chapterId:'ch01'}});assert.ok(!chapter.isError,chapter.content[0].text);assert.equal(chapter.structuredContent.passages[0].original,'Read this first.');assert.equal(chapter.structuredContent.passages[0].translationStatus.literal,'reviewed');assert.equal(chapter.structuredContent.passages[0].translationStatus.interpretive,'draft');assert.ok(!JSON.stringify(chapter).includes('FOREIGN_PRIVATE_TEXT'));
+ const grouped=await client.callTool({name:'reader_get_evidence',arguments:{bookId:connection.bookId,chapterIds:['ch01','ch02'],query:'this'}});
+ assert.ok(!grouped.isError,grouped.content[0].text);
+ assert.deepEqual(grouped.structuredContent.groups.map(group=>[group.chapterId,group.evidence[0]?.citation.passageId]),[['ch01','p1'],['ch02','p4']]);
+ assert.ok(grouped.structuredContent.groups.every(group=>group.status==='found'&&group.evidence[0].citation.layer==='original'));
+ const deniedEvidence=await client.callTool({name:'reader_get_evidence',arguments:{bookId:connection.bookId,chapterIds:['ch01','missing']}});
+ assert.equal(deniedEvidence.isError,true);
  const foreign=await client.callTool({name:'reader_get_manifest',arguments:{bookId:'foreign-book'}});assert.equal(foreign.isError,true);
  const escalated=await client.callTool({name:'reader_get_manifest',arguments:{bookId:connection.bookId,ownerId:f.other.id}});assert.equal(escalated.isError,true);
  const grants=await f.portal.library.grants(f.own);await f.portal.library.revokeGrant(f.own,grants[0].id);
@@ -85,7 +91,7 @@ test('remote OAuth annotation consent enables exact highlights and AI-only annot
  const f=await fixture(t,{inProcess:true}),scopes=['content','annotations','highlight:write','annotation:write'],{token,html}=await f.authorize(scopes,scopes);
  assert.match(html,/Save highlights/);assert.match(html,/Save AI annotations/);assert.ok(!/name="scope"[^>]+value="highlight:write"[^>]+checked/.test(html));
  const client=new Client({name:'annotation-http-fixture',version:'1'});t.after(()=>client.close());await client.connect(new StreamableHTTPClientTransport(new URL(f.base+'/api/mcp'),{fetch:(url,options)=>f.call(new URL(url).pathname,options),requestInit:{headers:{Authorization:'Bearer '+token}}}));
- const {tools}=await client.listTools();assert.equal(tools.length,8);assert.equal(tools.find(t=>t.name==='reader_add_highlight').annotations.readOnlyHint,false);
+ const {tools}=await client.listTools();assert.equal(tools.length,9);assert.equal(tools.find(t=>t.name==='reader_add_highlight').annotations.readOnlyHint,false);
  const quote={kind:'leafhour-reading-quote',schemaVersion:1,bookId:readingBook.bookId,contentVersion:readingBook.contentVersion,chapterId:'ch01',parts:[{passageId:'p1',layer:'original',start:0,end:4,text:'Read'}]};
  const highlight=await client.callTool({name:'reader_add_highlight',arguments:{bookId:readingBook.bookId,id:'http-highlight',quote}});assert.ok(!highlight.isError,highlight.content[0].text);
  const args={bookId:readingBook.bookId,threadId:'http-thread',messageId:'http-message',quote,highlightId:highlight.structuredContent.highlightId,body:'An AI evaluation, not a reader statement.'};

@@ -70,6 +70,14 @@ GET-195 adds explicitly scoped `reader_get_annotations` (`annotations`) and `rea
 
 ## Remote OAuth and reading skill
 
-GET-196 adds a separate read-only Streamable HTTP endpoint with one-book OAuth consent. Its five base tools do not inherit stdio notes, activity or audio grants. Separately requested and explicitly selected OAuth scopes expose AI annotation reads, exact-text highlights and AI annotation writes; old connections remain read-only. See [installation and authentication](mcp-oauth.md) for the supported DCR/PKCE path, expiry, rate limits, revocation and the distinction between scripted acceptance and real ChatGPT connection.
+GET-196 adds a separate read-only Streamable HTTP endpoint with one-book OAuth consent. Its six base tools do not inherit stdio notes, activity or audio grants. Separately requested and explicitly selected OAuth scopes expose AI annotation reads, exact-text highlights and AI annotation writes; old connections remain read-only. See [installation and authentication](mcp-oauth.md) for the supported DCR/PKCE path, expiry, rate limits, revocation and the distinction between scripted acceptance and real ChatGPT connection.
 
 `reader_add_highlight` uses the same typed quote as annotations and the separate `highlight:write` scope. It writes the existing owner/book highlight records, marks `createdVia: external-agent`, and returns a narrow idempotent receipt. It does not read personal notes, write progress, call a model or grant access. UTF-16 selection offsets differ from Unicode-code-point content continuation offsets. See [OAuth setup](mcp-oauth.md#highlight-and-evaluate-a-passage) for the complete sequence and partial-save recovery.
+
+## Chapter evidence
+
+`reader_get_evidence` is available over stdio and OAuth Streamable HTTP with the existing one-book `content` grant. Pass `bookId` and one to six distinct `chapterIds`. Optionally pass a literal original-language `query` (up to 160 characters) and a per-chapter `limit` of 1–2. With no query, the tool returns opening excerpts. Use the manifest to discover chapter IDs.
+
+The response contains a group for each requested chapter. `found` provides exact original excerpts and versioned links, `no_match` means the literal query returned no result, and `no_text` means the chapter has no searchable original text. `hasMore` indicates another matching passage is available. Use `reader_get_chapter` to continue reading. Excerpt ranges are Unicode code points in the original passage. Supplying a previous `snapshot` verifies the same request and result, including its chapter order, query and per-chapter limit. Use the separate typed quote and write grant to save a highlight or annotation.
+
+The same evidence projection powers the local A2A gateway and the built-in hosted reading Agent. See [A2A use](reading-a2a.md) and [Agent interoperability](reading-agent-interop.md).

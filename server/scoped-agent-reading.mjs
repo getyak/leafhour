@@ -2,6 +2,7 @@
 // projection. Stored source text and records can never supply grants or paths.
 import {createHash} from 'node:crypto';
 export const AGENT_DATA_BYTES=24576;
+export const AGENT_EVIDENCE_CHAPTERS=6,AGENT_EVIDENCE_PER_CHAPTER=2;
 const TARGET=16384,LAYERS=['original','literal','interpretive'];
 const size=v=>Buffer.byteLength(JSON.stringify(v));
 const fail=(m,status=400)=>Object.assign(Error(m),{status});
@@ -13,7 +14,7 @@ const bounded=value=>{if(size(value)>AGENT_DATA_BYTES)throw fail('资料元数�
 const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 function checkSnapshot(args,snapshot){if(args.snapshot!==undefined&&args.snapshot!==snapshot)throw fail('读取内容已变化，请从当前版本重新开始分页',409);}
 export function validateAgentReadInput(action,args){
- const common=['bookId','contentVersion','offset','limit','snapshot'],allowed={manifest:common,context:[...common,'passageId','layer','charOffset'],chapter:[...common,'chapterId','passageId','layer','charOffset'],passage:['bookId','contentVersion','snapshot','passageId','layer','charOffset'],search:[...common,'query'],notes:common,activity:common}[action];
+ const common=['bookId','contentVersion','offset','limit','snapshot'],allowed={manifest:common,context:[...common,'passageId','layer','charOffset'],chapter:[...common,'chapterId','passageId','layer','charOffset'],passage:['bookId','contentVersion','snapshot','passageId','layer','charOffset'],search:[...common,'query'],evidence:['bookId','contentVersion','snapshot','chapterIds','query','limit'],notes:common,activity:common}[action];
  if(!allowed||Object.keys(args).some(k=>!allowed.includes(k))||!id(args.bookId))throw fail('读取参数无效');
  for(const key of ['chapterId','passageId'])if(args[key]!==undefined&&!id(args[key]))throw fail('读取锚点无效');
  if(action==='chapter'&&!id(args.chapterId)||action==='passage'&&!id(args.passageId))throw fail('读取锚点无效');
@@ -24,10 +25,14 @@ export function validateAgentReadInput(action,args){
  if(args.layer!==undefined&&!LAYERS.includes(args.layer)||args.charOffset!==undefined&&(!args.layer||!args.passageId||!args.contentVersion||!args.snapshot)||args.layer!==undefined&&args.charOffset===undefined)throw fail('续读游标不完整');
  if(action==='chapter'&&args.passageId!==undefined&&!args.layer||args.layer&&args.offset!==undefined)throw fail('续读游标与段落分页不能混用');
  if(action==='search'&&(!string(args.query,200)||!args.query?.trim()))throw fail('请输入检索词');
+ if(action==='evidence'&&(!Array.isArray(args.chapterIds)||!args.chapterIds.length||
+   args.chapterIds.length>AGENT_EVIDENCE_CHAPTERS||args.chapterIds.some(value=>!id(value))||
+   new Set(args.chapterIds).size!==args.chapterIds.length||args.limit>AGENT_EVIDENCE_PER_CHAPTER||
+   args.query!==undefined&&(!string(args.query,160)||!args.query.trim())))throw fail('请提供明确的章节与有效检索词');
  return args;
 }
 export function agentReadArgs(action,params){
- const args={};for(const [key,value]of params){if(Object.hasOwn(args,key))throw fail('读取参数重复');args[key]=['offset','limit','charOffset'].includes(key)?(/^\d+$/.test(value)?Number(value):NaN):value;}
+ const args={};for(const [key,value]of params){if(Object.hasOwn(args,key))throw fail('读取参数重复');args[key]=['offset','limit','charOffset'].includes(key)?(/^\d+$/.test(value)?Number(value):NaN):action==='evidence'&&key==='chapterIds'?value.split(','):value;}
  return validateAgentReadInput(action,args);
 }
 function source(value={}){
@@ -84,6 +89,49 @@ function textPage(book,args,{single=false}={}){
  if(out.nextCursor)out.nextUri=uri(book,single?'passage':'chapter',out.nextCursor);else if(out.nextOffset!==null)out.nextUri=uri(book,single?'passage':'chapter',{chapterId:ch.id,offset:out.nextOffset,limit:args.limit,contentVersion:book.contentVersion,snapshot});
  if(single){out.passage=out.passages[0];delete out.passages;}return bounded(out);
 }
+function evidenceExcerpt(original,match){
+ const chars=Array.from(original),matchStart=match?Array.from(original.slice(0,match.index)).length:0;
+ let start=Math.max(0,matchStart-60),end=Math.min(chars.length,start+320);
+ // Older imports may place a lone surrogate at a paragraph boundary.
+ // Keep a contiguous exact excerpt on one side of a broken code point.
+ if(!match)while(start<end&&!chars[start].isWellFormed())start++;
+ for(let index=start;index<end;index++){
+  if(chars[index].isWellFormed())continue;
+  if(index<matchStart)start=index+1;
+  else {end=index;break;}
+ }
+ const text=chars.slice(start,end).join('');
+ return text.trim()?{text,range:{charOffset:start,charEnd:end,totalChars:chars.length,unit:'unicode-code-points'}}:null;
+}
+function chapterEvidence(book,base,passages,args){
+ const chapterIds=new Set(book.chapters.map(chapter=>chapter.id));
+ if(args.chapterIds.some(chapterId=>!chapterIds.has(chapterId)))throw fail('找不到当前授权章节',404);
+ const query=args.query?.trim(),limit=args.limit??AGENT_EVIDENCE_PER_CHAPTER;
+ const pattern=query?new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'iu'):null;
+ const byChapter=new Map(args.chapterIds.map(chapterId=>[chapterId,[]]));
+ for(const passage of passages)byChapter.get(passage.chapterId)?.push(passage);
+ const groups=[];
+ for(const [chapterId,chapterPassages] of byChapter){
+  const evidence=[];let hasMore=false,hasText=false;
+  for(const passage of chapterPassages){
+   const original=passage.original;
+   if(!original?.trim())continue;
+   hasText=true;
+   const match=pattern?.exec(original);
+   if(pattern&&!match)continue;
+   const excerpt=evidenceExcerpt(original,match);
+   if(!excerpt)continue;
+   if(evidence.length===limit){hasMore=true;break;}
+   const {uri,...ref}=citation(book,passage);
+   evidence.push({...excerpt,citation:ref});
+  }
+  const status=evidence.length?'found':query&&hasText?'no_match':'no_text';
+  groups.push({chapterId,status,evidence,hasMore});
+ }
+ const data={...base,query:query??null,mode:query?'keyword':'opening',groups};
+ const snapshot=digest({...data,limit});checkSnapshot(args,snapshot);
+ return bounded({...data,snapshot});
+}
 // No writes, model calls or grant management are available in this module.
 export async function scopedAgentRead({action,args,book,records,activityAllowed=false}){
  validateAgentReadInput(action,args);if(args.contentVersion!==undefined&&args.contentVersion!==book.contentVersion)throw fail('来源版本已变化，请重新读取目录后继续',409);
@@ -95,6 +143,7 @@ export async function scopedAgentRead({action,args,book,records,activityAllowed=
   const out=textPage(book,{...args,chapterId:p.chapterId,offset:ps.filter(r=>r.chapterId===p.chapterId).findIndex(r=>r.id===p.id),limit:1});return bounded({...out,title:title(book.title),source:source(book.source),position:saved?.position?select(saved.position,['chapterId','passageId','offset','withinParagraph','contentVersion']):null,neighborIds:ps.slice(Math.max(0,ps.indexOf(p)-1),ps.indexOf(p)+2).map(r=>r.id)});
  }
  if(action==='search'){const matches=ps.filter(p=>p.original.toLocaleLowerCase().includes(args.query.toLocaleLowerCase())).map(p=>({id:p.id,chapterId:p.chapterId,excerpt:Array.from(p.original).slice(0,400).join(''),source:source(p.source),citation:citation(book,p)}));return rowPage(base,matches,args,'results');}
+ if(action==='evidence')return chapterEvidence(book,base,ps,args);
  const data=await records();
  if(action==='notes'){const active=rows=>rows.filter(row=>row?.origin==='user'&&!row.deletedAt);const notes=[...active(data.comments).map(r=>({...select(r,['id','bookId','contentVersion','passageId','text','origin','createdAt','updatedAt','revision','status','quote']),...quoteMetadata(r),type:'comment'})),...active(data.questions).map(r=>({...select(r,['id','bookId','contentVersion','passageId','text','origin','createdAt','updatedAt','revision','status','quote']),...quoteMetadata(r),type:'question'}))].map(r=>({...r,bookId:book.bookId,contentVersion:book.contentVersion,quotedLayer:r.quoteOrigin==='original'?'original':r.quoteOrigin==='translation'?'translation_variant_unknown':'unknown',citation:{...citation(book,{id:r.passageId,chapterId:ps.find(p=>p.id===r.passageId)?.chapterId}),purpose:'original-passage-locator'}}));return rowPage(base,notes,args,'records');}
  if(action==='activity'){

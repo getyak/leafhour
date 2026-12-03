@@ -117,9 +117,9 @@ test('real SDK memory transport lists only granted tools and saves a highlighted
   const grant=await library.createGrant(owner,{bookId:readingBook.bookId,scopes}),identity={bookId:readingBook.bookId,scope:scopes.join(' '),expiresAt:Date.now()+3600000},oauth={authenticate:async()=>{await library.authorize(grant.token,readingBook.bookId,'content');return identity;}};
   const server=createMcpReadingServer({oauth,identity,token:grant.token,library,annotations:chat.annotations}),client=new Client({name:'memory-test',version:'1'}),[a,b]=InMemoryTransport.createLinkedPair();t.after(async()=>{await client.close();await server.close();});await server.connect(b);await client.connect(a);return {client,grant};
  }
- const read=await connect(['content']);assert.equal((await read.client.listTools()).tools.length,5);
+ const read=await connect(['content']);assert.equal((await read.client.listTools()).tools.length,6);
  const writable=await connect(['content','annotations','highlight:write','annotation:write']),client=writable.client;
- assert.equal((await client.listTools()).tools.length,8);
+ assert.equal((await client.listTools()).tools.length,9);
  const input={bookId:readingBook.bookId,id:'memory-highlight',quote:agentQuote()},put=await client.callTool({name:'reader_add_highlight',arguments:input});assert.ok(!put.isError,put.content[0].text);
  const args={bookId:readingBook.bookId,threadId:'memory-thread',messageId:'memory-ai',quote:agentQuote(),highlightId:put.structuredContent.highlightId,body:'This is an AI evaluation.'};
  const saved=await client.callTool({name:'reader_add_annotation',arguments:args});assert.ok(!saved.isError,saved.content[0].text);

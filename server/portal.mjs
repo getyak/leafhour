@@ -1015,7 +1015,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
         const result=action==='daily-connect'?await dailyReading.connect(owner,body,identity.grant):action==='daily-claim'?await dailyReading.claim(owner,body,identity.grant):await dailyReading.finish(owner,body,identity.grant);
         send(200,result);return true;
       }
-      const scopes={manifest:'content',passage:'content',context:'content',chapter:'content',search:'content',notes:'notes',activity:'activity',comment:'comment:write',highlight:'highlight:write',annotations:'annotations',annotation:'annotation:write','audio-prepare':'content','audio-generate':'audio:generate','audio-status':'audio:read','audio-cancel':'audio:generate','audio-clip':'audio:read'};if(!scopes[action])throw fail('找不到这个工具',404);
+      const scopes={manifest:'content',passage:'content',context:'content',chapter:'content',search:'content',evidence:'content',notes:'notes',activity:'activity',comment:'comment:write',highlight:'highlight:write',annotations:'annotations',annotation:'annotation:write','audio-prepare':'content','audio-generate':'audio:generate','audio-status':'audio:read','audio-cancel':'audio:generate','audio-clip':'audio:read'};if(!scopes[action])throw fail('找不到这个工具',404);
       const owner=await library.authorize(agentToken,bookId,scopes[action]),book=await library.getBook(owner,bookId),records=()=>library.records(owner,bookId);
       if(action.startsWith('audio-')){
         if(!audio)throw fail('此实例暂未开启听读，请在本机书房使用。',503);
@@ -1025,6 +1025,11 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
         if(action==='audio-cancel'&&req.method==='POST'){send(200,await audio.cancelSession(owner,bookId,body.sessionId));return true;}
         if(action==='audio-clip'&&req.method==='GET'){const {bytes,mimeType}=await audio.getClip(owner,bookId,url.searchParams.get('clipId'));res.statusCode=200;res.setHeader('Content-Type',mimeType);res.setHeader('Cache-Control','private, no-store');res.end(bytes);return true;}
         throw fail('不支持这个听读操作',405);
+      }
+      if(action==='evidence'&&req.method==='GET'){
+        res.setHeader('Cache-Control','private, no-store');
+        const result=await scopedAgentRead({action,args:agentReadArgs(action,url.searchParams),book});
+        await library.authorize(agentToken,bookId,'content');send(200,result);return true;
       }
       if(['manifest','context','chapter','passage','search','notes','activity'].includes(action)&&req.method==='GET'){const args=agentReadArgs(action,url.searchParams),activityAllowed=action==='context'&&await library.authorize(agentToken,bookId,'activity').then(()=>true).catch(()=>false);send(200,await scopedAgentRead({action,args,book,records,activityAllowed}));return true;}
       // GET-195 external annotation actions: exact method + own scope each,

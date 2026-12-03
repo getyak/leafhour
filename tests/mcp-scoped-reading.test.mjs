@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {randomBytes,randomUUID} from 'node:crypto';
+import {startReadingA2A} from '../server/a2a-reading-server.mjs';
 import {mkdtemp,rm} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -110,4 +112,82 @@ test('real hosted rewrite consumes only its routing parameter before strict scop
  async function hosted(action,params={},rewrite=true){let data;const res={setHeader(){},end:raw=>{data=JSON.parse(raw.toString());}};const query=new URLSearchParams({...(rewrite?{path:'agent/'+action}:{}),bookId:f.book.bookId,...params});await handler({url:(rewrite?'/api/service':'/api/agent/'+action)+'?'+query,...(rewrite?{query:{path:'agent/'+action}}:{}),method:'GET',headers:{authorization:'Bearer '+grant.token,'accept-encoding':'identity'},socket:{remoteAddress:'127.0.0.1'}},res);return {status:res.statusCode,data};}
  for(const [action,params]of [['manifest',{}],['chapter',{chapterId:'ch01'}],['passage',{passageId:'p1'}],['notes',{}],['activity',{}]]){const result=await hosted(action,params);assert.equal(result.status,200,action+': '+result.data.error);assert.equal(result.data.contentVersion,f.book.contentVersion);}
  assert.equal((await hosted('manifest',{scopes:'all'})).status,400);assert.equal((await hosted('manifest',{ownerId:'foreign-owner'})).status,400);assert.equal((await hosted('manifest',{path:'arbitrary-path'},false)).status,400);assert.equal((await hosted('manifest',{bookId:'ungranted-book'})).status,403);
+});
+
+test('stdio MCP and A2A return the same scoped cross-chapter original evidence',async t=>{
+ const late='😀'.repeat(1250)+' Section [literal]+ end.';
+ const f=await fixture(t,book=>{
+   book.sections[0].paragraphs[0].original=late;
+   book.sections[1].paragraphs[0].original='\uDE00 Exact opening after a split import.';
+ });
+ const {client,grant}=await f.connect(),bookId=f.book.bookId,chapterIds=['ch02','ch01'];
+ const credential=randomBytes(32).toString('base64url');
+ const gateway=await startReadingA2A({port:0,leafhourOrigin:f.base,credential,
+   books:[{bookId,token:grant.token,aliases:['思考，快与慢'],chapterIds}]},{allowEphemeralPort:true});
+ t.after(()=>gateway.close());
+ const headers={'A2A-Version':'1.0',Authorization:'Bearer '+credential,'Content-Type':'application/a2a+json'};
+ const send=part=>fetch(gateway.origin+'/a2a/message:send',{method:'POST',headers,
+   body:JSON.stringify({message:{messageId:randomUUID(),role:'ROLE_USER',parts:[part]}})});
+ const query='[literal]+';
+ const mcp=await tool(client,'reader_get_evidence',{bookId,chapterIds,query,limit:1});
+ assert.deepEqual(mcp.groups.map(group=>group.status),['no_match','found']);
+ const [{text,range,citation}]=mcp.groups[1].evidence;
+ assert.match(text,/\[literal\]\+/u);
+ assert.equal(text,[...late].slice(range.charOffset,range.charEnd).join(''));
+ assert.equal(citation.passageId,'p1');
+ assert.equal(citation.contentVersion,f.book.contentVersion);
+ assert.ok(!JSON.stringify(mcp).includes('SYNTHETIC-PRIVATE-FIELD'));
+
+ const command={tour:'evidence',books:[{bookId,chapterIds}],query,limit:1};
+ const response=await send({data:command});
+ assert.equal(response.status,200);
+ const {task}=await response.json();
+ const [display,structured]=task.artifacts[0].parts;
+ assert.match(display.text,/未找到/u);
+ assert.deepEqual(structured.data.missingChapterIds,['ch02']);
+ assert.deepEqual(structured.data.groups.map(group=>[group.chapterId,group.status]),[['ch02','no_match'],['ch01','found']]);
+ const actual=structured.data.groups[1].evidence[0];
+ assert.deepEqual(actual,{text,range,citation:{...citation,url:new URL(citation.url,f.base).href}});
+
+ const textResult=await send({text:'对照《思考，快与慢》第一章和第二章的原文，关键词：Read'});
+ assert.equal(textResult.status,200);
+ assert.equal((await textResult.json()).task.artifacts[0].name,'evidence');
+ const opening=await send({text:'查阅《思考，快与慢》第一章的原文'});
+ const openingData=(await opening.json()).task.artifacts[0].parts[1].data;
+ assert.equal(openingData.mode,'opening');
+ assert.deepEqual(openingData.groups.map(group=>group.chapterId),['ch01']);
+ const legacyOpen=await send({data:{...command,books:[{bookId,chapterIds:['ch02']}],query:undefined}});
+ assert.equal(legacyOpen.status,200);
+ const legacyEvidence=(await legacyOpen.json()).task.artifacts[0].parts[1].data.groups[0].evidence[0];
+ assert.equal(legacyEvidence.text,' Exact opening after a split import.');
+ assert.equal(legacyEvidence.range.charOffset,1);
+ assert.equal(legacyEvidence.text.isWellFormed(),true);
+
+ const unscoped=await send({text:'查阅《思考，快与慢》的原文'});
+ assert.match((await unscoped.json()).message.parts[0].text,/章/u);
+ const different=await client.callTool({name:'reader_get_evidence',arguments:{bookId,chapterIds,query:'first',limit:1,snapshot:mcp.snapshot}});
+ assert.equal(different.isError,true);
+ const duplicate=await client.callTool({name:'reader_get_evidence',arguments:{bookId,chapterIds:['ch01','ch01']}});
+ assert.equal(duplicate.isError,true);
+
+ const readChapter={tour:'chapter',books:[{bookId,chapterIds:['ch01']}],limit:1};
+ const readPage=async command=>{
+   const response=await send({data:command});
+   assert.equal(response.status,200);
+   return (await response.json()).task.artifacts[0].parts[1].data;
+ };
+ const first=await readPage(readChapter);
+ assert.equal(first.nextCursor.layer,'original');
+ assert.equal(first.passages[0].ranges.original.charEnd,first.nextCursor.charOffset);
+ const second=await readPage({...readChapter,cursor:first.nextCursor});
+ assert.equal(first.passages[0].original+second.passages[0].original,late);
+ const foreignCursor=await send({data:{...readChapter,cursor:{...first.nextCursor,chapterId:'ch02'}}});
+ assert.equal(foreignCursor.status,400);
+ const badVersion=await send({data:{...readChapter,cursor:{...first.nextCursor,contentVersion:'old-edition'}}});
+ assert.equal(badVersion.status,409);
+
+ const taskURL=gateway.origin+'/a2a/tasks/'+task.id;
+ assert.equal((await fetch(taskURL,{headers})).status,200);
+ await f.library.revokeGrant(owner,grant.id);
+ assert.equal((await fetch(taskURL,{headers})).status,404);
 });

@@ -16,6 +16,7 @@ export function readingActivityDetails(tool,args,result,books){
  let rows;
  if(['reader_get_context','reader_read_chapter'].includes(tool)){details.resultKind='passages';rows=result.passages;}
  if(tool==='reader_search'){details.resultKind='matches';rows=result.results;}
+ if(tool==='reader_get_evidence'){details.resultKind='passages';rows=result.groups?.flatMap(group=>group.evidence);}
  if(tool==='reader_get_outline'){details.resultKind='chapters';rows=result.chapters;}
  if(tool==='reader_list_books'){details.resultKind='books';rows=result.books;}
  if(tool==='reader_search_web'){details.resultKind='sources';rows=result.sources;}
@@ -25,7 +26,7 @@ export function readingActivityDetails(tool,args,result,books){
  }
  if(tool==='reader_cite'){details.resultKind='citation';rows=[result];}
  if(Array.isArray(rows))details.resultCount=rows.length;
- if(details.resultKind)details.hasMore=result.nextCursor!=null||result.nextOffset!=null;
+ if(details.resultKind)details.hasMore=result.nextCursor!=null||result.nextOffset!=null||result.groups?.some(group=>group.hasMore)===true;
  return details;
 }
 

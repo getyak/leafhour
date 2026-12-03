@@ -1,18 +1,19 @@
 # 在 AgentRoom 回顾 Leafhour 笔记
 
-本机网关以 A2A 1.0 HTTP+JSON 提供三种阅读路线。每条笔记都附原文位置，可以从 AgentRoom 打开 Leafhour 阅读页。
+本机网关使用 A2A 1.0 HTTP+JSON。笔记和按章取出的原文片段都附出处，可以从 AgentRoom 打开 Leafhour 阅读页。
 
 | 阅读路线 | 可以这样问 |
 | --- | --- |
 | 目录 | 我可以查哪些书和章节？ |
 | 笔记 | 找《茶之书》第一章的笔记，关键词：茶道 |
 | 回顾 | 回顾《爱丽丝梦游仙境》第一章和《茶之书》第一章 |
+| 原文 | 对照《爱丽丝梦游仙境》第一章和第二章的原文，关键词：Alice |
 
 自然语言支持《书名》、中英文书名、配置别名、章号和章节标题。可以说「第一章、第二章」或「第一至三章」。当轮没有指定书时，Agent 会请你补充书名。要遍历连接中的书，可明确提到「所有授权书籍」。关键词放在句末，避免和书章选择混在一起。回顾把已有笔记与问题按书章组织，不调用生成模型。
 
 ## 连接自己的书房
 
-需要 Node.js 22.13 及以上，以及包含当前笔记读取投影的 Leafhour 服务。每个连接只配置同一个账号的书籍。登录书房后，用现有授权接口为每本书签发仅有 `content` 和 `notes` 权限的令牌。
+需要 Node.js 22.13 及以上，以及包含当前笔记读取投影的 Leafhour 服务。每个连接只配置同一个账号的书籍。登录书房后，用现有授权接口为每本书签发 `content` 令牌。需要查找笔记或回顾自己的记录时，为该书同时授予 `notes`。
 
 - `POST /api/library/grants` 使用同源书房会话，请求 JSON 为 `{"bookId":"gutenberg-alice","scopes":["content","notes"]}`。保存回执的授权 `id`，以及只在创建时返回的 `token`。该授权有效期为七天。
 - `GET /api/agent/manifest?bookId=gutenberg-alice` 使用该书令牌的 Bearer 鉴权，返回章节 ID。按需沿 `nextCursor` 翻页。`GET /api/library/grants` 可以从同一书房会话核对授权，`POST /api/library/grants/<id>/revoke` 携带 `{}` 立即撤回。
@@ -61,4 +62,33 @@ node server/a2a-reading-server.mjs /absolute/path/to/reading-grants.json
 }
 ```
 
-`tour` 可取 `catalog`、`notes`、`recap`。`notes` 和 `recap` 可带 `query` 关键词，`kind` 可设为 `comment` 或 `question`。结构化查询使用书籍和章节 ID。授权记录和网关配置都可移除，连接只在本机使用 Bearer。浏览器 OAuth 接入及外部部署需另行配置。
+`tour` 支持 `catalog`、`notes`、`recap`、`evidence` 和 `chapter`。`notes` 和 `recap` 可带 `query` 关键词，`kind` 可设为 `comment` 或 `question`。结构化查询使用书籍和章节 ID。授权记录和网关配置都可移除，连接只在本机使用 Bearer。浏览器 OAuth 接入及外部部署需另行配置。
+
+## 按章获取原文证据
+
+`evidence` 要求明确指定一本书和一至六章。可以提供原文关键词，也可以省略关键词查看各章开头。每章默认提供最多两段。
+
+```json
+{
+  "tour": "evidence",
+  "books": [{"bookId": "gutenberg-alice", "chapterIds": ["ch01", "ch02"]}],
+  "query": "Alice",
+  "limit": 2
+}
+```
+
+网关检查配置中的章节范围，再通过该书的 `content` 授权读取。Artifact 的 JSON 和 Markdown 都按章组织。每章给出命中原文或缺口，引用附版本及段落。任务回读会用同一组章节、关键词和快照重新验证；撤权或版本变化后的旧任务须重新发起。该路线可直接拿给外部 Agent 作答，原文证据的导出过程无需配置模型。
+
+[Agent 接入架构](reading-agent-interop.md)
+
+## 分页读取一章
+
+结构化 `chapter` 任务选择一本书的一个章节。返回的 `passages` 带原文、已有译文和各层的文字范围。下一次提交使用新的 A2A 消息 ID，保持相同书章，并把响应的 `nextCursor` 原样放在 `cursor` 字段中。游标属于指定章节和版本。
+
+```json
+{
+  "tour": "chapter",
+  "books": [{"bookId": "gutenberg-alice", "chapterIds": ["ch01"]}],
+  "limit": 2
+}
+```

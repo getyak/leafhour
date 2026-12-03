@@ -45,5 +45,8 @@ export function readingTaskPrompt(task, definitions = []) {
  const image = definitions.some(tool => tool.name === 'reader_generate_image')
   ? '用户明确要求生图时，用本轮问题和已读场景组织完整描述，再调用 reader_generate_image。图片清楚标为 AI 插画。生成失败后等待用户决定是否重试。'
   : '';
- return [`Leafhour ${task.id} v${task.version}`, voice, sourceRules, task.instructions, image].filter(Boolean).join('\n\n');
+ const compare = definitions.some(tool => tool.name === 'reader_get_evidence')
+  ? '当用户明确比较几章，先取得章节 ID，再用 reader_get_evidence 分别找原文。需要时按章续读。如果一侧证据不足，只回答有依据的部分并指出缺口；原文引语逐条登记。'
+  : '';
+ return [`Leafhour ${task.id} v${task.version}`, voice, sourceRules, task.instructions, compare, image].filter(Boolean).join('\n\n');
 }
