@@ -43,6 +43,15 @@ export function mountLibraryShell({getSession,openAuth,onLogout,onHistory,onOpen
   let accountUser=getSession()?.user||null;
   const header=$('library-sidebar'),navigation=$('library-nav-dialog'),settings=$('library-settings-dialog'),media=matchMedia('(max-width:980px)'),key='marginalia-library-sidebar';let collapsed=false,opener=null,navigationReturn=null;
   for(const control of header.querySelectorAll('button[data-hint]'))if(!control.hasAttribute('aria-label'))control.setAttribute('aria-label',control.dataset.hint);
+  const download=$('library-download');
+  function updateDownload(){
+    if(!download)return;
+    const label=t('shell.sidebar.download');
+    download.href=uiAuthoredPath('/beta',getUiLocale())+'#downloads';
+    download.querySelector('.sidebar-label').textContent=label;
+    download.setAttribute('aria-label',label);
+    download.dataset.hint=label;
+  }
   const accountButton=node('button','sidebar-account');accountButton.id='library-account';accountButton.type='button';
   const accountAvatar=node('span','sidebar-avatar'),accountCopy=node('span','sidebar-account-copy'),accountName=node('span','sidebar-account-name'),accountEmail=node('span','sidebar-account-email');accountCopy.append(accountName,accountEmail);accountButton.append(accountAvatar,accountCopy);$('library-settings').insertAdjacentElement('afterend',accountButton);
   accountButton.addEventListener('click',()=>{if(getSession()?.user)openSettings('account');else{closeNavigation();openAuth();}});
@@ -150,7 +159,7 @@ export function mountLibraryShell({getSession,openAuth,onLogout,onHistory,onOpen
     about.textContent=t('shell.about.tagline');source.textContent=t('shell.about.source');privacy.textContent=t('shell.about.privacy');privacy.href=uiAuthoredPath('/privacy',getUiLocale());
     appearance.updateLabels();memorySummary.textContent=t('shell.preferences.advanced');
     maintenanceLabel.textContent=maintenanceText();profile.updateLabels?.();habits.updateLabels?.();memory.updateLabels();daily.updateLabels?.();data.updateLabels?.();observabilitySettings.updateLabels();privacyControls.updateLabels();
-    accountLabels();sidebarLabels();accountMessage.refresh();
+    accountLabels();sidebarLabels();updateDownload();accountMessage.refresh();
     scrollSelectedTab();
   }
   onUiLocaleChange(updateLabels);void uiReady.then(()=>updateLabels());
