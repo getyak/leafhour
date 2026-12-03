@@ -68,7 +68,7 @@ struct DesktopReader: View {
 
             if drawer == .conversation {
                 ConversationPane(conversation: conversation, palette: palette, isActive: windowActive,
-                                 beginAnswerAudio: { library.listening.pause() }) { anchor in
+                                 pauseBookAudio: { library.listening.pause() }) { anchor in
                     if listeningHere { library.listening.followAlong = false }
                     conversation.openSourceInReader(anchor)
                 } close: { drawer = nil }

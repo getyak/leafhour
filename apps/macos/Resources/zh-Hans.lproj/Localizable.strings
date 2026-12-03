@@ -163,6 +163,7 @@
 "Your note couldn’t be saved. Try again before closing." = "笔记未能保存，请在关闭前重试。";
 "This note exceeds the cloud limit of 2,000 characters and will stay on this Mac." = "这条笔记超过云端 2,000 字符上限，将保存在这台 Mac。";
 "Reading Conversation" = "阅读对话";
+"Conversation" = "对话";
 "Ask Leafhour" = "问 Leafhour";
 "Open reading conversation" = "打开阅读对话";
 "Ask About This Passage" = "问问这段";
@@ -174,16 +175,21 @@
 "What is the main idea here?" = "这里主要在说什么？";
 "What is the main idea in this passage?" = "这一段主要在说什么？";
 "Ask about this book" = "问问这本书";
-"Waiting for a reply…" = "正在等回复…";
+"Waiting for a reply…" = "等待回复…";
+"Partial Reply" = "未完成的回复";
 "Sources" = "来源";
 "Answer Sources" = "回答来源";
 "View in Book" = "在书中查看";
 "Copy Answer" = "复制回答";
+"Follow-up Questions" = "继续追问";
 "Remove Attached Passage" = "移除随附段落";
 "Review" = "查看";
 "Settings" = "设置";
 "Engine" = "对话引擎";
 "Reading engine" = "阅读对话引擎";
+"Uses %@ to send this passage, question and relevant earlier turns to its model provider." = "%@ 会将这段原文、你的问题和相关的早先对话发送给其模型服务商。";
+"Leafhour can use your library and the web to answer." = "Leafhour 可以查阅你的书房和网页来回答。";
+"Leafhour can use this book to answer." = "Leafhour 可以查阅这本书来回答。";
 "Stop" = "停止";
 "Send" = "发送";
 "Send question (⌘↩)" = "发送问题（⌘↩）";
@@ -261,3 +267,18 @@
 "Choose a supported OpenCode 1.x or 2.x executable in Settings." = "请在设置中选择受支持的 OpenCode 1.x 或 2.x 可执行文件。";
 "The engine took too long to reply. You can retry or choose another engine." = "等待回复超时，可以重试或选择其他引擎。";
 "OpenCode’s provider configuration isn’t a JSON object." = "OpenCode 的服务商配置需要是 JSON 对象。";
+
+/* 阅读对话语音输入 */
+"Voice Input" = "语音输入";
+"Cancel Voice Input" = "取消语音输入";
+"Finish Voice Input" = "结束语音输入";
+"Preparing microphone…" = "正在准备麦克风…";
+"Listening…" = "正在听…";
+"Transcribing…" = "正在转写…";
+"Allow microphone access in System Settings to use voice input." = "请在系统设置中允许使用麦克风。";
+"Allow Speech Recognition in System Settings to use voice input." = "请在系统设置中允许语音识别。";
+"On-device speech recognition is unavailable for the current language." = "当前语言暂不支持本机语音识别。";
+"The microphone is unavailable." = "麦克风暂不可用。";
+"The microphone could not start." = "未能启动麦克风。";
+"Voice input was interrupted." = "语音输入已中断。";
+"No speech was recognized." = "未识别到语音。";
