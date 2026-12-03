@@ -1,5 +1,6 @@
 import {digest,fail} from './document-import.mjs';
 import {executionAuthority,withExecutionAuthority} from '../packages/domain/execution-authority.mjs';
+import {VOLCENGINE_SPEECH_DISCLOSURE} from '../app/privacy-contract.mjs';
 export const AI_PRIVACY_REVISION='2026-11-10';
 export const LIVE_VOICE_PRIVACY_REVISION='2026-11-25-live-voice-v1';
 export const AI_PRIVACY_SCOPES=Object.freeze(['readingAI','speech','transcription']);
@@ -12,20 +13,28 @@ export function privacyErrorDetails(error){
  if(!['ai_consent_required','account_deletion_pending'].includes(error?.code))return {};
  return {code:error.code,...(AI_PRIVACY_SCOPES.includes(error.scope)?{scope:error.scope}:{}),...(error.revision===AI_PRIVACY_REVISION?{revision:error.revision}:{})};
 }
-export function createAccountPrivacy({store,deletion=null,clock=Date.now,required=true}){
+export function createAccountPrivacy({store,deletion=null,clock=Date.now,required=true,volcengineSpeech=false}){
  const key=user=>'privacy/ai/'+digest(owner(user).id);
+ const speechDisclosure=volcengineSpeech?VOLCENGINE_SPEECH_DISCLOSURE:null;
  async function view(user){
   const row=await store.read(key(user),{}),grants=empty();
   if(row.revision===AI_PRIVACY_REVISION)for(const scope of AI_PRIVACY_SCOPES)grants[scope]=row.grants?.[scope]===true;
-  return {revision:AI_PRIVACY_REVISION,stateVersion:row.stateVersion??0,grants,updatedAt:row.updatedAt??null,deletion:deletion?await deletion.view(user):null};
+  if(speechDisclosure&&row.speechDisclosure!==speechDisclosure)grants.speech=false;
+  return {revision:AI_PRIVACY_REVISION,stateVersion:row.stateVersion??0,grants,updatedAt:row.updatedAt??null,deletion:deletion?await deletion.view(user):null,...(speechDisclosure?{speechDisclosure}:{})};
  }
  async function save(user,input){
   owner(user);
-  if(!input||Object.keys(input).length!==3||!Object.hasOwn(input,'revision')||!Object.hasOwn(input,'grants')||!Number.isSafeInteger(input.stateVersion)||input.stateVersion<0||!input.grants||typeof input.grants!=='object'||Array.isArray(input.grants)||Object.keys(input.grants).length!==3||AI_PRIVACY_SCOPES.some(s=>typeof input.grants[s]!=='boolean'))throw fail('请分别选择三个 AI 数据授权范围',400);
+  if(!input||Object.keys(input).some(k=>!['revision','grants','stateVersion','speechDisclosure'].includes(k))||!Object.hasOwn(input,'revision')||!Object.hasOwn(input,'grants')||!Object.hasOwn(input,'stateVersion')||!Number.isSafeInteger(input.stateVersion)||input.stateVersion<0||!input.grants||typeof input.grants!=='object'||Array.isArray(input.grants)||Object.keys(input.grants).length!==3||AI_PRIVACY_SCOPES.some(s=>typeof input.grants[s]!=='boolean'))throw fail('请分别选择三个 AI 数据授权范围',400);
   if(input.revision!==AI_PRIVACY_REVISION)throw fail('数据说明已更新，请重新阅读后选择',409);
+  if(Object.hasOwn(input,'speechDisclosure')&&input.speechDisclosure!==speechDisclosure)throw fail('语音服务说明已更新，请重新阅读后选择',409);
   if(deletion&&await deletion.view(user)&&AI_PRIVACY_SCOPES.some(s=>input.grants[s]))throw Object.assign(fail('账户正在办理删除，不能开启新的 AI 处理',403),{code:'account_deletion_pending',privacyRejected:true,submissionState:'rejected'});
   await store.mutate(key(user),{},row=>{
    if((row.stateVersion??0)!==input.stateVersion)throw fail('隐私设置已在另一处改变，请刷新后重新选择',409);
+   if(input.grants.speech&&speechDisclosure){
+    const priorGrant=row.revision===AI_PRIVACY_REVISION&&row.grants?.speech===true&&row.speechDisclosure===speechDisclosure;
+    if(!priorGrant&&input.speechDisclosure!==speechDisclosure)throw fail('请在当前版本或网页版确认豆包语音服务说明',409);
+    row.speechDisclosure=speechDisclosure;
+   }else if(!input.grants.speech||row.grants?.speech!==true)delete row.speechDisclosure;
    if(liveVoiceAllowed(row)&&input.grants.transcription)row.liveVoice.stateVersion=input.stateVersion+1;
    else delete row.liveVoice;
    Object.assign(row,{revision:AI_PRIVACY_REVISION,stateVersion:input.stateVersion+1,grants:{...input.grants},updatedAt:new Date(clock()).toISOString()});

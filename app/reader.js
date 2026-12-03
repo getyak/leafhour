@@ -20,7 +20,7 @@ import {sourceEmphasisEligible} from './source-emphasis.mjs';
 import {createChapterFlow,isReadingDivider} from './reading-flow.mjs';
 import {startReadingLoad,mergeLoadedReadingRecords} from './reading-load.mjs';
 import {formatNoteSaveReceipt as noteSaveReceipt,positionSaveState,formatDraftSaveReceipt as draftSaveReceipt} from './save-receipts.mjs';
-import {captureListeningCaret,mountReaderLiveListening} from './reader-live-listening.mjs';
+import {captureListeningCaret,createNarrationSelectionToolbar,mountReaderLiveListening,selectionRangeRect} from './reader-live-listening.mjs';
 import {mountReaderLoading} from './reader-loading.mjs';
 import {applySourceFormat,sourceResourcesNode,loadSourceStyles} from './source-resources.mjs';
 import {mountBookIntroduction,mountChapterEntry,mountContentsDialog} from './reader-navigation.mjs';
@@ -37,7 +37,7 @@ import {createPersonalRecordRenderer} from './personal-record-editor.mjs';
 import {personalRecordRevision} from './personal-records.mjs';
 import {activeHighlights,highlightKey,highlightPartText,resolveSavedHighlight} from './highlights.mjs';
 import {mountReaderHighlights,textRange} from './reader-highlights.mjs';
-import {mountReaderTouchSelection} from './reader-touch-selection.mjs';
+import {alternateNarrationSelection,mountReaderTouchSelection} from './reader-touch-selection.mjs';
 import {getUiLinkLocale,getUiLocale,t,uiReady,bindUi,onUiLocaleChange,uiHref,getUiLocaleState,setUiLocale,retryUiLocale,onUiLocaleStateChange,createUiLabels} from './ui-locale.mjs';
 import {mountNativeUiLocaleControl} from './ui-locale-controls.mjs';
 await prepareReaderStyles(document);
@@ -407,24 +407,15 @@ function dismissTools({preserveSelection=false}={}){
   clearTimeout(excerptTimer);excerptTimer=undefined;
   listeningCaret=null;
   highlights.updateTools(null);
+  narrationSelection.clear();
   $('paragraph-tools').hidden=true;$('paragraph-tools').dataset.excerpt='false';$('paragraph-tools').dataset.touch='false';$('touch-selection-actions').hidden=true;$('show-share').hidden=true;$('paragraph-more').hidden=true;$('more-actions').setAttribute('aria-expanded','false');
   if(!preserveSelection){clearPanelTextHighlight();selectedExcerpt=null;selectionKind='passage';for(const node of chapterText.querySelectorAll('.is-selected,.is-panel-anchor'))node.classList.remove('is-selected','is-panel-anchor');dispatchReaderEvent('reader:selection-end');}
 }
-function selectedRangeRect(){
-  const selection=getSelection();if(!selection||selection.isCollapsed||selection.rangeCount!==1){
-    if(selectionKind!=='excerpt'||!selectedExcerpt)return null;
-    const rects=selectedExcerpt.parts.flatMap(part=>{const prose=proseForPart(part);if(!prose||prose.textContent.slice(part.start,part.end)!==part.text)return [];return [...(textRange(document,prose,part.start,part.end)?.getClientRects()||[])];});
-    return rects.find(rect=>rect.bottom>80&&rect.top<innerHeight-60)||rects[0]||null;
-  }
-  const range=selection.getRangeAt(0),container=range.commonAncestorContainer.nodeType===Node.TEXT_NODE?range.commonAncestorContainer.parentElement:range.commonAncestorContainer;
-  if(!container||!chapterText.contains(container))return null;
-  const rect=range.getBoundingClientRect();return rect.width||rect.height?rect:null;
-}
 function positionTools(){
-  const tools=$('paragraph-tools'),id=tools.dataset.excerpt==='true'?selectedExcerpt?.parts.at(-1)?.passageId||selectedId:selectedId;
+  const tools=$('paragraph-tools'),id=tools.dataset.excerpt==='true'?(narrationSelection.current||selectedExcerpt)?.parts.at(-1)?.passageId||selectedId:selectedId;
   const node=document.getElementById(id);if(!node)return;
   const nodeRect=(pagination.active&&pagination.visibleRect(node))||node.getBoundingClientRect();tools.hidden=false;tools.inert=false;tools.style.visibility='hidden';tools.style.opacity='0';tools.style.maxWidth=Math.min(nodeRect.width,innerWidth-24)+'px';
-  const rangeRect=tools.dataset.excerpt==='true'?selectedRangeRect():null,anchorRect=rangeRect||nodeRect;
+  const rangeRect=tools.dataset.excerpt==='true'?selectionRangeRect(window,chapterText,narrationSelection.current||(selectionKind==='excerpt'?selectedExcerpt:null),proseForPart):null,anchorRect=rangeRect||nodeRect;
   const header=$('reading-header').getBoundingClientRect().bottom;
   const placement=placeFloatingToolbar({anchor:anchorRect,fallbackAnchor:rangeRect?nodeRect:anchorRect,toolbar:{width:tools.offsetWidth,height:tools.offsetHeight},viewport:{width:innerWidth,height:innerHeight},headerBottom:header,gap:rangeRect?10:24,preferBelow:tools.dataset.touch==='true'});
   tools.style.left=placement.left+'px';tools.style.top=placement.top+'px';tools.dataset.placement=placement.placement;tools.inert=!placement.visible;tools.setAttribute('aria-hidden',String(!placement.visible));tools.style.visibility=placement.visible?'visible':'hidden';tools.style.opacity=placement.visible?'1':'0';
@@ -434,6 +425,20 @@ function choosePassage(id,y=null,quote='',quoteLanguage=null){
   if(!paragraphMap.has(id))return;const p=paragraphMap.get(id),v=passageView(p);quoteLanguage=activeTranslationTarget!=='zh'?'en':visibleQuoteLanguage(p,{...v,mode:state.mode==='parallel'?'parallel':v.mode,translationHidden:state.mode==='parallel'&&state.parallelStyle==='reveal'&&!revealedTranslations.has(id+':'+v.variant)},quoteLanguage);const node=chapterText.querySelector('[data-id="'+id+'"]'),pin=pagination.active?anchor():{passageId:id,offset:node.getBoundingClientRect().top};dismissTools();selectedId=id;selectedQuote=quote;selectedQuoteLanguage=quoteLanguage;selectionKind='passage';node.classList.add('is-selected');
   try{selectedExcerpt=paragraphSnapshot(book,p,p.chapterId,quoteLanguage,v.variant);}catch{selectedExcerpt=null;}$('show-share').hidden=true;$('paragraph-tools').dataset.excerpt='false';$('show-original').hidden=state.mode==='parallel'||chineseOriginalOnly(book);label($('show-original'),v.mode==='en'?READER_UI+'translation':'lo');$('show-annotations').hidden=!p.annotationIds.length&&!p.termIds.length;
   document.dispatchEvent(new CustomEvent('reader:selection',{detail:{passageId:id}}));positionTools();if(!$('note-panel').hidden&&!allRecords)renderPanel();restoreAnchor(pin);positionTools();
+}
+const narrationSelection=createNarrationSelectionToolbar({document,
+  beforeShow(){dismissTools();if(!$('note-panel').hidden)closePanel();},
+  didShow(passageId){
+    selectedId=passageId;
+    positionTools();
+    dispatchReaderEvent('reader:selection',{passageId});
+  }
+});
+function getAudioSelection(){
+  if(narrationSelection.current||$('paragraph-tools').hidden&&$('note-panel').hidden)return null;
+  if(selectedExcerpt)return structuredClone(selectedExcerpt);
+  const p=paragraphMap.get(selectedId);if(!p)return null;
+  return paragraphSnapshot(book,p,p.chapterId,selectedQuoteLanguage,passageView(p).variant);
 }
 function proseForPart(part){const passage=document.getElementById(part.passageId);return passage&&[...passage.querySelectorAll('p[data-reading-layer]')].find(node=>(node.dataset.readingLayer==='original'?'en':'zh')===part.language&&(part.language==='en'||node.dataset.variant===part.variant&&(node.dataset.translationTarget||'zh')===(part.targetLanguage||'zh')));}
 function revealPart(part){
@@ -722,12 +727,21 @@ function touchPassageClick(event){
 listen(document,'click',e=>{
   if(e.isTrusted&&!document.hidden&&!restoringProgress&&e.target?.closest?.('#toc-list button,#previous-chapter,#next-chapter,[data-chapter-continue],[data-page-turn]'))progressActivity.interact(e);
   if(e.target.closest('#note-panel,#paragraph-tools,#audio-bootstrap-status,#audio-import-input,#reading-session,.reader-dock,dialog,.library-chat-launcher,.reading-header,.focus-actions,.experience-surface,.source-evidence,.source-resource-links,.page-turner,.paper-turn-handle,.close-reading-return'))return;
-  const selection=getSelection();if(selection?.toString().trim()&&selectedExcerpt&&$('paragraph-tools').dataset.excerpt==='true')return;
-  const node=e.target.closest('.passage');if(node){if(!touchPassageClick(e)&&!getSelection()?.toString()){const prose=e.target.closest('p');if(prose?.dataset.alternateTranslation)return;const layer=prose?.dataset.readingLayer,point=e.detail>0&&layer?captureListeningCaret(document,e,prose,node.dataset.id):null;choosePassage(node.dataset.id,e.clientY,'',layer==='original'?'en':layer==='translation'?'zh':null);listeningCaret=point;}return;}
+  const selection=getSelection();if(selection?.toString().trim()&&(selectedExcerpt||narrationSelection.current)&&$('paragraph-tools').dataset.excerpt==='true')return;
+  const node=e.target.closest('.passage');if(node){
+    if(!touchPassageClick(e)&&!selection?.toString()){
+      const prose=e.target.closest('p');
+      if(prose?.dataset.alternateTranslation){narrationSelection.show(alternateNarrationSelection(null,paragraphMap,book,document,prose));return;}
+      const layer=prose?.dataset.readingLayer,point=e.detail>0&&layer?captureListeningCaret(document,e,prose,node.dataset.id):null;
+      choosePassage(node.dataset.id,e.clientY,'',layer==='original'?'en':layer==='translation'?'zh':null);
+      listeningCaret=point;
+    }
+    return;
+  }
   dismissTools();closePanel();
 });
 function captureExcerpt(y){
-  try{const input=touchSelection.capture();if(!input.accept)return;const excerpt=captureDOMSelection(getSelection(),paragraphMap,book);if(!excerpt){if(getSelection()?.toString().trim()){selectedExcerpt=null;dismissTools();}return;}if(selectionKind==='excerpt'&&!$('paragraph-tools').hidden&&selectedExcerpt&&highlightKey(selectedExcerpt)===highlightKey(excerpt))return;const first=excerpt.parts[0];choosePassage(first.passageId,y,excerpt.parts.map(part=>part.text).join('\n\n'),first.language);selectedExcerpt=excerpt;selectionKind='excerpt';for(const part of excerpt.parts)document.getElementById(part.passageId)?.classList.add('is-selected');$('show-share').hidden=false;$('paragraph-tools').dataset.excerpt='true';$('paragraph-tools').dataset.touch=String(input.touch);$('selection-explain').hidden=$('selection-note').hidden=!input.touch;$('touch-selection-actions').hidden=false;highlights.updateTools(excerpt);positionTools();}
+  try{const input=touchSelection.capture();if(!input.accept)return;const excerpt=captureDOMSelection(getSelection(),paragraphMap,book);if(!excerpt){if(narrationSelection.show(alternateNarrationSelection(getSelection(),paragraphMap,book,document)))return;if(getSelection()?.toString().trim()){selectedExcerpt=null;dismissTools();}return;}if(selectionKind==='excerpt'&&!$('paragraph-tools').hidden&&selectedExcerpt&&highlightKey(selectedExcerpt)===highlightKey(excerpt))return;const first=excerpt.parts[0];choosePassage(first.passageId,y,excerpt.parts.map(part=>part.text).join('\n\n'),first.language);selectedExcerpt=excerpt;selectionKind='excerpt';for(const part of excerpt.parts)document.getElementById(part.passageId)?.classList.add('is-selected');$('show-share').hidden=false;$('paragraph-tools').dataset.excerpt='true';$('paragraph-tools').dataset.touch=String(input.touch);$('selection-explain').hidden=$('selection-note').hidden=!input.touch;$('touch-selection-actions').hidden=false;highlights.updateTools(excerpt);positionTools();}
   catch(error){selectedExcerpt=null;dismissTools();announceUi(READER_UI+'selectAgain');}
 }
 // Native long press/handle changes report selectionchange. Touch release can
@@ -752,7 +766,16 @@ listen(document,'keydown',e=>{
     if(document.fullscreenElement||immersion.isReading?.())immersion.handleKeydown(e);else readerTools.toolbar.conceal();return;
   }
   if(!e.shiftKey&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)&&!paragraphInputIsOwned(e.target))dismissForReading();
-  if(e.key==='Enter'&&e.target.matches('.passage')){e.preventDefault();choosePassage(e.target.dataset.id);$('paragraph-tools').querySelector('button:not([hidden]):not(:disabled)')?.focus();}
+  if(e.key==='Enter'&&e.target.matches('.passage')){
+    e.preventDefault();
+    const alternate=e.target.querySelector(':scope > p[data-alternate-translation]');
+    if(alternate){
+      if(narrationSelection.show(alternateNarrationSelection(null,paragraphMap,book,document,alternate)))$('show-audio').focus();
+      return;
+    }
+    choosePassage(e.target.dataset.id);
+    $('paragraph-tools').querySelector('button:not([hidden]):not(:disabled)')?.focus();
+  }
   immersion.handleKeydown(e);
 });
 function openContents(trigger){if(!book)return;$('open-toc').disabled=false;$('settings-chapters').disabled=false;if(!contents.open(trigger))return;const list=$('toc-list'),active=list.querySelector('[aria-current=location]');if(active){const top=active.offsetTop-list.offsetTop;if(top<list.scrollTop||top+active.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=Math.max(0,top-list.clientHeight/3);}}
@@ -907,7 +930,7 @@ const toolsResizeObserver=new ResizeObserver(()=>{if(!$('paragraph-tools').hidde
 listen(document,'reader:layout',queueReadingFlow);for(const dialog of document.querySelectorAll('dialog'))listen(dialog,'close',queueReadingFlow);
 listen(window,'resize',()=>{queueReadingFlow();if(!$('note-panel').hidden)mountPanel();if(!$('paragraph-tools').hidden)positionTools();});
 listen($('retry-load'),'click',async event=>{const focus=trackActionFocus(document,event.currentTarget);$('load-error').hidden=true;$('loading').hidden=false;await boot();focus.restore($('load-error').hidden?$('book-page'):$('retry-load'));});
-window.marginaliaReader={applyTranslationRun,formatChapterTitle:chapterDisplayTitle,getShareIntent:whole=>{if(!whole&&selectedExcerpt)return structuredClone(selectedExcerpt);const p=paragraphMap.get(selectedId);return paragraphSnapshot(book,p,p.chapterId,selectedExcerpt?.parts[0]?.language||selectedQuoteLanguage||(state.mode==='en'?'en':'zh'),selectedExcerpt?.parts[0]?.variant||state.variant);},getOwner:()=>readerOwner()||'guest',getBook:()=>book,captureLayout:()=>{const active=readingNavigation?.capture()||(()=>false),epoch=readerEpoch,chapter=state.chapterId;return ()=>!readerDisposed&&readerEpoch===epoch&&state.chapterId===chapter&&active();},restoreLayoutAnchor:a=>{if(a&&document.getElementById(a.passageId)){restoreAnchor(a);persist();}},closeNotes:()=>{if(!$('note-panel').hidden)closePanel();},retryPositionSave:()=>{if(recordsUnavailable||recordsPositionUnresolved||progressSync.paused)return Promise.resolve(null);progressAutosave.cancel();const position=captureProgress();if(!position?.observedAt)return Promise.resolve(null);cachePosition({...position,pending:true});return saveCurrentProgress(position);},getPositionSaveState:()=>positionSaveState(latestPositionAttempt,confirmedPosition||records?.position,{durable:latestPositionDurable,unresolved:recordsPositionUnresolved||progressSync.paused}),getPersonalRecords:()=>records,areRecordsAvailable:()=>!recordsUnavailable,getState:()=>({...state,translationTarget:activeTranslationTarget}),getAudioSelection:()=>{if($('paragraph-tools').hidden&&$('note-panel').hidden)return null;if(selectedExcerpt)return structuredClone(selectedExcerpt);const p=paragraphMap.get(selectedId);if(!p)return null;const v=passageView(p);return paragraphSnapshot(book,p,p.chapterId,selectedQuoteLanguage,v.variant);},getExcerpt:()=>selectedExcerpt?structuredClone(selectedExcerpt):null,isQuoteVisible:snapshot=>readingChatExcerptIsVisible(snapshot,part=>{const prose=proseForPart(part);return prose?{text:prose.textContent,visible:!!prose.getClientRects().length}:null;}),getChapterId:()=>state.chapterId,isPassageVisible:id=>{const node=document.getElementById(id);return !!node&&(pagination.active?!!pagination.visibleRect(node):node.getBoundingClientRect().bottom>0&&node.getBoundingClientRect().top<innerHeight);},getSelectedId:()=>selectedId,isSelectionActive:()=>!$('paragraph-tools').hidden||!$('note-panel').hidden,getAnchor:()=>{const a=anchor();return a?{...a,chapterId:paragraphMap.get(a.passageId)?.chapterId||state.chapterId}:null;},restoreAnchor:a=>{if(a&&document.getElementById(a.passageId)){readingNavigation.invalidate();restoreAnchor(a);persist();}},ensurePassages:async ids=>{for(const id of new Set(ids.map(id=>paragraphMap.get(id)?.chapterId).filter(Boolean)))await readingBook.ensure(id);},getLookup:()=>lookup,goToPassage:async(id,{validate,preserveSelection,lookup:destination,anchor,part,readingEvent}={})=>{
+window.marginaliaReader={applyTranslationRun,formatChapterTitle:chapterDisplayTitle,getShareIntent:whole=>{if(!whole&&selectedExcerpt)return structuredClone(selectedExcerpt);const p=paragraphMap.get(selectedId);return paragraphSnapshot(book,p,p.chapterId,selectedExcerpt?.parts[0]?.language||selectedQuoteLanguage||(state.mode==='en'?'en':'zh'),selectedExcerpt?.parts[0]?.variant||state.variant);},getOwner:()=>readerOwner()||'guest',getBook:()=>book,captureLayout:()=>{const active=readingNavigation?.capture()||(()=>false),epoch=readerEpoch,chapter=state.chapterId;return ()=>!readerDisposed&&readerEpoch===epoch&&state.chapterId===chapter&&active();},restoreLayoutAnchor:a=>{if(a&&document.getElementById(a.passageId)){restoreAnchor(a);persist();}},closeNotes:()=>{if(!$('note-panel').hidden)closePanel();},retryPositionSave:()=>{if(recordsUnavailable||recordsPositionUnresolved||progressSync.paused)return Promise.resolve(null);progressAutosave.cancel();const position=captureProgress();if(!position?.observedAt)return Promise.resolve(null);cachePosition({...position,pending:true});return saveCurrentProgress(position);},getPositionSaveState:()=>positionSaveState(latestPositionAttempt,confirmedPosition||records?.position,{durable:latestPositionDurable,unresolved:recordsPositionUnresolved||progressSync.paused}),getPersonalRecords:()=>records,areRecordsAvailable:()=>!recordsUnavailable,getState:()=>({...state,translationTarget:activeTranslationTarget}),getAudioSelection,getNarrationSelection:()=>narrationSelection.snapshot(activeTranslationTarget,getAudioSelection,selectionKind==='excerpt'),getExcerpt:()=>selectedExcerpt?structuredClone(selectedExcerpt):null,isQuoteVisible:snapshot=>readingChatExcerptIsVisible(snapshot,part=>{const prose=proseForPart(part);return prose?{text:prose.textContent,visible:!!prose.getClientRects().length}:null;}),getChapterId:()=>state.chapterId,isPassageVisible:id=>{const node=document.getElementById(id);return !!node&&(pagination.active?!!pagination.visibleRect(node):node.getBoundingClientRect().bottom>0&&node.getBoundingClientRect().top<innerHeight);},getSelectedId:()=>selectedId,isSelectionActive:()=>!$('paragraph-tools').hidden||!$('note-panel').hidden,getAnchor:()=>{const a=anchor();return a?{...a,chapterId:paragraphMap.get(a.passageId)?.chapterId||state.chapterId}:null;},restoreAnchor:a=>{if(a&&document.getElementById(a.passageId)){readingNavigation.invalidate();restoreAnchor(a);persist();}},ensurePassages:async ids=>{for(const id of new Set(ids.map(id=>paragraphMap.get(id)?.chapterId).filter(Boolean)))await readingBook.ensure(id);},getLookup:()=>lookup,goToPassage:async(id,{validate,preserveSelection,lookup:destination,anchor,part,readingEvent}={})=>{
  const selection=selectedId,p=paragraphMap.get(id);if(!p)return false;
  const reason=destination?.layer==='original'?'lookup-original':anchor&&anchor===lookup?.origin?'lookup-return':undefined;
  const event={passageId:id,reason},target=destination||anchor||readingEvent?{passageId:id,lookup:destination,anchor,part,readingEvent,event}:id;
@@ -925,6 +948,7 @@ listen(document,'reader:selection-end',()=>queueMicrotask(refreshTranslationLaye
 listen(document,'selectionchange',()=>queueMicrotask(refreshTranslationLayers));
 function setTranslationTarget(target){
  const changed=activeTranslationTarget!==target;
+ if(changed&&narrationSelection.current)dismissTools();
  activeTranslationTarget=target;
  for(const choice of $('view-mode').options)choice.disabled=false;
  label($('view-mode').querySelector('[value="zh"]'),'translation.run.view');

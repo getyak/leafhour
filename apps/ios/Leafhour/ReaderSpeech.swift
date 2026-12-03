@@ -276,6 +276,8 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         return voices.first { Self.voiceLanguage($0.language, matches: language) }
     }
     static func defaultVoiceID(language: String?, voices: [NaturalNarrationVoice]) -> String {
+        if let seed = voices.first(where: { $0.id == "natural-auto" && $0.provider == NaturalNarrationVoice.volcengineProvider }) { return seed.id }
+        if let seed = voices.first(where: { $0.id == "natural-seed" && $0.provider == NaturalNarrationVoice.volcengineProvider }) { return seed.id }
         if voiceLanguage("zh", matches: language), voices.contains(where: { $0.id == "natural-minimax" }) { return "natural-minimax" }
         return voices.contains(where: { $0.id == "natural-auto" }) ? "natural-auto" : ""
     }
@@ -1018,14 +1020,17 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
                 self.resumeGeminiWithSystemVoice(at: exactOffset, content: content)
                 return
             }
+            let creditsExhausted = self.naturalPlayer.failureStatusBeforeAudio == 402
             if self.cloudPlaybackActive, self.allowsAutomaticSystemVoiceFallback,
-               self.naturalPlayer.failureStatusBeforeAudio == 402,
+               creditsExhausted || self.naturalPlayer.offlineBeforeAudio,
                let session = self.session, let content = self.content,
                self.matchingSystemVoice(for: self.narrationLanguage(for: session, current: content)) != nil {
                 let sourceOffset = content.sourceOffset(at: self.spokenOffset)
                 self.voiceID = ""
                 self.speakCurrent(sourceOffset: sourceOffset)
-                if self.playing { self.message = L("云端朗读额度不足，已改用系统声音。") }
+                if self.playing {
+                    self.message = creditsExhausted ? L("云端朗读额度不足，已改用系统声音。") : L("云端朗读暂不可用，已改用系统声音。")
+                }
                 return
             }
             self.checkpoint(force: true); self.utterance = nil; self.playing = false; self.paused = true; self.voiceChangePending = true

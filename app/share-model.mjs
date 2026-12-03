@@ -1,4 +1,5 @@
 // Sharing uses existing paragraph alignment; it never guesses a translation for a selected phrase.
+import {selectedReadingSlices} from './reader-touch-selection.mjs';
 import {sourceEmphasisEligible,sourceEmphasisRanges,sliceEmphasisRanges,emphasisSourceRuns,emphasisDisplayRuns} from './source-emphasis.mjs';
 export {sourceEmphasisEligible,sourceEmphasisRanges,sliceEmphasisRanges,emphasisSourceRuns,emphasisDisplayRuns};
 export const shareThemes={
@@ -62,16 +63,8 @@ export function paragraphSnapshot(book,p,chapterId,language='zh',variant='interp
  return {bookId:book.bookId,contentVersion:book.contentVersion,chapterId,parts:[{passageId:p.id,language,variant,start:0,end:text.length,text}]};
 }
 export function captureDOMSelection(selection,paragraphMap,book){
- if(!selection||selection.isCollapsed||selection.rangeCount!==1)return null;
- const range=selection.getRangeAt(0),prose=[...document.querySelectorAll('.passage p[data-reading-layer]')];
  const parts=[];
- for(const node of prose){
-  if(!node.getClientRects().length||!range.intersectsNode(node))continue;
-  let start=0,end=node.textContent.length;
-  if(node.contains(range.startContainer)){const prefix=range.cloneRange();prefix.selectNodeContents(node);prefix.setEnd(range.startContainer,range.startOffset);start=prefix.toString().length;}
-  if(node.contains(range.endContainer)){const prefix=range.cloneRange();prefix.selectNodeContents(node);prefix.setEnd(range.endContainer,range.endOffset);end=prefix.toString().length;}
-  const value=node.textContent.slice(start,end);if(!value.trim())continue;
-  start+=value.length-value.trimStart().length;end-=value.length-value.trimEnd().length;
+ for(const {node,start,end} of selectedReadingSlices(selection,document)){
   if(node.dataset.alternateTranslation)return null;
   const p=paragraphMap.get(node.closest('.passage').dataset.id);if(!p)return null;
   parts.push({passageId:p.id,language:node.dataset.readingLayer==='original'?'en':node.lang==='en'?'en':'zh',variant:node.dataset.variant||'interpretive',start,end,text:node.textContent.slice(start,end)});
@@ -80,6 +73,7 @@ export function captureDOMSelection(selection,paragraphMap,book){
  const snapshot={bookId:book.bookId,contentVersion:book.contentVersion,chapterId:paragraphMap.get(parts[0].passageId).chapterId,parts};
  validateExcerpt(book,snapshot);return snapshot;
 }
+
 export function wrapText(text,measure,maxWidth){
  const lines=[];
  const segments=new Intl.Segmenter(undefined,{granularity:'word'}),graphemes=new Intl.Segmenter(undefined,{granularity:'grapheme'});

@@ -118,7 +118,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
   const accountDeletion=createAccountDeletion({store:privacyStore});
   // A local self-hosted instance supplies its own model configuration; the
   // official hosted instance always requires recorded end-user permission.
-  const privacy=createAccountPrivacy({store:privacyStore,deletion:{view:user=>user.kind==='local'?null:accountDeletion.view(user)},required:!!publicOrigin||env.VERCEL==='1'});
+  const privacy=createAccountPrivacy({store:privacyStore,deletion:{view:user=>user.kind==='local'?null:accountDeletion.view(user)},required:!!publicOrigin||env.VERCEL==='1',volcengineSpeech:env.READER_BOOK_AUDIO_PROVIDER==='volcengine-seed-tts-3.0'});
   const privateFunction=(value,scope='readingAI')=>privacy.guard(value,scope);
   const privateSpeech=value=>privacy.provider(value,{synthesize:'speech'});
   let translationDiagnosticsPending=0;
@@ -217,7 +217,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
   let legacyBook=null;
   const audioLibrary={getBook:(owner,id)=>owner?.id==='legacy-local'&&legacyBook?.bookId===id?Promise.resolve(legacyBook):library.getBook(owner,id)};
   const durableAudio=dataStore&&['read','mutate','putBlob','blob'].every(k=>typeof dataStore[k]==='function');
-  const audio=!disableBackground&&(durableAudio||allowLocal&&!publicOrigin&&!dataStore)?await createAudioService({store:await createAudioStore({statisticsOnly,dataDir:path.join(dataDir,'audio'),dataStore:durableAudio?dataStore:null}),getBook:audioLibrary.getBook,speechProvider:privateSpeech(speechProvider===undefined?createNaturalSpeechProvider({env}):speechProvider),dialogueGenerator:privateFunction(dialogueGenerator===undefined?createDialogueGenerator({env}):dialogueGenerator),schedule,durable:!!durableAudio,env}):null;
+  const audio=!disableBackground&&(durableAudio||allowLocal&&!publicOrigin&&!dataStore)?await createAudioService({store:await createAudioStore({statisticsOnly,dataDir:path.join(dataDir,'audio'),dataStore:durableAudio?dataStore:null}),getBook:audioLibrary.getBook,recordProviderCall:facts=>billing.recordProviderCall(facts),speechProvider:privateSpeech(speechProvider===undefined?createNaturalSpeechProvider({env}):speechProvider),dialogueGenerator:privateFunction(dialogueGenerator===undefined?createDialogueGenerator({env}):dialogueGenerator),schedule,durable:!!durableAudio,env}):null;
   const audioCatalog=await createAudioCatalogLoader({library,catalogDir});
   const bookAudioStore=audio?await createBookAudioStorage({dataDir:path.join(dataDir,'book-audio'),dataStore:durableAudio?dataStore:null}):null;
   const bookAudioBudget=bookAudioStore?await createAudioStore({dataStore:bookAudioStore,statisticsOnly:false}):null;

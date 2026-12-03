@@ -383,6 +383,9 @@ struct AccountPrivacyScreen: View {
                 Text(L("发送你提交的消息、引用、阅读前导的书目信息与开篇取样，或开启翻译时的有限段落，交由配置的模型服务（如 DeepSeek）处理。新书自动封面会将书名、作者发给豆包 Seedream；明确要求插图时会发送场景提示词，普通对话不会自动生成插图。需要识别 PDF 页面时，页面内容会交由配置的 PaddleOCR 服务处理。不会因此授权私人笔记。"))
                 Toggle(L("云端朗读"), isOn: $grants.speech)
                 Text(L("将选中朗读的文字发送给配置的 ElevenLabs、MiniMax、Qwen 或 Google Gemini 等语音服务。系统本机朗读不需要此授权。"))
+                if snapshot?.speechDisclosure == AccountPrivacy.volcengineSpeechDisclosure {
+                    Text(L("使用豆包朗读时，待朗读的文字会发送到火山引擎中国区。"))
+                }
                 Toggle(L("语音转录"), isOn: $grants.transcription)
                 Text(L("将录音发送给配置的转录服务（如豆包）；Apple 识别在本机完成；设备不支持时保留录音，不自动改用 Apple 网络识别。录音与转录可随消息发送。"))
             } footer: { Text(L("供应商的保存与处理规则见其政策；Leafhour 尚不能确认各服务备份的删除期限。三个选项互不代替，默认全部关闭。")) }
@@ -425,12 +428,13 @@ struct AccountPrivacyScreen: View {
     }
     private func save() {
         working = true; message = nil
-        guard let expectedVersion = snapshot?.stateVersion else { working = false; return }
+        guard let snapshot else { working = false; return }
         let choice = grants
+        let disclosure = snapshot.speechDisclosure == AccountPrivacy.volcengineSpeechDisclosure ? snapshot.speechDisclosure : nil
         Task {
             defer { working = false }
             do {
-                _ = try await cloud.saveAccountPrivacy(choice, stateVersion: expectedVersion, ownerID: ownerID)
+                _ = try await cloud.saveAccountPrivacy(choice, stateVersion: snapshot.stateVersion, ownerID: ownerID, speechDisclosure: disclosure)
                 await refreshAfterMutation(L("选择已保存。"))
             } catch {
                 await showPrivacySaveError(error)

@@ -628,6 +628,14 @@ final class ReaderInteractionTests: XCTestCase {
         XCTAssertFalse(ReaderSpeech.voiceLanguage("bn-IN", matches: "zh-Hans"))
     }
 
+    func testAdvertisedSeedEditionIsDefaultForChineseAndEnglish() throws {
+        let voices = try JSONDecoder().decode([NaturalNarrationVoice].self, from: Data(#"[{"id":"natural-auto","label":"Standard","provider":"volcengine-seed-tts-3.0","model":"doubao-seed-tts-3.0","usesBookAudioEdition":true},{"id":"natural-minimax","label":"MiniMax","provider":"minimax","model":"speech-2.8-hd"}]"#.utf8))
+        XCTAssertEqual(ReaderSpeech.defaultVoiceID(language: "zh-Hans", voices: voices), "natural-auto")
+        XCTAssertEqual(ReaderSpeech.defaultVoiceID(language: "en", voices: voices), "natural-auto")
+        XCTAssertEqual(voices[0].displayLabel, "Seed TTS 3.0")
+        XCTAssertTrue(NaturalNarrationVoice.isNatural("natural-seed"))
+    }
+
     private func session(source: String = "A quiet passage to read aloud.", filename: String = "reader.txt") async throws -> ReaderSession {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

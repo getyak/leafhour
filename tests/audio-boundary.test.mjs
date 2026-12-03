@@ -1,3 +1,4 @@
+import {createNarrationSelectionToolbar} from '../app/reader-live-listening.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -21,6 +22,17 @@ test('no audio intent loads only one shared read-only metadata promise and hones
  const before={...f.counts},calls=f.calls.length;for(const language of ['ja','zh-Hant','zh-Hans','en'])await locale.requestUiRoute(language);assert.equal(f.calls.length,calls);assert.equal(f.counts.reads,before.reads);assert.equal(f.counts.storage,before.storage);assert.equal(f.counts.imports,0);assert.equal(f.counts.uuid,0);
  click(f,'open-voice-settings');await flush();assert.equal(f.calls.filter(c=>c.url.endsWith('/capabilities')).length,1);assert.equal(f.calls.filter(c=>c.url.endsWith('/preferences')).length,1);assert.equal(f.$('audio-dialog').open,true);
 });
+test('the Seed capability defaults to online chapters only for signed-in readers',async()=>{
+ const request=url=>url.endsWith('/capabilities')?Response.json({speechAvailable:true,voices:[],bookAudio:{generationAvailable:true,provider:'volcengine-seed-tts-3.0'}}):undefined;
+ for(const anonymous of [true,false]){
+  const f=await audioBoundaryFixture({anonymous,request});
+  try{
+   await flush();
+   assert.equal(f.$('listen-chapter').hasAttribute('data-online-default'),!anonymous);
+   assert.equal(f.counts.imports,0);
+  }finally{f.close();}
+ }
+});
 for(const code of ['en','ja','zh-Hans'])for(const state of ['available','missing','unsupported'])test('cold source narration summary shows the actual '+state+' account choice in '+code+' without importing playback',async t=>{
  await locale.requestUiRoute(code);const f=await audioBoundaryFixture({markers:{'leafhour-source-narration-voice-v1|owner-a':'natural-minimax'},request:url=>url.endsWith('/capabilities')?Response.json({local:true,speechAvailable:true,voices:[{id:'Sulafat',label:'温暖'},...(state==='missing'?[]:[{id:'natural-minimax',label:'自然朗读 · MiniMax',provider:'minimax',languages:['en','zh','ja']}])]}):url.endsWith('/preferences')?Response.json({narrator:'Sulafat',speed:1.25,follow:false}):undefined});t.after(()=>{f.close();return locale.requestUiRoute('en');});if(state==='unsupported')f.book.sourceLanguage='bn';await flush();
  const expectedVoice=state==='available'?'MiniMax':locale.t('audio.voicesUnavailable');assert.equal(f.$('settings-listening-summary').textContent,locale.t('audio.summary',{voice:expectedVoice,speed:1.25,follow:locale.t('audio.freeReading')}));assert.equal(f.counts.imports,0);assert.equal(f.$('reader-audio-media'),null);assert.deepEqual(f.calls.map(c=>c.url),['/api/audio/capabilities','/api/audio/preferences']);
@@ -37,6 +49,28 @@ for(const action of ['show-audio','listen-from-here','listen-options','open-voic
 });
 test('intent before uiReady preserves selected parts/language/variant until direct first dispatch',async t=>{
  const gate=deferred(),f=await audioBoundaryFixture({ready:gate.promise});t.after(()=>f.close());click(f,'show-audio');await flush();assert.equal(f.$('audio-dialog'),null);gate.resolve();await flush();const payload=JSON.parse(f.calls.find(c=>/\/prepare(?:\/narration)?$/.test(c.url)).options.body);assert.equal(payload.parts[0].start,3);assert.equal(payload.parts[0].end,9);assert.equal(payload.variant,'literal');assert.equal(payload.language,'en');assert.equal(payload.contentVersion,f.book.contentVersion);
+});
+test('Seed selection dispatch keeps the exact displayed English translation and never uses the quote fallback',async t=>{
+ const seed={id:'natural-seed',provider:'volcengine-seed-tts-3.0',languages:['zh','en']};
+ const f=await audioBoundaryFixture({request:url=>url.endsWith('/capabilities')?Response.json({local:true,speechAvailable:true,voices:[seed]}):undefined});
+ t.after(()=>f.close());
+ const part={passageId:'p1',language:'zh',variant:'literal',start:6,end:15,text:'moonlight'};
+ f.reader.getNarrationSelection=()=>({chapterId:'ch01',targetLanguage:'en',parts:[part],excerpt:true});
+ f.reader.getAudioSelection=()=>assert.fail('narration used the old quote fallback');
+ click(f,'show-audio');await flush();
+ const submitted=f.calls.find(c=>c.url==='/api/audio/sessions');
+ assert.ok(submitted);
+ const payload=JSON.parse(submitted.options.body);
+ assert.equal(payload.voice,'natural-seed');
+ assert.equal(payload.targetLanguage,'en');
+ assert.deepEqual(payload.parts,[part]);
+});
+test('an invalid independent narration selection does not submit the legacy quote',async t=>{
+ const f=await audioBoundaryFixture();t.after(()=>f.close());
+ f.reader.getNarrationSelection=()=>null;
+ f.reader.getAudioSelection=()=>assert.fail('narration used a fallback after selection failed');
+ click(f,'show-audio');await flush();
+ assert.equal(f.calls.some(c=>c.options.method==='POST'),false);
 });
 for(const invalidation of ['selectionABA','ownerABA','bookABA','versionABA','cancel','pagehide','close','otherOverlay'])for(const outcome of ['success','failure'])test('pending '+outcome+' is consumed after '+invalidation+', with no stale surface',async t=>{
  const gate=deferred(),f=await audioBoundaryFixture({loader:async(_,module)=>{await gate.promise;return module;}});t.after(()=>f.close());await flush();if(invalidation==='close')f.$('settings-dialog').showModal();click(f,'show-audio');await flush();
@@ -230,7 +264,7 @@ const readerEventSource=await readFile(new URL('../app/reader.js',import.meta.ur
 const readerEventAst=parse(readerEventSource,{ecmaVersion:'latest',sourceType:'module'});
 function readerRecoveryEvents(f){
  const effects={dismiss:0,closed:0,captured:0,fullscreen:0};
- const context=vm.createContext({clearTimeout,excerptTimer:undefined,document:f.document,$:f.$,chapterText:f.$('chapter-text'),book:f.book,getSelection:()=>null,selectedExcerpt:null,selectionKind:'passage',highlights:{updateTools(){effects.dismiss++;}},clearPanelTextHighlight(){},closePanel(){effects.closed++;},captureExcerpt(){effects.captured++;},readerInteractionBlocked:()=>false,readerTools:{toolbar:{conceal(){}}},immersion:{handleKeydown(){effects.fullscreen++;}},CustomEvent:class extends Event{constructor(name){super(name);}}});
+ const context=vm.createContext({clearTimeout,excerptTimer:undefined,narrationSelection:createNarrationSelectionToolbar({document:f.document}),document:f.document,$:f.$,chapterText:f.$('chapter-text'),book:f.book,getSelection:()=>null,selectedExcerpt:null,selectionKind:'passage',highlights:{updateTools(){effects.dismiss++;}},clearPanelTextHighlight(){},closePanel(){effects.closed++;},captureExcerpt(){effects.captured++;},readerInteractionBlocked:()=>false,readerTools:{toolbar:{conceal(){}}},immersion:{handleKeydown(){effects.fullscreen++;}},CustomEvent:class extends Event{constructor(name){super(name);}}});
  const dismiss=readerEventAst.body.find(n=>n.type==='FunctionDeclaration'&&n.id.name==='dismissTools');
  const dispatch=readerEventAst.body.find(n=>n.type==='VariableDeclaration'&&n.declarations.some(d=>d.id.name==='dispatchReaderEvent'));
   vm.runInContext(readerEventSource.slice(dispatch.start,dispatch.end)+'\n'+readerEventSource.slice(dismiss.start,dismiss.end),context);f.reader.dismissTools=context.dismissTools;

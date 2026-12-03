@@ -123,7 +123,9 @@ export function mountReaderDock({document=globalThis.document,window=document.de
   if(disposed)return;
   const audio=document.getElementById('audio-player');
   const live=document.getElementById('listen-current-sentence');
-  const action=audio&&!audio.hidden?document.getElementById('audio-expand'):live&&!live.hidden?live:document.getElementById('listen-options');
+  const chapter=document.getElementById('listen-chapter');
+  const online=chapter?.hasAttribute('data-online-default')&&!chapter.hidden&&!chapter.disabled&&window.navigator?.onLine!==false;
+  const action=audio&&!audio.hidden?document.getElementById('audio-expand'):online?chapter:live&&!live.hidden?live:document.getElementById('listen-options');
   if(!action||action.disabled)return;
   onListen();
   listenButton.focus({preventScroll:true});

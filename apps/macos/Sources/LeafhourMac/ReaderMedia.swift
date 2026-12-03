@@ -161,22 +161,34 @@ struct ListeningBar: View {
             if let error = listening.error {
                 Label(error, systemImage: "exclamationmark.circle").lineLimit(2)
                 Spacer()
+                if let url = listening.speechPrivacyURL {
+                    Link("Privacy Settings", destination: url)
+                }
+                if listening.usingSeed {
+                    Button("Resume playback", systemImage: "arrow.clockwise") { listening.resume() }.labelStyle(.iconOnly)
+                    Button("Use Mac Voice") { listening.useMacVoice() }
+                }
                 Button("Dismiss", systemImage: "xmark") { listening.error = nil }.labelStyle(.iconOnly)
             } else {
                 transport
                 Rectangle().fill(palette.line).frame(width: 1, height: 28).accessibilityHidden(true)
                 Button(action: locate) {
                     VStack(alignment: .leading, spacing: 5) {
-                        Text(verbatim: detached ? listening.title : listening.chapterTitle)
-                            .font(.system(size: 10, weight: .semibold)).lineLimit(1)
-                            .foregroundStyle(palette.accent)
+                        HStack(spacing: 8) {
+                            Text(verbatim: detached ? listening.title : listening.chapterTitle)
+                                .foregroundStyle(palette.accent)
+                            Text(verbatim: playbackCaption)
+                                .layoutPriority(1)
+                                .foregroundStyle(palette.muted)
+                        }
+                        .font(.system(size: 10, weight: .semibold)).lineLimit(1)
                         Text(verbatim: listening.preview)
                             .lineLimit(1).font(bookFont(13)).foregroundStyle(palette.ink)
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .help("Return to Listening")
                 .accessibilityLabel("Return to Listening")
-                .accessibilityValue(listening.preview)
+                .accessibilityValue(playbackCaption + ", " + listening.preview)
                 if let ask, listening.sentence != nil {
                     Button("Ask This Sentence", systemImage: "bubble.left", action: ask)
                         .labelStyle(.iconOnly).frame(width: 26, height: 32)
@@ -234,10 +246,36 @@ struct ListeningBar: View {
                 }
             }
             Toggle("Follow Along", isOn: $listening.followAlong)
+            if listening.usingSeed || listening.preparingSeed {
+                Button("Use Mac Voice") { listening.useMacVoice() }
+            }
             Button("Stop playback", systemImage: "stop.circle") { listening.stop() }
         } label: { Text(listening.speed.formatted() + "×").monospacedDigit() }
         .menuStyle(.borderlessButton)
         .fixedSize()
         .accessibilityLabel("Playback settings")
+    }
+
+    private var playbackCaption: String {
+        [playbackStatus, listening.textLayerLabel].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    private var playbackStatus: String {
+        if listening.preparingSeed {
+            return listening.usingSeed
+                ? String(localized: "Preparing · Seed TTS 3.0")
+                : String(localized: "Checking online narration…")
+        }
+        if listening.usingPreviousDownload {
+            return listening.phase == .paused
+                ? String(localized: "Paused · Downloaded audio")
+                : String(localized: "Listening · Downloaded audio")
+        }
+        if listening.usingSeed {
+            return listening.phase == .paused
+                ? String(localized: "Paused · Seed TTS 3.0")
+                : String(localized: "Listening · Seed TTS 3.0")
+        }
+        return listening.phase == .paused ? String(localized: "Paused · Mac voice") : String(localized: "Listening · Mac voice")
     }
 }

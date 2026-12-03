@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sentenceSelection,createTouchSelectionIntent,touchAdjustsSelection,mountReaderTouchSelection} from '../app/reader-touch-selection.mjs';
+import {alternateNarrationSelection,sentenceSelection,createTouchSelectionIntent,touchAdjustsSelection,mountReaderTouchSelection} from '../app/reader-touch-selection.mjs';
 import {fixture} from './annotation-dom-fixture.mjs';
 
 test('initial selection expands to sentence boundaries with exact UTF-16 offsets',()=>{
@@ -64,4 +64,27 @@ test('mounted native ownership rejects duplicates and permits exact-word reselec
  touch();time=500;selection.isCollapsed=false;selection.rangeCount=1;assert.equal(controller.capture().expand,true);assert.equal(controller.capture().accept,false,'duplicate native events cannot reopen tools');
  range=makeRange(7,12);assert.deepEqual(controller.capture(),{accept:true,touch:true,expand:false});
  selection.isCollapsed=true;selection.rangeCount=0;time=600;touch();time=1100;selection.isCollapsed=false;selection.rangeCount=1;range=makeRange(7,12);assert.deepEqual(controller.capture(),{accept:true,touch:true,expand:true});
+});
+
+test('alternate narration captures native UTF-16 offsets from the visible translated layer',()=>{
+ const original='原文。',translation='A 🌱 sentence in English.',textNode={};
+ const prose={
+  textContent:translation,dataset:{readingLayer:'translation',translationTarget:'en',variant:'interpretive'},
+  closest:()=>({dataset:{id:'p'}}),contains:node=>node===textNode,getClientRects:()=>[{}]
+ };
+ const book={bookId:'book',contentVersion:'v1'},passage={id:'p',chapterId:'c',original,
+  translationsByLanguage:{en:{interpretive:{text:translation}}}};
+ const passages=new Map([['p',passage]]),document={querySelectorAll:()=>[prose]};
+ function selection(startOffset,endOffset){
+  const range={startContainer:textNode,endContainer:textNode,startOffset,endOffset,intersectsNode:node=>node===prose,
+   cloneRange(){let offset=0;return {selectNodeContents(){},setEnd(_node,value){offset=value;},toString:()=>translation.slice(0,offset)};}};
+  return {isCollapsed:false,rangeCount:1,getRangeAt:()=>range};
+ }
+ const exact=alternateNarrationSelection(selection(2,13),passages,book,document);
+ assert.equal(exact.targetLanguage,'en');
+ assert.deepEqual(exact.parts,[{passageId:'p',language:'zh',variant:'interpretive',start:2,end:13,text:'🌱 sentence'}]);
+ assert.equal(alternateNarrationSelection(selection(3,13),passages,book,document),null);
+ assert.equal(alternateNarrationSelection(null,passages,book,document,prose).parts[0].text,translation);
+ prose.textContent=original;
+ assert.equal(alternateNarrationSelection(null,passages,book,document,prose),null);
 });

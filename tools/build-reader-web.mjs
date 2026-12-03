@@ -417,8 +417,8 @@ export async function buildReaderWeb({root,outputDir,html}){
   'reader-account.mjs':{kind:'dynamic-import',importer:'reader.js'},
   'reader-return.mjs':{kind:'import-statement',importers:['reader.js','reader-entry.mjs','reader-conversation.mjs','reader-login.mjs','reader-audio.js','reader-translation.js','reading-session.js','auth-return.mjs']},
   'reader-progress-refresh.mjs':{kind:'dynamic-import',importer:'reader.js'},
-  // Native touch ownership is an independent, dependency-free input module.
-  'reader-touch-selection.mjs':{kind:'import-statement',importer:'reader.js'},
+  // Native touch ownership and exact DOM ranges share one dependency-free input module.
+  'reader-touch-selection.mjs':{kind:'import-statement',importers:['reader.js','share-model.mjs']},
   'atmosphere-motion.mjs':{kind:'dynamic-import',importer:'reader-atmosphere.js'},
   'reader-location.mjs':{kind:'dynamic-import',importer:'reader.js'},
   'reader-dock.mjs':{kind:'dynamic-import',importer:'reader.js'},
