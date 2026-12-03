@@ -600,7 +600,7 @@ final class ReaderCloudTools {
         return context
     }
     private func readConversation(_ value: [String: Any], ownerID: String, bookID: String) throws {
-        guard value["bookId"] as? String == bookID else {
+        guard value["bookId"] as? String == bookID, let rows = value["turns"] as? [[String: Any]] else {
             throw LibraryError.invalid(L("对话暂时无法核对，请重新读取。"))
         }
         let currentScope = value["scope"] as? [String: Any] ?? [:]
@@ -615,7 +615,7 @@ final class ReaderCloudTools {
             turn.partialReply.map { _ in (turn.id, turn) }
         }, uniquingKeysWith: { previous, _ in previous })
         var terminal: [String: Any]?
-        let remote: [ReaderConversationTurn] = (value["turns"] as? [[String: Any]] ?? []).compactMap { turn in
+        let remote: [ReaderConversationTurn] = rows.compactMap { turn in
             guard let id = turn["id"] as? String else { return nil }
             let answer = turn["answer"] as? [String: Any]
             let status = turn["status"] as? String ?? "failed"
@@ -642,6 +642,9 @@ final class ReaderCloudTools {
         turns = remote + local.filter { !received.contains($0.id) }
         if let pending, let terminal, let status = terminal["status"] as? String {
             finishConversationReceipt(pending, status: status, serverError: terminal["error"] as? String)
+        }
+        if draftBook?.ownerID == ownerID, draftBook?.bookID == bookID {
+            queueDraftSave()
         }
     }
 

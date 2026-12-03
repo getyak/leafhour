@@ -459,6 +459,14 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
                 else if arguments.contains("--global-chat-answer-source") { turns = [answerWithSource()] }
             }
             if method == "GET" {
+                if arguments.contains("--ios-library-chat-fetched-offline") {
+                    return reply(["error": "验收夹具：当前无法读取云端对话。"], status: 503)
+                }
+                if arguments.contains("--ios-library-chat-fetched") {
+                    turns = [["id": "fetched-other-device", "text": "这条问题在另一台设备上发送。",
+                              "status": "completed", "contentVersion": ReaderCloudTools.libraryChatVersion,
+                              "answer": ["summary": "从其他设备同步的合成回答。"]]]
+                }
                 return reply(["available": true, "bookId": ReaderCloudTools.libraryChatID, "contentVersion": ReaderCloudTools.libraryChatVersion,
                     "context": NSNull(), "scope": ["mode": "library", "revision": 0], "turns": turns])
             }
