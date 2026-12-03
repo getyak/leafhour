@@ -67,6 +67,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     private(set) var naturalVoiceNotice: String?
     private(set) var activeNaturalProvider: String?
     private var voiceChoiceMade = false
+    private(set) var requiresSpeechConsent = false
     private(set) var bookAudioAutoPrepareFirstChapter = false
     private(set) var bookAudioPreferenceAvailable = false
     private(set) var bookAudioPreferenceSaving = false
@@ -93,6 +94,9 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     func chooseVoice(_ id: String) {
         voiceChoiceMade = true
         guard voiceID != id || usingSystemFallback else { return }
+        playbackCommandRevision &+= 1
+        requiresSpeechConsent = false
+        if paused { message = nil }
         usingSystemFallback = false; pendingGeminiFallback = nil
         voiceID = id; restartVoice()
     }
@@ -100,6 +104,17 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     func continueWithSystemVoice() {
         guard let session, paused, content != nil else { return }
         chooseVoice("")
+        toggle(session)
+    }
+
+    func speechConsentAccount(for session: ReaderSession) -> (cloud: CloudLibraryClient, ownerID: String)? {
+        guard requiresSpeechConsent, paused, self.session === session,
+              let identity = naturalIdentity, session.book.cloud == identity, let cloudNarrationClient else { return nil }
+        return (cloudNarrationClient, identity.ownerID)
+    }
+
+    func resumeAfterSpeechConsent(_ session: ReaderSession, revision: UInt) {
+        guard playbackCommandRevision == revision, speechConsentAccount(for: session) != nil else { return }
         toggle(session)
     }
 
@@ -252,6 +267,11 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     func availableNaturalVoices(for session: ReaderSession) -> [NaturalNarrationVoice] {
         let language = narrationLanguage(for: session)
         return naturalVoices.filter { $0.supports(language: language) }
+    }
+    static func visibleNaturalVoices(_ voices: [NaturalNarrationVoice]) -> [NaturalNarrationVoice] {
+        guard voices.contains(where: { $0.id == "natural-auto" && $0.provider == NaturalNarrationVoice.volcengineProvider
+            && $0.usesBookAudioEdition == true }) else { return voices }
+        return voices.filter { $0.id != "natural-seed" || $0.provider != NaturalNarrationVoice.volcengineProvider }
     }
     func reconcileVoiceChoice(for session: ReaderSession) {
         let available = availableNaturalVoices(for: session)
@@ -522,6 +542,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     }
     func stop() {
         playbackCommandRevision &+= 1
+        requiresSpeechConsent = false
         endSpeedBoost()
         checkpoint(force: true)
         utterance = nil; voiceChangePending = false
@@ -658,6 +679,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             canonicalMarkdownAudio: usesBookAudioEdition && session.book.rendersMarkdown)
     }
     private func speakCurrent(sourceOffset: Int, exactSpokenOffset: Int? = nil, continuing: Bool = false) {
+        requiresSpeechConsent = false
         pendingGeminiFallback = nil
         guard session?.packageVerificationError == nil else { stop(); return }
         let naturalContinuation = continuing && cloudPlaybackActive && NaturalNarrationVoice.isNatural(voiceID)
@@ -1014,7 +1036,8 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
         Task { @MainActor [weak self] in
             guard let self, self.utterance === utterance, self.playing else { return }
-            if self.cloudPlaybackActive, let exactOffset = self.naturalPlayer.fallbackSpokenOffset,
+            let blockedByConsent = self.cloudPlaybackActive && self.naturalPlayer.failureStatus == 428
+            if self.cloudPlaybackActive, !blockedByConsent, let exactOffset = self.naturalPlayer.fallbackSpokenOffset,
                let session = self.session, let content = self.content,
                self.matchingSystemVoice(for: self.narrationLanguage(for: session, current: content)) != nil {
                 self.resumeGeminiWithSystemVoice(at: exactOffset, content: content)
@@ -1034,6 +1057,7 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
                 return
             }
             self.checkpoint(force: true); self.utterance = nil; self.playing = false; self.paused = true; self.voiceChangePending = true
+            self.requiresSpeechConsent = blockedByConsent
             self.endSpeedBoost(); self.isOutputPlaying = false; self.refreshNowPlaying()
             self.message = self.cloudPlaybackActive ? (self.naturalPlayer.errorNotice ?? L("自然朗读已中断，可重试或切换系统声音。")) : L("系统声音未能读出当前文字，请更换声音后重试。")
             self.deactivateAudioSession()

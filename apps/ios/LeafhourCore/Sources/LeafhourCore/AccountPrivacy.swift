@@ -26,6 +26,13 @@ public struct AccountPrivacy: Codable, Equatable, Sendable {
     public var grants: Grants
     public let deletion: AccountDeletionReceipt?
     public var permitsReadingAI: Bool { revision == Self.currentRevision && grants.readingAI && deletion == nil }
+    public var grantsForEnablingSpeech: Grants? {
+        guard revision == Self.currentRevision, deletion == nil,
+              speechDisclosure == nil || speechDisclosure == Self.volcengineSpeechDisclosure else { return nil }
+        var choice = grants
+        choice.speech = true
+        return choice
+    }
 }
 public struct AccountDeletionReceipt: Codable, Equatable, Sendable {
     public let requestId: String

@@ -311,6 +311,7 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
     private static var readerNotesInterrupted = false
     private static var pendingDownloads: [ObjectIdentifier: PendingDownload] = [:]
     private static var syntheticVoices: [String: [String: Any]] = [:]
+    private static var narrationConsent = false
     private static var syntheticPins: Set<String> = []
     private static var syntheticShelfRevision = 0
     private let completionLock = NSLock()
@@ -323,6 +324,7 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
         readerNotesAvailable = false; readerNotesInterrupted = false
         pendingDownloads.removeAll()
         syntheticVoices.removeAll()
+        narrationConsent = false
         syntheticPins.removeAll(); syntheticShelfRevision = 0
     }
 
@@ -544,6 +546,36 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
             return reply(["token": String(repeating: "a", count: 43), "bookId": "get317-cloud", "title": "GET352 合成赠书", "author": "Synthetic author", "sender": "合成验收读者", "message": "Only this explicit preview can offer importing the synthetic book.", "includeTranslations": false])
         }
         guard request.value(forHTTPHeaderField: "X-Reader-Owner") == owner else { return reply(["error": "GET317 owner mismatch"], status: 403) }
+        if arguments.contains("--reader-narration-consent") {
+            let disclosure = AccountPrivacy.volcengineSpeechDisclosure
+            if path == "/api/account/privacy" {
+                if method == "POST" {
+                    let input = bodyObject(request), grants = input["grants"] as? [String: Bool]
+                    guard input["speechDisclosure"] as? String == disclosure,
+                          input["stateVersion"] as? Int == 4, grants == ["readingAI": true, "speech": true, "transcription": false],
+                          !narrationConsent else { return reply(["error": "Unexpected speech consent update"], status: 409) }
+                    narrationConsent = true
+                }
+                return reply(["revision": AccountPrivacy.currentRevision, "stateVersion": narrationConsent ? 5 : 4,
+                    "speechDisclosure": disclosure, "grants": ["readingAI": true, "speech": narrationConsent, "transcription": false]])
+            }
+            if path.hasSuffix("/book-audio-preferences") { return reply(["autoPrepareFirstChapter": false]) }
+            let audio = "/api/library/books/get317-translated/audio/"
+            if path == audio + "capabilities" {
+                return reply(["speechAvailable": true, "naturalVoices": [
+                    ["id": "natural-seed", "label": "Seed", "provider": NaturalNarrationVoice.volcengineProvider,
+                     "model": "doubao-seed-tts-3.0", "languages": ["en", "zh"]],
+                    ["id": "natural-qwen", "label": "Qwen", "provider": "qwen", "model": "qwen3-tts-flash", "languages": ["en", "zh"]],
+                ], "bookAudio": ["available": true, "provider": NaturalNarrationVoice.volcengineProvider, "model": "doubao-seed-tts-3.0", "voice": "synthetic"]])
+            }
+            if path == audio + "editions/prepare" {
+                if narrationConsent { return reply(["error": "合成验收已恢复云端请求"], status: 503) }
+                return reply(["code": "ai_consent_required", "scope": "speech"], status: 428)
+            }
+            if path.hasPrefix(audio + "editions/requests/"), path.hasSuffix("/cancel") {
+                return reply(["status": "cancelled", "idempotencyKey": request.url!.pathComponents.dropLast().last!])
+            }
+        }
         if arguments.contains("--get599-gift-composer") {
             let token = String(repeating: "b", count: 43)
             let fixtureKey = "get599-sent-gift"

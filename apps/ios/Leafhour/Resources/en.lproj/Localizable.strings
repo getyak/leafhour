@@ -1548,3 +1548,17 @@
 "停止播报" = "Stop narration";
 "回答暂时无法播放。" = "The reply could not be played.";
 "选中的译文（{0}）" = "Selected translation ({0})";
+"语音设置有更新，请重新确认。" = "Your speech settings changed. Review them and confirm again.";
+"目前无法开启云端朗读。请在账号的「隐私与 AI 服务」查看状态。" = "Online narration is currently unavailable. Check Privacy and AI services in Account.";
+"同意并继续朗读" = "Agree and continue listening";
+"朗读时，当前片段和后续少量正文会发送给所选语音服务。你可以随时在「隐私与 AI 服务」关闭云端朗读。" = "The selected speech service receives the current passage and a short portion of what follows. You can turn off online narration in Privacy and AI services.";
+"设备上的系统声音可离线朗读。" = "System voices on this device work offline.";
+"更多系统声音" = "More system voices";
+"自动匹配语言" = "Match language automatically";
+"本机声音" = "On-device voices";
+"使用时需要联网。" = "Requires an internet connection.";
+"其他云端声音" = "Other online voices";
+"已准备的声音可以下载，离线时也能重听。" = "Download prepared audio to listen offline.";
+"书籍标准朗读" = "Standard book narration";
+"查看并开启" = "Review and enable";
+"需要开启云端朗读" = "Turn on online narration";

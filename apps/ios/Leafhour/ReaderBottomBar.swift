@@ -127,9 +127,11 @@ struct ReaderBottomBar: View {
             modeButton(L("阅读"), control: .read, selected: mode == .reading, expanded: expanded, action: onRead)
                 .accessibilityHint(L("继续看书，暂停当前朗读并保留听书位置"))
                 .accessibilityHidden(!controlsVisible)
-            modeButton(L("听书"), control: .listen, selected: mode == .listening, expanded: expanded, action: onListen)
-                .accessibilityHint(listeningAccessibilityHint)
-                .accessibilityHidden(!controlsVisible)
+            if mode == .reading {
+                modeButton(L("听书"), control: .listen, selected: false, expanded: expanded, action: onListen)
+                    .accessibilityHint(listeningAccessibilityHint)
+                    .accessibilityHidden(!controlsVisible)
+            }
         }
         .padding(3)
     }

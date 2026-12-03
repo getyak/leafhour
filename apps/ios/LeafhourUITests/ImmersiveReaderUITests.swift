@@ -275,6 +275,33 @@ final class ImmersiveReaderUITests: XCTestCase {
         if reveal.exists && reveal.isHittable { reveal.tap() }
         require(app.buttons["reader-listening-hide"])
     }
+    func testCloudNarrationConsentAndVoiceChoicesStayInThePlayer() {
+        open(extra: ["--reader-narration-consent"], title: "GET317 合成验收 · 双译")
+        XCTAssertFalse(app.buttons["reader-inline-listen"].exists)
+        capture("reading-without-a-player")
+        wake()
+        app.buttons["reader-listen"].tap()
+        let play = app.buttons["reader-speech-play"]; require(play)
+        play.tap()
+        let review = app.buttons["reader-speech-consent-open"]; require(review)
+        capture("listening-consent-recovery")
+        review.tap()
+        require(app.staticTexts["使用豆包朗读时，待朗读的文字会发送到火山引擎中国区。"])
+        capture("listening-speech-consent")
+        app.buttons["reader-speech-consent-cancel"].tap()
+        require(review); review.tap()
+        let consent = app.buttons["reader-speech-consent-confirm"]; require(consent); consent.tap()
+        require(app.staticTexts["合成验收已恢复云端请求"])
+        let menu = app.buttons["reader-listening-settings"]; require(menu); menu.tap()
+        let settings = app.buttons["声音与语速"]
+        require(settings); settings.tap()
+        let voices = app.buttons["reader-speech-voice-settings"]; require(voices); voices.tap()
+        let standard = app.buttons["reader-speech-voice-natural-auto"]; require(standard)
+        XCTAssertFalse(app.buttons["reader-speech-voice-natural-seed"].exists)
+        require(app.buttons["reader-speech-voice-natural-qwen"])
+        require(app.buttons["reader-speech-voice-system"])
+        capture("grouped-narration-voices")
+    }
     private func scrollListeningTextUp(_ transcript: XCUIElement, above ceiling: CGFloat) {
         let frame = transcript.frame
         let startY = min(ceiling - 12, frame.maxY - 12) - frame.minY
@@ -765,7 +792,11 @@ final class ImmersiveReaderUITests: XCTestCase {
         back.tap(); require(reader)
     }
     func testListeningShowsParagraphComparisonAndCanHideControlsWithoutStoppingAudio() {
-        open(title: "GET317 合成验收 · 双译"); wake(); app.buttons["reader-listen"].tap()
+        open(title: "GET317 合成验收 · 双译")
+        XCTAssertFalse(app.buttons["reader-inline-listen"].exists)
+        wake()
+        XCTAssertFalse(app.buttons["reader-inline-listen"].exists)
+        app.buttons["reader-listen"].tap()
         let transcript = app.scrollViews["reader-listening-transcript"]; require(transcript)
         let comparison = transcript.textViews["reader-listening-comparison"].firstMatch; require(comparison)
         let toggle = app.buttons["reader-listening-comparison-toggle"]; require(toggle)
@@ -1251,7 +1282,7 @@ final class ImmersiveReaderUITests: XCTestCase {
         require(reader); XCTAssertTrue(app.buttons["reader-contents"].isHittable)
         capture("navigation-hold-cancelled")
         app.buttons["reader-listen"].tap(); require(app.buttons["reader-speech-play"])
-        let listen = app.buttons["reader-listen"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let listen = app.buttons["reader-read"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         listen.press(forDuration: 1.2, thenDragTo: listen.withOffset(CGVector(dx: 0, dy: -100)),
                      withVelocity: .slow, thenHoldForDuration: 0.6)
         require(app.buttons["reader-speech-play"])
