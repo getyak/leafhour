@@ -131,3 +131,16 @@ test('global translation availability survives metadata-only manifests and reset
 test('metadata-only reads remain fenced when another tab adopts a different account',async()=>{
  const {store,storage,backend}=setup();await store.adopt('account-a');await store.saveBook(sample());const token=store.capture(),other=offline.createOfflineBookStore({storage,backend});await other.adopt('account-b');assert.equal(typeof store.metadata,'function');await rejectsCode(store.metadata('book',{token}),'cache_stale');
 });
+
+test('a delayed automatic cache cannot replace a newer explicit offline save',async()=>{
+ const {store}=setup();await store.adopt('account-a');
+ const old=sample(),updated=sample('book','A revised original');
+ updated.contentVersion='source-v2';
+ updated.readingCache={schemaVersion:1,snapshotId:'newer-book',chapters:Object.fromEntries(updated.chapters.map(c=>[c.id,digest(payload(updated,c.id))]))};
+ await store.saveBook(updated,{pin:true});
+ assert.equal(await store.saveBook(old,{expectedSnapshot:null}),null);
+ const retained=await store.book('book'),status=await store.status('book');
+ assert.equal(retained.contentVersion,'source-v2');
+ assert.equal(status.pinned,true);
+ assert.equal(status.complete,true);
+});

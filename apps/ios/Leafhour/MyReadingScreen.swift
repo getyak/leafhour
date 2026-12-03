@@ -203,13 +203,16 @@ struct MyReadingScreen: View {
         let sourceScope: JournalScope = note.deviceLocal ? .device : .account
         func current() -> Bool { marker == model.importAccountContext && selectedScope == effectiveScope && path.last == .note(note.id) && !Task.isCancelled }
         guard let version = note.contentVersion, let passage = note.passageID else { return L("这条记录尚未保存可核对的原文位置。") }
-        var book = model.books.first { sourceScope == .device ? $0.id == note.bookID : $0.cloud?.bookID == note.bookID && $0.cloud?.contentVersion == version }
-        if book == nil, sourceScope == .account {
+        let book = model.books.first { sourceScope == .device ? $0.id == note.bookID : $0.cloud?.bookID == note.bookID && $0.cloud?.contentVersion == version }
+        let passageIsCached = book?.chapters.contains { $0.passages.contains { $0.id == passage } } == true
+        if !passageIsCached, sourceScope == .account {
             let catalog = model.cloudBooks + (model.accountShelf?.archivedBooks ?? [])
             guard let remote = catalog.first(where: { $0.id == note.bookID && $0.contentVersion == version }) else { return L("原文版本暂不可用，笔记仍保留在这里。") }
-            await model.download(remote, openAfter: false)
-            guard current() else { return L("阅读位置已切换，请重新打开这条笔记。") }
-            book = model.books.first { $0.cloud?.bookID == note.bookID && $0.cloud?.contentVersion == version }
+            guard current() else { return L("书房已切换，请重新打开。") }
+            await model.openCloudBook(remote, passageID: passage, anchor: note.anchor, isCurrent: current)
+            guard current(), let session = model.reader, session.book.cloud?.bookID == note.bookID,
+                  session.currentAnchor?.passageID == passage else { return L("暂时无法打开原文，请稍后重试。") }
+            return nil
         }
         guard let book, (sourceScope == .device ? book.sourceVersion : book.cloud?.contentVersion) == version,
               let index = book.chapters.firstIndex(where: { chapter in chapter.passages.contains { $0.id == passage } && (note.anchor == nil || chapter.id == note.anchor?.chapterID) }) else { return L("原文位置暂时无法核对，笔记与草稿都已保留。") }

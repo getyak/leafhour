@@ -1044,6 +1044,11 @@ struct ChatAnswerSource {
         }.joined(separator: " · ")
     }
 
+    var requestedAnchor: ReadingAnchor? {
+        guard let chapterID, let passageID, layer == .original else { return nil }
+        return ReadingAnchor(chapterID: chapterID, passageID: passageID)
+    }
+
     func matches(bookID: String, version: String) -> Bool {
         layer == .original && self.bookID == bookID && self.version == version
             && chapterID?.isEmpty == false && passageID?.isEmpty == false

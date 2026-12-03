@@ -97,7 +97,7 @@ final class DesktopConversation {
     private var sourceVisit: (anchor: ReadingAnchor, navigationID: UUID)?
     @ObservationIgnored private let cloud: CloudLibraryClient
     @ObservationIgnored private let ownerID: String?
-    @ObservationIgnored private let file: URL
+    @ObservationIgnored let archiveURL: URL
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var composerSave: Task<Void, Never>?
     @ObservationIgnored private var scopeRevision = 0
@@ -105,13 +105,13 @@ final class DesktopConversation {
     @ObservationIgnored private var cloudWasSubmitted = false
     @ObservationIgnored private var stopping = false
 
-    init(session: ReaderSession, cloud: CloudLibraryClient, settings: AgentSettings, ownerID: String?) {
+    init(session: ReaderSession, cloud: CloudLibraryClient, settings: AgentSettings, ownerID: String?, archive: URL? = nil) {
         self.session = session
         self.cloud = cloud
         self.settings = settings
         self.ownerID = ownerID
-        self.file = session.directory.appendingPathComponent("macos-reading-conversation.json")
-        if let data = try? Data(contentsOf: file),
+        self.archiveURL = archive ?? session.directory.appendingPathComponent("macos-reading-conversation.json")
+        if let data = try? Data(contentsOf: archiveURL),
            let saved = try? JSONDecoder().decode(Archive.self, from: data), saved.version == session.book.sourceVersion {
             turns = saved.turns.map { stored in
                 var turn = stored
@@ -333,7 +333,7 @@ final class DesktopConversation {
         composerSave?.cancel()
         composerSave = nil
         let data = try JSONEncoder().encode(Archive(version: session.book.sourceVersion, turns: turns, draft: draft, attachment: attachment))
-        try data.write(to: file, options: .atomic)
+        try data.write(to: archiveURL, options: .atomic)
     }
 
     private func start(_ turn: DesktopTurn) {

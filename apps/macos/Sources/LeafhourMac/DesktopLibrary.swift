@@ -58,7 +58,8 @@ final class DesktopLibrary {
     var status: String?
     var error: String?
     private(set) var working: String? = "Opening library…"
-    var download: Double?
+    private(set) var openingEntryID: String?
+    let offlineSaves = OfflineBookSaves()
     let agentSettings: AgentSettings
     let covers: CloudCoverCache
     @ObservationIgnored private let resources: Bundle
@@ -182,6 +183,9 @@ final class DesktopLibrary {
         let previousReader = reader, previousConversation = conversation
         let previousSync = sync, previousToken = readerToken
         scopeID = UUID()
+        openingEntryID = nil
+        offlineSaves.reset()
+        previousReader?.stopLoadingChapters()
         shelfRefresh?.cancel()
         shelfRefresh = nil
         listening.stop()
@@ -199,7 +203,6 @@ final class DesktopLibrary {
         localReadingActivity = [:]
         status = nil
         error = nil
-        download = nil
         await previousConversation?.stop()
         if let reader = previousReader, let sync = previousSync, let token = previousToken {
             await sync.releaseReadingBook(reader.book.id, token: token)
@@ -301,10 +304,11 @@ final class DesktopLibrary {
         } catch { self.error = error.localizedDescription }
     }
 
-    func open(_ entry: ShelfEntry) async {
-        guard working == nil, let library else { return }
-        working = String(localized: "Opening book…")
-        defer { working = nil; download = nil }
+    func open(_ entry: ShelfEntry, currentEdition: Bool = false) async {
+        guard working == nil, openingEntryID == nil, let library else { return }
+        let marker = scopeID
+        openingEntryID = entry.id
+        defer { if marker == scopeID { openingEntryID = nil } }
         do {
             if let classic = entry.classic {
                 guard let url = resources.url(forResource: classic.resourceName, withExtension: "md") else {
@@ -312,37 +316,57 @@ final class DesktopLibrary {
                 }
                 let book = try await library.importFile(url)
                 try await loadDisk()
+                guard marker == scopeID else { return }
                 try await openLocal(book, classic: classic)
-            } else if let local = entry.local, entry.remote == nil || local.cloud?.contentVersion == entry.remote?.contentVersion {
+            } else if let local = entry.local, !currentEdition || entry.remote == nil || local.cloud?.contentVersion == entry.remote?.contentVersion {
                 try await openLocal(local)
-            } else if let remote = entry.remote, let owner = account?.id {
-                do {
-                    working = String(localized: "Downloading \(remote.title)…")
-                    let copy = try await cloud.downloadReadingCopy(remote, ownerID: owner) { [weak self] progress in
-                        await self?.recordDownload(progress)
+                if let remote = entry.remote, let owner = account?.id, local.cloud?.contentVersion != remote.contentVersion {
+                    Task(priority: .utility) { [weak self] in
+                        guard let self, self.scopeID == marker else { return }
+                        _ = try? await self.prepareChapter(remote, owner: owner, library: library, scope: marker)
                     }
-                    try Task.checkCancellation()
-                    guard copy.identity.ownerID == owner, copy.identity.bookID == remote.id,
-                          copy.identity.contentVersion == remote.contentVersion else {
-                        throw LibraryError.invalid("This edition changed. Refresh the library and open it again.")
-                    }
-                    let book = try await library.importCloud(copy, replaceExisting: entry.local != nil)
-                    try await loadDisk()
-                    try await openLocal(book)
-                } catch is CancellationError { return }
-                catch {
-                    if let local = entry.local {
-                        try await openLocal(local)
-                        status = String(localized: "The current edition could not be downloaded. Opened your saved copy.")
-                    } else { throw error }
                 }
+            } else if let remote = entry.remote, let owner = account?.id {
+                let book = try await prepareChapter(remote, owner: owner, library: library, scope: marker)
+                try await openLocal(book)
             }
         } catch is CancellationError { }
-        catch { self.error = error.localizedDescription }
+        catch { if marker == scopeID { self.error = error.localizedDescription } }
     }
 
-    private func recordDownload(_ progress: CloudDownloadProgress) {
-        download = progress.totalChapters > 0 ? progress.fraction : nil
+    private func prepareChapter(_ remote: CloudShelfBook, owner: String, library: OfflineLibrary, scope: UUID) async throws -> LocalBook {
+        let copy = try await cloud.openingReadingCopy(remote, ownerID: owner)
+        try Task.checkCancellation()
+        guard scope == scopeID else { throw CancellationError() }
+        let book = try await library.importCloud(copy)
+        guard scope == scopeID else { throw CancellationError() }
+        publishLocalBook(book)
+        return book
+    }
+
+    func saveOffline(_ remote: CloudShelfBook) {
+        guard let owner = account?.id, let library else { return }
+        let marker = scopeID
+        offlineSaves.save(remote, ownerID: owner, client: cloud, library: library) { [weak self] book in
+            guard let self, self.scopeID == marker else { return }
+            self.publishLocalBook(book)
+        }
+    }
+
+    private func publishLocalBook(_ book: LocalBook) {
+        if let index = localBooks.firstIndex(where: { $0.id == book.id }) { localBooks[index] = book }
+        else { localBooks.insert(book, at: 0) }
+    }
+
+    func savedEditions(for entry: ShelfEntry) -> [LocalBook] {
+        guard let remote = entry.remote else { return [] }
+        return (downloadedEditions[remote.id] ?? []).filter { $0.id != entry.local?.id }
+            .sorted { $0.importedAt > $1.importedAt }
+    }
+
+    func openSavedEdition(_ book: LocalBook) async {
+        guard book.cloud?.ownerID == account?.id else { return }
+        await open(ShelfEntry(id: book.id, local: book, remote: nil))
     }
 
     var recentEntry: ShelfEntry? {
@@ -381,7 +405,7 @@ final class DesktopLibrary {
 
     func openCurrentEdition(_ entry: ShelfEntry) async {
         guard let current = entries.first(where: { $0.id == entry.id }) else { return }
-        await open(current)
+        await open(current, currentEdition: true)
     }
 
     var readerClassic: DesktopClassic? {
@@ -400,6 +424,7 @@ final class DesktopLibrary {
         try await closeReader()
         try checkScope()
         let opening = try await library.readingOpening(book.id)
+        let archive = try await library.readingConversationArchive(book.id)
         try await library.verifyReadingOpening(opening)
         try checkScope()
         guard opening.book.cloud?.ownerID == nil || opening.book.cloud?.ownerID == owner else {
@@ -418,6 +443,9 @@ final class DesktopLibrary {
                                     directory: opening.directory, library: store, preferencesStore: library,
                                     preparation: opening.preparation)
         session.completePackageVerification()
+        if opening.book.usesChapterCache == true {
+            session.setChapterLoader(CloudChapterLoader(client: cloud, library: library, book: opening.book))
+        }
         do {
             try checkScope()
             session.updateTranslations((try? await library.readingTranslations(bookID: book.id, targetLanguage: session.translationSettings.targetLanguage)) ?? [:])
@@ -439,7 +467,8 @@ final class DesktopLibrary {
         readerPositionConflict = nil
         resolvingReaderPosition = false
         reader = session
-        conversation = DesktopConversation(session: session, cloud: cloud, settings: agentSettings, ownerID: owner)
+        session.prefetchNextChapter()
+        conversation = DesktopConversation(session: session, cloud: cloud, settings: agentSettings, ownerID: owner, archive: archive)
         if let openingSync {
             let checkpoint = session.state
             let intent = session.openingIntentRevision
@@ -447,7 +476,8 @@ final class DesktopLibrary {
                 let position = try? await openingSync.openingPosition(book.id, token: token, checkpoint: checkpoint)
                 guard self.reader === session else { return }
                 var accepted: ReadingPositionRecovery?
-                if let position, session.canResumeOpening(checkpoint, intent: intent) {
+                if let position, await session.loadOpeningPositionChapter(position, from: library, checkpoint: checkpoint, intent: intent),
+                   self.reader === session {
                     session.resumeOpening(position)
                     let receipt = await session.flush()
                     if self.reader === session, session.isCurrent(receipt),
@@ -468,6 +498,7 @@ final class DesktopLibrary {
 
     func closeReader() async throws {
         guard let session = reader else { return }
+        session.stopLoadingChapters()
         listening.stop()
         session.finishReadingTime()
         let timeSaved = await session.flushReadingTime()
@@ -476,6 +507,8 @@ final class DesktopLibrary {
             throw LibraryError.invalid(session.saveError ?? "Your place hasn’t been saved. Try returning to the library again.")
         }
         localReadingActivity[session.book.id] = session.state.lastActivityAt
+        if session.book.usesChapterCache == true, let library,
+           let saved = try? await library.books().first(where: { $0.id == session.book.id }) { publishLocalBook(saved) }
         await conversation?.stop()
         if let token = readerToken, let sync { await sync.releaseReadingBook(session.book.id, token: token) }
         readerToken = nil

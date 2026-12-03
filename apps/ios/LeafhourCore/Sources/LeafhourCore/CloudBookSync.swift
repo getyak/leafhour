@@ -41,8 +41,9 @@ public struct CloudSyncMetadata: Codable, Equatable, Sendable {
         let changedPreferences = state.preferences.viewMode.rawValue != (lastSyncedViewMode ?? "source")
             || state.preferences.translationVariant.rawValue != (lastSyncedTranslationVariant ?? "literal")
         // An untouched first-page hint has no observed reading event.
+        let start = book.cachedOpeningAnchor ?? book.readingStartAnchor
         let untouchedStart = state.lastActivityAt == nil && lastSyncedAnchor == nil
-            && book.readingStartAnchor != nil && state.anchor == book.readingStartAnchor && !positionConflict
+            && start != nil && state.anchor == start && !positionConflict
         let changedAnchor = state.anchor != lastSyncedAnchor && !untouchedStart
         return changedAnchor || changedPreferences || state.lastActivityAt != lastSyncedActivityAt
     }
@@ -70,9 +71,13 @@ public struct CloudReadingCopy: Sendable {
     public var chapters: [BookChapter]
     public var content: Data
     public var readingStart: CloudReadingStartHint?
-    public init(identity: CloudBookIdentity, title: String, author: String, chapters: [BookChapter], content: Data, readingStart: CloudReadingStartHint? = nil) {
+    public var usesChapterCache: Bool
+    public var openingAnchor: ReadingAnchor?
+    public init(identity: CloudBookIdentity, title: String, author: String, chapters: [BookChapter], content: Data, readingStart: CloudReadingStartHint? = nil, usesChapterCache: Bool = false, openingAnchor: ReadingAnchor? = nil) {
         self.identity = identity; self.title = title; self.author = author; self.chapters = chapters; self.content = content
         self.readingStart = readingStart
+        self.usesChapterCache = usesChapterCache
+        self.openingAnchor = openingAnchor
     }
 }
 
@@ -144,10 +149,16 @@ public extension CloudLibraryClient {
         guard value["user"]["id"].string == ownerID else { throw CloudRequestError(status: 409, message: "账号已切换，未载入其他书房。") }
         return value["books"].array.compactMap(CloudShelfBook.init(json:))
     }
-    func downloadReadingCopy(_ remote: CloudShelfBook, ownerID: String, progress: (@Sendable (CloudDownloadProgress) async -> Void)? = nil) async throws -> CloudReadingCopy {
+    func downloadReadingCopy(_ remote: CloudShelfBook, ownerID: String,
+                             progress: (@Sendable (CloudDownloadProgress) async -> Void)? = nil) async throws -> CloudReadingCopy {
+        try await downloadReadingCopy(remote, ownerID: ownerID, onArchiveProgress: nil, progress: progress)
+    }
+
+    func downloadReadingCopy(_ remote: CloudShelfBook, ownerID: String,
+                             onArchiveProgress: (@Sendable (Double) async -> Void)?, progress: (@Sendable (CloudDownloadProgress) async -> Void)? = nil) async throws -> CloudReadingCopy {
         let marker = try readingDownloadGeneration(ownerID: ownerID)
         let copy: CloudReadingCopy
-        if let prepared = try await downloadNativeReadingCopy(remote, ownerID: ownerID, progress: progress) {
+        if let prepared = try await downloadNativeReadingCopy(remote, ownerID: ownerID, onArchiveProgress: onArchiveProgress, progress: progress) {
             copy = prepared
         } else {
             copy = try await downloadLegacyReadingCopy(remote, ownerID: ownerID, progress: progress)
@@ -200,7 +211,7 @@ public extension CloudLibraryClient {
         try await readingJSON(path: "/api/library/books/" + CloudJSON.component(bookID) + "/chapters/" + CloudJSON.component(chapterID) + "?contentVersion=" + CloudJSON.component(contentVersion) + (targetLanguage == .zh ? "" : "&targetLanguage=" + targetLanguage.rawValue), ownerID: ownerID)
     }
     /// The web transport switches to stable base64 parts for a chapter over its response limit.
-    private func readingJSON(path: String, ownerID: String) async throws -> CloudJSON {
+    internal func readingJSON(path: String, ownerID: String) async throws -> CloudJSON {
         let first = try CloudJSON.decode(await data(path: path, ownerID: ownerID))
         guard first["kind"].string == "leafhour-book-transfer-v1" else { return first }
         guard let snapshot = first["snapshot"].string, snapshot.count == 64, let total = first["totalBytes"].number,
@@ -252,21 +263,30 @@ public actor CloudBookSync {
     /// workers may drain notes/time, but cannot publish an opening checkpoint.
     public func openingPosition(_ bookID: String, token: UUID, checkpoint: ReaderState) async throws -> ReadingPositionRecovery? {
         guard openingBooks[bookID] == token, readingBooks[bookID] == token else { return nil }
-        let book = try await library.book(bookID)
+        var book = try await library.book(bookID)
         guard let identity = book.cloud else { return nil }
+        let generation = try await client.readingDownloadGeneration(ownerID: identity.ownerID)
         let records = try CloudJSON.decode(await client.data(path: "/api/library/books/" + CloudJSON.component(identity.bookID) + "/records", ownerID: identity.ownerID))
         guard openingBooks[bookID] == token, readingBooks[bookID] == token else { return nil }
         guard records["bookId"].string == identity.bookID, records["contentVersion"].string == identity.contentVersion else { return nil }
         let metadata = try await library.cloudMetadata(bookID), position = records["position"]
         guard openingBooks[bookID] == token, readingBooks[bookID] == token else { return nil }
         guard metadata.explicitDeviceChoice != true, metadata.pendingPositionChoice == nil,
-              let anchor = Self.anchor(position, book: book),
               let number = position["revision"].number, number.isFinite, number >= 0, number.rounded() == number, number < Double(Int.max) else { return nil }
         let revision = Int(number)
         guard revision >= metadata.positionRevision, revision >= (metadata.remotePositionRevision ?? 0) else { return nil }
         let activity = ReadingTimeDate.parse(position["observedAt"].string ?? position["updatedAt"].string)
         if let local = checkpoint.lastActivityAt, let activity, local >= activity { return nil }
         if activity == nil, revision == metadata.positionRevision { return nil }
+        if book.hasOnlySomeChapters, let chapterID = position["chapterId"].string,
+           book.chapters.contains(where: { $0.id == chapterID && $0.passages.isEmpty }) {
+            let chapter = try await client.readingChapter(bookID: identity.bookID, chapterID: chapterID,
+                                                          contentVersion: identity.contentVersion, ownerID: identity.ownerID)
+            try await client.validateReadingDownload(ownerID: identity.ownerID, generation: generation)
+            guard openingBooks[bookID] == token, readingBooks[bookID] == token else { return nil }
+            book = try await library.cacheReadingChapter(chapter, bookID: bookID, chapterID: chapterID, identity: identity)
+        }
+        guard openingBooks[bookID] == token, readingBooks[bookID] == token, let anchor = Self.anchor(position, book: book) else { return nil }
         return ReadingPositionRecovery(anchor: anchor, activityAt: activity, revision: revision, origin: "remote")
     }
     /// Acknowledge only an exact locally persisted candidate, while this opening
@@ -426,6 +446,8 @@ public actor CloudBookSync {
             let remoteRevision = Int(revisionNumber)
             let remoteAnchor = Self.anchor(position, book: book)
             let remoteActivity = ReadingTimeDate.parse(position["observedAt"].string ?? position["updatedAt"].string)
+            let awaitingRemoteChapter = book.hasOnlySomeChapters && remoteAnchor == nil
+                && book.chapters.contains { $0.id == position["chapterId"].string && $0.passages.isEmpty }
             var pendingPosition = metadata.hasPendingPosition(snapshot, book: book)
             let checkpoint = snapshot.anchor.map { anchor in
                 Self.positionFields(anchor: anchor, identity: identity, preferences: snapshot.preferences,
@@ -439,7 +461,10 @@ public actor CloudBookSync {
             var deferredRemote = false
             // The response can be lost after the account commits the write. Match
             // the exact next revision and a known local observation before resuming or rebasing.
-            if confirmedPosition {
+            if awaitingRemoteChapter {
+                // A newer cross-device checkpoint can target a chapter we have
+                // never read. Keep both the local checkpoint and cloud revision.
+            } else if confirmedPosition {
                 Self.confirmPosition(snapshot, revision: remoteRevision, metadata: &metadata)
                 pendingPosition = false
             } else if !explicitDeviceResolution, metadata.explicitDeviceChoice != true, remoteRevision != metadata.positionRevision, let remoteAnchor {
@@ -470,7 +495,7 @@ public actor CloudBookSync {
                     metadata.positionConflict = false; pendingPosition = false; deferredRemote = true
                 }
             }
-            if pendingPosition, var fields = checkpoint {
+            if !awaitingRemoteChapter, pendingPosition, var fields = checkpoint {
                 if remoteRevision != metadata.positionRevision {
                     metadata.positionConflict = true; metadata.remoteAnchor = remoteAnchor; metadata.remotePositionRevision = remoteRevision; metadata.remoteActivityAt = remoteActivity
                 } else {
@@ -491,9 +516,9 @@ public actor CloudBookSync {
                         throw error
                     }
                 }
-            } else if pull, !confirmedPosition, remoteRevision != metadata.positionRevision || metadata.lastSyncedAnchor == nil {
+            } else if !awaitingRemoteChapter, pull, !confirmedPosition, remoteRevision != metadata.positionRevision || metadata.lastSyncedAnchor == nil {
                 state.anchor = remoteAnchor; state.lastActivityAt = remoteActivity; metadata.lastSyncedAnchor = remoteAnchor; metadata.lastSyncedActivityAt = remoteActivity; metadata.positionRevision = remoteRevision; metadata.positionConflict = false
-            } else if remoteRevision != metadata.positionRevision && !deferredRemote {
+            } else if !awaitingRemoteChapter, remoteRevision != metadata.positionRevision && !deferredRemote {
                 metadata.positionConflict = true; metadata.remoteAnchor = remoteAnchor; metadata.remotePositionRevision = remoteRevision; metadata.remoteActivityAt = remoteActivity
             }
             }

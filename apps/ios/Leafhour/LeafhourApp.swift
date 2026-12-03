@@ -83,6 +83,8 @@ final class LibraryModel {
     var message: String?
     var busy = false
     var status = ""
+    private(set) var openingCloudBookID: String?
+    let offlineSaves = OfflineBookSaves()
     var activeBookID: String?
     var activityProgress: Double?
     var activityCanCancel = false
@@ -106,7 +108,10 @@ final class LibraryModel {
                 readerOpensFromAnswer = false
                 readingJournalRevision &+= 1
             }
-            if let oldValue, !listening.retains(oldValue) { openingMaintenance?.cancel() }
+            if let oldValue, !listening.retains(oldValue) {
+                openingMaintenance?.cancel()
+                oldValue.stopLoadingChapters()
+            }
             releaseUnusedReadingOwnerships()
         }
     }
@@ -192,6 +197,9 @@ final class LibraryModel {
         }
     }
     private func resetBookActivity() {
+        reader?.stopLoadingChapters()
+        offlineSaves.reset()
+        openingCloudBookID = nil
         listeningRestoreTask?.cancel(); listeningRestoreTask = nil
         listening.reset(); listeningRestoreAttempted = false
         shelfSyncTask?.cancel(); shelfSyncTask = nil; shelfSyncContext = nil; syncRequested = false
@@ -473,6 +481,60 @@ final class LibraryModel {
             await loadReadingSummary(account: account, library: library, marker: marker)
         }
     }
+    func openCloudBook(_ remote: CloudShelfBook, passageID: String? = nil, anchor: ReadingAnchor? = nil,
+                       isCurrent: () -> Bool = { true }) async {
+        await openCloudBook(remote, destination: anchor.map(ReaderOpeningDestination.passage),
+                            passageID: anchor == nil ? passageID : nil, isCurrent: isCurrent)
+    }
+
+    private func openCloudBook(_ remote: CloudShelfBook, destination: ReaderOpeningDestination?, passageID: String? = nil,
+                               isCurrent: () -> Bool = { true }) async {
+        guard openingCloudBookID == nil, openingBookID == nil, let owner = account?.id, let library else { return }
+        let marker = contextID
+        openingCloudBookID = remote.id
+        defer { if marker == contextID { openingCloudBookID = nil } }
+        do {
+            let copy = try await cloud.openingReadingCopy(remote, ownerID: owner, destination: destination?.requestedAnchor, passageID: passageID)
+            try Task.checkCancellation()
+            guard marker == contextID, reader == nil, isCurrent() else { return }
+            let book = try await library.importCloud(copy)
+            guard marker == contextID, reader == nil, isCurrent() else { return }
+            publishLocalBook(book)
+            let target = destination ?? passageID.flatMap { id in
+                copy.chapters.first { chapter in chapter.passages.contains { $0.id == id } }
+                    .map { ReaderOpeningDestination.passage(ReadingAnchor(chapterID: $0.id, passageID: id)) }
+            }
+            await open(book, destination: target, isCurrent: isCurrent)
+        } catch is CancellationError { }
+        catch { if marker == contextID, isCurrent() { message = L("暂时无法打开《\(remote.title)》：\(error.localizedDescription)") } }
+    }
+
+    func prepareNewEdition(_ remote: CloudShelfBook) async {
+        guard let owner = account?.id, let library,
+              !books.contains(where: { $0.cloud?.bookID == remote.id && $0.cloud?.contentVersion == remote.contentVersion }) else { return }
+        let marker = contextID
+        do {
+            let copy = try await cloud.openingReadingCopy(remote, ownerID: owner)
+            guard marker == contextID, !Task.isCancelled else { return }
+            let book = try await library.importCloud(copy)
+            if marker == contextID { publishLocalBook(book) }
+        } catch { /* The currently open edition stays readable. */ }
+    }
+
+    func saveOffline(_ remote: CloudShelfBook) {
+        guard let owner = account?.id, let library else { return }
+        let marker = contextID
+        offlineSaves.save(remote, ownerID: owner, client: cloud, library: library) { [weak self] book in
+            guard let self, self.contextID == marker else { return }
+            self.publishLocalBook(book)
+        }
+    }
+
+    private func publishLocalBook(_ book: LocalBook) {
+        if let index = books.firstIndex(where: { $0.id == book.id }) { books[index] = book }
+        else { books.insert(book, at: 0) }
+    }
+
     func download(_ remote: CloudShelfBook, openAfter: Bool = true, refresh: Bool = false, holdBusy: Bool = false) async {
         await download(remote, openAfter: openAfter, refresh: refresh, holdBusy: holdBusy, destination: nil)
     }
@@ -892,9 +954,8 @@ final class LibraryModel {
             guard let identity = book.cloud, identity.ownerID == owner else { return false }
             return source.matches(bookID: identity.bookID, version: identity.contentVersion)
         }
-        if !copies.isEmpty {
-            return copies.first { source.destination(in: $0) != nil }.map(AnswerSourceAccess.downloaded)
-        }
+        if let cached = copies.first(where: { source.destination(in: $0) != nil }) { return .downloaded(cached) }
+        if copies.contains(where: { !$0.hasOnlySomeChapters }) { return nil }
         return cloudBooks.first { source.matches(bookID: $0.id, version: $0.contentVersion) }.map(AnswerSourceAccess.downloadable)
     }
 
@@ -905,7 +966,7 @@ final class LibraryModel {
         case .downloaded(let book):
             await open(book, destination: .answer(source))
         case .downloadable(let remote):
-            await download(remote, openAfter: true, refresh: false, holdBusy: false, destination: .answer(source))
+            await openCloudBook(remote, destination: .answer(source))
         }
         guard marker == contextID, readerOpensFromAnswer, let openedBook = reader?.book else { return false }
         return source.destination(in: openedBook) != nil
@@ -914,6 +975,15 @@ final class LibraryModel {
     private enum ReaderOpeningDestination {
         case bookFeed(BookFeedSource)
         case answer(ChatAnswerSource)
+        case passage(ReadingAnchor)
+
+        var requestedAnchor: ReadingAnchor? {
+            switch self {
+            case .bookFeed(let source): source.anchor
+            case .answer(let source): source.requestedAnchor
+            case .passage(let anchor): anchor
+            }
+        }
 
         var continuesShelfFeed: Bool {
             if case .bookFeed = self { return true }
@@ -928,6 +998,12 @@ final class LibraryModel {
             switch self {
             case .bookFeed(let source): BookFeedCatalog.entry(for: book)?.source == source
             case .answer(let source): source.destination(in: book) != nil
+            case .passage(let anchor):
+                book.chapters.contains { chapter in
+                    chapter.id == anchor.chapterID && chapter.passages.contains {
+                        $0.id == anchor.passageID && (0...$0.text.unicodeScalars.count).contains(anchor.characterOffset)
+                    }
+                }
             }
         }
 
@@ -938,6 +1014,10 @@ final class LibraryModel {
                 guard let target = source.destination(in: session.book) else { return false }
                 session.go(to: target.chapterIndex, anchor: target.anchor)
                 return true
+            case .passage(let anchor):
+                guard canOpen(session.book), let index = session.book.chapters.firstIndex(where: { $0.id == anchor.chapterID }) else { return false }
+                session.go(to: index, anchor: anchor)
+                return true
             }
         }
     }
@@ -946,7 +1026,7 @@ final class LibraryModel {
         await open(book, destination: nil)
     }
 
-    private func open(_ book: LocalBook, destination: ReaderOpeningDestination?) async {
+    private func open(_ book: LocalBook, destination: ReaderOpeningDestination?, isCurrent: () -> Bool = { true }) async {
         guard let library, openingBookID == nil, shelfBookFeed == nil,
               shelfBookFeedContinuation == nil || destination?.continuesShelfFeed == true else { return }
         guard !migratingBookIDs.contains(book.id) else { message = L("正在同步这本书的个人记录，完成后即可打开。其他书籍仍可阅读。"); return }
@@ -981,16 +1061,20 @@ final class LibraryModel {
             guard marker == contextID else { return }
             guard verified.cloud?.ownerID == nil || verified.cloud?.ownerID == account?.id else { throw LibraryError.invalid(L("这本书不属于当前账号。")) }
             if let destination {
-                guard verified.sourceVersion == book.sourceVersion, verified.cloud == book.cloud,
+                guard verified.cloud == book.cloud,
+                      verified.cloud != nil || verified.sourceVersion == book.sourceVersion,
                       destination.canOpen(verified) else { return }
             }
             syncIssues[book.id] = try await library.cloudMetadata(book.id)
             try await library.setLastOpenedBook(book.id)
             guard marker == contextID else { return }
             let store: any ReaderStateStore = verified.cloud != nil && sync != nil ? CloudReaderStateStore(library: library, sync: sync!) : library
-            guard marker == contextID, !Task.isCancelled else { return }
+            guard marker == contextID, !Task.isCancelled, isCurrent() else { return }
             let session = ReaderSession(book: verified, state: opening.state, original: opening.original, directory: opening.directory,
                                         library: store, preferencesStore: library, preparation: opening.preparation)
+            if verified.usesChapterCache == true {
+                session.setChapterLoader(CloudChapterLoader(client: cloud, library: library, book: verified))
+            }
             if let destination, !destination.go(in: session) { return }
             configurePublicCatalogPresentation(session)
             let openingIntent = session.openingIntentRevision
@@ -1007,6 +1091,7 @@ final class LibraryModel {
                     try await library.verifyReadingOpening(opening)
                     guard !Task.isCancelled, marker == self.contextID, (self.reader === session || self.listening.retains(session)) else { return }
                     session.completePackageVerification()
+                    session.prefetchNextChapter()
                 } catch is CancellationError { return }
                 catch {
                     guard !Task.isCancelled, marker == self.contextID, (self.reader === session || self.listening.retains(session)) else { return }
@@ -1029,7 +1114,8 @@ final class LibraryModel {
                 do {
                     if destination == nil, let position = try await sync.openingPosition(book.id, token: token, checkpoint: opening.state),
                        !Task.isCancelled, marker == self.contextID, (self.reader === session || self.listening.retains(session)),
-                       session.canResumeOpening(opening.state, intent: openingIntent) {
+                       await session.loadOpeningPositionChapter(position, from: library, checkpoint: opening.state, intent: openingIntent),
+                       !Task.isCancelled, marker == self.contextID, (self.reader === session || self.listening.retains(session)) {
                         let deviceAnchor = session.currentAnchor
                         if let anchor = deviceAnchor, anchor != position.anchor {
                             try await library.retainPositionRecovery(ReadingPositionRecovery(anchor: anchor, activityAt: opening.state.lastActivityAt, revision: 0, origin: "device"), bookID: book.id)

@@ -576,7 +576,7 @@ function indexBook(){
 }
 function openingBook(){
  if(!selectedBookId)return api('/api/book');
- const query=new URLSearchParams(),requested=new URLSearchParams(location.search).get('passage');let cached;
+ const query=new URLSearchParams({preferChapter:'1'}),requested=new URLSearchParams(location.search).get('passage');let cached;
  try{cached=JSON.parse(localStorage.getItem(progressKey)||'null');}catch{}
  if(requested||cached?.passageId)query.set('passageId',requested||cached.passageId);
  if(cached?.chapterId)query.set('chapterId',cached.chapterId);

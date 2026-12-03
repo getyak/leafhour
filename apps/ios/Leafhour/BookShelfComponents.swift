@@ -107,7 +107,28 @@ struct ShelfBookActivity: View {
 
 private extension LibraryShelfItem {
     var readingAccessibilityLabel: String {
-        (isDownloaded ? L("阅读，") : L("下载并阅读，")) + displayTitle + (isAdditionalVersion ? L("，其他离线版本，个人记录保留") : hasCloudUpdate ? L("，已下载，云端有更新") : isDownloaded ? L("，已下载可离线阅读") : "") + (readingStatus == .finished ? L("，已读完") : "")
+        L("阅读，") + displayTitle + (isAdditionalVersion ? (isDownloaded ? L("，其他离线版本，个人记录保留") : L("，其他本地版本")) : hasCloudUpdate ? L("，云端有更新") : isDownloaded ? L("，已下载可离线阅读") : "") + (readingStatus == .finished ? L("，已读完") : "")
+    }
+}
+
+struct ShelfOfflineControl {
+    let activity: OfflineBookSaves.Activity?
+    let save: () -> Void
+    let cancel: () -> Void
+    let openCurrent: (() -> Void)?
+}
+
+private struct ShelfOfflineActivity: View {
+    let control: ShelfOfflineControl
+    var body: some View {
+        switch control.activity {
+        case .saving(let value):
+            ShelfBookActivity(progress: value, status: L("正在保存离线副本…"), cancel: control.cancel)
+        case .failed:
+            Button(L("重试离线保存"), systemImage: "arrow.clockwise", action: control.save)
+                .font(.caption).buttonStyle(.borderless).frame(minHeight: 44)
+        case nil: EmptyView()
+        }
     }
 }
 
@@ -115,6 +136,8 @@ struct LibraryShelfRow: View {
     @Environment(\.locale) private var interfaceLocale
     let item: LibraryShelfItem
     let downloadUnavailable: Bool
+    var opening = false
+    var offline: ShelfOfflineControl? = nil
     var isActive = false
     var progress: Double? = nil
     var status = ""
@@ -161,14 +184,16 @@ struct LibraryShelfRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(!selecting && ((isActive && item.local?.cloud != nil) || (!item.isDownloaded && downloadUnavailable)))
+            .disabled(!selecting && (opening || (isActive && item.local?.cloud != nil) || (item.local == nil && downloadUnavailable)))
             .accessibilityLabel(selecting ? L("选择，") + item.displayTitle : item.readingAccessibilityLabel).accessibilityValue(item.displayAuthor)
             .accessibilityAddTraits(selected ? .isSelected : [])
-            .contextMenu { ShelfBookActions(item: item, pinned: pinned, select: select, togglePin: togglePin, share: share, visibilityAction: visibilityAction, accountAction: accountAction, details: details, ideas: ideas) }
+            .contextMenu { ShelfBookActions(item: item, pinned: pinned, select: select, togglePin: togglePin, share: share, visibilityAction: visibilityAction, accountAction: accountAction, details: details, ideas: ideas, offline: offline) }
             .accessibilityAction(named: Text(L("选择多本"))) { select?() }
             .accessibilityAction(named: Text(pinned ? L("取消收藏") : L("收藏"))) { togglePin?() }
             .accessibilityAction(named: Text(L("分享本书"))) { share?() }
-            .accessibilityAction(named: Text(L("书籍详情"))) { if item.isDownloaded { details() } }
+            .accessibilityAction(named: Text(L("书籍详情"))) { if item.local != nil { details() } }
+            if opening { ProgressView(L("正在打开…")).font(.caption) }
+            if !selecting, let offline { ShelfOfflineActivity(control: offline) }
             if isActive { ShelfBookActivity(progress: progress, status: status, cancel: cancel) }
         }
         .padding(.vertical, 8)
@@ -179,6 +204,8 @@ struct LibraryShelfTile: View {
     @Environment(\.locale) private var interfaceLocale
     let item: LibraryShelfItem
     let downloadUnavailable: Bool
+    var opening = false
+    var offline: ShelfOfflineControl? = nil
     var isActive = false
     var progress: Double? = nil
     var status = ""
@@ -202,7 +229,7 @@ struct LibraryShelfTile: View {
     var body: some View {
         let _ = interfaceLocale
         if dynamicTypeSize.isAccessibilitySize {
-            LibraryShelfRow(item: item, downloadUnavailable: downloadUnavailable, isActive: isActive, progress: progress, status: status, resource: resource, cancel: cancel, selecting: selecting, selected: selected, pinned: pinned, select: select, togglePin: togglePin, share: share, visibilityAction: visibilityAction, accountAction: accountAction, open: open, details: details)
+            LibraryShelfRow(item: item, downloadUnavailable: downloadUnavailable, opening: opening, offline: offline, isActive: isActive, progress: progress, status: status, resource: resource, cancel: cancel, selecting: selecting, selected: selected, pinned: pinned, select: select, togglePin: togglePin, share: share, visibilityAction: visibilityAction, accountAction: accountAction, open: open, details: details)
         } else {
             VStack(alignment: .leading, spacing: 8) {
                 Button(action: open) {
@@ -225,15 +252,17 @@ struct LibraryShelfTile: View {
                     }.contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .disabled(!selecting && ((isActive && item.local?.cloud != nil) || (!item.isDownloaded && downloadUnavailable)))
+                .disabled(!selecting && (opening || (isActive && item.local?.cloud != nil) || (item.local == nil && downloadUnavailable)))
                 .accessibilityLabel(selecting ? L("选择，") + item.displayTitle : item.readingAccessibilityLabel).accessibilityValue(item.displayAuthor)
                 .accessibilityAddTraits(selected ? .isSelected : [])
-                .contextMenu { ShelfBookActions(item: item, pinned: pinned, select: select, togglePin: togglePin, share: share, visibilityAction: visibilityAction, accountAction: accountAction, details: details, ideas: ideas) }
+                .contextMenu { ShelfBookActions(item: item, pinned: pinned, select: select, togglePin: togglePin, share: share, visibilityAction: visibilityAction, accountAction: accountAction, details: details, ideas: ideas, offline: offline) }
                 .accessibilityAction(named: Text(L("选择多本"))) { select?() }
                 .accessibilityAction(named: Text(pinned ? L("取消收藏") : L("收藏"))) { togglePin?() }
                 .accessibilityAction(named: Text(L("分享本书"))) { share?() }
-                .accessibilityAction(named: Text(L("书籍详情"))) { if item.isDownloaded { details() } }
-                    if isActive { ShelfBookActivity(progress: progress, status: status, cancel: cancel) }
+                .accessibilityAction(named: Text(L("书籍详情"))) { if item.local != nil { details() } }
+                if opening { ProgressView(L("正在打开…")).font(.caption) }
+                if !selecting, let offline { ShelfOfflineActivity(control: offline) }
+                if isActive { ShelfBookActivity(progress: progress, status: status, cancel: cancel) }
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
@@ -262,6 +291,7 @@ private struct ShelfBookActions: View {
     let accountAction: ((AccountShelfAction) -> Void)?
     let details: () -> Void
     var ideas: (() -> Void)? = nil
+    var offline: ShelfOfflineControl? = nil
     var body: some View {
         let _ = interfaceLocale
         if let select { Button(L("选择多本"), systemImage: "checkmark.circle", action: select) }
@@ -275,7 +305,12 @@ private struct ShelfBookActions: View {
             Button(BookFeedText("书中思想", "Book Ideas")(language), systemImage: "text.book.closed", action: ideas)
                 .accessibilityIdentifier("shelf-book-feed")
         }
-        if item.isDownloaded { Button(L("书籍详情"), systemImage: "info.circle", action: details) }
+        if let offline {
+            if let openCurrent = offline.openCurrent { Button(L("打开当前版本"), systemImage: "book", action: openCurrent) }
+            if case .saving = offline.activity { Button(L("取消离线保存"), systemImage: "xmark.circle", action: offline.cancel) }
+            else { Button(L("保存供离线阅读"), systemImage: "arrow.down.circle", action: offline.save) }
+        }
+        if item.local != nil { Button(L("书籍详情"), systemImage: "info.circle", action: details) }
         if let accountAction, let book = item.cloud, !item.isAdditionalVersion {
             Divider()
             Button(item.readingStatus == .finished ? L("重新阅读") : L("标为已读完"), systemImage: item.readingStatus == .finished ? "book" : "checkmark.circle") { accountAction(.mark(bookID: book.id, contentVersion: book.contentVersion, finished: item.readingStatus != .finished)) }
