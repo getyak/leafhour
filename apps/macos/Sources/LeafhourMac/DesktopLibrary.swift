@@ -92,7 +92,7 @@ final class DesktopLibrary {
             credential: credential,
             naturalNarrationJournalDirectory: root.appendingPathComponent("natural-audio-requests", isDirectory: true))
         self.cloud = client
-        self.listening = DesktopListening(cloud: client)
+        self.listening = DesktopListening(cloud: client, resources: resources)
         listening.willPlay = { [weak self] session in
             guard let self else { return }
             self.conversation?.stopAnswerAudio()

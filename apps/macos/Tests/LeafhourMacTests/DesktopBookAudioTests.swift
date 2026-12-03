@@ -134,6 +134,36 @@ final class DesktopBookAudioTests: XCTestCase {
         }
     }
 
+    func testBundledClassicPlaysOnlineFromItsLocalPosition() async throws {
+        try await withRollingAudio(bundledClassic: true) { listening, reader, passages, fixture in
+            let passage = passages[2]
+            let offset = (passage.text as NSString).range(of: "Selected").location
+            listening.play(reader, passageID: passage.id, sourceOffset: offset)
+            XCTAssertEqual(listening.voiceChoice, .mac(nil))
+            listening.pause()
+            XCTAssertTrue(listening.canSelectOnlineVoice)
+            let choices = await listening.availableOnlineVoices()
+            XCTAssertEqual(choices.map(\.id), ["natural-auto"])
+            XCTAssertTrue(fixture.requests.withLock { $0.isEmpty })
+
+            listening.selectVoice(.online("natural-auto"))
+            for _ in 0..<100 where listening.checkingOnlineVoice {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            XCTAssertEqual(listening.phase, .paused)
+            listening.resume()
+            for _ in 0..<100 where listening.spokenClip?.sourceRange.location != offset {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            XCTAssertEqual(fixture.requests.withLock { $0.first?.0 }, "catalog-" + passage.id)
+            XCTAssertNil(reader.book.cloud)
+            XCTAssertEqual(listening.passageID, passage.id)
+            XCTAssertEqual(listening.spokenClip?.sourceRange.location, offset)
+            XCTAssertEqual(reader.state.listeningPosition?.passageID, passage.id)
+            XCTAssertEqual(reader.state.listeningPosition?.utf16Offset, offset)
+        }
+    }
+
     func testNextChapterAudioIsPreparedWhileFastPlaybackIsStillInTheFirstChapter() async throws {
         try await withRollingAudio(acrossChapters: true) { listening, reader, passages, fixture in
             listening.speed = 2
@@ -190,13 +220,15 @@ final class DesktopBookAudioTests: XCTestCase {
     }
 
     private func withRollingAudio(acrossChapters: Bool = false, holdNext: Bool = false, advertiseModels: Bool = false,
+        bundledClassic: Bool = false,
         check: (DesktopListening, ReaderSession, [Passage], DesktopBookAudioFixture) async throws -> Void
     ) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let file = directory.appendingPathComponent("rolling.txt")
-        try Data("The ferry waited.\n\nThe boat crossed.\n\nEarlier sentence. Selected sentence.".utf8).write(to: file)
+        let file = directory.appendingPathComponent(bundledClassic ? "leafhour-classic-alice.md" : "rolling.txt")
+        let firstPassage = bundledClassic ? "Earlier sentence. Selected sentence." : "The ferry waited."
+        try Data("\(firstPassage)\n\nThe boat crossed.\n\nEarlier sentence. Selected sentence.".utf8).write(to: file)
         let library = try OfflineLibrary(root: directory.appendingPathComponent("books"), scope: .device)
         var book = try await library.importFile(file)
         var first = try XCTUnwrap(book.chapters.first)
@@ -209,10 +241,18 @@ final class DesktopBookAudioTests: XCTestCase {
             second.passages = Array(passages.dropFirst())
             book.chapters = [first, second]
         }
-        book.cloud = CloudBookIdentity(ownerID: DesktopBookAudioProtocol.owner, bookID: "fixture-book",
-                                       contentVersion: "edition-2", sourceFormat: "txt")
+        let resources: Bundle
+        if bundledClassic {
+            resources = try classicResources(directory, book: book)
+        } else {
+            book.cloud = CloudBookIdentity(ownerID: DesktopBookAudioProtocol.owner, bookID: "fixture-book",
+                                           contentVersion: "edition-2", sourceFormat: "txt")
+            resources = .main
+        }
         let fixture = DesktopBookAudioFixture(denyPermission: false,
-            audioPassages: Dictionary(uniqueKeysWithValues: passages.map { ($0.id, $0.text) }),
+            audioPassages: Dictionary(uniqueKeysWithValues: passages.map {
+                bundledClassic ? ("catalog-" + $0.id, $0.text.trimmingCharacters(in: .whitespacesAndNewlines)) : ($0.id, $0.text)
+            }),
             nextID: passages[1].id, holdNext: holdNext, advertiseModels: advertiseModels)
         DesktopBookAudioProtocol.fixture.withLock { $0 = fixture }
         defer { DesktopBookAudioProtocol.fixture.withLock { $0 = nil } }
@@ -223,9 +263,34 @@ final class DesktopBookAudioTests: XCTestCase {
                 account: CloudAccount(id: DesktopBookAudioProtocol.owner, email: nil), token: "fixture"),
             configuration: configuration, naturalNarrationJournalDirectory: directory.appendingPathComponent("journal"))
         let reader = ReaderSession(book: book, state: ReaderState(), original: file, directory: directory, library: library)
-        let listening = DesktopListening(cloud: client)
+        let listening = DesktopListening(cloud: client, resources: resources)
         defer { listening.stop() }
         try await check(listening, reader, passages, fixture)
+    }
+
+    private func classicResources(_ directory: URL, book: LocalBook) throws -> Bundle {
+        let bundle = directory.appendingPathComponent("Classic.bundle", isDirectory: true)
+        let contents = bundle.appendingPathComponent("Contents", isDirectory: true)
+        let resources = contents.appendingPathComponent("Resources", isDirectory: true)
+        try FileManager.default.createDirectory(at: resources, withIntermediateDirectories: true)
+        let plist = try PropertyListSerialization.data(fromPropertyList: [
+            "CFBundleIdentifier": "org.leafhour.classic-fixture",
+            "CFBundlePackageType": "BNDL"
+        ], format: .xml, options: 0)
+        try plist.write(to: contents.appendingPathComponent("Info.plist"))
+        let chapters = book.chapters.map { chapter in
+            ["id": "catalog-" + chapter.id, "title": chapter.title, "passages": chapter.passages.map { passage in
+                let text = passage.text.trimmingCharacters(in: .whitespacesAndNewlines)
+                let digest = SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
+                return ["id": "catalog-" + passage.id, "digest": digest]
+            }] as [String: Any]
+        }
+        let index = try JSONSerialization.data(withJSONObject: [
+            "localSourceVersion": book.sourceVersion, "bookID": "fixture-book",
+            "contentVersion": "edition-2", "sourceFormat": "txt", "chapters": chapters
+        ])
+        try index.write(to: resources.appendingPathComponent("leafhour-classic-alice.audio.json"))
+        return try XCTUnwrap(Bundle(url: bundle))
     }
 
     private func runSeedPauseTest(useTranslation: Bool, explicitOriginal: Bool = false,

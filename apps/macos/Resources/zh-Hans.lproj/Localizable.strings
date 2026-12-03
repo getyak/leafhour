@@ -130,7 +130,8 @@
 "Enhanced" = "增强";
 "Premium" = "高品质";
 "Book Narration Model" = "书籍朗读";
-"Online models are available for cloud books." = "在线模型适用于云端书籍。";
+"This copy can be read aloud with a Mac voice." = "这个本机副本可使用 Mac 声音朗读。";
+"Sign in to choose an online voice." = "登录后可选择在线声音。";
 "Checking online models…" = "正在查询可用模型…";
 "No online models are available for this text." = "当前正文暂无可用的在线模型。";
 "Change the listening voice" = "切换朗读声音";
