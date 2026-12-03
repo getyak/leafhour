@@ -165,9 +165,6 @@ struct ListeningBar: View {
             if let error = listening.error {
                 Label(error, systemImage: "exclamationmark.circle").lineLimit(2)
                 Spacer()
-                if let url = listening.speechPrivacyURL {
-                    Link("Privacy Settings", destination: url)
-                }
                 if listening.usingSeed {
                     Button("Resume playback", systemImage: "arrow.clockwise") { listening.resume() }.labelStyle(.iconOnly)
                     Button("Use Mac Voice") { listening.useMacVoice() }
@@ -250,6 +247,9 @@ struct ListeningBar: View {
                 }
             }
             Toggle("Follow Along", isOn: $listening.followAlong)
+            if let url = listening.speechPrivacyURL {
+                Link("Online Voice Privacy", destination: url)
+            }
             if listening.usingSeed || listening.preparingSeed {
                 Button("Use Mac Voice") { listening.useMacVoice() }
             }
@@ -261,7 +261,8 @@ struct ListeningBar: View {
     }
 
     private var playbackCaption: String {
-        [playbackStatus, listening.textLayerLabel].compactMap { $0 }.joined(separator: " · ")
+        let onlineNotice = listening.needsSpeechPermission ? String(localized: "Online voice needs permission") : nil
+        return [playbackStatus, listening.textLayerLabel, onlineNotice].compactMap { $0 }.joined(separator: " · ")
     }
 
     private var playbackStatus: String {

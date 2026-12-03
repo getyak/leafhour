@@ -26,6 +26,7 @@ struct DesktopReader: View {
     @State private var keyWindow = true
 
     private enum Drawer { case conversation }
+    private var paper: DesktopPaper { DesktopPaper(theme: session.state.preferences.theme) }
     private var palette: ReadingPalette { .init(theme: session.state.preferences.theme, appearance: appearance) }
     private var title: String { library.readerClassic?.title ?? session.displayTitle }
     private var author: String { library.readerClassic?.author ?? session.displayAuthor }
@@ -75,8 +76,21 @@ struct DesktopReader: View {
                 .background(palette.panel)
             }
         }
+        .overlay(alignment: .topTrailing) {
+            if showType {
+                ZStack(alignment: .topTrailing) {
+                    Color.clear.contentShape(Rectangle())
+                        .onTapGesture { showType = false }
+                        .accessibilityHidden(true)
+                    DesktopReadingSettings(session: session) { showType = false }
+                        .padding(.top, 12)
+                        .padding(.trailing, 18)
+                }
+            }
+        }
         .navigationTitle(title)
         .toolbar { toolbar }
+        .preferredColorScheme(paper == .system ? nil : paper.colorScheme(following: appearance))
         .sheet(item: $notes) { request in
             DesktopReadingNotes(session: session, initialQuote: request.quote, loadAccountNotes: {
                 try await library.readingNotesPreview(for: session)
@@ -150,7 +164,6 @@ struct DesktopReader: View {
                     }
                 }
             Button { showFind = false; showType.toggle() } label: { Label("Reading Appearance", systemImage: "textformat.size") }
-                .popover(isPresented: $showType) { TypographyPane(session: session) }
                 .help("Typography, themes and translation")
             Button {
                 if readPDF && !(listeningHere && library.listening.phase == .playing) { pdfMode = false }
@@ -620,15 +633,7 @@ private struct PassageRow: View {
 
     private var readingFont: NSFont {
         let size = preferences.fontSize + (passage.heading ? 3 : 0)
-        let base = NSFont.systemFont(ofSize: size, weight: passage.heading ? .semibold : .regular)
-        let design: NSFontDescriptor.SystemDesign
-        switch preferences.fontStyle {
-        case .serif, .kai: design = .serif
-        case .sans: design = .default
-        case .rounded: design = .rounded
-        }
-        guard let descriptor = base.fontDescriptor.withDesign(design) else { return base }
-        return NSFont(descriptor: descriptor, size: size) ?? base
+        return desktopReadingFont(preferences.fontStyle, size: size, weight: passage.heading ? .semibold : .regular)
     }
 
     private func layerLabel(_ segment: ReadingLayerSegment) -> String {
@@ -736,40 +741,5 @@ private struct SelectablePassageProse: View {
         .buttonStyle(.plain)
         .foregroundStyle(palette.accent)
         .help(title)
-    }
-}
-
-private struct TypographyPane: View {
-    let session: ReaderSession
-    var body: some View {
-        Form {
-            Picker("Paper", selection: preference(\.theme)) {
-                Text("System").tag("system"); Text("Paper").tag("paper"); Text("Sepia").tag("warm"); Text("Night").tag("night")
-            }
-            Picker("Typeface", selection: preference(\.fontStyle)) {
-                Text("Book Serif").tag(ReaderFontStyle.serif); Text("System Sans").tag(ReaderFontStyle.sans)
-                Text("Rounded").tag(ReaderFontStyle.rounded)
-            }
-            Slider(value: preference(\.fontSize), in: 15...39, step: 1) { Text("Text Size") }
-            Slider(value: preference(\.lineSpacing), in: 3...18, step: 1) { Text("Line Spacing") }
-            Picker("Language View", selection: preference(\.viewMode)) {
-                Text("Original").tag(ReaderViewMode.source); Text("Translation").tag(ReaderViewMode.translation)
-                Text("Parallel").tag(ReaderViewMode.parallel)
-            }
-            if session.state.preferences.viewMode != .source {
-                Picker("Translation", selection: preference(\.translationVariant)) {
-                    Text("Literal").tag(ReaderTranslationVariant.literal); Text("Interpretive").tag(ReaderTranslationVariant.interpretive)
-                }
-            }
-        }
-        .padding(16).frame(width: 323)
-    }
-
-    private func preference<T>(_ path: WritableKeyPath<ReaderPreferences, T>) -> Binding<T> {
-        Binding(get: { session.state.preferences[keyPath: path] }, set: {
-            var next = session.state.preferences
-            next[keyPath: path] = $0
-            session.changePreferences(next)
-        })
     }
 }

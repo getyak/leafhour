@@ -2,25 +2,6 @@ import Foundation
 import Observation
 import LeafhourCore
 
-@MainActor @Observable
-final class AgentSettings {
-    private let defaults: UserDefaults
-    var selected: Harness { didSet { defaults.set(selected.rawValue, forKey: "readingEngine") } }
-    var paths: [String: String] { didSet { defaults.set(paths, forKey: "enginePaths") } }
-    var models: [String: String] { didSet { defaults.set(models, forKey: "engineModels") } }
-
-    init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
-        selected = defaults.string(forKey: "readingEngine").flatMap(Harness.init(rawValue:)) ?? .leafhour
-        paths = defaults.dictionary(forKey: "enginePaths") as? [String: String] ?? [:]
-        models = defaults.dictionary(forKey: "engineModels") as? [String: String] ?? [:]
-    }
-
-    func executable(for engine: Harness) -> URL? {
-        engine.executable(custom: paths[engine.id, default: ""])
-    }
-}
-
 struct DesktopSource: Identifiable, Codable, Equatable {
     let bookID: String
     let passageID: String
@@ -188,8 +169,10 @@ final class DesktopConversation {
     }
 
     var unavailableReason: String? {
-        if settings.selected == .leafhour { return ownerID == nil ? String(localized: "Sign in to use Leafhour AI, or choose a local engine.") : nil }
-        return settings.executable(for: settings.selected) == nil ? String(localized: "Set up \(settings.selected.name) in Settings → AI Engines.") : nil
+        if settings.selected == .leafhour {
+            return ownerID == nil ? String(localized: "Sign in to use Leafhour AI, or connect a local engine in Settings.") : nil
+        }
+        return settings.connected(settings.selected) == nil ? String(localized: "Reconnect \(settings.selected.name) in Settings.") : nil
     }
 
     var attachedText: String? {
@@ -339,7 +322,10 @@ final class DesktopConversation {
     }
 
     func send() {
-        guard activeID == nil, !stopping, unavailableReason == nil else { return }
+        guard activeID == nil, !stopping else { return }
+        let engine = settings.selected
+        // A replaced CLI must not redirect this click to a different provider.
+        guard unavailableReason == nil else { settings.refreshConnections(); return }
         let question = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         let anchor = attachment ?? session.currentAnchor
         guard !question.isEmpty else { return }
@@ -347,7 +333,7 @@ final class DesktopConversation {
             error = String(localized: "Open a passage with text first.")
             return
         }
-        let turn = DesktopTurn(engine: settings.selected, question: question, passageID: passageID, createdAt: Date(), sentence: attachedSentence)
+        let turn = DesktopTurn(engine: engine, question: question, passageID: passageID, createdAt: Date(), sentence: attachedSentence)
         turns.append(turn)
         draft = ""
         attachment = nil
@@ -371,8 +357,12 @@ final class DesktopConversation {
         } catch { self.error = error.localizedDescription }
     }
 
+    func canRetry(_ turn: DesktopTurn) -> Bool {
+        turn.engine == .leafhour || settings.connected(turn.engine) != nil
+    }
+
     func retry(_ turn: DesktopTurn) {
-        guard activeID == nil, !stopping, let index = turns.firstIndex(where: { $0.id == turn.id }) else { return }
+        guard activeID == nil, !stopping, canRetry(turn), let index = turns.firstIndex(where: { $0.id == turn.id }) else { return }
         if turn.terminalCloudFailure == true {
             let repeatTurn = DesktopTurn(engine: turn.engine, question: turn.question, passageID: turn.passageID,
                                          createdAt: Date(), sentence: turn.sentence)
@@ -446,14 +436,7 @@ final class DesktopConversation {
             if turn.engine == .leafhour {
                 try await runCloud(turn, chapter: reference.chapter, passage: reference.passage)
             } else {
-                guard let executable = settings.executable(for: turn.engine) else { throw HarnessFailure(message: "Set up \(turn.engine.name) in Settings → AI Engines.") }
-                let prompt = localPrompt(turn, chapter: reference.chapter, passage: reference.passage)
-                let model = settings.models[turn.engine.id, default: ""].trimmingCharacters(in: .whitespacesAndNewlines)
-                let reply = try await LocalHarness.reply(using: turn.engine, executable: executable, model: model, prompt: prompt) { [weak self] text in
-                    await self?.preview(text, id: turn.id)
-                }
-                try Task.checkCancellation()
-                edit(turn.id) { $0.answer = reply; $0.partialReply = nil }
+                try await runLocal(turn, chapter: reference.chapter, passage: reference.passage)
             }
         } catch is CancellationError {
             edit(turn.id) { $0.answer = ""; $0.error = String(localized: "Reply stopped.") }
@@ -467,6 +450,26 @@ final class DesktopConversation {
                     value.request = nil
                 }
             }
+        }
+    }
+
+    private func runLocal(_ turn: DesktopTurn, chapter: BookChapter, passage: Passage) async throws {
+        guard let connection = settings.connected(turn.engine) else {
+            settings.refreshConnections()
+            throw HarnessFailure(message: String(localized: "Reconnect \(turn.engine.name) in Settings."))
+        }
+        let config = connection.configuration
+        let prompt = localPrompt(turn, chapter: chapter, passage: passage)
+        do {
+            let reply = try await LocalHarness.reply(using: turn.engine, executable: config.executable,
+                                                     model: config.model, prompt: prompt) { [weak self] text in
+                await self?.preview(text, id: turn.id)
+            }
+            try Task.checkCancellation()
+            edit(turn.id) { $0.answer = reply; $0.partialReply = nil }
+        } catch let failure as HarnessFailure where failure.requiresReconnect {
+            settings.requireReconnect(turn.engine, connection: connection, error: failure)
+            throw failure
         }
     }
 
