@@ -7,6 +7,51 @@ import XCTest
 
 @MainActor
 final class DesktopReadingFlowTests: XCTestCase {
+    func testShelfConversationUsesAccountHistoryWithoutAnOpenBook() async throws {
+        let directory = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DesktopFlowProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://shelf-chat-fixture.invalid")!, configuration: configuration)
+        let model = DesktopLibrary(root: directory, cloud: cloud)
+        await model.start()
+        XCTAssertNil(model.shelfConversation)
+        try await model.signIn(email: "reader@example.invalid", password: "isolated-fixture")
+        let conversation = try XCTUnwrap(model.shelfConversation)
+        XCTAssertNil(conversation.session)
+        XCTAssertNil(model.reader)
+        await conversation.updateScope()
+        XCTAssertEqual(conversation.turns.map(\.id), ["web-question"])
+        XCTAssertEqual(conversation.turns.first?.answer, "Start with the river scene.")
+
+        conversation.draft = "Where does the author describe the river?"
+        conversation.send()
+        for _ in 0..<100 where conversation.activeID != nil { try await Task.sleep(for: .milliseconds(30)) }
+        XCTAssertNil(conversation.activeID)
+        let answer = try XCTUnwrap(conversation.turns.last)
+        XCTAssertEqual(answer.answer, "Read the first chapter of A Novel.", answer.error ?? "")
+        XCTAssertNil(model.reader)
+        XCTAssertNil(model.conversation)
+        let source = try XCTUnwrap(answer.sources.first)
+        var stale = source
+        stale.contentVersion = "v0"
+        let openedStale = await model.openShelfSource(stale)
+        XCTAssertFalse(openedStale)
+        let opened = await model.openShelfSource(source)
+        XCTAssertTrue(opened, model.error ?? "")
+        XCTAssertEqual(model.reader?.currentAnchor, ReadingAnchor(chapterID: "chapter-1", passageID: "passage-2"))
+        XCTAssertFalse(try XCTUnwrap(model.conversation).isLibrary)
+        try await model.closeReader()
+        XCTAssertTrue(model.shelfConversation === conversation)
+
+        conversation.draft = "An unsent shelf follow-up."
+        try await model.signOut()
+        XCTAssertNil(model.shelfConversation)
+        try await model.signIn(email: "reader@example.invalid", password: "isolated-fixture")
+        XCTAssertEqual(model.shelfConversation?.turns.last?.answer, answer.answer)
+        XCTAssertEqual(model.shelfConversation?.draft, "An unsent shelf follow-up.")
+    }
+
     func testUnsentConversationAndItsPassageRecoverWithoutClosingTheWindow() async throws {
         let directory = try testDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -105,7 +150,7 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertNil(legacy.destination(in: current), "An archived excerpt without edition metadata stays readable")
         XCTAssertEqual(reply.followUps, ["How does the author describe the river?"])
 
-        let citationReader = conversation.session
+        let citationReader = try XCTUnwrap(conversation.session)
         var translationOnly = citationReader.state.preferences
         translationOnly.viewMode = .translation
         translationOnly.translationVariant = .literal
@@ -606,7 +651,7 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertEqual(conversation.turns.map(\.id), ["legacy-mac", "cloud-first", "mac-between", "cloud-later", "mac-latest"])
         XCTAssertEqual(conversation.turns[1].answer, "Read about the river.")
         XCTAssertEqual(conversation.draft, "An unsent follow-up.")
-        let reopened = DesktopConversation(session: conversation.session, cloud: cloud, settings: conversation.settings, ownerID: model.account?.id, archive: conversation.archiveURL)
+        let reopened = DesktopConversation(session: try XCTUnwrap(conversation.session), cloud: cloud, settings: conversation.settings, ownerID: model.account?.id, archive: conversation.archiveURL)
         XCTAssertEqual(reopened.turns.map(\.id), conversation.turns.map(\.id))
         XCTAssertEqual(reopened.draft, conversation.draft)
     }
@@ -638,7 +683,7 @@ final class DesktopReadingFlowTests: XCTestCase {
         let archive = conversation.archiveURL
         let saved = try String(contentsOf: archive, encoding: .utf8)
         XCTAssertTrue(saved.contains("The current"), "The streamed text must survive closing the reading window.")
-        let reopened = DesktopConversation(session: conversation.session, cloud: cloud, settings: conversation.settings, ownerID: model.account?.id, archive: conversation.archiveURL)
+        let reopened = DesktopConversation(session: try XCTUnwrap(conversation.session), cloud: cloud, settings: conversation.settings, ownerID: model.account?.id, archive: conversation.archiveURL)
         XCTAssertEqual(reopened.turns.first?.answer, "")
         XCTAssertEqual(reopened.turns.first?.replyText, "The current")
         XCTAssertNotNil(reopened.turns.first?.error)
@@ -674,7 +719,7 @@ final class DesktopReadingFlowTests: XCTestCase {
         conversation.draft = "An unsent follow-up."
         conversation.persist()
 
-        let reopened = DesktopConversation(session: conversation.session, cloud: cloud, settings: conversation.settings, ownerID: model.account?.id, archive: conversation.archiveURL)
+        let reopened = DesktopConversation(session: try XCTUnwrap(conversation.session), cloud: cloud, settings: conversation.settings, ownerID: model.account?.id, archive: conversation.archiveURL)
         XCTAssertEqual(reopened.turns.first?.answer, "")
         XCTAssertEqual(reopened.turns.first?.replyText, matching.answer)
         XCTAssertNotNil(reopened.turns.first?.error)
@@ -995,7 +1040,8 @@ private final class DesktopFlowProtocol: URLProtocol {
     static let finishExpiredRestore = DispatchSemaphore(value: 0)
     override class func canInit(with request: URLRequest) -> Bool {
         ["reader-fixture.invalid", "recency-fixture.invalid", "reconnect-fixture.invalid", "history-fixture.invalid",
-         "note-fixture.invalid", "account-notes-fixture.invalid", "receipt-fixture.invalid", "partial-reply-fixture.invalid", "edition-fixture.invalid"]
+         "note-fixture.invalid", "account-notes-fixture.invalid", "receipt-fixture.invalid", "partial-reply-fixture.invalid",
+         "edition-fixture.invalid", "shelf-chat-fixture.invalid"]
             .contains(request.url?.host ?? "")
     }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -1086,6 +1132,24 @@ private final class DesktopFlowProtocol: URLProtocol {
             }
         case "/api/account/privacy":
             body = #"{"revision":"2026-11-10","stateVersion":1,"grants":{"readingAI":true,"speech":false,"transcription":false}}"#
+        case "/api/library/chat":
+            XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), Self.owner)
+            if request.httpMethod == "POST" {
+                guard let payload = requestBody(), let input = try? CloudJSON.decode(payload), let id = input["id"].string else {
+                    XCTFail("Expected an account conversation request.")
+                    client.urlProtocol(self, didFailWithError: URLError(.badServerResponse))
+                    return
+                }
+                XCTAssertEqual(input["passageId"].string, "conversation")
+                XCTAssertEqual(input["contentVersion"].string, "library-chat-v1")
+                XCTAssertEqual(input["text"].string, "Where does the author describe the river?")
+                XCTAssertEqual(input["localBook"], .null)
+                XCTAssertEqual(input["quote"], .null)
+                headers["Content-Type"] = "application/x-ndjson"
+                body = #"{"type":"result","turn":{"id":"\#(id)","status":"completed","passageId":"conversation","contentVersion":"library-chat-v1","text":"Where does the author describe the river?","answer":{"summary":"Read the first chapter of A Novel.","sourceRefs":[{"bookId":"fixture-novel","chapterId":"chapter-1","contentVersion":"v1","passageId":"passage-2","layer":"original","quote":"The river carried them onward."}]}}}"# + "\n"
+            } else {
+                body = #"{"bookId":"leafhour-library-chat","contentVersion":"library-chat-v1","scope":{"mode":"library","revision":0},"turns":[{"id":"web-question","origin":"user","text":"What should I read?","passageId":"conversation","contentVersion":"library-chat-v1","status":"completed","createdAt":"2026-11-01T00:00:00Z","answer":{"summary":"Start with the river scene."}}]}"#
+            }
         case "/api/library/books/fixture-novel/chat":
             if url.host == "receipt-fixture.invalid" {
                 XCTAssertEqual(request.httpMethod, "GET")
