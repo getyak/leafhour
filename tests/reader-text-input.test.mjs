@@ -9,19 +9,20 @@ const end=source.indexOf('\nfunction captureExcerpt(',start);
 
 async function readerClick() {
  const {document}=fixture('<body><main id="chapter-text"><div class="passage" data-id="p1"><p data-reading-layer="original">A sentence to read.</p></div></main><div id="paragraph-tools" hidden></div></body>');
- const effects=[];
- const scope={document,getSelection:()=>({toString:()=>''}),selectedExcerpt:null,$:id=>document.getElementById(id),choosePassage:(...args)=>effects.push(args),dismissTools(){},closePanel(){},listen:(node,name,handler)=>node.addEventListener(name,handler)};
- new Function(...Object.keys(scope),source.slice(start,end))(...Object.values(scope));
+ const effects=[],caretCaptures=[];
+ const scope={document,getSelection:()=>({toString:()=>''}),selectedExcerpt:null,captureListeningCaret:(_document,event)=>caretCaptures.push(event.pointerType),$:id=>document.getElementById(id),choosePassage:(...args)=>effects.push(args),dismissTools(){},closePanel(){},listen:(node,name,handler)=>node.addEventListener(name,handler)};
+ new Function(...Object.keys(scope),'let listeningCaret;'+source.slice(start,end))(...Object.values(scope));
  const target=document.querySelector('p');
  const click=(patch={})=>{const event=new Event('click',{cancelable:true});Object.defineProperty(event,'target',{value:target});Object.assign(event,{button:0,detail:1,clientY:180,...patch});document.dispatchEvent(event);return event;};
  const input=(type,patch={})=>{const event=new Event(type);Object.assign(event,patch);document.dispatchEvent(event);};
- return {input,effects,click};
+ return {input,effects,click,caretCaptures};
 }
 
 test('an actual touch click on reader prose does not select a passage or consume native input',async()=>{
  const f=await readerClick();
  assert.equal(f.click({pointerType:'touch'}).defaultPrevented,false);
  assert.deepEqual(f.effects,[]);
+ assert.deepEqual(f.caretCaptures,[]);
 });
 
 test('legacy touch clicks stay quiet, while a later physical mouse can activate the passage',async()=>{
@@ -43,6 +44,7 @@ test('touch-capable hardware still permits explicit mouse and keyboard activatio
  const f=await readerClick();
  f.click({pointerType:'mouse'});f.click({detail:0});
  assert.deepEqual(f.effects,[['p1',180,'','en'],['p1',180,'','en']]);
+ assert.deepEqual(f.caretCaptures,['mouse']);
 });
 
 test('a compatibility click explicitly attributed to touch never activates prose',async()=>{

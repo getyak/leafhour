@@ -46,7 +46,7 @@ export function mountReaderLiveListening({document,window,getReader,fetchShelf,a
   const stylesheet=document.createElement('link');
   stylesheet.rel='stylesheet';
   stylesheet.href='/reader-live-listening.css';
-  document.head.append(stylesheet);
+  document.head?.append(stylesheet);
   const bar=document.createElement('section'),shelf=document.createElement('dialog');
   bar.className='live-listening-bar';
   bar.id='reader-live-listening';

@@ -952,13 +952,13 @@ listen(document,'reader:translation',e=>{
  if(document.getElementById(id))updateText();
  announceUi(reveal?'translation.savedNotice':'translation.backgroundSaved');
 });
-const liveListening=mountReaderLiveListening({document,window,getReader:()=>window.marginaliaReader,announce,getUiLocale,onUiLocaleChange,t,uiHref,fetchShelf:readerFetch,
+const liveListening=typeof window.SpeechSynthesisUtterance==='function'&&window.speechSynthesis&&mountReaderLiveListening({document,window,getReader:()=>window.marginaliaReader,announce,getUiLocale,onUiLocaleChange,t,uiHref,fetchShelf:readerFetch,
   getPassage:id=>paragraphMap.get(id),getViewport:()=>pagination.active?$('reading-pages').getBoundingClientRect():{top:readingThreshold()},
   getStart:()=>({caret:listeningCaret,excerpt:$('paragraph-tools').hidden?null:selectedExcerpt,textSelection:selectionKind==='excerpt'}),
   getProse:proseForPart,revealPart:part=>{if(!revealPart(part))return false;persist();return true;},
   navigate:(part,lookup,validate)=>changeChapter(part.chapterId,{passageId:part.passageId,part,lookup},{validate}),
 });
-listenerDisposers.push(()=>liveListening.dispose());
+if(liveListening)listenerDisposers.push(()=>liveListening.dispose());
 const readerConversation=mountReaderConversation({bookId:selectedBookId,request:readerFetch,session:readerSession,getReader:()=>window.marginaliaReader,root:$('reader-conversation'),integration:readerTools.chatIntegration,openLogin:()=>readerDock?.openLogin()??false,announce});
 readerTools.setChat(readerConversation);
 void import('./reader-dock.mjs').then(async module=>{if(readerDisposed)return;const ready=await module.loadReaderDockStyles(document);if(readerDisposed)return;if(!ready){readerTools.toolbar.reveal(false);return;}readerDock=module.mountReaderDock({document,immersion,translate:t,conversation:readerConversation,prepareReading:dismissTools,closeNotes:closePanel,getSession:()=>readerSession,getLoginReturn:()=>new URL(readerLoginUrl({bookId:selectedBookId,passageId:window.marginaliaReader.isSelectionActive()?selectedId:anchor()?.passageId,action:'chat',ui:getUiLinkLocale()}),location.origin).searchParams.get('next'),onSettings:openReaderSettings,onListen:()=>readerTools.toolbar.conceal({restoreFocus:false}),onLayout:()=>readerConversation?.surface?.().position?.layout?.(),labels:()=>({ariaDescription:t('squirrel.drag.description'),title:t('squirrel.title')})});}).catch(()=>{if(!readerDisposed)readerTools.toolbar.reveal(false);});
