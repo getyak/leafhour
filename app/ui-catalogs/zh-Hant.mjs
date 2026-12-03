@@ -1018,6 +1018,7 @@ export default Object.freeze({
   "chat.sendRetry": "再試一次",
   "chat.stop": "停止",
   "chat.stopped": "這次提問已停止。",
+  "chat.partialSaved": "回答未完成 · 暫存片段",
   "chat.streaming": "正在產生，回答尚未完成。",
   "chat.suggestion.argument": "這段話如何支持本章的論點？",
   "chat.suggestion.favorite": "你最喜歡這一章的哪句話？",
