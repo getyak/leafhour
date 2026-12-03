@@ -13,6 +13,7 @@ struct ConversationPane: View {
     @State private var reviewSharing = false
     @State private var showEngineOptions = false
     @State private var followUpsTurn: String?
+    @State private var expandedSourceTurns: Set<String> = []
     @State private var followsLatest = true
     @State private var viewport: TranscriptViewport?
     @State private var latestRequest = UUID()
@@ -149,6 +150,13 @@ struct ConversationPane: View {
     private func turnView(_ turn: DesktopTurn) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             questionBubble(turn)
+            replyCard(turn)
+        }
+    }
+
+    private func replyCard(_ turn: DesktopTurn) -> some View {
+        let outline = RoundedRectangle(cornerRadius: 13)
+        return VStack(alignment: .leading, spacing: 6) {
             if !turn.replyText.isEmpty {
                 if turn.answer.isEmpty && conversation.activeID != turn.id {
                     Text("Partial Reply").font(.caption.weight(.medium)).foregroundStyle(palette.muted)
@@ -158,7 +166,6 @@ struct ConversationPane: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
             }
-            replyFooter(turn)
             if let error = turn.error {
                 Text(error).font(.callout).foregroundStyle(palette.muted).textSelection(.enabled)
                 Button(turn.terminalCloudFailure == true
@@ -166,9 +173,18 @@ struct ConversationPane: View {
                        : String(localized: "Retry with \(turn.engine.name)")) { conversation.retry(turn) }
                     .buttonStyle(.link).font(.callout).disabled(conversation.activeID != nil)
             }
-            if !turn.answer.isEmpty && !turn.sources.isEmpty {
+            replyFooter(turn)
+            if !turn.answer.isEmpty, !turn.sources.isEmpty, expandedSourceTurns.contains(turn.id) {
                 answerSources(turn.sources)
             }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(palette.paper, in: outline)
+        .overlay {
+            outline.strokeBorder(palette.line)
+                .allowsHitTesting(false)
         }
     }
 
@@ -226,6 +242,17 @@ struct ConversationPane: View {
                     if !turn.followUps.isEmpty { followUpsButton(turn) }
                 }
             }
+            if !turn.answer.isEmpty && !turn.sources.isEmpty {
+                let expanded = expandedSourceTurns.contains(turn.id)
+                iconButton("Answer Sources", symbol: "text.quote") {
+                    if expanded {
+                        expandedSourceTurns.remove(turn.id)
+                    } else {
+                        expandedSourceTurns.insert(turn.id)
+                    }
+                }
+                .accessibilityAddTraits(expanded ? .isSelected : [])
+            }
         }
         .foregroundStyle(palette.muted)
     }
@@ -256,22 +283,21 @@ struct ConversationPane: View {
     }
 
     private func answerSources(_ sources: [DesktopSource]) -> some View {
-        DisclosureGroup("Answer Sources") {
-            VStack(alignment: .leading, spacing: 12) {
-                ForEach(sources) { source in
-                    VStack(alignment: .leading, spacing: 5) {
-                        if !source.attribution.isEmpty {
-                            Text(verbatim: source.attribution).foregroundStyle(palette.muted)
-                        }
-                        Text(verbatim: source.quote).textSelection(.enabled)
-                        if let destination = source.destination(in: conversation.session.book) {
-                            Button("View in Book", systemImage: "book") { openSource(destination) }
-                                .buttonStyle(.link)
-                        }
+        VStack(alignment: .leading, spacing: 10) {
+            Rectangle().fill(palette.line).frame(height: 1)
+            ForEach(sources) { source in
+                VStack(alignment: .leading, spacing: 5) {
+                    if !source.attribution.isEmpty {
+                        Text(verbatim: source.attribution).foregroundStyle(palette.muted)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(verbatim: source.quote).textSelection(.enabled)
+                    if let destination = source.destination(in: conversation.session.book) {
+                        Button("View in Book", systemImage: "book") { openSource(destination) }
+                            .buttonStyle(.link)
+                    }
                 }
-            }.padding(.top, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
         .font(.caption)
     }
@@ -433,6 +459,8 @@ struct ConversationPane: View {
            String(result[range].characters).utf8.elementsEqual(spoken.text.utf8) {
             result[range].backgroundColor = palette.accent.opacity(0.14)
         }
+        let trailingBreaks = result.characters.reversed().prefix(while: \.isNewline).count
+        result.characters.removeLast(trailingBreaks)
         return result
     }
 }
