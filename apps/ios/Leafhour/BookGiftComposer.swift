@@ -20,6 +20,7 @@ struct BookGiftDraft {
     let cloud: CloudLibraryClient
     @Binding var draft: BookGiftDraft
     var cover: BookCoverResource? = nil
+    @State private var senderName: String?
 
     private enum Page { case writing, preview, sealed(BookGift), history }
     @Environment(\.dismiss) private var dismiss
@@ -30,6 +31,8 @@ struct BookGiftDraft {
     @FocusState private var focus: Field?
     @State private var page = Page.writing
     @State private var rights = false
+    @State private var previewOpened = false
+    @State private var removedQuote: BookGiftQuote?
     @State private var preparingQuote = false
     @State private var sealing = false
     @State private var checkedHistory = false
@@ -52,10 +55,13 @@ struct BookGiftDraft {
                     VStack(alignment: .leading, spacing: 24) {
                         Color.clear.frame(height: 0).id("top").accessibilityHidden(true)
                         switch page {
-                        case .writing: writingPage
-                        case .preview: previewPage
-                        case .sealed(let gift): sealedPage(gift)
-                        case .history: historyPage
+                        case .writing: progressSteps(active: 0); writingPage
+                        case .preview: progressSteps(active: 1); previewPage
+                        case .sealed(let gift): progressSteps(active: 2); sealedPage(gift)
+                        case .history:
+                            Button(L("写信")) { move(to: .writing) }
+                                .buttonStyle(.plain).frame(minHeight: 44).disabled(busy)
+                            historyPage
                         }
                         if let notice {
                             Text(notice).font(.footnote).foregroundStyle(.secondary)
@@ -67,20 +73,13 @@ struct BookGiftDraft {
                 .scrollDismissesKeyboard(.interactively)
                 .onChange(of: pageName) { _, _ in proxy.scrollTo("top", anchor: .top) }
             }
-            .background(Color.shelfPaper)
+            .background(Color.giftBackdrop)
+            .foregroundStyle(Color.giftInk)
+            .tint(Color.giftAccent)
             .navigationTitle(pageName).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L("完成")) { dismiss() }.disabled(busy)
-                }
-                ToolbarItem(placement: .primaryAction) {
-                    switch page {
-                    case .history:
-                        Button(L("写信")) { move(to: .writing) }.disabled(busy)
-                    default:
-                        Button(L("已送记录")) { openHistory() }.disabled(busy)
-                            .accessibilityIdentifier("gift-history")
-                    }
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
@@ -91,6 +90,10 @@ struct BookGiftDraft {
                 if focus == nil { footer }
             }
             .interactiveDismissDisabled(busy)
+            .task {
+                guard let account = await cloud.activeAccount(), account.id == ownerID else { return }
+                senderName = account.displayName
+            }
             .sheet(item: $activity) { selection in
                 NativeActivitySheet(selection: selection) { _, _ in }
             }
@@ -113,71 +116,132 @@ struct BookGiftDraft {
         }
     }
 
+    private func progressSteps(active: Int) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: 12) {
+                stepLabels(active: active)
+                Spacer(minLength: 0)
+                historyButton
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                stepLabels(active: active)
+                historyButton
+            }
+        }
+    }
+
+    private func stepLabels(active: Int) -> some View {
+        HStack(spacing: 9) {
+            step(L("写信"), current: active == 0)
+            line
+            step(L("收信预览"), current: active == 1)
+            line
+            step(L("封好寄出"), current: active == 2)
+        }
+    }
+
+    private var historyButton: some View {
+        Button { openHistory() } label: {
+            Text(L("已送记录")).font(.footnote)
+                .frame(minHeight: 44).contentShape(Rectangle())
+        }.buttonStyle(.plain).foregroundStyle(Color.giftAccent)
+            .disabled(busy).accessibilityIdentifier("gift-history")
+    }
+
+    private func step(_ title: String, current: Bool) -> some View {
+        Text(title).font(.caption.weight(current ? .semibold : .regular))
+            .foregroundStyle(current ? Color.giftInk : Color.giftMuted)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.bottom, 6)
+            .overlay(alignment: .bottom) {
+                if current { Capsule().fill(Color.giftAccent).frame(height: 2) }
+            }.accessibilityAddTraits(current ? .isSelected : [])
+    }
+
+    private var line: some View {
+        Rectangle().fill(Color.giftMuted.opacity(0.4)).frame(maxWidth: 22).frame(height: 1)
+            .accessibilityHidden(true)
+    }
+
     private var writingPage: some View {
         VStack(alignment: .leading, spacing: 18) {
-            GiftLetterPaper {
+            GiftLetterPaper(color: .giftWritingPaper) {
                 bookHeading
                 Divider()
-                TextField(L("收信人（选填）"), text: $draft.recipient)
-                    .textContentType(.name).focused($focus, equals: .recipient)
-                    .submitLabel(.done).onSubmit { focus = nil }
-                    .accessibilityIdentifier("gift-recipient")
-                Divider()
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(L("写几句话给对方")).font(.subheadline).foregroundStyle(.secondary)
-                    TextField(L("这本书让我想起你。"), text: $draft.message, axis: .vertical)
-                        .font(.body).lineSpacing(4).lineLimit(4...10).focused($focus, equals: .message)
-                        .accessibilityLabel(L("赠言")).accessibilityIdentifier("gift-message")
-                    Text("\(draft.message.utf16.count) / 500").font(.caption.monospacedDigit())
-                        .foregroundStyle(validDraft ? .secondary : Color.red)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
+                HStack(spacing: 12) {
+                    Text(L("致")).font(handwriting).foregroundStyle(Color.giftMuted)
+                    TextField(L("收信人（选填）"), text: $draft.recipient)
+                        .font(handwriting).textContentType(.name).focused($focus, equals: .recipient)
+                        .submitLabel(.done).onSubmit { focus = nil }
+                        .frame(minHeight: 44).accessibilityIdentifier("gift-recipient")
                 }
+                Divider()
+                TextField(L("这本书让我想起你。"), text: $draft.message, axis: .vertical)
+                    .font(handwriting).lineSpacing(8).lineLimit(5...11).focused($focus, equals: .message)
+                    .accessibilityLabel(L("赠言")).accessibilityIdentifier("gift-message")
                 if !validDraft {
                     Text(L("收信人最多 80 字，赠言最多 500 字。")).font(.footnote).foregroundStyle(.red)
                 }
-            }
-            if let quote = draft.quote {
-                GiftLetterPaper {
+                if let quote = draft.quote {
                     GiftQuoteBlock(quote: quote)
-                    Button(L("移除摘录")) { draft.quote = nil; notice = nil }
-                        .font(.subheadline).frame(minHeight: 44)
+                    Button(L("移除摘录")) {
+                        removedQuote = quote; draft.quote = nil; notice = nil
+                    }.font(.footnote).frame(minHeight: 44)
+                } else if let removedQuote {
+                    Button(L("恢复摘录")) { draft.quote = removedQuote; notice = nil }
+                        .font(.footnote).frame(minHeight: 44)
+                } else {
+                    Button { Task { await prepareQuote() } } label: {
+                        Label(L("AI 帮我选一段原文"), systemImage: "quote.opening")
+                            .font(.footnote).frame(minHeight: 44)
+                        if preparingQuote { ProgressView().padding(.leading, 8) }
+                    }.disabled(preparingQuote).accessibilityIdentifier("gift-prepare-quote")
                 }
-            } else {
-                Button { Task { await prepareQuote() } } label: {
-                    Label(L("AI 帮我选一段原文"), systemImage: "quote.opening")
-                        .frame(minHeight: 44)
-                    if preparingQuote { ProgressView().padding(.leading, 8) }
-                }.disabled(preparingQuote).accessibilityIdentifier("gift-prepare-quote")
+                Text(sender).font(handwriting).foregroundStyle(Color.giftMuted)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
             Toggle(L("随书附上已有译文"), isOn: $draft.translations)
                 .accessibilityIdentifier("gift-include-translations")
+            scope
         }
     }
 
     private var previewPage: some View {
         VStack(alignment: .leading, spacing: 18) {
-            GiftLetterPaper {
-                bookHeading
-                Divider()
-                let name = draft.recipient.trimmingCharacters(in: .whitespacesAndNewlines)
-                if !name.isEmpty { Text(L("致 \(name)")).font(.headline) }
-                let words = draft.message.trimmingCharacters(in: .whitespacesAndNewlines)
-                if !words.isEmpty { Text(words).font(.body).lineSpacing(5).textSelection(.enabled) }
-                if let quote = draft.quote { GiftQuoteBlock(quote: quote) }
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                Text(L("随信附上的内容")).font(.headline)
-                Text(draft.translations ? L("整本书的已提取原文、可分享的编辑注解与术语，以及已有译文。") : L("整本书的已提取原文，以及可分享的编辑注解与术语。"))
-                    .font(.subheadline)
-                Text(L("原始文件和私人阅读记录留在你的书房。任何拿到链接的人都可以收下这本书。"))
-                    .font(.footnote).foregroundStyle(.secondary)
-            }
+            GiftLetterView(opened: $previewOpened, title: title, author: author, description: "",
+                recipient: draft.recipient.trimmingCharacters(in: .whitespacesAndNewlines), sender: sender,
+                message: draft.message.trimmingCharacters(in: .whitespacesAndNewlines), date: nil, quote: draft.quote,
+                cover: cover, openIdentifier: "gift-preview-open") {
+                    scope
+                }
+            Text(L("原始文件和私人阅读记录留在你的书房。任何拿到链接的人都可以收下这本书。"))
+                .font(.footnote).foregroundStyle(Color.giftMuted)
             Toggle(L("我可以分享这份书籍内容"), isOn: $rights)
                 .disabled(sealing).accessibilityIdentifier("gift-rights")
             if !sealing {
                 Button(L("返回修改")) { move(to: .writing) }.frame(minHeight: 44)
             }
         }
+    }
+
+    private var sender: String {
+        guard let senderName, senderName.utf16.count <= 80,
+              !senderName.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 64 }) else { return L("一位读者") }
+        let name = senderName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? L("一位读者") : name
+    }
+
+    private var handwriting: Font {
+        locale.language.languageCode?.identifier == "zh"
+            ? .custom("LXGWWenKaiLite-Regular", size: 21, relativeTo: .title3)
+            : .system(.title3, design: .serif)
+    }
+
+    private var scope: some View {
+        Text(draft.translations
+             ? L("整本书的已提取原文、可分享的编辑注解与术语，以及已有译文。")
+             : L("整本书的已提取原文，以及可分享的编辑注解与术语。"))
+            .font(.footnote).foregroundStyle(Color.giftMuted)
     }
 
     private func sealedPage(_ gift: BookGift) -> some View {
@@ -220,7 +284,7 @@ struct BookGiftDraft {
                 }
             }
             Button(L("再写一封")) {
-                draft = BookGiftDraft(); rights = false
+                draft = BookGiftDraft(); removedQuote = nil; rights = false
                 move(to: .writing)
             }.frame(minHeight: 44)
         }
@@ -296,8 +360,8 @@ struct BookGiftDraft {
     private func action(_ title: String, symbol: String, perform: @escaping () -> Void) -> some View {
         Button(action: perform) {
             Label(title, systemImage: symbol).frame(maxWidth: .infinity, minHeight: 44)
-        }.buttonStyle(.borderedProminent).padding(.horizontal, 22).padding(.vertical, 8)
-            .frame(maxWidth: 564).frame(maxWidth: .infinity).background(.bar)
+        }.buttonStyle(GiftPrimaryButtonStyle()).padding(.horizontal, 22).padding(.vertical, 8)
+            .frame(maxWidth: 564).frame(maxWidth: .infinity).background(Color.giftBackdrop)
             .accessibilityIdentifier("gift-primary-action")
     }
 
@@ -315,6 +379,7 @@ struct BookGiftDraft {
 
     private func move(to next: Page) {
         focus = nil; notice = nil; copied = false; qr = nil
+        if case .preview = next { previewOpened = false }
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { page = next }
     }
 
@@ -351,6 +416,7 @@ struct BookGiftDraft {
                 includeTranslations: draft.translations, message: draft.message, recipient: draft.recipient, quote: draft.quote, session: session)
             draft = BookGiftDraft()
             rights = false
+            removedQuote = nil
             move(to: .sealed(gift))
         } catch let error as CloudRequestError where [400, 401, 403, 404, 409, 413, 429].contains(error.status) {
             notice = error.localizedDescription
@@ -411,71 +477,24 @@ struct BookGiftDraft {
     }
 
     private func envelope(_ gift: BookGift) -> some View {
-        VStack(spacing: 12) {
-            GiftEnvelope()
-                .frame(width: 176, height: 104)
-                .padding(.vertical, 14)
-                .accessibilityHidden(true)
-            Text(gift.title).font(.system(.title2, design: .serif).weight(.semibold))
-            if !gift.recipient.isEmpty {
-                Text(L("致 \(gift.recipient)")).foregroundStyle(.secondary)
-            }
-            Text(L("来自 ") + gift.sender).font(.footnote).foregroundStyle(.secondary)
-        }.multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity).padding(22)
-            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
-            .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(Color.primary.opacity(0.12)) }
-    }
-
-
-}
-
-struct GiftEnvelope: View {
-    private let fold = Color(red: 0.60, green: 0.47, blue: 0.27)
-
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 7)
-                .fill(Color(red: 0.94, green: 0.87, blue: 0.73))
-                .shadow(color: .black.opacity(0.16), radius: 8, y: 4)
-            Canvas { context, size in
-                let center = CGPoint(x: size.width / 2, y: size.height * 0.65)
-                var lower = Path()
-                lower.move(to: CGPoint(x: 0, y: size.height))
-                lower.addLine(to: center)
-                lower.addLine(to: CGPoint(x: size.width, y: size.height))
-                context.stroke(lower, with: .color(fold.opacity(0.42)), lineWidth: 1)
-                var flap = Path()
-                flap.move(to: .zero)
-                flap.addLine(to: CGPoint(x: size.width, y: 0))
-                flap.addQuadCurve(to: center, control: CGPoint(x: size.width * 0.58, y: size.height * 0.65))
-                flap.addQuadCurve(to: .zero, control: CGPoint(x: size.width * 0.42, y: size.height * 0.65))
-                flap.closeSubpath()
-                context.fill(flap, with: .color(Color(red: 0.98, green: 0.92, blue: 0.80)))
-                context.stroke(flap, with: .color(fold.opacity(0.38)), lineWidth: 1)
-            }.clipShape(RoundedRectangle(cornerRadius: 7))
-            Image(systemName: "leaf.fill")
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(Color(red: 0.96, green: 0.89, blue: 0.72))
-                .frame(width: 36, height: 36)
-                .background(Color(red: 0.24, green: 0.39, blue: 0.29), in: Circle())
-                .shadow(color: .black.opacity(0.20), radius: 3, y: 2)
-                .offset(y: 13)
+        GiftEnvelope(recipient: gift.recipient, sender: gift.sender, date: gift.createdAt) {
+            GiftWaxSeal()
         }
     }
 }
 
 struct GiftLetterPaper<Content: View>: View {
-    @Environment(\.colorScheme) private var scheme
+    var color: Color = .giftPaper
     @ViewBuilder let content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(20)
-            .background(scheme == .dark ? Color(uiColor: .secondarySystemGroupedBackground) : Color(red: 1, green: 0.985, blue: 0.949),
-                        in: RoundedRectangle(cornerRadius: 16))
-            .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(Color.primary.opacity(0.12)) }
+            .padding(22)
+            .foregroundStyle(Color.giftInk)
+            .background { GiftPaperSurface(color: color).clipShape(RoundedRectangle(cornerRadius: 4)) }
+            .overlay { RoundedRectangle(cornerRadius: 4).strokeBorder(Color.giftMuted.opacity(0.17)) }
+            .shadow(color: Color.giftInk.opacity(0.10), radius: 9, y: 4)
     }
 }
 
@@ -491,6 +510,6 @@ struct GiftQuoteBlock: View {
                 Text(verbatim: quote.chapterTitle).font(.caption).foregroundStyle(.secondary)
             }
         }.padding(.leading, 12)
-            .overlay(alignment: .leading) { Rectangle().fill(Color.accentColor.opacity(0.6)).frame(width: 2) }
+            .overlay(alignment: .leading) { Rectangle().fill(Color.giftAccent.opacity(0.55)).frame(width: 2) }
     }
 }

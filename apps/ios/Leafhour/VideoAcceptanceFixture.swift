@@ -90,10 +90,14 @@ enum VideoAcceptanceFixture {
             let configuration = URLSessionConfiguration.ephemeral
             configuration.protocolClasses = [GET317Transport.self]
             configuration.urlCache = nil
-            let credential = CloudCredential(account: CloudAccount(id: GET317Transport.owner, email: "get317-synthetic@example.invalid"), token: "get317-isolated-fixture")
+            let credential = arguments.contains("--gift-login-fixture") ? nil :
+                CloudCredential(account: CloudAccount(id: GET317Transport.owner, email: "get317-synthetic@example.invalid"), token: "get317-isolated-fixture")
             let cloud = CloudLibraryClient(baseURL: URL(string: "https://fixture.invalid")!, credential: credential, configuration: configuration)
             // Supplying both objects bypasses credential-store reads and writes.
             let model = LibraryModel(root: root.appendingPathComponent("library", isDirectory: true), cloud: cloud, credential: credential, monitorNetwork: false)
+            // This guest opens a public letter before authenticating. Do not seed
+            // cloud-owned samples using the unrelated signed-in fixture account.
+            if arguments.contains("--gift-login-fixture") { return model }
             if arguments.contains("--get317-gated-download") { observeReaderForDownloadGate(model) }
             if arguments.contains("--reader-account-notes") {
                 observeReaderForAccountNotes(model)
@@ -350,7 +354,7 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
                 completionLock.lock(); defer { completionLock.unlock() }
                 guard !stopped, let url = request.url else { return }
                 if index == 0 {
-                    guard let response = HTTPURLResponse(url: url, statusCode: result.status, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": result.mimeType]) else { return }
+                    guard let response = HTTPURLResponse(url: url, statusCode: result.status, httpVersion: "HTTP/1.1", headerFields: result.headers.merging(["Content-Type": result.mimeType]) { _, mime in mime }) else { return }
                     client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
                 }
                 client?.urlProtocol(self, didLoad: chunk)
@@ -366,6 +370,7 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
     private struct Response: Sendable {
         var status: Int; var data: Data; var delay: TimeInterval
         var mimeType = "application/json"
+        var headers: [String: String] = [:]
         var chunks: [Data] = []
         var chunkInterval: TimeInterval = 0
     }
@@ -528,6 +533,36 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
                 return Response(status: 200, data: Data(), delay: 0.03, mimeType: "application/x-ndjson", chunks: chunks, chunkInterval: 3)
             }
             return reply(turn)
+        }
+        if arguments.contains("--gift-login-fixture"), path.hasPrefix("/api/auth/") {
+            let token = String(repeating: "v", count: 43)
+            let proof = String(repeating: "p", count: 43)
+            let cookie = request.value(forHTTPHeaderField: "Cookie")
+            let body = bodyObject(request)
+            let user = ["id": owner, "email": "gift-reader@example.invalid"]
+            if path == "/api/auth/session" {
+                return reply(["user": cookie == "marginalia_session=" + token ? user as Any : NSNull(),
+                              "passwordAvailable": true, "emailAvailable": true,
+                              "nativeOAuth": ["version": 1], "providers": ["apple": true, "google": true],
+                              "otp": ["digits": 6]])
+            }
+            if path == "/api/auth/code", body["purpose"] as? String == "signup", cookie == nil {
+                return reply(["sent": true, "retryAfter": 60])
+            }
+            if path == "/api/auth/verify", body["purpose"] as? String == "signup",
+               body["code"] as? String == "123456", cookie == nil {
+                var response = reply(["user": user, "passwordSetup": true, "passwordSetupToken": proof])
+                response.headers = ["Set-Cookie": "marginalia_session=\(token); Path=/; Secure; HttpOnly"]
+                return response
+            }
+            if path == "/api/auth/password/setup", body["setupToken"] as? String == proof,
+               cookie == "marginalia_session=" + token {
+                return reply(["passwordUpdated": true, "user": user])
+            }
+            if ["/api/auth/session/activity", "/api/auth/identities"].contains(path) {
+                return reply(["user": user, "identities": []])
+            }
+            return reply(["error": "Unexpected authentication for the gift fixture"], status: 400)
         }
         if path == "/api/auth/session" {
             var value: [String: Any] = ["user": ["id": owner, "email": "get317-synthetic@example.invalid"], "billing": ["enabled": false]]

@@ -3045,6 +3045,12 @@ final class VideoExperienceUITests: XCTestCase {
         XCTAssertFalse(reader.exists, "Opening a gift URL must first preview rather than accept or download automatically")
         capture("GET352-native-gift-import-preview")
         confirm.tap()
+        require(app.staticTexts["shared-book-added"])
+        XCTAssertFalse(reader.exists, "The shelf receipt must leave the letter open")
+        let read = app.buttons["shared-book-read"]
+        require(read)
+        capture("GET599-gift-shelf-receipt")
+        read.tap()
         require(reader, timeout: 25)
         XCTAssertFalse(confirm.exists)
         XCTAssertTrue((reader.value as? String)?.contains("GET317") == true, "The accepted native reading copy uses the domain service's real synthetic chapters")
@@ -3053,14 +3059,62 @@ final class VideoExperienceUITests: XCTestCase {
         capture("GET352-gift-copy-cold-resume")
     }
 
+    func testGiftLoginPreservesTheOpenedLetterThroughVerifiedSignup() {
+        app.launchArguments = ["--get317-acceptance", "--get317-reset", "--get352-gift", "--gift-login-fixture",
+                               "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + GET328CurrentAcceptance.launchArguments
+        app.launch()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15))
+        app.open(URL(string: "leafhour://gift/" + String(repeating: "a", count: 43))!)
+        let openLetter = app.buttons["shared-book-open-letter"]
+        require(openLetter, timeout: 15)
+        openLetter.tap()
+        let add = app.buttons["shared-book-import-confirm"]
+        require(add)
+        add.tap()
+
+        require(app.staticTexts["回到你的书房"])
+        let forgot = app.buttons["忘记密码？"]
+        require(forgot)
+        capture("leafhour-paper-login")
+        forgot.tap()
+        require(app.staticTexts["找回密码"])
+        app.buttons["返回密码登录"].tap()
+        app.buttons["创建书房"].tap()
+        require(app.staticTexts["创建你的书房"])
+        let submit = app.buttons["leafhour-login-submit"]
+        let email = app.textFields["leafhour-login-email"]
+        email.tap()
+        email.typeText("gift-reader@example.invalid")
+        submit.tap()
+        let code = app.textFields["leafhour-login-code"]
+        require(code)
+        code.tap()
+        code.typeText("123456")
+        submit.tap()
+        require(app.staticTexts["设置登录密码"])
+        let password = app.secureTextFields["leafhour-login-password"]
+        require(password)
+        password.tap()
+        password.typeText("fixture-password")
+        capture("leafhour-verified-password-setup")
+        submit.tap()
+
+        require(add, timeout: 15)
+        XCTAssertFalse(openLetter.exists, "The opened letter survives the sign-in sheet")
+        XCTAssertFalse(app.staticTexts["shared-book-added"].exists, "Sign-in must not silently accept the gift")
+        add.tap()
+        require(app.staticTexts["shared-book-added"])
+    }
+
     func testGiftComposerWritesPreviewsSealsAndShowsSentHistory() {
         launch(["--get599-gift-composer"])
         searchShelf(cloudTitle)
-        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", cloudTitle)).firstMatch
-        require(book)
-        book.press(forDuration: 1)
-        app.buttons["选择多本"].tap()
-        app.buttons["分享"].tap()
+        let select = app.buttons["library-select-books"]
+        require(select); select.tap()
+        let book = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "选择，" + cloudTitle)).firstMatch
+        require(book); book.tap()
+        let share = app.buttons["分享"]
+        require(share); share.tap()
         let openGift = app.buttons["book-share-open-gift"]
         require(openGift)
         openGift.tap()
@@ -3073,6 +3127,9 @@ final class VideoExperienceUITests: XCTestCase {
         require(preview)
         capture("GET599-write-gift")
         preview.tap()
+        let openPreview = app.buttons["gift-preview-open"]
+        require(openPreview)
+        openPreview.tap()
         require(app.staticTexts["致 Lin"])
         capture("GET599-preview-gift")
         XCTAssertFalse(preview.isEnabled)
