@@ -48,6 +48,8 @@ final class DesktopLibrary {
     let listening = DesktopListening()
     private(set) var account: CloudAccount?
     var reader: ReaderSession?
+    private(set) var readerPositionConflict: CloudSyncMetadata?
+    private(set) var resolvingReaderPosition = false
     var conversation: DesktopConversation?
     var localBooks: [LocalBook] = []
     var shelf: CloudShelfSnapshot?
@@ -65,6 +67,7 @@ final class DesktopLibrary {
     @ObservationIgnored private var library: OfflineLibrary?
     @ObservationIgnored private var sync: CloudBookSync?
     @ObservationIgnored private var readerToken: UUID?
+    @ObservationIgnored private var positionRefreshID = UUID()
     @ObservationIgnored private var scopeID = UUID()
     @ObservationIgnored private var shelfRefresh: Task<Void, Never>?
     @ObservationIgnored private var didStart = false
@@ -84,12 +87,22 @@ final class DesktopLibrary {
         self.cloud = cloud ?? CloudLibraryClient(credential: credential)
     }
 
+    private var downloadedEditions: [String: [LocalBook]] {
+        var result: [String: [LocalBook]] = [:]
+        for book in localBooks {
+            guard let identity = book.cloud, identity.ownerID == account?.id else { continue }
+            result[identity.bookID, default: []].append(book)
+        }
+        return result
+    }
+
     var entries: [ShelfEntry] {
         let remote = shelf?.books ?? []
         let cloudIDs = Set(remote.map(\.id)).union(shelf?.archivedBookIDs ?? [])
+        let editions = downloadedEditions
         return remote.map {
             let book = $0
-            let copies = localBooks.filter { $0.cloud?.bookID == book.id }
+            let copies = editions[book.id] ?? []
             let saved = copies.first { $0.cloud?.contentVersion == book.contentVersion }
                 ?? copies.max { $0.importedAt < $1.importedAt }
             return ShelfEntry(id: book.id, local: saved, remote: book)
@@ -131,7 +144,7 @@ final class DesktopLibrary {
 
     func signIn(email: String, password: String, code: String? = nil) async throws {
         guard reader == nil, account == nil, working == nil else { throw LibraryError.invalid("Close the book before signing in.") }
-        working = "Signing in…"
+        working = String(localized: "Signing in…")
         defer { working = nil }
         let email = email.trimmingCharacters(in: .whitespacesAndNewlines)
         let user: CloudAccount
@@ -152,7 +165,7 @@ final class DesktopLibrary {
 
     func signOut() async throws {
         guard working == nil else { return }
-        working = "Signing out…"
+        working = String(localized: "Signing out…")
         defer { working = nil }
         try await closeReader()
         if persist { try DesktopCredential.write(nil) }
@@ -173,6 +186,8 @@ final class DesktopLibrary {
         shelfRefresh = nil
         listening.stop()
         reader = nil
+        readerPositionConflict = nil
+        resolvingReaderPosition = false
         conversation = nil
         readerToken = nil
         library = nil
@@ -220,7 +235,7 @@ final class DesktopLibrary {
     }
 
     func refresh() async {
-        guard let owner = account?.id, let library else { return }
+        guard let owner = account?.id, let library, let sync else { return }
         if let shelfRefresh {
             await shelfRefresh.value
             return
@@ -235,18 +250,47 @@ final class DesktopLibrary {
                 shelf = value
                 status = nil
                 try await library.cacheCloudView("shelf", data: value.cacheData())
+                try await retryPendingReadingChanges(owner: owner, marker: marker, library: library, sync: sync)
             } catch {
                 guard marker == scopeID, owner == account?.id else { return }
-                status = "Couldn’t refresh the cloud library. \(error.localizedDescription)"
+                status = String(localized: "Couldn’t refresh the cloud library. \(error.localizedDescription)")
             }
         }
         shelfRefresh = refresh
         await refresh.value
     }
 
+    private func retryPendingReadingChanges(owner: String, marker: UUID, library: OfflineLibrary, sync: CloudBookSync) async throws {
+        var refreshedRecords = false
+        var syncProblem: String?
+        for book in localBooks where book.cloud?.ownerID == owner {
+            guard marker == scopeID, !Task.isCancelled else { return }
+            do {
+                guard try await sync.hasPendingChanges(book), marker == scopeID, !Task.isCancelled else { continue }
+                try await sync.synchronize(book.id)
+                refreshedRecords = true
+                let metadata = try await library.cloudMetadata(book.id)
+                syncProblem = syncProblem ?? metadata.lastError
+            } catch {
+                syncProblem = syncProblem ?? error.localizedDescription
+            }
+        }
+        guard marker == scopeID, !Task.isCancelled else { return }
+        if refreshedRecords {
+            if reader == nil { try await loadDisk() }
+            guard marker == scopeID, !Task.isCancelled else { return }
+            let updated = try await cloud.accountShelf(ownerID: owner)
+            guard marker == scopeID, !Task.isCancelled else { return }
+            shelf = updated
+            try await library.cacheCloudView("shelf", data: updated.cacheData())
+        }
+        guard marker == scopeID, !Task.isCancelled, let syncProblem else { return }
+        status = "Some reading changes haven’t synced. " + syncProblem
+    }
+
     func importFile(_ url: URL) async {
         guard working == nil, let library else { return }
-        working = "Importing book…"
+        working = String(localized: "Importing book…")
         defer { working = nil }
         let accessing = url.startAccessingSecurityScopedResource()
         defer { if accessing { url.stopAccessingSecurityScopedResource() } }
@@ -259,7 +303,7 @@ final class DesktopLibrary {
 
     func open(_ entry: ShelfEntry) async {
         guard working == nil, let library else { return }
-        working = "Opening book…"
+        working = String(localized: "Opening book…")
         defer { working = nil; download = nil }
         do {
             if let classic = entry.classic {
@@ -273,7 +317,7 @@ final class DesktopLibrary {
                 try await openLocal(local)
             } else if let remote = entry.remote, let owner = account?.id {
                 do {
-                    working = "Downloading \(remote.title)…"
+                    working = String(localized: "Downloading \(remote.title)…")
                     let copy = try await cloud.downloadReadingCopy(remote, ownerID: owner) { [weak self] progress in
                         await self?.recordDownload(progress)
                     }
@@ -289,7 +333,7 @@ final class DesktopLibrary {
                 catch {
                     if let local = entry.local {
                         try await openLocal(local)
-                        status = "The current edition could not be downloaded. Opened your saved copy."
+                        status = String(localized: "The current edition could not be downloaded. Opened your saved copy.")
                     } else { throw error }
                 }
             }
@@ -302,7 +346,14 @@ final class DesktopLibrary {
     }
 
     var recentEntry: ShelfEntry? {
-        let available = entries
+        let editions = downloadedEditions
+        let available = entries.map { entry in
+            guard let remote = entry.remote, let copies = editions[remote.id] else { return entry }
+            let latest = ReadingRecency.latest(copies.map { .init(id: $0.id, activityAt: localReadingActivity[$0.id]) })
+            guard let saved = copies.first(where: { $0.id == (latest?.id ?? recentID) }) else { return entry }
+            let alternate = ShelfEntry(id: entry.id, local: saved, remote: remote)
+            return resumesSavedEdition(alternate) ? alternate : entry
+        }
         let lastOpened = available.first { $0.id == recentID || $0.local?.id == recentID }
         let candidates = available.map { entry in
             let localActivity = entry.local.flatMap { localReadingActivity[$0.id] }
@@ -310,6 +361,27 @@ final class DesktopLibrary {
         }
         guard let newest = ReadingRecency.latest(candidates) else { return lastOpened }
         return available.first { $0.id == newest.id }
+    }
+
+    func resumesSavedEdition(_ entry: ShelfEntry) -> Bool {
+        guard let local = entry.local, let identity = local.cloud, let remote = entry.remote,
+              identity.ownerID == account?.id, identity.bookID == remote.id,
+              identity.contentVersion != remote.contentVersion else { return false }
+        guard let localDate = localReadingActivity[local.id] else { return remote.activityAt == nil && recentID == local.id }
+        return remote.activityAt.map { localDate >= $0 } ?? true
+    }
+
+    func resume(_ entry: ShelfEntry) async {
+        if resumesSavedEdition(entry) {
+            await open(ShelfEntry(id: entry.id, local: entry.local, remote: nil))
+        } else {
+            await open(entry)
+        }
+    }
+
+    func openCurrentEdition(_ entry: ShelfEntry) async {
+        guard let current = entries.first(where: { $0.id == entry.id }) else { return }
+        await open(current)
     }
 
     var readerClassic: DesktopClassic? {
@@ -364,6 +436,8 @@ final class DesktopLibrary {
         }
         recentID = book.id
         readerToken = token
+        readerPositionConflict = nil
+        resolvingReaderPosition = false
         reader = session
         conversation = DesktopConversation(session: session, cloud: cloud, settings: agentSettings, ownerID: owner)
         if let openingSync {
@@ -372,11 +446,22 @@ final class DesktopLibrary {
             Task {
                 let position = try? await openingSync.openingPosition(book.id, token: token, checkpoint: checkpoint)
                 guard self.reader === session else { return }
+                var accepted: ReadingPositionRecovery?
                 if let position, session.canResumeOpening(checkpoint, intent: intent) {
                     session.resumeOpening(position)
-                    _ = await session.flush()
-                    try? await openingSync.finishOpening(book.id, token: token, accepted: position)
-                } else { try? await openingSync.finishOpening(book.id, token: token) }
+                    let receipt = await session.flush()
+                    if self.reader === session, session.isCurrent(receipt),
+                       session.currentAnchor == position.anchor, session.state.lastActivityAt == position.activityAt {
+                        accepted = position
+                        if let anchor = checkpoint.anchor,
+                           anchor.chapterID != position.anchor.chapterID || anchor.passageID != position.anchor.passageID
+                           || abs(anchor.characterOffset - position.anchor.characterOffset) > 240 {
+                            session.openingPositionUndo = anchor
+                        }
+                    }
+                }
+                try? await openingSync.finishOpening(book.id, token: token, accepted: accepted)
+                await refreshActivePosition(for: session)
             }
         }
     }
@@ -396,11 +481,57 @@ final class DesktopLibrary {
         readerToken = nil
         conversation = nil
         reader = nil
+        readerPositionConflict = nil
+        resolvingReaderPosition = false
+    }
+
+    func refreshActivePosition(for session: ReaderSession) async {
+        guard !resolvingReaderPosition, reader === session, let owner = account?.id,
+              session.book.cloud?.ownerID == owner, let library, let token = readerToken else { return }
+        let marker = scopeID
+        let refresh = UUID()
+        positionRefreshID = refresh
+        guard let metadata = try? await library.cloudMetadata(session.book.id),
+              marker == scopeID, reader === session, readerToken == token, !resolvingReaderPosition,
+              positionRefreshID == refresh, !Task.isCancelled else { return }
+        readerPositionConflict = metadata.pendingPositionChoice == nil ? nil : metadata
+    }
+
+    func resolveActivePosition(useDevice: Bool) async {
+        guard let session = reader, let conflict = readerPositionConflict, let library, let sync,
+              let token = readerToken, !resolvingReaderPosition else { return }
+        let marker = scopeID
+        let isCurrent = { self.scopeID == marker && self.reader === session && self.readerToken == token }
+        positionRefreshID = UUID()
+        resolvingReaderPosition = true
+        defer {
+            if isCurrent() { resolvingReaderPosition = false }
+        }
+        do {
+            if !useDevice { listening.stop() }
+            if let metadata = try await session.resolveOpenCloudPosition(conflict, useDevice: useDevice, storage: library,
+                                                                         sync: sync, isCurrent: isCurrent) {
+                readerPositionConflict = metadata.pendingPositionChoice == nil ? nil : metadata
+            }
+        } catch {
+            if isCurrent() { self.error = error.localizedDescription }
+        }
+    }
+
+    func readingNotesPreview(for session: ReaderSession) async throws -> ReadingNotesPreview? {
+        guard let owner = account?.id, session.book.cloud?.ownerID == owner,
+              reader === session, let sync, let token = readerToken else { return nil }
+        let marker = scopeID
+        let notes = try await sync.readingNotesPreview(session.book.id, token: token)
+        guard marker == scopeID, reader === session, readerToken == token, !Task.isCancelled else {
+            throw CancellationError()
+        }
+        return notes
     }
 
     func returnToShelf() async {
         guard working == nil else { return }
-        working = "Saving reading position…"
+        working = String(localized: "Saving reading position…")
         defer { working = nil }
         do { try await closeReader() }
         catch { self.error = error.localizedDescription }

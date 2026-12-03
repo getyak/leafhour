@@ -8,7 +8,7 @@ import {captureDOMSelection,paragraphSnapshot} from './share-model.mjs';
 import {placeFloatingToolbar,placeFloatingMenu} from './toolbar-placement.mjs';
 import {readerFetch,readerStorageKey,selectedBookId,readerSession,readerObservability,readerOffline} from './reader-api.mjs';
 import {chooseReadingPosition,resolveReadingPosition,resumeSummary,acknowledgePosition,recoveredPositionNeedsChoice} from './reading-progress.mjs';
-import {offlinePositionChoice,createOfflinePositionRecovery,resolveReaderOpening} from './offline-position.mjs';
+import {confirmsPendingPosition,offlinePositionChoice,createOfflinePositionRecovery,resolveReaderOpening} from './offline-position.mjs';
 import {createProgressAutosave,createProgressSync} from './progress-sync.mjs';
 import {createReadingActivityCheckpoint} from './reading-activity-checkpoint.mjs';
 import {chineseOriginalOnly} from './source-language.mjs';
@@ -26,7 +26,7 @@ import {mountBookIntroduction,mountChapterEntry,mountContentsDialog} from './rea
 import {bookPresentation,chapterDisplayTitle} from './book-presentation.mjs';
 import {mountReaderBookActionsBootstrap} from './reader-book-actions-bootstrap.mjs';
 import {mountParallelSettings,applyParallelAppearance,createParallelPair} from './parallel-reading.mjs';
-import {mountReaderPagination,captureParagraphAnchor,paragraphScrollDelta,captureReadingLayerAnchor,scrollAnchorTarget} from './reader-pagination.mjs';
+import {mountReaderPagination,captureParagraphAnchor,paragraphScrollDelta,captureReadingLayerAnchor,scrollAnchorTarget,attachOriginalReadingPoint,originalSourceCharacterOffset} from './reader-pagination.mjs';
 import {mountReaderImmersion} from './reader-immersion.mjs';
 import {mountReaderTools} from './reader-tools.mjs';
 import {mountReaderConversation,readerInteractionBlocked} from './reader-conversation.mjs';
@@ -162,14 +162,29 @@ function prepareOfflineFallback(opening,local,remote){
  announceUi('offline.chapterMissing');refreshPositionRecovery();
 }
 listen(document,'reader:ready',refreshPositionRecovery);
+function acknowledgeReaderProgress(saved,submitted){
+ confirmedPosition={...submitted,...saved};
+ const isLatest=latestPositionAttempt?.localWriterId===submitted.localWriterId&&latestPositionAttempt?.localSequence===submitted.localSequence;
+ try{
+  const cached=JSON.parse(localStorage.getItem(progressKey)||'null'),next=acknowledgePosition(cached,saved,submitted);
+  if(next){const durable=cachePosition({...next,chapterLabel:resumeSummary(book,next)?.label},{track:false});if(isLatest)latestPositionDurable=durable;}
+ }catch{}
+ positionChanged();
+}
+function acceptRestoredPosition(saved,submitted){
+ if(latestPositionAttempt?.localWriterId===submitted.localWriterId&&latestPositionAttempt?.localSequence===submitted.localSequence)progressAutosave.cancel();
+ recordsPositionUnresolved=false;
+ $('progress-notice').hidden=true;
+ acknowledgeReaderProgress(saved,submitted);
+}
 const progressSync=createProgressSync({
   send:({localSequence,localWriterId,...position})=>api('/api/progress',position,{keepalive:true,promptConsent:false}),
-  beforeSend:position=>{if(position.localSequence===progressSequence)cachePosition({...position,pending:true});},
-  onSaved:(saved,submitted)=>{confirmedPosition={...submitted,...saved};try{const cached=JSON.parse(localStorage.getItem(progressKey)||'null'),next=acknowledgePosition(cached,saved,submitted);if(next){const durable=cachePosition({...next,chapterLabel:resumeSummary(book,next)?.label},{track:false});if(latestPositionAttempt?.localWriterId===submitted.localWriterId&&latestPositionAttempt?.localSequence===submitted.localSequence)latestPositionDurable=durable;}}catch{}positionChanged();},
+  beforeSend:position=>{if(position.localWriterId===localWriterId&&position.localSequence===progressSequence)cachePosition({...position,pending:true});},
+  onSaved:acknowledgeReaderProgress,
   onConflict:()=>{$('progress-notice').hidden=false;announceUi(READER_UI+'progressConflict');positionChanged();},
   onFailure:error=>{announceUi(latestPositionDurable?READER_UI+'progressLocal':READER_UI+'progressMemory');positionChanged();}
 });
-const progressAutosave=createProgressAutosave({send:position=>progressSync.save(position).catch(()=>{})});
+const progressAutosave=createProgressAutosave({send:position=>saveCurrentProgress(position).catch(()=>{})});
 const currentChapter=()=>book.chapters.find(c=>c.id===state.chapterId);
 const activeSections=()=>book.sections.filter(s=>s.chapterId===state.chapterId);
 const chapterDescriptor=chapter=>({id:book.source?.structure==='automatic_groups'?READER_UI+'fragment':'navigation.chapter',params:{number:chapter.number}});
@@ -205,6 +220,9 @@ function anchor(){
   return node?{passageId:node.dataset.id,...captureParagraphAnchor(node.getBoundingClientRect(),threshold)}:null;
 }
 function restoreAnchor(a){
+  if(a?.contentVersion&&a.contentVersion===book?.contentVersion){
+    a=attachOriginalReadingPoint(chapterText,a,paragraphMap.get(a.passageId)?.original,state.mode);
+  }
   if(pagination.active){pagination.restore(a);return;}
   if(!a)return;const {node,position}=scrollAnchorTarget(chapterText,a),threshold=readingThreshold();if(!node)return;
   // Make room below an end-of-chapter anchor before the browser clamps scrolling.
@@ -216,6 +234,20 @@ function restoreAnchor(a){
 function captureProgress(){
   if(!book||restoringProgress)return null;const a=lookup?.origin||closeReading?.progressAnchor||anchor();if(!a)return null;
   return {...state,...a,chapterId:paragraphMap.get(a.passageId)?.chapterId||state.chapterId,contentVersion:book.contentVersion,baseRevision:progressSync.revision,...(progressActivity.observedAt?{observedAt:progressActivity.observedAt}:{}),localWriterId,localSequence:++progressSequence,chapterLabel:resumeSummary(book,{...state,...a})?.label};
+}
+function saveCurrentProgress(position){
+  // Measure the text only for the checkpoint being sent, outside the scroll frame.
+  if(records?.sourcePositionOffsets===true&&position.localSequence===progressSequence&&!lookup&&!closeReading?.progressAnchor){
+    const visible=reflowAnchor(true,true);
+    if(visible?.passageId===position.passageId&&visible.offset===position.offset&&visible.withinParagraph===position.withinParagraph){
+      const sourceCharacterOffset=originalSourceCharacterOffset(chapterText,visible,paragraphMap.get(position.passageId)?.original);
+      if(sourceCharacterOffset!==undefined){
+        position={...position,sourceCharacterOffset};
+        cachePosition({...position,pending:true});
+      }
+    }
+  }
+  return progressSync.save(position);
 }
 function persist(){
   if(book?.reading?.offlineFallback)return;
@@ -253,7 +285,7 @@ function applyAppearance(){
 let fontLayoutSequence=0;
 for(const event of ['pointerdown','wheel','touchstart','keydown','reader:jump','reader:chapter','reader:page','reader:session-changed'])listen(document,event,()=>{fontLayoutSequence++;},{capture:true,passive:true});
 function adjustAppearance(patch){
-  const a=closeReading?.progressAnchor||anchor();Object.assign(state,normalizeAppearance({...state,...patch}));dispatchReaderEvent('reader:jump',{reason:'appearance'});applyAppearance();restoreAnchor(a);if(!$('paragraph-tools').hidden)positionTools();persist();dispatchReaderEvent('reader:layout');
+  const a=reflowAnchor(true,true);Object.assign(state,normalizeAppearance({...state,...patch}));dispatchReaderEvent('reader:jump',{reason:'appearance'});applyAppearance();restoreAnchor(a);if(!$('paragraph-tools').hidden)positionTools();persist();dispatchReaderEvent('reader:layout');
   if(patch.fontFamily==='kai'&&document.fonts?.load){
     const sequence=++fontLayoutSequence,generation=loadGeneration,chapter=state.chapterId;
     document.fonts.load('22px "Leafhour WenKai"','永').then(()=>document.fonts.ready).then(()=>requestAnimationFrame(()=>{
@@ -460,7 +492,10 @@ function returnToPanelSource(){
 function renderRecordsAccess(content){
   if(selectedBookId&&!readerOwner()){
     if(!readerSession?.emailAvailable&&!readerSession?.localAvailable&&!readerSession?.providers?.google&&!readerSession?.providers?.apple){content.append(fixed('p','empty-state',READER_UI+'loginPreparing'));return;}
-    content.append(fixed('p','empty-state',READER_UI+'loginNotes'));const login=fixed('a','quiet-button',READER_UI+'loginPassage');loginLink(login,{bookId:selectedBookId,passageId:selectedId,note:allRecords?'records':panelTab==='question'?'question':'comment'});content.append(login);return;
+    content.append(fixed('p','empty-state',READER_UI+'loginNotes'));const login=fixed('a','quiet-button',READER_UI+'loginPassage');
+    const query=new URLSearchParams(location.search),note=allRecords?'records':panelTab==='question'?'question':'comment';
+    const keepNote=query.has('noteId')&&query.get('passage')===selectedId&&query.get('note')===note;
+    loginLink(login,{bookId:selectedBookId,passageId:selectedId,note,...(keepNote?{noteId:query.get('noteId'),contentVersion:query.get('contentVersion')}:{})});content.append(login);return;
   }
   if(recordsPending){content.append(fixed('p','empty-state',READER_UI+'recordsLoading'));return;}
   content.append(fixed('p','empty-state',READER_UI+'recordsUnavailable'));const retry=button('',recoverRecords);retry.className='records-retry';retry.disabled=recordsRetryBusy;label(retry,recordsRetryBusy?READER_UI+'recordsReading':READER_UI+'recordsRetry');content.append(retry);if(recordsRetryNotice){const notice=fixed('p','form-status',READER_UI+'recordsFailed');notice.setAttribute('role','status');content.append(notice);}
@@ -518,7 +553,7 @@ function renderPanel(){
   listenNode(area,'input',()=>{noteDrafts.edit(draftId,area.value);updateComposer();status.textContent=draftSaveReceipt({durable:persistDrafts()},receiptFor(status));});
   listenNode(form,'submit',async e=>{
     e.preventDefault();if(!currentComposer()||noteDrafts.busy(draftId)||!area.value.trim()&&!noteDrafts.pending(draftId))return;
-    const draftEntryId=noteDrafts.activeId?.(draftId);noteDrafts.edit(draftId,area.value);const submission=noteDrafts.begin(draftId,{passageId:p.id,contentVersion:book.contentVersion,quote:selectedQuote,quoteLanguage:selectedQuoteLanguage==='en'?book.sourceLanguage||'en':'zh',quoteOrigin:selectedQuoteLanguage==='en'?'original':'translation'},()=>crypto.randomUUID());const durable=persistDrafts();updateComposer();label(status,durable?'record.saving':'record.savingNotDurable');
+    const draftEntryId=noteDrafts.activeId?.(draftId);noteDrafts.edit(draftId,area.value);const submission=noteDrafts.begin(draftId,{bookId:book.bookId,passageId:p.id,contentVersion:book.contentVersion,quote:selectedQuote,quoteLanguage:selectedQuoteLanguage==='en'?book.sourceLanguage||'en':'zh',quoteOrigin:selectedQuoteLanguage==='en'?'original':'translation'},()=>crypto.randomUUID());const durable=persistDrafts();updateComposer();label(status,durable?'record.saving':'record.savingNotDurable');
     try{const record=await api('/api/'+key,submission);if(!currentComposer())return;if(!noteDrafts.acknowledge(draftId,record,draftEntryId))throw Error('服务尚未确认这次提交。');if(!records[key].some(r=>r.id===record.id))records[key].push(record);const cached=persistDrafts();if(form.isConnected){area.value=noteDrafts.text(draftId);status.setAttribute('role','status');status.textContent=noteSaveReceipt({confirmed:true,durable:cached,hasDraft:!!area.value},receiptFor(status));content.append(recordNode(record,type));}}
     catch(error){if(currentComposer()&&form.isConnected){status.setAttribute('role','alert');status.textContent=noteSaveReceipt({durable:persistDrafts()},receiptFor(status));}}
     finally{scopeDrafts.finish(draftId,draftEntryId);if(!currentComposer())return;if(form.isConnected)updateComposer();else if(!allRecords&&!$('note-panel').hidden&&selectedId===p.id&&panelTab===type)renderPanel();}
@@ -574,9 +609,23 @@ async function boot(){
     if(selectedBookId){const onlyOriginal=chineseOriginalOnly(book)&&!['literal','interpretive'].includes(requestedEntry?.layer);for(const option of $('view-mode').options){option.disabled=onlyOriginal&&option.value!=='en';if(option.value==='en')label(option,book.sourceLanguage==='zh'?READER_UI+'chineseOriginal':book.sourceLanguage==='en'?READER_SHELL+'englishOriginal':'lo');if(option.value==='zh')label(option,READER_SHELL+'chineseTranslation');if(option.value==='parallel')label(option,book.sourceLanguage==='en'?READER_SHELL+'bilingual':READER_UI+'sourceAndTranslation');}if(onlyOriginal)state.mode='en';settingsUI.sync();}
     if(requestedEntry?.targetLanguage)setTranslationTarget(requestedEntry.targetLanguage);
     await readingBook.ensure(state.chapterId);if(generation!==loadGeneration)return;
-    renderChapter();arrival.finish(arrivalTicket);$('load-error').hidden=true;await document.fonts.ready;if(position){restoreAnchor(position);cachePosition({...position,contentVersion:book.contentVersion,chapterLabel:resumeSummary(book,position)?.label});}else window.scrollTo(0,0);restoringProgress=false;document.body.dataset.ready='true';readerPresenceReady=true;dailyPresence.refresh();document.body.dataset.readableMs=String(Math.round(performance.now()));document.body.dataset.recordsState=recordsPending?'pending':recordsUnavailable?'unavailable':'ready';dispatchReaderEvent('reader:ready');if(!recordsPending||requestedEntry||sampleEntry)reportReadingResume(position,{explicitEntry:!!requestedEntry||!!sampleEntry,hadSaved:!!(records.position||localPosition)});performance.mark('reader:readable');queueReadingFlow();if(recordsPending)loading.records.then(fresh=>adoptLoadedRecords(fresh,{generation,explicitEntry:!!requestedEntry||!!sampleEntry,initialPosition:position,hadSaved:!!(records.position||localPosition),highlightEntry:requestedEntry?.highlight?requestedEntry:null}));
-    if(requestedEntry){const query=new URLSearchParams(location.search);query.delete('passage');query.delete('note');query.delete('action');query.delete('contentVersion');query.delete('layer');query.delete('highlight');query.delete('targetLanguage');history.replaceState(null,'',location.pathname+'?'+query);if(requestedEntry.highlight&&!recordsPending){await openSavedHighlight(requestedEntry);}else if(requestedEntry.note){choosePassage(requestedEntry.passageId,null,paragraphMap.get(requestedEntry.passageId).original,'en');openPanel(requestedEntry.note==='question'?'question':'comment');if(requestedEntry.note==='records'){allRecords=true;renderPanel();}}else if(requestedEntry.action==='translate'){choosePassage(requestedEntry.passageId,null,'','en');}else if(requestedEntry.action==='chat'&&readerSession?.user){readerConversation?.open();}}
-  }catch(error){if(generation===loadGeneration){readerOpening={failure:{name:['TypeError','TimeoutError','SyntaxError','QuotaExceededError','SecurityError'].includes(error.name)?error.name:'Error',expected:error.name==='AbortError'||error.status>=400&&error.status<500}};readerPresenceReady=false;dailyPresence.refresh();arrival.finish(arrivalTicket);const notice=$('load-error');label(notice.querySelector('p'),error.code==='READER_CITATION_INVALID'?READER_UI+'citationInvalid':READER_SHELL+'loadError');let login=notice.querySelector('a');if(!readerOwner()&&selectedBookId){if(!login){login=fixed('a','quiet-button',READER_UI+'loginCitation');notice.append(login);}const query=new URLSearchParams(location.search);loginLink(login,{bookId:selectedBookId,passageId:query.get('passage'),contentVersion:query.has('contentVersion')?query.get('contentVersion'):undefined,layer:query.has('layer')?query.get('layer'):undefined,highlight:query.has('highlight')?query.get('highlight'):undefined,targetLanguage:query.has('targetLanguage')?query.get('targetLanguage'):undefined});}else login?.remove();notice.hidden=false;dispatchReaderEvent('reader:failed');}}
+    renderChapter();arrival.finish(arrivalTicket);$('load-error').hidden=true;await document.fonts.ready;if(position){restoreAnchor(position);cachePosition({...position,contentVersion:book.contentVersion,chapterLabel:resumeSummary(book,position)?.label});}else window.scrollTo(0,0);restoringProgress=false;document.body.dataset.ready='true';readerPresenceReady=true;dailyPresence.refresh();document.body.dataset.readableMs=String(Math.round(performance.now()));document.body.dataset.recordsState=recordsPending?'pending':recordsUnavailable?'unavailable':'ready';dispatchReaderEvent('reader:ready');if(!recordsPending||requestedEntry||sampleEntry)reportReadingResume(position,{explicitEntry:!!requestedEntry||!!sampleEntry,hadSaved:!!(records.position||localPosition)});performance.mark('reader:readable');queueReadingFlow();if(recordsPending)loading.records.then(fresh=>adoptLoadedRecords(fresh,{generation,explicitEntry:!!requestedEntry||!!sampleEntry,initialPosition:position,hadSaved:!!(records.position||localPosition),requestedEntry}));
+    if(requestedEntry){
+      if(!requestedEntry.noteId||readerOwner()){
+        const query=new URLSearchParams(location.search);
+        for(const key of ['passage','note','noteId','action','contentVersion','layer','highlight','targetLanguage'])query.delete(key);
+        history.replaceState(null,'',location.pathname+'?'+query);
+      }
+      if(requestedEntry.highlight&&!recordsPending)await openSavedHighlight(requestedEntry);
+      else if(requestedEntry.note&&(!requestedEntry.noteId||!entryInteracted)){
+        choosePassage(requestedEntry.passageId,null,paragraphMap.get(requestedEntry.passageId).original,'en');
+        openPanel(requestedEntry.note==='question'?'question':'comment');
+        if(requestedEntry.note==='records'){allRecords=true;renderPanel();}
+        focusSavedNote(requestedEntry);
+      }else if(requestedEntry.action==='translate'){choosePassage(requestedEntry.passageId,null,'','en');}
+      else if(requestedEntry.action==='chat'&&readerSession?.user){readerConversation?.open();}
+    }
+  }catch(error){if(generation===loadGeneration){readerOpening={failure:{name:['TypeError','TimeoutError','SyntaxError','QuotaExceededError','SecurityError'].includes(error.name)?error.name:'Error',expected:error.name==='AbortError'||error.status>=400&&error.status<500}};readerPresenceReady=false;dailyPresence.refresh();arrival.finish(arrivalTicket);const notice=$('load-error');label(notice.querySelector('p'),error.code==='READER_CITATION_INVALID'?READER_UI+'citationInvalid':READER_SHELL+'loadError');let login=notice.querySelector('a');if(!readerOwner()&&selectedBookId){if(!login){login=fixed('a','quiet-button',READER_UI+'loginCitation');notice.append(login);}const query=new URLSearchParams(location.search);loginLink(login,{bookId:selectedBookId,passageId:query.get('passage'),note:query.get('note')||undefined,noteId:query.get('noteId')||undefined,contentVersion:query.has('contentVersion')?query.get('contentVersion'):undefined,layer:query.has('layer')?query.get('layer'):undefined,highlight:query.has('highlight')?query.get('highlight'):undefined,targetLanguage:query.has('targetLanguage')?query.get('targetLanguage'):undefined});}else login?.remove();notice.hidden=false;dispatchReaderEvent('reader:failed');}}
 }
 async function openSavedHighlight(entry){
   if(entryInteracted||readerDisposed)return;
@@ -586,14 +635,23 @@ async function openSavedHighlight(entry){
   else if(selectedBookId)highlights.notify('',{error:true,login:true,id:'reader.highlight.loginHint',
     entry:{bookId:selectedBookId,passageId:entry.passageId,contentVersion:entry.contentVersion,layer:entry.layer,highlight:entry.highlight,targetLanguage:entry.targetLanguage}});
 }
-async function adoptLoadedRecords(fresh,{generation,explicitEntry,initialPosition=null,hadSaved=false,highlightEntry=null}){
+function focusSavedNote(entry){
+  if(!entry?.noteId||entryInteracted||readerDisposed||recordsPending||recordsUnavailable||!readerOwner()||
+     selectedId!==entry.passageId||panelTab!==entry.note||allRecords||$('note-panel').hidden)return;
+  const row=$('panel-content').querySelector('[data-record-id="'+entry.noteId+'"]');
+  if(!row){announceUi(READER_UI+'savedNoteUnavailable');return;}
+  row.tabIndex=-1;row.focus({preventScroll:true});row.scrollIntoView({block:'nearest'});
+}
+async function adoptLoadedRecords(fresh,{generation,explicitEntry,initialPosition=null,hadSaved=false,requestedEntry=null}){
   if(generation!==loadGeneration)return;recordsPending=false;document.body.dataset.recordsState=fresh?'ready':'unavailable';
   if(!fresh||!Array.isArray(fresh.comments)||!Array.isArray(fresh.questions)){reportReadingResume(initialPosition,{explicitEntry,hadSaved,failed:true});if(!$('note-panel').hidden)renderPanel();return;}
   records=mergeLoadedReadingRecords(fresh,records);recordsUnavailable=!!selectedBookId&&!readerOwner();
   let pendingPosition=null;try{pendingPosition=JSON.parse(localStorage.getItem(progressKey)||'null');}catch{}
   if(book.reading?.offlineFallback){prepareOfflineFallback({offlineFallback:book.reading.offlineFallback},pendingPosition,fresh.position);reportReadingResume(null,{explicitEntry:false,hadSaved,skipped:true});if(!$('note-panel').hidden)renderPanel();dispatchReaderEvent('reader:records-updated');queueReadingFlow();return;}
-  if(pendingPosition?.pending&&offlinePositionChoice({book,local:pendingPosition,remote:fresh.position,remoteAvailable:!fresh.offline})){
-    preparePositionOpening(pendingPosition,fresh.position,!fresh.offline);reportReadingResume(initialPosition,{explicitEntry,hadSaved:true,skipped:true});if(!$('note-panel').hidden)renderPanel();dispatchReaderEvent('reader:records-updated');queueReadingFlow();return;
+  const alreadySaved=pendingPosition?.pending===true&&!fresh.offline&&fresh.position?.revision>=progressSync.revision&&confirmsPendingPosition(book,pendingPosition,fresh.position);
+  if(alreadySaved){progressSync.adopt(fresh.position.revision);acceptRestoredPosition(fresh.position,pendingPosition);}
+  else if(pendingPosition?.pending&&offlinePositionChoice({book,local:pendingPosition,remote:fresh.position,remoteAvailable:!fresh.offline})){
+    preparePositionOpening(pendingPosition,fresh.position,!fresh.offline);reportReadingResume(initialPosition,{explicitEntry,hadSaved:true,skipped:true});if(!$('note-panel').hidden){renderPanel();focusSavedNote(requestedEntry);}dispatchReaderEvent('reader:records-updated');queueReadingFlow();return;
   }
   const remote=resolveReadingPosition(book,fresh.position);let restoredPosition=initialPosition,skipped=false;
   if(remote&&!explicitEntry){
@@ -601,7 +659,7 @@ async function adoptLoadedRecords(fresh,{generation,explicitEntry,initialPositio
     if(!entryInteracted){
       let local=null;try{local=JSON.parse(localStorage.getItem(progressKey)||'null');}catch{}
       const chosen=chooseReadingPosition({book,remote,local});
-      if(chosen){try{await readingBook.ensure(chosen.chapterId);}catch{reportReadingResume(null,{failed:true});recordsPositionUnresolved=true;$('progress-notice').hidden=false;announceUi(READER_UI+'savedSourceFailed');return;}if(generation!==loadGeneration)return;if(entryInteracted){reportReadingResume(null,{skipped:true});recordsPositionUnresolved=true;$('progress-notice').hidden=false;return;}restoringProgress=true;Object.assign(state,{chapterId:chosen.chapterId},openingReadingPreferences(chosen,{sourceOnly:chineseOriginalOnly(book)}));renderChapter();restoreAnchor(chosen);restoredPosition=chosen;cachePosition({...chosen,chapterLabel:resumeSummary(book,chosen)?.label});restoringProgress=false;}
+      if(chosen){try{await readingBook.ensure(chosen.chapterId);}catch{reportReadingResume(null,{failed:true});recordsPositionUnresolved=true;$('progress-notice').hidden=false;announceUi(READER_UI+'savedSourceFailed');return;}if(generation!==loadGeneration)return;if(entryInteracted){reportReadingResume(null,{skipped:true});if(!alreadySaved){recordsPositionUnresolved=true;$('progress-notice').hidden=false;}return;}restoringProgress=true;Object.assign(state,{chapterId:chosen.chapterId},openingReadingPreferences(chosen,{sourceOnly:chineseOriginalOnly(book)}));renderChapter();restoreAnchor(chosen);restoredPosition=chosen;cachePosition({...chosen,chapterLabel:resumeSummary(book,chosen)?.label});restoringProgress=false;}
     }else if(recoveredPositionNeedsChoice(progressSync.revision,fresh.position)){
       skipped=true;
       recordsPositionUnresolved=true;progressAutosave.cancel();$('progress-notice').hidden=false;announceUi(READER_UI+'savedPositionReady');
@@ -609,25 +667,37 @@ async function adoptLoadedRecords(fresh,{generation,explicitEntry,initialPositio
   }
   if(!entryInteracted&&restoredPosition)progressActivity.restore(restoredPosition);
   reportReadingResume(restoredPosition,{explicitEntry,hadSaved:hadSaved||!!fresh.position,skipped});
-  if(!recordsPositionUnresolved){progressSync.adopt(fresh.position?.revision||0);if(deferredProgress)persist();}
-  if(!$('note-panel').hidden)renderPanel();dispatchReaderEvent('reader:records-updated');queueReadingFlow();
-  if(highlightEntry)await openSavedHighlight(highlightEntry);
+  if(!recordsPositionUnresolved&&!alreadySaved){
+    progressSync.adopt(fresh.position?.revision||0);
+    if(deferredProgress&&!latestPositionDurable)persist();
+    if(pendingPosition?.pending)refreshReaderProgress();
+  }
+  if(!$('note-panel').hidden){renderPanel();focusSavedNote(requestedEntry);}dispatchReaderEvent('reader:records-updated');queueReadingFlow();
+  if(requestedEntry?.highlight)await openSavedHighlight(requestedEntry);
 }
 for(const type of ['pointerdown','wheel','touchstart','touchmove','keydown'])listen(document,type,event=>{if(!event.isTrusted)return;entryInteracted=true;if(!document.hidden&&!restoringProgress&&!event.target?.closest?.('input,textarea,select,dialog,#note-panel,#reader-conversation,.close-reading-actions,.close-reading-return')&&(type==='wheel'||type==='touchmove'||event.target?.closest?.('#chapter-text,#book-page,#reader-contents')||type==='keydown'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End',' '].includes(event.key))){progressActivity.interact(event);persist();}},{capture:true,passive:true});
 let progressRefreshLoad=null;
-listen(document,'reader:identity-confirmed',()=>{
+function refreshReaderProgress(){
  if(readerDisposed||document.hidden||!readerOwner()||recordsPending||readerOffline.isOffline())return;
  progressRefreshLoad??=import('./reader-progress-refresh.mjs').then(({createReaderProgressRefresh})=>createReaderProgressRefresh({
   current:()=>({owner:readerOwner(),epoch:readerEpoch,recordsGeneration:recordsImportGeneration,book,records,ready:!readerDisposed&&!document.hidden&&!recordsPending&&!recordsImportBusy&&!recordsUnavailable&&!readerOffline.isOffline()}),
   sync:progressSync,read:()=>api('/api/records'),
   adopt:value=>{records=value;recordsUnavailable=false;},
   local:()=>JSON.parse(localStorage.getItem(progressKey)||'null'),
+  acknowledge:acceptRestoredPosition,
+  retry:position=>{if(!readerDisposed&&!document.hidden&&!recordsPositionUnresolved&&!progressAutosave.pending)return progressSync.save(position).catch(()=>{});},
   retain:value=>{positionRecovery.retain(value);refreshPositionRecovery();},
   conflict:changed=>{recordsPositionUnresolved=true;progressAutosave.cancel();$('progress-notice').hidden=false;announceUi(READER_UI+(changed?'savedSourceFailed':'savedPositionReady'));},
   updated:()=>dispatchReaderEvent('reader:records-updated')
  }));
  void progressRefreshLoad.then(controller=>controller.refresh()).catch(()=>{progressRefreshLoad=null;});
-});
+}
+function refreshRetainedReaderProgress(){
+ if(!readerOwner()||recordsPositionUnresolved)return;
+ try{if(JSON.parse(localStorage.getItem(progressKey)||'null')?.pending===true)refreshReaderProgress();}catch{}
+}
+listen(document,'reader:identity-confirmed',refreshReaderProgress);
+listen(document,'reader:ready',refreshRetainedReaderProgress);
 listen($('continuous-reading'),'change',event=>{
   const a=closeReading?.progressAnchor||anchor();if(a&&paragraphMap.has(a.passageId))state.chapterId=paragraphMap.get(a.passageId).chapterId;continuous=event.target.checked;document.body.dataset.continuous=String(continuous);try{localStorage.setItem(readerStorageKey('marginalia-continuous-v1'),String(continuous));}catch{}
   closePanel();dismissTools();renderChapter();restoreAnchor(a);queueReadingFlow();persist();
@@ -759,7 +829,7 @@ listen($('close-panel'),'click',()=>{closePanel();chapterText.querySelector('[da
 listen($('show-all-records'),'click',()=>{$('settings-dialog').close();selectedId=anchor()?.passageId||activeSections()[0].paragraphs[0].id;allRecords=true;$('note-panel').hidden=false;document.body.classList.add('has-panel');renderPanel();});
 listen($('export-records'),'click',async e=>{
   e.preventDefault();const link=e.currentTarget;if(link.getAttribute('aria-busy')==='true')return;link.setAttribute('aria-busy','true');
-  try{if(recordsUnavailable)throw Error('请先重新读取个人记录，再导出。');if(recordsPositionUnresolved||progressSync.paused)throw Error('请先选择从哪里继续，再导出当前阅读记录。');progressAutosave.cancel();const position=captureProgress();if(position?.observedAt){cachePosition({...position,pending:true});if(!await progressSync.save(position))throw Error('阅读位置正在确认，请确认后再导出。');}const data=await api('/api/records/export'),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),download=document.createElement('a');download.href=url;download.download='marginalia-records.json';download.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('import-status').setAttribute('role','status');label($('import-status'),READER_UI+'exported');}
+  try{if(recordsUnavailable)throw Error('请先重新读取个人记录，再导出。');if(recordsPositionUnresolved||progressSync.paused)throw Error('请先选择从哪里继续，再导出当前阅读记录。');progressAutosave.cancel();const position=captureProgress();if(position?.observedAt){cachePosition({...position,pending:true});if(!await saveCurrentProgress(position))throw Error('阅读位置正在确认，请确认后再导出。');}const data=await api('/api/records/export'),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),download=document.createElement('a');download.href=url;download.download='marginalia-records.json';download.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('import-status').setAttribute('role','status');label($('import-status'),READER_UI+'exported');}
   catch(error){label($('import-status'),READER_UI+'exportFailed');$('import-status').setAttribute('role','alert');}finally{link.removeAttribute('aria-busy');}
 });
 let recordsImportBusy=false,recordsImportGeneration=0;
@@ -810,14 +880,22 @@ async function reconcileProgress(useRemote,event){
     const fresh=await api('/api/records'),position=resolveReadingPosition(book,fresh.position);focus.stop();if(!current())return;
     let local=null;try{local=JSON.parse(localStorage.getItem(progressKey)||'null');}catch{}
     if(local?.pending){const durable=positionRecovery.retain({bookId:book.bookId,local,remote:fresh.position});refreshPositionRecovery();if(!durable){recordsPositionUnresolved=true;$('progress-notice').hidden=false;throw Error('Position recovery is not durable');}}
-    const localPosition=local?.pending?resolveReadingPosition(book,local):null,target=useRemote?position:localPosition;
-    if(useRemote&&!position)throw Error('较新的位置暂时无法对应原文，请继续读这里。');if(target)await readingBook.ensure(target.chapterId);if(!current())return;
+    if(useRemote){
+      if(!position)throw Error('较新的位置暂时无法对应原文，请继续读这里。');
+      await readingBook.ensure(position.chapterId);if(!current())return;
+    }
     let latest=null;try{latest=JSON.parse(localStorage.getItem(progressKey)||'null');}catch{}
     if(latest?.pending&&JSON.stringify(latest)!==JSON.stringify(local)){positionRecovery.retain({bookId:book.bookId,local:latest,remote:fresh.position});refreshPositionRecovery();recordsPositionUnresolved=true;$('progress-notice').hidden=false;throw Error('The local reading position changed');}
     progressAutosave.cancel();progressSync.adopt(fresh.position?.revision||0);recordsPositionUnresolved=false;
-    if(target){lookup=null;closePanel();dismissTools();if(useRemote)records=fresh;Object.assign(state,{chapterId:target.chapterId},openingReadingPreferences(target,{sourceOnly:chineseOriginalOnly(book)}));overrides={};selectedId=null;renderChapter();restoreAnchor(target);dispatchReaderEvent('reader:jump',{passageId:target.passageId});}
-    if(useRemote){progressActivity.restore(position,{force:true});cachePosition({...position,contentVersion:book.contentVersion,chapterLabel:resumeSummary(book,position)?.label,pending:false});allowScrollSave=false;announceUi(READER_UI+'positionReturned');}
-    else{restoringProgress=false;persist();announceUi(READER_UI+'positionKept');}
+    if(useRemote){
+      lookup=null;closePanel();dismissTools();records=fresh;Object.assign(state,{chapterId:position.chapterId},openingReadingPreferences(position,{sourceOnly:chineseOriginalOnly(book)}));overrides={};selectedId=null;renderChapter();restoreAnchor(position);dispatchReaderEvent('reader:jump',{passageId:position.passageId});
+      progressActivity.restore(position,{force:true});cachePosition({...position,contentVersion:book.contentVersion,chapterLabel:resumeSummary(book,position)?.label,pending:false});allowScrollSave=false;announceUi(READER_UI+'positionReturned');
+    }else{
+      restoringProgress=false;
+      progressActivity.interact(event);
+      persist();
+      announceUi(READER_UI+'positionKept');
+    }
     $('progress-notice').hidden=true;
   }catch(error){if(current())announceUi(READER_UI+'progressConflict');}finally{restoringProgress=false;buttons.forEach(b=>b.disabled=false);if(current())focus.restore($('progress-notice').hidden?document.getElementById(anchor()?.passageId)||$('book-page'):trigger);}
 }
@@ -826,7 +904,7 @@ const toolsResizeObserver=new ResizeObserver(()=>{if(!$('paragraph-tools').hidde
 listen(document,'reader:layout',queueReadingFlow);for(const dialog of document.querySelectorAll('dialog'))listen(dialog,'close',queueReadingFlow);
 listen(window,'resize',()=>{queueReadingFlow();if(!$('note-panel').hidden)mountPanel();if(!$('paragraph-tools').hidden)positionTools();});
 listen($('retry-load'),'click',async event=>{const focus=trackActionFocus(document,event.currentTarget);$('load-error').hidden=true;$('loading').hidden=false;await boot();focus.restore($('load-error').hidden?$('book-page'):$('retry-load'));});
-window.marginaliaReader={applyTranslationRun,formatChapterTitle:chapterDisplayTitle,getShareIntent:whole=>{if(!whole&&selectedExcerpt)return structuredClone(selectedExcerpt);const p=paragraphMap.get(selectedId);return paragraphSnapshot(book,p,p.chapterId,selectedExcerpt?.parts[0]?.language||selectedQuoteLanguage||(state.mode==='en'?'en':'zh'),selectedExcerpt?.parts[0]?.variant||state.variant);},getOwner:()=>readerOwner()||'guest',getBook:()=>book,captureLayout:()=>{const active=readingNavigation?.capture()||(()=>false),epoch=readerEpoch,chapter=state.chapterId;return ()=>!readerDisposed&&readerEpoch===epoch&&state.chapterId===chapter&&active();},restoreLayoutAnchor:a=>{if(a&&document.getElementById(a.passageId)){restoreAnchor(a);persist();}},closeNotes:()=>{if(!$('note-panel').hidden)closePanel();},retryPositionSave:()=>{if(recordsUnavailable||recordsPositionUnresolved||progressSync.paused)return Promise.resolve(null);progressAutosave.cancel();const position=captureProgress();if(!position?.observedAt)return Promise.resolve(null);cachePosition({...position,pending:true});return progressSync.save(position);},getPositionSaveState:()=>positionSaveState(latestPositionAttempt,confirmedPosition||records?.position,{durable:latestPositionDurable,unresolved:recordsPositionUnresolved||progressSync.paused}),getPersonalRecords:()=>records,areRecordsAvailable:()=>!recordsUnavailable,getState:()=>({...state,translationTarget:activeTranslationTarget}),getAudioSelection:()=>{if($('paragraph-tools').hidden&&$('note-panel').hidden)return null;if(selectedExcerpt)return structuredClone(selectedExcerpt);const p=paragraphMap.get(selectedId);if(!p)return null;const v=passageView(p);return paragraphSnapshot(book,p,p.chapterId,selectedQuoteLanguage,v.variant);},getExcerpt:()=>selectedExcerpt?structuredClone(selectedExcerpt):null,isQuoteVisible:snapshot=>readingChatExcerptIsVisible(snapshot,part=>{const prose=proseForPart(part);return prose?{text:prose.textContent,visible:!!prose.getClientRects().length}:null;}),getChapterId:()=>state.chapterId,isPassageVisible:id=>{const node=document.getElementById(id);return !!node&&(pagination.active?!!pagination.visibleRect(node):node.getBoundingClientRect().bottom>0&&node.getBoundingClientRect().top<innerHeight);},getSelectedId:()=>selectedId,isSelectionActive:()=>!$('paragraph-tools').hidden||!$('note-panel').hidden,getAnchor:()=>{const a=anchor();return a?{...a,chapterId:paragraphMap.get(a.passageId)?.chapterId||state.chapterId}:null;},restoreAnchor:a=>{if(a&&document.getElementById(a.passageId)){readingNavigation.invalidate();restoreAnchor(a);persist();}},ensurePassages:async ids=>{for(const id of new Set(ids.map(id=>paragraphMap.get(id)?.chapterId).filter(Boolean)))await readingBook.ensure(id);},getLookup:()=>lookup,goToPassage:async(id,{validate,preserveSelection,lookup:destination,anchor,part,readingEvent}={})=>{
+window.marginaliaReader={applyTranslationRun,formatChapterTitle:chapterDisplayTitle,getShareIntent:whole=>{if(!whole&&selectedExcerpt)return structuredClone(selectedExcerpt);const p=paragraphMap.get(selectedId);return paragraphSnapshot(book,p,p.chapterId,selectedExcerpt?.parts[0]?.language||selectedQuoteLanguage||(state.mode==='en'?'en':'zh'),selectedExcerpt?.parts[0]?.variant||state.variant);},getOwner:()=>readerOwner()||'guest',getBook:()=>book,captureLayout:()=>{const active=readingNavigation?.capture()||(()=>false),epoch=readerEpoch,chapter=state.chapterId;return ()=>!readerDisposed&&readerEpoch===epoch&&state.chapterId===chapter&&active();},restoreLayoutAnchor:a=>{if(a&&document.getElementById(a.passageId)){restoreAnchor(a);persist();}},closeNotes:()=>{if(!$('note-panel').hidden)closePanel();},retryPositionSave:()=>{if(recordsUnavailable||recordsPositionUnresolved||progressSync.paused)return Promise.resolve(null);progressAutosave.cancel();const position=captureProgress();if(!position?.observedAt)return Promise.resolve(null);cachePosition({...position,pending:true});return saveCurrentProgress(position);},getPositionSaveState:()=>positionSaveState(latestPositionAttempt,confirmedPosition||records?.position,{durable:latestPositionDurable,unresolved:recordsPositionUnresolved||progressSync.paused}),getPersonalRecords:()=>records,areRecordsAvailable:()=>!recordsUnavailable,getState:()=>({...state,translationTarget:activeTranslationTarget}),getAudioSelection:()=>{if($('paragraph-tools').hidden&&$('note-panel').hidden)return null;if(selectedExcerpt)return structuredClone(selectedExcerpt);const p=paragraphMap.get(selectedId);if(!p)return null;const v=passageView(p);return paragraphSnapshot(book,p,p.chapterId,selectedQuoteLanguage,v.variant);},getExcerpt:()=>selectedExcerpt?structuredClone(selectedExcerpt):null,isQuoteVisible:snapshot=>readingChatExcerptIsVisible(snapshot,part=>{const prose=proseForPart(part);return prose?{text:prose.textContent,visible:!!prose.getClientRects().length}:null;}),getChapterId:()=>state.chapterId,isPassageVisible:id=>{const node=document.getElementById(id);return !!node&&(pagination.active?!!pagination.visibleRect(node):node.getBoundingClientRect().bottom>0&&node.getBoundingClientRect().top<innerHeight);},getSelectedId:()=>selectedId,isSelectionActive:()=>!$('paragraph-tools').hidden||!$('note-panel').hidden,getAnchor:()=>{const a=anchor();return a?{...a,chapterId:paragraphMap.get(a.passageId)?.chapterId||state.chapterId}:null;},restoreAnchor:a=>{if(a&&document.getElementById(a.passageId)){readingNavigation.invalidate();restoreAnchor(a);persist();}},ensurePassages:async ids=>{for(const id of new Set(ids.map(id=>paragraphMap.get(id)?.chapterId).filter(Boolean)))await readingBook.ensure(id);},getLookup:()=>lookup,goToPassage:async(id,{validate,preserveSelection,lookup:destination,anchor,part,readingEvent}={})=>{
  const selection=selectedId,p=paragraphMap.get(id);if(!p)return false;
  const reason=destination?.layer==='original'?'lookup-original':anchor&&anchor===lookup?.origin?'lookup-return':undefined;
  const event={passageId:id,reason},target=destination||anchor||readingEvent?{passageId:id,lookup:destination,anchor,part,readingEvent,event}:id;

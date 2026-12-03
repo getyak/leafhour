@@ -90,6 +90,131 @@ final class IOSLibraryChatUITests: XCTestCase {
         capture("Chat · native Markdown direct answer")
     }
 
+    func testGlobalAnswerSourceOpensTheDownloadedBookAndReturnsToChat() {
+        launch(["--global-chat-answer-source"])
+        app.buttons["library-companion"].tap()
+        let sources = app.descendants(matching: .any)["chat-answer-sources"].firstMatch
+        require(sources); sources.tap()
+
+        let quote = app.staticTexts["GET317 SYNTHETIC c2 paragraph 3."]
+        require(quote)
+        let jump = app.buttons["在书中查看"].firstMatch
+        require(jump); jump.tap()
+        require(reader)
+        XCTAssertTrue((reader.value as? String)?.contains("CLOUD_ORCHARD_c2_3") == true)
+
+        let returnButton = app.buttons["返回对话"].firstMatch
+        if !returnButton.isHittable {
+            reader.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        require(returnButton); returnButton.tap()
+        XCTAssertTrue(reader.waitForNonExistence(timeout: 10))
+        require(app.navigationBars["松鼠 AI"])
+        require(quote)
+    }
+
+    func testFetchedHistorySurvivesColdOfflineLaunchWithoutEditingTheDraft() {
+        launch(["--ios-library-chat-fetched"])
+        app.tabBars.buttons["松鼠 AI"].tap()
+        let answer = app.textViews.matching(NSPredicate(format: "label CONTAINS %@", "从其他设备同步的合成回答。")).firstMatch
+        require(answer)
+
+        app.terminate()
+        app.launchArguments.removeAll { $0 == "--get317-reset" || $0 == "--ios-library-chat-fetched" }
+        app.launchArguments.append("--ios-library-chat-fetched-offline")
+        app.launch()
+        let tab = app.tabBars.buttons["松鼠 AI"]
+        require(tab); tab.tap()
+        require(app.staticTexts["验收夹具：当前无法读取云端对话。"])
+        require(answer, timeout: 6)
+    }
+
+    func testInterruptedPartialReplySurvivesRelaunchAndIsReplacedByTheFullReply() {
+        launch(["--ios-library-chat-partial"])
+        app.tabBars.buttons["松鼠 AI"].tap()
+        let input = app.descendants(matching: .any)["reader-question"]
+        require(input); input.tap(); input.typeText("Explain the lighthouse in this fixture.")
+        app.buttons["reader-question-send"].tap()
+        let retry = app.buttons["chat-retry-pending-send"]
+        require(retry)
+
+        app.terminate()
+        app.launchArguments.removeAll { $0 == "--get317-reset" }
+        app.launch()
+        let tab = app.tabBars.buttons["松鼠 AI"]
+        require(tab); tab.tap()
+        require(retry)
+        let partial = app.staticTexts["The lighthouse is only the beginning."]
+        require(partial)
+        require(app.staticTexts["回答未完成 · 暂存片段"])
+        XCTAssertFalse(app.textViews.matching(NSPredicate(format: "identifier BEGINSWITH %@", "chat-assistant-message-")).firstMatch.exists)
+
+        retry.tap()
+        let full = app.textViews.matching(NSPredicate(format: "label CONTAINS %@", "合成完整回答已恢复")).firstMatch
+        require(full)
+        XCTAssertFalse(partial.exists)
+        XCTAssertFalse(retry.exists)
+    }
+
+    func testReturningToAppRecoversAnAlreadySavedReplyWithoutSendingAgain() {
+        launch(["--ios-library-chat-reconnect"])
+        app.tabBars.buttons["松鼠 AI"].tap()
+        let input = app.descendants(matching: .any)["reader-question"]
+        require(input)
+        input.tap()
+        input.typeText("Verify recovery after returning to the app.")
+        app.buttons["reader-question-send"].tap()
+        let retry = app.buttons["chat-retry-pending-send"]
+        let answer = app.textViews.matching(NSPredicate(format: "label CONTAINS %@", "换回应用后恢复的合成回答")).firstMatch
+        require(retry)
+        XCTAssertFalse(answer.exists)
+
+        XCUIDevice.shared.press(.home)
+        app.activate()
+
+        require(answer)
+        XCTAssertFalse(retry.exists)
+        XCTAssertFalse(app.textViews.matching(NSPredicate(format: "label CONTAINS %@", "合成测试收到重复提交")).firstMatch.exists)
+    }
+
+    func testGlobalAnswerSourceCanDownloadTheMatchingEditionAndOpenTheParagraph() {
+        launch(["--global-chat-answer-source-download"])
+        app.buttons["library-companion"].tap()
+        let sources = app.descendants(matching: .any)["chat-answer-sources"].firstMatch
+        require(sources); sources.tap()
+        let quote = app.staticTexts["GET317 SYNTHETIC c2 paragraph 3."]
+        require(quote)
+        let download = app.buttons["下载并查看原文"].firstMatch
+        require(download); download.tap()
+
+        require(reader)
+        XCTAssertTrue((reader.value as? String)?.contains("CLOUD_ORCHARD_c2_3") == true)
+        let back = app.buttons["返回对话"].firstMatch
+        if !back.isHittable { reader.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+        require(back); back.tap()
+        XCTAssertTrue(reader.waitForNonExistence(timeout: 10))
+        require(quote)
+        require(app.buttons["在书中查看"].firstMatch)
+        XCTAssertFalse(download.exists)
+    }
+
+    func testCancellingAnAnswerSourceDownloadKeepsTheConversationAvailable() {
+        launch(["--global-chat-answer-source-slow", "--get317-slow-download"])
+        app.buttons["library-companion"].tap()
+        let sources = app.descendants(matching: .any)["chat-answer-sources"].firstMatch
+        require(sources); sources.tap()
+        let download = app.buttons["下载并查看原文"].firstMatch
+        require(download); download.tap()
+        let cancel = app.buttons.matching(NSPredicate(format: "identifier == %@ OR label == %@", "chat-source-download-cancel", "取消")).firstMatch
+        require(cancel); cancel.tap()
+
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 10))
+        XCTAssertFalse(reader.exists)
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+        require(app.staticTexts["GET317 SYNTHETIC c2 paragraph 3."])
+        XCTAssertTrue(download.isEnabled)
+    }
+
     func testGlobalChatReturnSendsTheCurrentDraft() {
         launch(["--ios-library-chat-markdown"])
         app.buttons["library-companion"].tap()

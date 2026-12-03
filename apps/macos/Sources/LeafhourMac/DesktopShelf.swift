@@ -58,7 +58,7 @@ struct DesktopShelf: View {
                                     .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
-                                .accessibilityLabel("Open " + entry.title)
+                                .accessibilityLabel(Text("Open \(entry.title)"))
                             }
                         }
                     }
@@ -119,8 +119,11 @@ struct DesktopShelf: View {
                     .foregroundStyle(palette.accent)
                 Text(recent.title).font(bookFont(36)).lineLimit(3)
                 if !recent.author.isEmpty { Text(recent.author).foregroundStyle(palette.muted) }
-                Button { open(recent) } label: { Label("Resume Reading", systemImage: "arrow.right") }
-                    .buttonStyle(DesktopActionStyle(palette: palette)).padding(.top, 6)
+                let savedEdition = library.resumesSavedEdition(recent)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) { continuationActions(recent, savedEdition: savedEdition) }
+                    VStack(alignment: .leading, spacing: 8) { continuationActions(recent, savedEdition: savedEdition) }
+                }.padding(.top, 6)
             } else {
                 Text("A room for reading").font(bookFont(42))
                     .accessibilityAddTraits(.isHeader)
@@ -135,6 +138,16 @@ struct DesktopShelf: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(26)
+    }
+
+    @ViewBuilder private func continuationActions(_ entry: ShelfEntry, savedEdition: Bool) -> some View {
+        Button { Task { await library.resume(entry) } } label: {
+            Label(savedEdition ? String(localized: "Resume saved edition") : String(localized: "Resume Reading"), systemImage: "arrow.right")
+        }.buttonStyle(DesktopActionStyle(palette: palette))
+        if savedEdition {
+            Button("Open current edition") { Task { await library.openCurrentEdition(entry) } }
+                .buttonStyle(.link)
+        }
     }
 
     @ViewBuilder private var heroImage: some View {

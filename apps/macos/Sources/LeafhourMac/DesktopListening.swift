@@ -97,7 +97,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
 
     private func seek() {
         guard let reader, let cursor, let valid = cursor.readable(in: reader.book.chapters) else {
-            if phase == .stopped { error = "There is no selectable text to read aloud here." }
+            if phase == .stopped { error = String(localized: "There is no selectable text to read aloud here.") }
             let finished = phase == .playing
             stop()
             if let reader, finished { reader.state.listeningPosition = nil; reader.save() }

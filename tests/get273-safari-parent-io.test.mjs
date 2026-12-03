@@ -20,7 +20,10 @@ test('an actual host child ignoring repeated TERM remains pending, without escal
  try{
   await new Promise(r=>child.stdout.once('data',r));const handle=ownedMirrorChild(child,{waitMs:20});
   handle.signalTerm();assert.deepEqual(await handle.waitExit(),{pending:true});handle.signalTerm();assert.deepEqual(await handle.waitExit(),{pending:true});
-  child.stdin.end('finish');assert.deepEqual(await handle.waitExit(),{code:0,signal:null});
+  const exited=new Promise(resolve=>child.once('exit',resolve));
+  child.stdin.end('finish');
+  await exited;
+  assert.deepEqual(await handle.waitExit(),{code:0,signal:null});
  }finally{if(child.exitCode===null){child.stdin.end('finish');await new Promise(r=>child.once('exit',r));}}
 });
 test('child transport errors never impersonate an observed OS exit and repeated errors stay handled',{timeout:2000},async()=>{
@@ -29,7 +32,10 @@ test('child transport errors never impersonate an observed OS exit and repeated 
   await new Promise(r=>child.stdout.once('data',r));const handle=ownedMirrorChild(child,{waitMs:15});
   child.emit('error',Error('synthetic transport error'));assert.deepEqual(await handle.waitExit(),{pending:true});
   assert.doesNotThrow(()=>child.emit('error',Error('second synthetic transport error')));
-  child.stdin.end('finish');assert.deepEqual(await handle.waitExit(),{code:0,signal:null});
+  const exited=new Promise(resolve=>child.once('exit',resolve));
+  child.stdin.end('finish');
+  await exited;
+  assert.deepEqual(await handle.waitExit(),{code:0,signal:null});
  }finally{if(child.exitCode===null){child.stdin.end('finish');await new Promise(r=>child.once('exit',r));}}
 });
 test('only fresh fixed own-context screenshot files can support an explicit operator attestation',async()=>{

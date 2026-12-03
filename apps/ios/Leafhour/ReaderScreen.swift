@@ -63,10 +63,13 @@ struct ReaderScreen: View {
     private let feedOwner: String
     var cloud: CloudLibraryClient? = nil
     var library: OfflineLibrary? = nil
+    var loadAccountNotes: (() async throws -> ReadingNotesPreview?)? = nil
     private let playback: ListeningPlayback?
     private let onReturnToShelf: (() -> Void)?
+    private let returnToConversation: Bool
     var positionConflict = false
-    var resolvePosition: ((Bool) -> Void)? = nil
+    var cloudPosition: ReadingAnchor? = nil
+    var resolvePosition: ((Bool) async -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -74,6 +77,7 @@ struct ReaderScreen: View {
     @ScaledMetric(relativeTo: .caption2) private var quietProgressHeight: CGFloat = 16
     @State private var chrome: ReaderChrome = .asleep
     @State private var returningToLibrary = false
+    @State private var resolvingPosition = false
     @State private var panel: ReaderPanel?
     @State private var surfaceMode = ReaderSurfaceMode.reading
     @State private var hasOpenedListening = false
@@ -105,6 +109,8 @@ struct ReaderScreen: View {
     @State private var aiQuote: SelectedQuote?
     @State private var aiParagraphs: ReaderParagraphBatch?
     @State private var aiTargetID: String?
+    @State private var citationReturnTurnID: String?
+    @State private var expandedSourcesTurnID: String?
     @State private var aiVoiceEntry = false
     @State private var recordingResumeRevision: UInt?
     @State private var aiPullVisual = ReaderAIPullVisual.idle
@@ -132,6 +138,7 @@ struct ReaderScreen: View {
     @State private var recoveryExported = false
     @State private var recoveryExportError: String?
     @State private var selectionDismissalID = UUID()
+    @State private var originalRevealNavigationID: UUID?
     @State private var paragraphCandidate: SelectedQuote?
     @State private var paragraphBatch: ReaderParagraphBatch?
     @State private var paragraphPageRequest: ReaderPageRequest?
@@ -140,19 +147,25 @@ struct ReaderScreen: View {
     @State private var headerHeight: CGFloat = 44
     private enum ChromeFocus: Hashable { case back, bookInformation, tools }
     @FocusState private var focusedControl: ChromeFocus?
-    init(session: ReaderSession, systemColorScheme: ColorScheme, cloud: CloudLibraryClient? = nil, library: OfflineLibrary? = nil,
-         positionConflict: Bool = false, resolvePosition: ((Bool) -> Void)? = nil, conversationTools: ReaderCloudTools? = nil,
+    init(session: ReaderSession, systemColorScheme: ColorScheme, cloud: CloudLibraryClient? = nil, library: OfflineLibrary? = nil, loadAccountNotes: (() async throws -> ReadingNotesPreview?)? = nil,
+         positionConflict: Bool = false, cloudPosition: ReadingAnchor? = nil, resolvePosition: ((Bool) async -> Void)? = nil,
+         conversationTools: ReaderCloudTools? = nil,
          playback: ListeningPlayback? = nil, initialMode: ReaderSurfaceMode = .reading, opensContents: Bool = false,
-         onReturnToShelf: (() -> Void)? = nil, feedOwner: String = "device") {
+         returnToConversation: Bool = false, onReturnToShelf: (() -> Void)? = nil, feedOwner: String = "device") {
         self.session = session; self.systemColorScheme = systemColorScheme; self.cloud = cloud; self.library = library
-        self.positionConflict = positionConflict; self.resolvePosition = resolvePosition
+        self.loadAccountNotes = loadAccountNotes
+        self.positionConflict = positionConflict
+        self.cloudPosition = cloudPosition
+        self.resolvePosition = resolvePosition
         self.playback = playback; self.onReturnToShelf = onReturnToShelf
+        self.returnToConversation = returnToConversation
         self.feedOwner = feedOwner
         _speech = State(initialValue: playback?.speech(for: session) ?? ReaderSpeech())
         _surfaceMode = State(initialValue: initialMode)
         _hasOpenedListening = State(initialValue: initialMode == .listening)
         _panel = State(initialValue: opensContents ? .contents : nil)
         _tools = State(initialValue: conversationTools ?? ReaderCloudTools())
+        _originalRevealNavigationID = State(initialValue: returnToConversation ? session.navigationID : nil)
     }
     private var hasPDFText: Bool { session.chapter.passages.contains { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
     private var needsPDFSourceFallback: Bool { session.book.kind == .pdf && session.state.preferences.viewMode != .source && !hasPDFText }
@@ -180,9 +193,11 @@ struct ReaderScreen: View {
             followVisiblePage()
             if startAutoPageOnDismiss { startAutoPageOnDismiss = false; beginAutoPaging() }
         }) { destination in
-            ReaderPanelView(panel: destination, session: session, systemColorScheme: systemColorScheme, speech: speech, tools: tools, cloud: cloud, library: library, reading: reading, readingGuide: guide, activeBookmarkID: bookmarkConfigurationID ?? activeBookmark?.id, currentBookmarkCapture: bookmarkRanges.first?.capture, conversationAutoLoad: conversationAutoLoad,
-                onJump: { index, anchor in reading.suspendForUserNavigation(); readingNavigationID = UUID(); speech.userNavigated(); session.go(to: index, anchor: anchor); panel = nil; session.setReadingVisible(scenePhase == .active && !speech.playing); session.recordReadingInteraction() }, onCompanion: { showCompanion(currentQuote) },
-                autoPage: autoPage, onAutoPageStart: startAutoPaging, onPresent: present, onUserNavigate: { reading.suspendForUserNavigation(); readingNavigationID = UUID() }, onPreparedConversation: presentPreparedGuideConversation)
+            ReaderPanelView(panel: destination, session: session, systemColorScheme: systemColorScheme, speech: speech, tools: tools, cloud: cloud, library: library, loadAccountNotes: loadAccountNotes, reading: reading, readingGuide: guide, activeBookmarkID: bookmarkConfigurationID ?? activeBookmark?.id, currentBookmarkCapture: bookmarkRanges.first?.capture, conversationAutoLoad: conversationAutoLoad,
+                onJump: { index, anchor in jumpFromPanel(index, anchor: anchor) }, onCompanion: { showCompanion(currentQuote) },
+                autoPage: autoPage, onAutoPageStart: startAutoPaging, onPresent: present, onUserNavigate: { reading.suspendForUserNavigation(); readingNavigationID = UUID() }, onPreparedConversation: presentPreparedGuideConversation,
+                onOriginalNoteJump: { index, anchor in jumpFromPanel(index, anchor: anchor, revealingOriginal: true) },
+                onOpenAnswerSource: openAnswerSource)
                 .modifier(ReaderPanelPresentation(isCompanion: destination.isCompanion, isNoteEditor: destination.isNoteEditor, startsExpanded: destination.id == "time"))
         }
         .alert(session.saveError == nil ? L("阅读提示") : L("阅读记录"), isPresented: Binding(get: { session.message != nil || (session.noteEditorID == nil && session.saveMessage != nil) }, set: { if !$0 { session.message = nil; session.saveMessage = nil } })) {
@@ -357,7 +372,7 @@ struct ReaderScreen: View {
                 onPageChange: { pagePosition = $0 }, onVisiblePage: receiveVisiblePage, speechHighlight: speech.highlight, followsSpeech: speech.following && !speech.readerIsInteracting,
                 onReadingPosition: { speech.updateVisible($0) }, onTouchActivity: readingTouchChanged,
                 isReadingSurfaceActive: !returningToLibrary && surfaceMode == .reading && panel == nil && !fullScreenAI && !voiceDrawerPresented && scenePhase == .active,
-                isSurfaceVisible: surfaceMode == .reading, translatedPassageIDs: viewedTranslations,
+                isSurfaceVisible: surfaceMode == .reading, translatedPassageIDs: viewedTranslations, originalRevealNavigationID: originalRevealNavigationID,
                 pageRequest: paragraphPageRequest ?? autoPage.pageRequest, onPageRequestResult: receivePageRequest, onBookmark: addBookmark, onBookmarkPull: receiveBookmarkPull, onBookmarkViewport: { bookmarkRanges = $0 }, onBookmarkCapture: { addBookmark(capture: $0) },
                 onAIPullBegin: beginAIPull, onAIPull: receiveAIPull, onAIPullCommit: commitAIPull, onAIPullCancel: cancelAIPullPreview)
         }
@@ -463,7 +478,7 @@ struct ReaderScreen: View {
             NavigationStack {
                 ReaderConversationPanel(session: session, tools: tools, cloud: cloud, selection: aiQuote, paragraphBatch: aiParagraphs, library: library,
                                         readingGuide: !aiVoiceEntry && aiTargetID == nil && tools.pendingQuickRecording == nil && tools.quickVoiceDraft == nil ? guide : nil, targetTurnID: aiTargetID,
-                                        startsAtLatest: aiVoiceEntry)
+                                        startsAtLatest: aiVoiceEntry, onOpenSource: openAnswerSource, expandedSourcesTurnID: expandedSourcesTurnID)
                     .toolbar { ToolbarItem(placement: .cancellationAction) {
                         Button { fullScreenAI = false } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
                             .accessibilityLabel(L("继续读")).accessibilityIdentifier("reader-chat-return")
@@ -666,7 +681,17 @@ struct ReaderScreen: View {
         reading.requestPreparation = nil; reading.requestPassagePreparation = nil; reading.confirmPreparation = nil; reading.requestFollowingPreparation = nil
     }
     @ViewBuilder private var remotePositionNotice: some View {
-        if session.bookFeedReturnAnchor != nil, panel == nil {
+        if let turnID = citationReturnTurnID, surfaceMode == .reading, panel == nil, !fullScreenAI {
+            HStack(spacing: 8) {
+                Button(L("返回回答"), systemImage: "arrow.uturn.backward") { showCompanion(nil, reopenAnswer: turnID) }
+                    .font(.caption.weight(.semibold)).frame(minHeight: 44)
+                    .accessibilityIdentifier("reader-back-to-answer")
+                Spacer(minLength: 0)
+                Button(L("继续读")) { citationReturnTurnID = nil }
+                    .font(.caption).frame(minHeight: 44)
+                    .accessibilityIdentifier("reader-keep-source")
+            }.padding(.horizontal, 16).background(paper)
+        } else if session.bookFeedReturnAnchor != nil, panel == nil {
             HStack(spacing: 8) {
                 Text(BookFeedText("已定位到思想原文", "Opened the idea's source")(InterfaceLanguage.current()))
                     .font(.caption).foregroundStyle(.secondary)
@@ -682,6 +707,40 @@ struct ReaderScreen: View {
                     do { try await Task.sleep(for: .seconds(10)) } catch { return }
                     if session.bookFeedReturnAnchor == anchor { session.bookFeedReturnAnchor = nil }
                 }
+        } else if positionConflict, let resolvePosition, surfaceMode == .reading, panel == nil, !fullScreenAI {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(L("阅读位置不同")).font(.caption)
+                    if let cloudPosition, let location = session.readingPositionLocation(cloudPosition) {
+                        let paragraph = location.paragraphNumber.map { L("第 \($0) 段") }
+                        let detail = [location.chapterTitle, paragraph].compactMap { $0 }.joined(separator: " · ")
+                        Label {
+                            Text(verbatim: detail).lineLimit(1)
+                        } icon: { Image(systemName: "icloud") }
+                        .font(.caption2)
+                        .accessibilityLabel(L("云端位置"))
+                        .accessibilityValue(detail)
+                        .accessibilityIdentifier("reader-position-cloud-location")
+                    }
+                }.foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+                Menu {
+                    Button(L("从云端位置继续")) { resolveReadingPosition(false, using: resolvePosition) }
+                    Button(L("使用此设备的位置")) { resolveReadingPosition(true, using: resolvePosition) }
+                } label: {
+                    Group {
+                        if resolvingPosition {
+                            ProgressView().controlSize(.small)
+                        } else {
+                            Text(L("选择阅读位置")).font(.caption.weight(.semibold))
+                        }
+                    }
+                    .frame(minHeight: 44)
+                }
+                .accessibilityLabel(L(resolvingPosition ? "正在同步书房…" : "选择阅读位置"))
+                .accessibilityIdentifier("reader-position-choice")
+                .disabled(resolvingPosition)
+            }.padding(.horizontal, 16).background(paper)
         } else if session.openingPositionUndo != nil {
             HStack(spacing: 8) {
                 Text(L("已从另一台设备继续")).font(.caption).foregroundStyle(.secondary)
@@ -697,6 +756,15 @@ struct ReaderScreen: View {
                 }
         }
     }
+    private func resolveReadingPosition(_ useDevice: Bool, using resolve: @escaping (Bool) async -> Void) {
+        guard !resolvingPosition else { return }
+        resolvingPosition = true
+        Task {
+            defer { resolvingPosition = false }
+            await resolve(useDevice)
+        }
+    }
+
     private func settleChrome() async {
         guard chrome != .asleep, surfaceMode == .reading else { return }
         do { try await Task.sleep(for: .seconds(6)) } catch { return }
@@ -848,7 +916,7 @@ struct ReaderScreen: View {
                 .foregroundStyle(Color.leafInk)
                 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }.disabled(returningToLibrary)
-            .accessibilityLabel(returningToLibrary ? L("正在保存阅读记录") : L("返回书房"))
+            .accessibilityLabel(returningToLibrary ? L("正在保存阅读记录") : returnToConversation ? L("返回对话") : L("返回书房"))
             .focused($focusedControl, equals: .back)
             .accessibilityHidden(chrome != .top && chrome != .tools)
     }
@@ -959,6 +1027,20 @@ struct ReaderScreen: View {
         chrome = .tools
         clockID = UUID()
     }
+    private func jumpFromPanel(_ index: Int, anchor: ReadingAnchor?, revealingOriginal: Bool = false) {
+        reading.suspendForUserNavigation()
+        readingNavigationID = UUID()
+        speech.userNavigated()
+        let previous = session.navigationID
+        session.go(to: index, anchor: anchor)
+        if revealingOriginal, session.navigationID != previous {
+            originalRevealNavigationID = session.navigationID
+        }
+        panel = nil
+        session.setReadingVisible(scenePhase == .active && !speech.playing)
+        session.recordReadingInteraction()
+    }
+
     private func present(_ value: ReaderPanel) {
         session.protectOpeningPosition()
         if value.id == "contents" || value.id == "listening" {
@@ -1251,13 +1333,28 @@ struct ReaderScreen: View {
         showCompanion(quote, paragraphs: batch)
     }
 
-    private func showCompanion(_ quote: SelectedQuote?, paragraphs: ReaderParagraphBatch? = nil) {
+    private func openAnswerSource(_ index: Int, _ anchor: ReadingAnchor, _ turnID: String) {
+        guard !returningToLibrary else { return }
+        citationReturnTurnID = turnID
+        reading.suspendForUserNavigation()
+        readingNavigationID = UUID()
+        speech.userNavigated()
+        let previous = session.navigationID
+        session.go(to: index, anchor: anchor)
+        if session.navigationID != previous { originalRevealNavigationID = session.navigationID }
+        fullScreenAI = false
+        panel = nil
+    }
+
+    private func showCompanion(_ quote: SelectedQuote?, paragraphs: ReaderParagraphBatch? = nil, reopenAnswer: String? = nil) {
         session.protectOpeningPosition()
         guard !quickCapture.isCapturing else { return }
+        citationReturnTurnID = nil
+        expandedSourcesTurnID = reopenAnswer
         session.setReadingVisible(false); autoPage.pause(.panel)
         let finishing = quickCapture.phase == .finishing
-        aiVoiceEntry = paragraphs == nil && (finishing || tools.quickQuestionStatus != .idle)
-        aiTargetID = aiVoiceEntry && !finishing ? tools.quickTargetID : nil
+        aiVoiceEntry = reopenAnswer == nil && paragraphs == nil && (finishing || tools.quickQuestionStatus != .idle)
+        aiTargetID = reopenAnswer ?? (aiVoiceEntry && !finishing ? tools.quickTargetID : nil)
         aiQuote = aiVoiceEntry ? nil : quote
         aiParagraphs = paragraphs
         quickCapture.dismissError()

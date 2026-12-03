@@ -15,6 +15,36 @@ export function fitChatViewport({window,document,root,frame,form,input,singleQuo
   if(root.open&&document.activeElement===input)frame.scrollTop+=Math.max(0,form.getBoundingClientRect().bottom-Math.min(frame.getBoundingClientRect().bottom,viewport.offsetTop+viewport.height-8));
 }
 
+const chatHistoryTop=messages=>messages.getBoundingClientRect().top+messages.clientTop;
+export const chatHistoryNearBottom=messages=>messages.scrollHeight-messages.scrollTop-messages.clientHeight<90;
+
+// Align inside the log so the reader page and its own scroll position stay put.
+export function alignChatHistoryRow(messages,row,offset=0){
+ messages.scrollTop+=row.getBoundingClientRect().top-chatHistoryTop(messages)-offset;
+}
+
+export function captureChatHistoryScroll(messages,turnNodes,isOpen){
+ const scrollTop=messages.scrollTop,nearBottom=chatHistoryNearBottom(messages);
+ if(nearBottom||!isOpen||messages.clientHeight<=0)return {scrollTop,nearBottom};
+ const top=chatHistoryTop(messages);
+ for(const [key,{node}] of turnNodes){
+  const bounds=node.getBoundingClientRect();
+  if(bounds.bottom>top&&bounds.top<top+messages.clientHeight)return {scrollTop,nearBottom,key,offset:bounds.top-top};
+ }
+ return {scrollTop,nearBottom};
+}
+
+export function restoreChatHistoryScroll(messages,turnNodes,previous,completedAnswer){
+ if(previous.nearBottom){
+  if(completedAnswer)alignChatHistoryRow(messages,completedAnswer);
+  else messages.scrollTop=messages.scrollHeight;
+  return;
+ }
+ messages.scrollTop=previous.scrollTop;
+ const row=turnNodes.get(previous.key)?.node;
+ if(row)alignChatHistoryRow(messages,row,previous.offset);
+}
+
 export function readerInteractionBlocked(document,target){
   return overlayOpen(document,'dialog[open]:not(.library-chat-dialog)')||document.querySelector?.('.is-reader-chat-mobile')?.classList?.contains('is-reader-chat-mobile')===true||!!target?.closest?.('dialog,.reader-dock,.library-chat-launcher,.squirrel-companion-bubble,.squirrel-companion-pill');
 }
@@ -230,7 +260,7 @@ function mountLookupActions({document,window,getReader,translate,isCurrent,liste
  holder.id='reader-lookup-actions';holder.hidden=true;holder.setAttribute('role','group');
  back.type=stay.type='button';back.setAttribute('aria-keyshortcuts','Escape');holder.append(back,stay);document.body.append(holder);
  function paint(){
-  const body=document.body,active=isCurrent()&&!!getReader()?.getLookup?.();
+  const body=document.body,active=isCurrent()&&getReader()?.getLookup?.();
   const wasDocked=!holder.hidden&&holder.parentElement?.id==='reader-dock';
   const toolbar=window.innerWidth<768&&body.classList.contains('has-reader-dock')&&body.dataset.readingImmersive!=='true'
    ?document.getElementById?.('reader-dock-toolbar'):null;
@@ -256,7 +286,7 @@ function mountLookupActions({document,window,getReader,translate,isCurrent,liste
   if(wasDocked!==!!(active&&dock))document.dispatchEvent(new Event('reader:lookup-dock'));
   back.disabled=stay.disabled=returning;
   holder.setAttribute('aria-label',translate('reader.lookup.label'));
-  back.textContent=translate('reader.lookup.back');
+  back.textContent=translate(active?.returnToAnswer?'reader.lookup.backToAnswer':'reader.lookup.back');
   stay.textContent=translate('reader.lookup.stay');
  }
  async function finish(useOrigin,event){
@@ -265,7 +295,10 @@ function mountLookupActions({document,window,getReader,translate,isCurrent,liste
   returning=true;paint();const initial=document.activeElement;
   try{
    const moved=await reader.goToPassage(anchor.passageId,{anchor,readingEvent:useOrigin?null:event,validate:()=>isCurrent()&&reader===getReader()&&reader.getLookup()===active});
-   if(moved&&isCurrent()&&reader===getReader()&&(document.activeElement===initial||document.activeElement===document.body))document.getElementById(document.body.dataset.paginated==='true'?'book-page':anchor.passageId)?.focus({preventScroll:true});
+   if(moved&&isCurrent()&&reader===getReader()&&(document.activeElement===initial||document.activeElement===document.body)){
+    if(useOrigin&&active.returnToAnswer?.())return;
+    document.getElementById(document.body.dataset.paginated==='true'?'book-page':anchor.passageId)?.focus({preventScroll:true});
+   }
   }catch{if(isCurrent())announce?.(translate('reader.b1.chapterFailed'));}
   finally{returning=false;paint();}
  }

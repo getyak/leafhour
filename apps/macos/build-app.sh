@@ -17,6 +17,11 @@ bin="$(swift build "${build_args[@]}" --show-bin-path)"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 install -m 755 "$bin/LeafhourMac" "$app/Contents/MacOS/LeafhourMac"
 install -m 644 "$mac_dir/Info.plist" "$app/Contents/Info.plist"
+for localization in "$mac_dir"/Resources/*.lproj; do
+  localized_resources="$app/Contents/Resources/${localization##*/}"
+  mkdir -p "$localized_resources"
+  install -m 644 "$localization/Localizable.strings" "$localized_resources/Localizable.strings"
+done
 for asset in reading-window; do
   install -m 644 "$repo_dir/app/brand-assets/$asset.webp" "$app/Contents/Resources/$asset.webp"
 done

@@ -1,5 +1,5 @@
 import {buildReadingCalendar} from './reading-activity.mjs';
-import {readingTimestamp,readingIntervalSeconds,mergeReadingIntervals} from '../app/reading-session-record.mjs';
+import {readingTimestamp,readingIntervalSeconds,mergeReadingIntervals,READING_RECORD_PLATFORMS} from '../app/reading-session-record.mjs';
 import {READING_TIME_SOURCES,isReadingTimeSource} from '../app/reading-time-policy.mjs';
 const sources=()=>Object.fromEntries(READING_TIME_SOURCES.map(source=>[source,[]]));
 const totals=rows=>Object.fromEntries(READING_TIME_SOURCES.map(source=>[source,readingIntervalSeconds(rows[source])]));
@@ -35,7 +35,7 @@ function summary(entries,query){
 export function buildReadingSummary(entries,query){
  const result=summary(entries,query);
  const fields=['readingSessions','comments','questions','readingMilestones'];
- result.platforms=Object.fromEntries(['web','ios'].map(platform=>[platform,summary(entries.map(({book,records})=>({book,records:{...records,...Object.fromEntries(fields.map(field=>[field,(records[field]||[]).filter(row=>row.clientPlatform===platform)]))}})),query)]));
- result.platformCoverage={complete:entries.every(({records})=>fields.every(field=>(records[field]||[]).every(row=>['web','ios'].includes(row.clientPlatform))))};
+ result.platforms=Object.fromEntries(READING_RECORD_PLATFORMS.map(platform=>[platform,summary(entries.map(({book,records})=>({book,records:{...records,...Object.fromEntries(fields.map(field=>[field,(records[field]||[]).filter(row=>row.clientPlatform===platform)]))}})),query)]));
+ result.platformCoverage={complete:entries.every(({records})=>fields.every(field=>(records[field]||[]).every(row=>READING_RECORD_PLATFORMS.includes(row.clientPlatform))))};
  return result;
 }

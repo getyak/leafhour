@@ -16,6 +16,14 @@ test('cross-book search and filters compose, do not mutate originals, and sort d
  assert.equal(new Set(rows.map(x=>x.key)).size,2);assert.deepEqual(filterNotebookEntries(rows).map(x=>x.bookId),['b','a']);assert.equal(filterNotebookEntries(rows,{query:'SEASONS'}).length,1);assert.equal(filterNotebookEntries(rows,{query:'另一本',kind:'question',bookId:'b'}).length,1);assert.equal(filterNotebookEntries(rows,{kind:'comment',bookId:'b'}).length,0);assert.equal(rows[0].bookId,'a');
 });
 
+test('two saved notes in one passage get different links without exposing their text',()=>{
+ const rows=collectNotebookEntries(book('a'),records('a',{comments:[note('native-one','First private thought'),note('native-two','Second private thought')]}));
+ assert.deepEqual(rows.map(row=>row.href),[
+  '/read?book=a&passage=p1&note=comment&noteId=native-one&contentVersion=v1',
+  '/read?book=a&passage=p1&note=comment&noteId=native-two&contentVersion=v1'
+ ]);
+});
+
 test('optional public identity aliases match Japanese titles and authors without rewriting note or export rows',async()=>{
  const {bookCoverSearchText}=await import('../app/book-binding.mjs'),books=[{...book('gutenberg-alice','来源书名'),author:'来源作者',visibility:'public'},{...book('gutenberg-walden','私人标题'),visibility:'private'},book('gutenberg-meditations','未知标题')],entries=books.flatMap(book=>collectNotebookEntries(book,records(book.bookId,{comments:[note('n','Literal personal words')]}))),before=structuredClone(entries),markdown=notebookMarkdown(entries),aliases=new Map(books.map(book=>[book.bookId,bookCoverSearchText(book)])),options={bookSearchText:row=>aliases.get(row.bookId)||''};
  for(const query of ['不思議の国','ルイス・キャロル','来源书名'])assert.deepEqual(filterNotebookEntries(entries,{...options,query}),[entries[0]],query);

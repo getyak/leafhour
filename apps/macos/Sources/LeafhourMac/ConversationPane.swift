@@ -5,22 +5,32 @@ import SwiftUI
 struct ConversationPane: View {
     @Bindable var conversation: DesktopConversation
     var palette: ReadingPalette
-    var openSource: (DesktopSource) -> Void
+    var isActive: Bool
+    var openSource: (ReadingAnchor) -> Void
     var close: () -> Void
     @FocusState private var focused: Bool
     @State private var reviewSharing = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var followsLatest = true
+    @State private var viewport: TranscriptViewport?
+    @State private var latestRequest = UUID()
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            Rectangle().fill(palette.line).frame(height: 1)
-            transcript
-            Rectangle().fill(palette.line).frame(height: 1)
-            composer
+        ScrollViewReader { proxy in
+            VStack(spacing: 0) {
+                header { jumpToLatest() }
+                Rectangle().fill(palette.line).frame(height: 1)
+                transcript(proxy: proxy)
+                Rectangle().fill(palette.line).frame(height: 1)
+                composer
+            }
+            .onChange(of: transcriptTail) { previous, current in
+                let sentHere = current.activeID != nil && current.activeID != previous.activeID
+                if sentHere || followsLatest { jumpToLatest() }
+            }
         }
         .foregroundStyle(palette.ink)
-        .task { await conversation.updateScope() }
+        .task(id: isActive) { if isActive { await conversation.updateScope() } }
+        .onChange(of: isActive) { _, active in if !active { conversation.flushComposer() } }
         .onDisappear { conversation.persist() }
         .confirmationDialog("Enable Leafhour Reading AI?", isPresented: $reviewSharing, titleVisibility: .visible) {
             Button("Enable and Send") { Task { await conversation.enableReadingAI() } }
@@ -30,43 +40,96 @@ struct ConversationPane: View {
         }
     }
 
-    private var header: some View {
+    private func header(jump: @escaping () -> Void) -> some View {
         HStack {
             Label("Reading Conversation", systemImage: "bubble.left")
                 .font(.system(size: 12, weight: .semibold)).foregroundStyle(palette.accent)
             Spacer(minLength: 6)
+            if !followsLatest, !conversation.turns.isEmpty {
+                Button("Latest", systemImage: "arrow.down", action: jump)
+                    .buttonStyle(.borderless)
+                    .font(.caption)
+                    .accessibilityLabel("Jump to Latest Reply")
+                    .help("Jump to Latest Reply")
+            }
             Button(action: close) { Image(systemName: "xmark") }
                 .buttonStyle(.plain).accessibilityLabel("Close Conversation").help("Close Conversation")
         }.padding(13)
     }
 
-    private var transcript: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 23) {
-                    if conversation.turns.isEmpty {
-                        Image(systemName: "leaf").font(.system(size: 24, weight: .ultraLight)).foregroundStyle(palette.accent)
-                        Text("Read a little deeper").font(bookFont(29))
-                        Text("Ask a question about the page, or pick a passage from its context menu.")
-                            .font(.system(size: 13)).foregroundStyle(palette.muted)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Button("What is the main idea here?") {
-                            conversation.draft = "What is the main idea in this passage?"
-                            focused = true
-                        }.buttonStyle(.link)
-                    }
-                    ForEach(conversation.turns) { turn in
-                        turnView(turn).id(turn.id)
-                    }
-                    Color.clear.frame(height: 1).id("latest")
-                }.padding(18).frame(maxWidth: .infinity, alignment: .leading)
+    private func transcript(proxy: ScrollViewProxy) -> some View {
+        anchoredTranscript(ScrollView {
+            LazyVStack(alignment: .leading, spacing: 23) {
+                if conversation.turns.isEmpty {
+                    Image(systemName: "leaf").font(.system(size: 24, weight: .ultraLight)).foregroundStyle(palette.accent)
+                    Text("Read a little deeper").font(bookFont(29))
+                    Text("Ask a question about the page, or pick a passage from its context menu.")
+                        .font(.system(size: 13)).foregroundStyle(palette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button("What is the main idea here?") {
+                        conversation.draft = String(localized: "What is the main idea in this passage?")
+                        focused = true
+                    }.buttonStyle(.link)
+                }
+                ForEach(conversation.turns) { turn in
+                    turnView(turn).id(turn.id)
+                }
+                Color.clear.frame(height: 1).id("latest")
             }
-            .defaultScrollAnchor(.bottom)
-            .onChange(of: conversation.turns.count) { _, _ in
-                if reduceMotion { proxy.scrollTo("latest", anchor: .bottom) }
-                else { withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo("latest", anchor: .bottom) } }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: TranscriptViewport?.self) { geometry in
+                guard let visible = geometry.bounds(of: .scrollView(axis: .vertical)), visible.height > 0 else { return nil }
+                return TranscriptViewport(contentHeight: geometry.size.height, visibleHeight: visible.height,
+                                          offset: visible.minY, atLatest: geometry.size.height - visible.maxY < 44)
+            } action: { next in
+                guard let next else { return }
+                defer { viewport = next }
+                guard let viewport, viewport.atLatest != next.atLatest else { return }
+                let unchangedLayout = viewport.contentHeight == next.contentHeight && viewport.visibleHeight == next.visibleHeight
+                // Scrolling into older lazy rows can revise the height estimate
+                // in the same update. Start following only at the visible end.
+                if next.atLatest || unchangedLayout || next.offset < viewport.offset - 1 {
+                    followsLatest = next.atLatest
+                }
             }
+        }, proxy: proxy)
+    }
+
+    @ViewBuilder private func anchoredTranscript(_ content: some View, proxy: ScrollViewProxy) -> some View {
+        if #available(macOS 15, *) {
+            content.defaultScrollAnchor(.bottom, for: .initialOffset)
+                .defaultScrollAnchor(.bottom, for: .alignment)
+                .defaultScrollAnchor(followsLatest ? .bottom : nil, for: .sizeChanges)
+                .modifier(ConversationLatestEdge(request: latestRequest))
+        } else {
+            content.defaultScrollAnchor(followsLatest ? .bottom : .top)
+                .onChange(of: latestRequest) { _, _ in proxy.scrollTo("latest", anchor: .bottom) }
         }
+    }
+
+    private func jumpToLatest() {
+        followsLatest = true
+        latestRequest = UUID()
+    }
+
+    private var transcriptTail: TranscriptTail {
+        let latest = conversation.turns.last
+        return TranscriptTail(id: latest?.id, replyText: latest?.replyText, error: latest?.error, activeID: conversation.activeID)
+    }
+
+    private struct TranscriptTail: Equatable {
+        let id: String?
+        let replyText: String?
+        let error: String?
+        let activeID: String?
+    }
+
+    private struct TranscriptViewport: Equatable {
+        let contentHeight: CGFloat
+        let visibleHeight: CGFloat
+        let offset: CGFloat
+        let atLatest: Bool
     }
 
     private func turnView(_ turn: DesktopTurn) -> some View {
@@ -77,12 +140,15 @@ struct ConversationPane: View {
                 .background(palette.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 7))
             Label(turn.engine.name, systemImage: turn.engine.icon)
                 .font(.system(size: 10, weight: .semibold)).foregroundStyle(palette.accent)
-            if !turn.answer.isEmpty {
-                Text(answerText(turn.answer)).lineSpacing(5)
+            if !turn.replyText.isEmpty {
+                if turn.answer.isEmpty && conversation.activeID != turn.id {
+                    Text("Partial Reply").font(.caption.weight(.semibold)).foregroundStyle(palette.muted)
+                }
+                Text(answerText(turn.replyText)).lineSpacing(5)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
             }
-            if conversation.activeID == turn.id, turn.answer.isEmpty {
+            if conversation.activeID == turn.id, turn.replyText.isEmpty {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
                     Text("Waiting for a reply…").font(.caption)
@@ -90,22 +156,28 @@ struct ConversationPane: View {
             }
             if let error = turn.error {
                 Text(error).font(.caption).foregroundStyle(palette.muted).textSelection(.enabled)
-                Button((turn.terminalCloudFailure == true ? "Ask again with " : "Retry with ") + turn.engine.name) { conversation.retry(turn) }
+                Button(turn.terminalCloudFailure == true
+                       ? String(localized: "Ask again with \(turn.engine.name)")
+                       : String(localized: "Retry with \(turn.engine.name)")) { conversation.retry(turn) }
                     .buttonStyle(.link).disabled(conversation.activeID != nil)
             }
-            if !turn.sources.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Sources").font(.caption.weight(.semibold)).foregroundStyle(palette.muted)
-                    ForEach(turn.sources) { source in
-                        if source.bookID == (conversation.session.book.cloud?.bookID ?? conversation.session.book.id) {
-                            Button { openSource(source) } label: {
-                                Label(source.quote, systemImage: "text.quote")
-                                    .lineLimit(2).multilineTextAlignment(.leading)
-                            }.buttonStyle(.link)
-                        } else {
-                            Text(source.quote).lineLimit(3).textSelection(.enabled)
+            if !turn.answer.isEmpty && !turn.sources.isEmpty {
+                DisclosureGroup("Answer Sources") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(turn.sources) { source in
+                            VStack(alignment: .leading, spacing: 5) {
+                                if !source.attribution.isEmpty {
+                                    Text(verbatim: source.attribution).foregroundStyle(palette.muted)
+                                }
+                                Text(verbatim: source.quote).textSelection(.enabled)
+                                if let destination = source.destination(in: conversation.session.book) {
+                                    Button("View in Book", systemImage: "book") { openSource(destination) }
+                                        .buttonStyle(.link)
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                    }
+                    }.padding(.top, 8)
                 }.font(.caption)
             }
             if !turn.answer.isEmpty && turn.error == nil && conversation.activeID != turn.id {
@@ -192,5 +264,16 @@ struct ConversationPane: View {
             if style.strikethrough { result[start..<end].strikethroughStyle = .single }
         }
         return result
+    }
+}
+
+@available(macOS 15, *)
+private struct ConversationLatestEdge: ViewModifier {
+    let request: UUID
+    @State private var position = ScrollPosition()
+
+    func body(content: Content) -> some View {
+        content.scrollPosition($position)
+            .onChange(of: request) { _, _ in position.scrollTo(edge: .bottom) }
     }
 }

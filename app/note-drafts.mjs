@@ -11,7 +11,15 @@ export function createNoteDrafts(saved,legacy={}){
   const entry=key=>{if(!entries.has(key))entries.set(key,{text:'',pending:null});return entries.get(key);};
   const acknowledge=(key,record)=>{
     const draft=entry(key),pending=draft.pending;
-    if(!pending||pending.id!==record.id||pending.text!==record.text||pending.passageId!==record.passageId)return false;
+    if(!pending||!record||record.deletedAt||record.origin&&record.origin!=='user'
+      ||pending.id!==record.id||pending.text!==record.text||pending.passageId!==record.passageId
+      ||pending.bookId&&pending.bookId!==record.bookId
+      ||pending.contentVersion&&pending.contentVersion!==record.contentVersion)return false;
+    if(pending.editId!==undefined){
+      // Editing changes the author's words; the receipt still carries the existing quotation.
+      if(record.lastEditId!==pending.editId||record.revision!==pending.baseRevision+1)return false;
+    }else if(pending.quote!==(record.quote??undefined)||typeof pending.quote==='string'
+      &&['original','translation'].includes(pending.quoteOrigin)&&pending.quoteOrigin!==record.quoteOrigin)return false;
     if(draft.text===pending.text)draft.text='';draft.pending=null;return true;
   };
   return {
@@ -30,7 +38,7 @@ export function createNoteDrafts(saved,legacy={}){
     finish:key=>saving.delete(key),
     // Explicit cancel/conflict refresh only: never discard the user's newer text.
     discardPending(key){if(saving.has(key))throw Error('这条记录正在保存');entry(key).pending=null;},
-    reconcile(key,records){if(saving.has(key))return false;const pending=entries.get(key)?.pending;if(!pending)return false;const record=records.find(r=>r.id===pending.id&&r.text===pending.text&&r.passageId===pending.passageId);return !!record&&acknowledge(key,record);},
+    reconcile(key,records){return !saving.has(key)&&!!entries.get(key)?.pending&&records.some(record=>acknowledge(key,record));},
     snapshot:()=>({version:1,entries:Object.fromEntries([...entries].map(([key,value])=>[key,structuredClone(value)]))})
   };
 }

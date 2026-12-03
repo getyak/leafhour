@@ -1,5 +1,6 @@
 import {resolveReadingPosition} from './reading-progress.mjs';
 import {resolveReaderOpening as resolveOnlineReaderOpening} from './reader-entry.mjs';
+import {normalizeAppearance} from './reading-preferences.mjs';
 
 const copy=value=>structuredClone(value);
 export function resolveReaderOpening(options={}){
@@ -14,10 +15,26 @@ export function resolveReaderOpening(options={}){
  const opening=resolveOnlineReaderOpening({...options,query});
  return {...opening,chapterId:fallback.chapterId,position:null,chosen:null,saved:null,requestedEntry:null,sampleEntry:null,offlineFallback:copy(fallback)};
 }
+export function confirmsPendingPosition(book,local,remote){
+ if(local?.pending!==true||!remote||local.contentVersion!==book.contentVersion||remote.contentVersion!==book.contentVersion
+  ||!Number.isSafeInteger(local.baseRevision)||local.baseRevision<0||!Number.isSafeInteger(remote.revision)||remote.revision!==local.baseRevision+1
+  ||typeof local.localWriterId!=='string'||!local.localWriterId||!Number.isSafeInteger(local.localSequence))return false;
+ if(typeof local.observedAt!=='string'||typeof remote.observedAt!=='string')return false;
+ const observed=Date.parse(local.observedAt);
+ if(!Number.isFinite(observed)||Date.parse(remote.observedAt)!==observed)return false;
+ const resolved=resolveReadingPosition(book,local);
+ if(!resolved||resolved.chapterId!==local.chapterId)return false;
+ const location=['chapterId','passageId','offset','withinParagraph','sourceCharacterOffset','mode','variant'];
+ if(location.some(key=>local[key]!==remote[key]))return false;
+ try{
+  const expected=normalizeAppearance(local,true),saved=normalizeAppearance(remote,true);
+  return Object.entries(expected).every(([key,value])=>saved[key]===value);
+ }catch{return false;}
+}
 export function offlinePositionChoice({book,local,remote,remoteAvailable=true}){
  if(local?.pending!==true)return null;
  const position=resolveReadingPosition(book,local);
- if(position&&(!remoteAvailable||(local.baseRevision||0)===(remote?.revision||0)))return null;
+ if(position&&(!remoteAvailable||(local.baseRevision||0)===(remote?.revision||0)||confirmsPendingPosition(book,local,remote)))return null;
  return {bookId:book.bookId,local:copy(local),remote:remote?copy(remote):null,position,unmapped:!position};
 }
 

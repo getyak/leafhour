@@ -4,12 +4,13 @@ import {requestUiRoute} from '../app/ui-locale.mjs';
 const {mountReadingWorkspace}=await import(process.env.WORKSPACE_TEST_MODULE||'../app/reading-workspace.mjs');
 const tick=()=>new Promise(r=>setTimeout(r,0));
 const key=id=>JSON.stringify(['b','comment',id]);
-function setup({savedRevision=0,stored,post,get,retryEntry,initialMeta,books=[{bookId:'b',title:'Book'}],url='https://leafhour.com/library?workspace=notes'}={}){
+function setup({savedRevision=0,stored,post,get,retryEntry,initialMeta,books=[{bookId:'b',title:'Book'}],url='https://leafhour.com/library?workspace=notes',narrow=false}={}){
  const {document,win}=fixture('<body><main></main></body>');Object.defineProperties(Element.prototype,{href:{configurable:true,get(){return this.getAttribute('href')||'';},set(value){this.setAttribute('href',value);}},firstChild:{configurable:true,get(){return this.childNodes[0];}},lastChild:{configurable:true,get(){return this.childNodes.at(-1);}}});
+ win.matchMedia=()=>({matches:narrow});
  win.location=new URL(url);win.history={state:{},replaceState(state,_title,url){this.state=state;win.location=new URL(url,win.location);},pushState(state,title,url){this.replaceState(state,title,url);}};
  const entries=new Map(stored||[]),storage={get length(){return entries.size;},key:i=>[...entries.keys()][i],getItem:k=>entries.get(k)||null,setItem:(k,v)=>entries.set(k,v),removeItem:k=>entries.delete(k)};
  let meta={revision:0,topics:[{id:'topic',name:'Topic'}],recordStates:{},candidates:[],relations:[],capabilities:{generation:true},...initialMeta};const calls=[];
- const api=async(path,body)=>{calls.push({path,body});if(body)return post?.(path,body,{get meta(){return meta;},set meta(v){meta=v;}})||meta;const override=get?.(path);if(override!==undefined)return override;if(path.includes('/reading-summary?'))return {days:[],books:[],durationSeconds:0,allTime:{durationSeconds:0}};if(path.includes('/notebook?'))return {books:[{bookId:'b',title:'Book'}],entries:[{book:{bookId:'b',title:'Book'},records:{bookId:'b',contentVersion:'v',comments:[{id:'one',origin:'user',text:'Saved',revision:savedRevision,contentVersion:'v',createdAt:'2026-10-29T00:00:00Z',passageId:'p'},{id:'two',origin:'user',text:'Other',revision:0,createdAt:'2026-10-28T00:00:00Z',passageId:'p'}],questions:[],highlights:[]}}],failed:[],completed:1,total:1,nextCursor:null};return meta;};
+ const api=async(path,body)=>{calls.push({path,body});if(body)return post?.(path,body,{get meta(){return meta;},set meta(v){meta=v;}})||meta;const override=get?.(path);if(override!==undefined)return override;if(path.includes('/reading-summary?'))return {month:new URL(path,'https://leafhour.com').searchParams.get('month'),days:[],books:[],durationSeconds:0,allTime:{durationSeconds:0}};if(path.includes('/notebook?'))return {books:[{bookId:'b',title:'Book'}],entries:[{book:{bookId:'b',title:'Book'},records:{bookId:'b',contentVersion:'v',comments:[{id:'one',origin:'user',text:'Saved',revision:savedRevision,contentVersion:'v',createdAt:'2026-10-29T00:00:00Z',passageId:'p'},{id:'two',origin:'user',text:'Other',revision:0,createdAt:'2026-10-28T00:00:00Z',passageId:'p'}],questions:[],highlights:[]}}],failed:[],completed:1,total:1,nextCursor:null};return meta;};
  let bookReads=0;const root=document.querySelector('main'),controller=mountReadingWorkspace({root,document,window:win,storage,api,retryEntry,getSession:()=>({user:{id:'owner'}}),getOwner:()=> 'owner:1',getBooks:()=>{bookReads++;return books;},openAuth(){}});controller.update();
  return {root,controller,calls,entries,storage,document,win,bookReads:()=>bookReads};
 }
@@ -30,6 +31,43 @@ test('a failed initial workspace load exposes retry without a false empty collec
 test('background refresh retains loaded notes and the in-progress editor',async()=>{
  let hold=false,release;const gate=new Promise(r=>release=r),env=setup({get:path=>hold&&path.includes('notebook-workspace')?gate:undefined});
  try{await tick();const editor=env.root.querySelector('.rw-editor');input(editor,'Unsubmitted draft');editor.focus();hold=true;env.controller.update();assert.equal(env.root.querySelector('.rw-notebook').hidden,false);assert.equal(env.root.querySelector('[data-reading-arrival]').hidden,true);assert.ok(env.root.querySelector('.rw-editor')===editor,'editor node is preserved');release({revision:0,topics:[{id:'topic',name:'Topic'}],recordStates:{},candidates:[],relations:[],capabilities:{}});await tick();assert.ok(env.root.querySelector('.rw-editor')===editor,'editor node is preserved');assert.ok(env.document.activeElement===editor,'editor focus is preserved');assert.equal(editor.value,'Unsubmitted draft');}finally{release({});env.controller.dispose();}
+});
+test('note detail exposes the exact source and updates older editions without replacing the draft',async()=>{
+ let edition='v';
+ const env=setup({
+  narrow:true,
+  url:'https://leafhour.com/library?workspace=notes&ui=en',
+  get:path=>{
+   if(!path.includes('/notebook?'))return;
+   const book={bookId:'b',title:'Book',contentVersion:edition};
+   const comments=[
+    {id:'one',origin:'user',text:'First thought',passageId:'p',contentVersion:'v',createdAt:'2026-10-29T00:00:00Z'},
+    {id:'two',origin:'user',text:'Second thought',quote:'Quoted words',passageId:'p',contentVersion:'v',createdAt:'2026-10-28T00:00:00Z'}
+   ];
+   return {books:[book],entries:[{book,records:{bookId:'b',contentVersion:'v',comments}}],failed:[],completed:1,total:1,nextCursor:null};
+  }
+ });
+ try{
+  await tick();
+  click(env.root.querySelectorAll('.rw-note-pick')[1]);
+  const location=env.root.querySelector('.rw-note-source'),editor=env.root.querySelector('.rw-editor');
+  const link=()=>location.querySelector('a');
+  assert.equal(env.document.activeElement,env.root.querySelector('.rw-note-title'));
+  assert.equal(new URL(link().href,env.win.location).searchParams.get('noteId'),'two');
+  assert.equal(env.root.querySelector('.rw-quote').contains(link()),false);
+  input(editor,'Draft words');
+  editor.focus();
+  edition='new';
+  env.controller.update();
+  await tick();
+  const fallback=new URL(link().href,env.win.location);
+  assert.equal(fallback.searchParams.get('book'),'b');
+  assert.equal(fallback.searchParams.has('passage'),false);
+  assert.equal(fallback.searchParams.has('noteId'),false);
+  assert.ok(location.querySelector('.rw-small'));
+  assert.equal(env.document.activeElement,editor);
+  assert.equal(editor.value,'Draft words');
+ }finally{env.controller.dispose();}
 });
 test('a failed initial notebook transport reports failure instead of leaving a loading message',async()=>{
  const env=setup({get:path=>path.includes('/notebook?')?Promise.reject(Error('Unavailable')):undefined});
@@ -75,6 +113,55 @@ test('public workspace labels follow locale in place without reloading books or 
 });
 
 test('calendar workspace public book labels localize while private titles remain literal',async()=>{
- await requestUiRoute('en');const books=[{bookId:'gutenberg-meditations',visibility:'public',title:{zh:'沉思录',en:'Meditations'}},{bookId:'private',visibility:'private',title:'自己保存的标题'}],summary={days:[{date:'2026-10-29',durationSeconds:120,books:books.map(book=>({...book,durationSeconds:60})),details:[]}],books:books.map(book=>({...book,durationSeconds:60,monthSeconds:60})),durationSeconds:120,allTime:{durationSeconds:120}},env=setup({books,url:'https://leafhour.com/library?workspace=calendar&date=2026-10-29&month=2026-10',get:path=>path.includes('/reading-summary?')?summary:undefined});
+ await requestUiRoute('en');const books=[{bookId:'gutenberg-meditations',visibility:'public',title:{zh:'沉思录',en:'Meditations'}},{bookId:'private',visibility:'private',title:'自己保存的标题'}],summary={month:'2026-10',days:[{date:'2026-10-29',durationSeconds:120,books:books.map(book=>({...book,durationSeconds:60})),details:[]}],books:books.map(book=>({...book,durationSeconds:60,monthSeconds:60})),durationSeconds:120,allTime:{durationSeconds:120}},env=setup({books,url:'https://leafhour.com/library?workspace=calendar&date=2026-10-29&month=2026-10',get:path=>path.includes('/reading-summary?')?summary:undefined});
  try{await tick();const dayNames=env.root.querySelectorAll('.rw-day-book').map(row=>row.querySelector('strong')),tableNames=env.root.querySelector('.rw-book-table').querySelectorAll('a'),before=env.calls.length;assert.equal(dayNames[0].textContent,'Meditations');await requestUiRoute('ja');assert.equal(dayNames[0].textContent,'自省録');assert.equal(tableNames[0].textContent,'自省録');assert.equal(dayNames[1].textContent,'自己保存的标题');assert.equal(tableNames[1].textContent,'自己保存的标题');assert.equal(env.calls.length,before);}finally{env.controller.dispose();await requestUiRoute('en');}
+});
+
+test('the real calendar workspace filters recorded devices without refetching or changing the selected day',async()=>{
+ await requestUiRoute('en');
+ const date='2026-10-29',month=date.slice(0,7),summary=(durationSeconds)=>({month,days:[{date,durationSeconds,notes:1,questions:0,books:[]}],books:[],durationSeconds,allTime:{durationSeconds}});
+ const records=[['mac-note','Mac thought','macos'],['phone-note','Phone thought','ios'],['old-note','Unlabelled thought',undefined]].map(([id,text,clientPlatform])=>({id,text,clientPlatform,origin:'user',contentVersion:'v',createdAt:date+'T10:00:00Z',passageId:'p'}));
+ const env=setup({url:'https://leafhour.com/library?workspace=calendar&date='+date+'&month='+month,get:path=>{
+  if(path.includes('/reading-summary?'))return {...summary(660),platforms:{ios:summary(300),web:summary(360),macos:summary(480)}};
+  if(path.includes('/notebook?'))return {books:[{bookId:'b',title:'Book'}],entries:[{book:{bookId:'b',title:'Book'},records:{bookId:'b',contentVersion:'v',comments:records}}],failed:[],completed:1,total:1,nextCursor:null};
+ }});
+ try{
+  await tick();
+  const body=env.root.querySelector('.rw-day-body'),source=env.root.querySelector('.rw-calendar-source').querySelector('select');
+  assert.match(body.textContent,/Unlabelled thought/);
+  const requests=env.calls.length;
+  click(body.querySelectorAll('button').at(-1));
+  const scope=env.root.querySelector('.rw-scope'),consent=scope.querySelector('.rw-checkbox').querySelector('input');
+  click(scope.querySelector('.rw-scope-tools').querySelector('button'));
+  consent.checked=true;
+  source.focus();source.value='macos';source.dispatchEvent(new Event('change'));
+  assert.equal(consent.checked,false,'switching device invalidates earlier review consent');
+  assert.match(scope.querySelector('.rw-scope-list').textContent,/Mac thought/);
+  assert.doesNotMatch(scope.querySelector('.rw-scope-list').textContent,/Phone thought|Unlabelled thought/);
+  assert.equal(env.document.activeElement,source);
+  assert.equal(env.win.location.searchParams.get('date'),date);
+  assert.equal(env.win.location.searchParams.get('platform'),'macos');
+  assert.match(env.root.querySelector('.rw-stats').textContent,/8 min/);
+  assert.match(body.textContent,/Mac thought/);
+  assert.doesNotMatch(body.textContent,/Phone thought|Unlabelled thought/);
+  assert.equal(env.calls.length,requests);
+ }finally{env.controller.dispose();}
+});
+
+test('older calendar responses keep an unreported device time unavailable',async()=>{
+ await requestUiRoute('en');
+ const env=setup({url:'https://leafhour.com/library?workspace=calendar&date=2026-10-29&month=2026-10&platform=macos'});
+ try{
+  await tick();
+  const picker=env.root.querySelector('.rw-calendar-source').querySelector('select'),status=env.root.querySelector('.rw-calendar-source-unavailable');
+  assert.equal(picker.value,'macos');
+  assert.equal(status.hidden,false);
+  assert.match(env.root.querySelector('.rw-stats').textContent,/—/);
+  const before=env.calls.length;
+  picker.value='';picker.dispatchEvent(new Event('change'));
+  assert.equal(status.hidden,true);
+  assert.match(env.root.querySelector('.rw-stats').textContent,/0 min/);
+  assert.equal(env.win.location.searchParams.has('platform'),false);
+  assert.equal(env.calls.length,before);
+ }finally{env.controller.dispose();}
 });

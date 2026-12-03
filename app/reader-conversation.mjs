@@ -44,7 +44,7 @@ export function mountReaderConversation({bookId,session,getReader,root,request=f
     openAuth,dismissOnOutside:()=>false,onViewChange:opened=>{
       if(opened)getReader()?.dismissTools?.({preserveSelection:true});workspace?.setOpen(opened);
     },
-    onNavigateToPassage:(targetBook,passageId,reference={})=>navigateReaderCitation({targetBook,passageId,reference,bookId,getReader,workspace,chat,document:events,isCurrent:()=>!disposed,onError:(id='reader.b1.chapterFailed')=>announce(t(id))})
+    onNavigateToPassage:(targetBook,passageId,reference={},trigger)=>navigateReaderCitation({targetBook,passageId,reference,trigger,bookId,getReader,workspace,chat,document:events,isCurrent:()=>!disposed,onError:(id='reader.b1.chapterFailed')=>announce(t(id))})
   });
   const quoteContext={isCurrent:()=>!disposed,isSignedIn:()=>!!session?.user,getReader,chat,openAuth,announce,translate:t,makeQuote:readingChatQuoteFromExcerpt};
   chat.quoteSelection=options=>openReaderQuote(quoteContext,reader=>reader?.isSelectionActive?.()&&(reader.getExcerpt?.()||reader.getAudioSelection?.()),options);

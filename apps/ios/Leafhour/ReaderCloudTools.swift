@@ -27,6 +27,7 @@ struct ReaderConversationTurn: Identifiable, Codable {
     var generatedImages: [ChatGeneratedImage]? = nil
     var followUps: [ChatFollowUp]? = nil
     var guideContext: ChatGuideContext? = nil
+    var partialReply: String? = nil
     var isUnsent: Bool { status == "unsent" }
     var followUpSuggestions: [ChatFollowUp] {
         guard status == "completed", let answer, !answer.isEmpty else { return [] }
@@ -134,7 +135,9 @@ final class ReaderCloudTools {
     private var quickReadID: String?
     private(set) var quickVoiceDraft: ReaderQuickVoiceDraft?
     private(set) var quickVoiceOutbox: [ReaderQuickVoiceDraft] = []
-    var queuedVoiceMessages: [ReaderQuickVoiceDraft] { quickVoiceOutbox.filter { draft in !turns.contains { $0.id == draft.id } } }
+    var queuedVoiceMessages: [ReaderQuickVoiceDraft] {
+        quickVoiceOutbox.filter { draft in !turns.contains { Self.matchesQuickVoice($0, draft: draft) } }
+    }
     private(set) var pendingQuickRecording: ReaderPendingQuickRecording?
     var captureOwnerID: String? { draftBook?.ownerID }
     private(set) var quickSubmitting = false
@@ -236,6 +239,10 @@ final class ReaderCloudTools {
     private var pendingChatContext: ReaderChatContext?
     private var preparingConversation = false
     private(set) var sendingFollowUp = false
+    var canRefreshConversationReceipt: Bool {
+        guard !loading, !generating, !preparingConversation, let retry else { return false }
+        return retry.action == "conversation" && retry.preparing != true && retry.path != "/api/library/local-chat"
+    }
     var canSendFollowUps: Bool { !loading && !generating && !preparingConversation && !sendingFollowUp && retry == nil && conversationAvailable }
     private var contextPinned = false
     private(set) var chatQuoteRemoved = false
@@ -376,7 +383,7 @@ final class ReaderCloudTools {
                   let original = context["original"] as? String else { throw LibraryError.invalid(L("对话引用的原文暂时无法核对，请重试。")) }
             proposeChatContext(ReaderChatContext(identity: CloudBookIdentity(ownerID: ownerID, bookID: book.id, contentVersion: version, sourceFormat: ""),
                 passageID: passage, chapterTitle: context["chapterTitle"] as? String ?? "", original: original))
-            readConversation(value)
+            try readConversation(value, ownerID: ownerID, bookID: book.id)
         } catch is CancellationError { }
         catch { if generation == stamp { self.error = error.localizedDescription } }
     }
@@ -392,12 +399,7 @@ final class ReaderCloudTools {
                   (value["scope"] as? [String: Any])?["mode"] as? String == "library" else {
                 throw LibraryError.invalid(L("对话暂时无法核对，请重新读取。"))
             }
-            let unsent = turns.filter(\.isUnsent)
-            readConversation(value)
-            if !unsent.isEmpty {
-                let remoteIDs = Set(turns.map(\.id))
-                turns.append(contentsOf: unsent.filter { !remoteIDs.contains($0.id) })
-            }
+            try readConversation(value, ownerID: ownerID, bookID: Self.libraryChatID)
         } catch is CancellationError { }
         catch { if generation == stamp { self.error = error.localizedDescription } }
     }
@@ -566,7 +568,7 @@ final class ReaderCloudTools {
         do {
             let value = try object(await cloud.data(path: bookPath(identity.bookID) + "/chat?passageId=" + component(passage.id), ownerID: identity.ownerID))
             try Task.checkCancellation(); guard generation == stamp else { return }
-            readConversation(value)
+            try readConversation(value, ownerID: identity.ownerID, bookID: identity.bookID)
         } catch is CancellationError { }
         catch { if generation == stamp { self.error = error.localizedDescription } }
     }
@@ -599,16 +601,97 @@ final class ReaderCloudTools {
               let context = try? JSONDecoder().decode(ChatGuideContext.self, from: data), context.isResolved else { return nil }
         return context
     }
-    private func readConversation(_ value: [String: Any]) {
+    private func readConversation(_ value: [String: Any], ownerID: String, bookID: String) throws {
+        guard value["bookId"] as? String == bookID, let rows = value["turns"] as? [[String: Any]] else {
+            throw LibraryError.invalid(L("对话暂时无法核对，请重新读取。"))
+        }
         let currentScope = value["scope"] as? [String: Any] ?? [:]
         scope = currentScope["mode"] as? String ?? "book"
         scopeRevision = currentScope["revision"] as? Int ?? 0
         conversationAvailable = value["available"] as? Bool ?? false
-        turns = (value["turns"] as? [[String: Any]] ?? []).compactMap { turn in
+        let pending = retry.flatMap { intent in
+            intent.action == "conversation" && intent.ownerID == ownerID && intent.path == conversationPath(bookID) ? intent : nil
+        }
+        let local = turns.filter { $0.isUnsent || $0.id == pending?.id }
+        let previews = Dictionary(turns.compactMap { turn in
+            turn.partialReply.map { _ in (turn.id, turn) }
+        }, uniquingKeysWith: { previous, _ in previous })
+        var terminal: [String: Any]?
+        let remote: [ReaderConversationTurn] = rows.compactMap { turn in
             guard let id = turn["id"] as? String else { return nil }
             let answer = turn["answer"] as? [String: Any]
-            return ReaderConversationTurn(id: id, question: turn["text"] as? String ?? "", answer: answer?["summary"] as? String, status: turn["status"] as? String ?? "failed", voice: Self.voiceReceipt(turn["voice"]), quote: Self.readTurnQuote(turn["quote"]), replyTo: Self.readMessageReference(turn["replyTo"]), contentVersion: turn["contentVersion"] as? String, sourceRefs: Self.sourceReferences(answer?["sourceRefs"]), generatedImages: Self.generatedImages(turn["images"] ?? answer?["images"]), followUps: Self.suppliedFollowUps(answer?["followUps"]), guideContext: Self.readGuideContext(turn["guideContext"]))
+            let status = turn["status"] as? String ?? "failed"
+            if let pending, id == pending.id {
+                guard pending.preparing != true, Self.matchesConversationReceipt(turn, intent: pending) else {
+                    error = L("回答暂时无法核对，请重试查看本次结果。")
+                    return nil
+                }
+                if ["completed", "failed", "cancelled"].contains(status) { terminal = turn }
+            }
+            let question = turn["text"] as? String ?? ""
+            let version = turn["contentVersion"] as? String
+            let previous = previews[id]
+            let partialReply = status != "completed" && previous?.question == question && previous?.contentVersion == version
+                ? previous?.partialReply : nil
+            return ReaderConversationTurn(id: id, question: question, answer: answer?["summary"] as? String,
+                status: status, voice: Self.voiceReceipt(turn["voice"]), quote: Self.readTurnQuote(turn["quote"]),
+                replyTo: Self.readMessageReference(turn["replyTo"]), contentVersion: version,
+                sourceRefs: Self.sourceReferences(answer?["sourceRefs"]), generatedImages: Self.generatedImages(turn["images"] ?? answer?["images"]),
+                followUps: Self.suppliedFollowUps(answer?["followUps"]), guideContext: Self.readGuideContext(turn["guideContext"]),
+                partialReply: partialReply)
         }
+        let received = Set(remote.map(\.id))
+        turns = remote + local.filter { !received.contains($0.id) }
+        if let pending, let terminal, let status = terminal["status"] as? String {
+            finishConversationReceipt(pending, status: status, serverError: terminal["error"] as? String)
+        }
+        if draftBook?.ownerID == ownerID, draftBook?.bookID == bookID {
+            queueDraftSave()
+        }
+    }
+
+    private static func matchesConversationReceipt(_ row: [String: Any], intent: ReaderGenerationConsent) -> Bool {
+        guard let data = try? JSONSerialization.data(withJSONObject: row), let receipt = try? CloudJSON.decode(data),
+              let request = try? CloudJSON.decode(intent.body),
+              receipt["origin"].string == "user", request["id"].string == intent.id,
+              request["passageId"].string == intent.passageID, request["contentVersion"].string != nil,
+              request["text"].string?.isEmpty == false else { return false }
+        let exactFields = ["id", "text", "passageId", "contentVersion", "quote", "voice"]
+        let flags = ["selectionOnly", "peopleWrites", "preferenceWrites"]
+        return exactFields.allSatisfy { receipt[$0] == request[$0] }
+            && flags.allSatisfy { (receipt[$0] == .bool(true)) == (request[$0] == .bool(true)) }
+            && (receipt["scopeRevision"].number ?? 0) == (request["scopeRevision"].number ?? 0)
+            && receipt["reactionTargets"].array == request["reactions"].array
+            && matchesTarget(receipt["replyTo"], request["replyTo"], keys: ["turnId", "role"])
+            && matchesTarget(receipt["guideContext"], request["guideContext"], keys: [
+                "kind", "schemaVersion", "origin", "guideId", "bookId", "contentVersion", "sourceKind", "locale"
+            ])
+    }
+
+    private static func matchesTarget(_ receipt: CloudJSON, _ submitted: CloudJSON, keys: [String]) -> Bool {
+        if submitted == .null { return receipt == .null }
+        return keys.allSatisfy { submitted[$0] != .null && receipt[$0] == submitted[$0] }
+    }
+
+    private func finishConversationReceipt(_ intent: ReaderGenerationConsent, status: String, serverError: String?) {
+        responseText = ""
+        if status == "completed" {
+            if intent.preserveComposer != true,
+               let submitted = try? CloudJSON.decode(intent.body), submitted["quote"] != .null {
+                chatContext?.selection = nil
+                chatContext?.quoteParts = nil
+                contextPinned = true
+                chatQuoteRemoved = true
+            }
+        } else {
+            error = status == "cancelled" ? L("已停止回答，消息仍保留。")
+                : serverError ?? L("本次回答未完成，你的问题已经保留。")
+        }
+        if status == "completed" || status == "cancelled" {
+            quickVoiceOutbox.removeAll { $0.id == intent.id }
+            if quickVoiceDraft?.id == intent.id { quickVoiceDraft = nil }
+        }
+        retry = nil
     }
     private static func generatedImages(_ value: Any?) -> [ChatGeneratedImage]? {
         guard let value, JSONSerialization.isValidJSONObject(value), let bytes = try? JSONSerialization.data(withJSONObject: value),
@@ -793,10 +876,12 @@ final class ReaderCloudTools {
                 error = L("原文版本已变化，语音尚未发送。"); pauseQueuedVoice(draft.id); return
             }
             guard await cloud.activeAccount()?.id == draft.context.identity.ownerID else { error = L("账号已变化，语音尚未提交。"); return }
-            var knownTurn = turns.first { $0.id == draft.id && $0.status == "completed" }
-            if knownTurn == nil, localConversationBook == nil {
+            let knownTurn: ReaderConversationTurn?
+            if localConversationBook == nil {
                 do { knownTurn = try await loadQuickVoiceHistory(draft, cloud: cloud) }
                 catch { self.error = error.localizedDescription; pauseQueuedVoice(draft.id); return }
+            } else {
+                knownTurn = turns.first { $0.status == "completed" && Self.matchesQuickVoice($0, draft: draft) }
             }
             if let knownTurn, !["completed", "failed", "cancelled"].contains(knownTurn.status) {
                 error = L("回答仍在处理中，可稍后查看。"); pauseQueuedVoice(draft.id); return
@@ -824,8 +909,24 @@ final class ReaderCloudTools {
         loading = true; preparingConversation = true
         defer { preparingConversation = false; loading = false }
         let value = try object(await cloud.data(path: bookPath(draft.context.identity.bookID) + "/chat?passageId=" + component(draft.context.passageID), ownerID: draft.context.identity.ownerID))
-        readConversation(value)
-        return turns.first { $0.id == draft.id }
+        let matchingIDs = (value["turns"] as? [[String: Any]])?.filter { $0["id"] as? String == draft.id } ?? []
+        if let row = matchingIDs.first {
+            let text = draft.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard matchingIDs.count == 1, row["origin"] as? String == "user",
+                  row["passageId"] as? String == draft.context.passageID,
+                  row["contentVersion"] as? String == draft.context.identity.contentVersion,
+                  (row["text"] as? String)?.utf8.elementsEqual(text.utf8) == true,
+                  Self.voiceReceipt(row["voice"]) == draft.voice else {
+                throw LibraryError.invalid(L("回答暂时无法核对，请重试查看本次结果。"))
+            }
+        }
+        try readConversation(value, ownerID: draft.context.identity.ownerID, bookID: draft.context.identity.bookID)
+        return turns.first { Self.matchesQuickVoice($0, draft: draft) }
+    }
+
+    private static func matchesQuickVoice(_ turn: ReaderConversationTurn, draft: ReaderQuickVoiceDraft) -> Bool {
+        turn.id == draft.id && turn.voice == draft.voice && turn.contentVersion == draft.context.identity.contentVersion
+            && turn.question.utf8.elementsEqual(draft.text.trimmingCharacters(in: .whitespacesAndNewlines).utf8)
     }
 
     func attachVoice(_ recording: ChatRecordedVoice, cloud: CloudLibraryClient? = nil) async throws {
@@ -1213,6 +1314,11 @@ final class ReaderCloudTools {
         let recovering = retry?.id == intent.id && retry?.preparing != true
         consent = nil; retry = intent; error = nil; generating = true; completedTranslation = nil; generationTerminalStatus = nil
         defer {
+            if intent.action == "conversation", !responseText.isEmpty,
+               let index = turns.firstIndex(where: { $0.id == intent.id && $0.status != "completed" }) {
+                turns[index].partialReply = responseText
+                responseText = ""
+            }
             generating = false; responseStatus = nil; queueDraftSave()
             Task { await self.sendQuickVoiceDraft(cloud: cloud, includeRetainedDraft: false) }
         }
@@ -1256,32 +1362,25 @@ final class ReaderCloudTools {
                     do { try await library.cacheCloudPassage(CloudJSON.decode(JSONSerialization.data(withJSONObject: value)), bookID: localBookID, targetLanguage: language) }
                     catch { self.error = L("译文已保存到云端，此设备的离线副本暂未更新。可以回书房重新同步。") }
                 }
+                retry = nil
             } else {
                 guard value["id"] as? String == intent.id else { throw LibraryError.invalid(L("回答暂时无法核对，请重试查看本次结果。")) }
                 let answer = value["answer"] as? [String: Any]
                 let status = value["status"] as? String ?? "failed"
                 let index = turns.firstIndex { $0.id == intent.id }
                 let submitted = (try? JSONSerialization.jsonObject(with: intent.body)) as? [String: Any] ?? [:]
+                let preview = responseText.isEmpty ? index.flatMap { turns[$0].partialReply } : responseText
+                let partialReply = status == "completed" ? nil : preview
                 let turn = ReaderConversationTurn(id: intent.id, question: value["text"] as? String ?? submitted["text"] as? String ?? "", answer: answer?["summary"] as? String, status: status,
                     voice: Self.voiceReceipt(value["voice"]) ?? index.flatMap { turns[$0].voice }, quote: Self.readTurnQuote(value["quote"]) ?? index.flatMap { turns[$0].quote },
                     replyTo: Self.readMessageReference(value["replyTo"]) ?? index.flatMap { turns[$0].replyTo },
                     contentVersion: value["contentVersion"] as? String ?? submitted["contentVersion"] as? String ?? index.flatMap { turns[$0].contentVersion },
-                    sourceRefs: Self.sourceReferences(answer?["sourceRefs"]), generatedImages: Self.generatedImages(value["images"] ?? answer?["images"]), followUps: Self.suppliedFollowUps(answer?["followUps"]), guideContext: Self.readGuideContext(value["guideContext"]))
+                    sourceRefs: Self.sourceReferences(answer?["sourceRefs"]), generatedImages: Self.generatedImages(value["images"] ?? answer?["images"]), followUps: Self.suppliedFollowUps(answer?["followUps"]), guideContext: Self.readGuideContext(value["guideContext"]),
+                    partialReply: partialReply)
                 if let index { turns[index] = turn } else { turns.append(turn) }
                 responseText = ""
                 if status == "running" { error = L("回答仍在处理中，可稍后重试查看本次结果。"); return }
-                if status != "completed" { error = status == "cancelled" ? L("已停止回答，消息仍保留。") : value["error"] as? String ?? L("本次回答未完成，你的问题已经保留。") }
-                else {
-                    let submitted = (try? JSONSerialization.jsonObject(with: intent.body)) as? [String: Any]
-                    if intent.preserveComposer != true, submitted?["quote"] != nil {
-                        chatContext?.selection = nil; chatContext?.quoteParts = nil; contextPinned = true; chatQuoteRemoved = true; queueDraftSave()
-                    }
-                }
-            }
-            retry = nil
-            if intent.action == "conversation", let turn = turns.first(where: { $0.id == intent.id }), ["completed", "cancelled"].contains(turn.status) {
-                quickVoiceOutbox.removeAll { $0.id == intent.id }
-                if quickVoiceDraft?.id == intent.id { quickVoiceDraft = nil }
+                finishConversationReceipt(intent, status: status, serverError: value["error"] as? String)
             }
         } catch is CancellationError { }
         catch {

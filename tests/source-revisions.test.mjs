@@ -43,6 +43,35 @@ test('only unique exact anchors migrate notes; changed and repeated source text 
  const pending=records.pendingAnchors[0],resolved=await library.resolveSourceAnchor(owner,revision.bookId,{pendingId:pending.id,passageId:ps[0].id,contentVersion:revision.contentVersion});assert.equal(resolved.state,'resolved');assert.equal((await library.records(owner,revision.bookId)).comments.length,2);await library.resolveSourceAnchor(owner,revision.bookId,{pendingId:pending.id,passageId:ps[0].id,contentVersion:revision.contentVersion});assert.equal((await library.records(owner,revision.bookId)).comments.length,2);
  const backup=await library.exportLibrary(owner);assert.doesNotThrow(()=>validateLibraryBackup(backup));
 });
+test('source correction carries the original device and translation variant through note relocation and backup',async t=>{
+ const {library,book,ps,dir}=await fixture(t);
+ const mac={id:'mac-revise',passageId:ps[0].id,text:'A Mac notebook thought.',clientPlatform:'macos',quote:'An interpretive excerpt.',quoteOrigin:'translation',quoteLanguage:'zh',quoteVariant:'interpretive'};
+ const web={id:'web-revise',passageId:ps[1].id,text:'A Web notebook thought.',clientPlatform:'web',quote:'A literal excerpt.',quoteOrigin:'translation',quoteLanguage:'zh',quoteVariant:'literal'};
+ await library.addComment(owner,book.bookId,mac);
+ await library.addComment(owner,book.bookId,web);
+ const {book:revision}=await library.createSourceRevision(owner,book.bookId,correction(book,ps[0],'Changed source.'));
+ const current=await library.records(owner,revision.bookId);
+ const sourceMetadata=({clientPlatform,quote,quoteOrigin,quoteLanguage,quoteVariant})=>({clientPlatform,quote,quoteOrigin,quoteLanguage,quoteVariant});
+ assert.deepEqual(sourceMetadata(current.comments.find(note=>note.id===web.id)),sourceMetadata(web));
+ const pending=current.pendingAnchors.find(row=>row.record.id===mac.id);
+ assert.deepEqual(sourceMetadata(pending.record),sourceMetadata(mac));
+
+ const restored=await createLibraryService({dataDir:path.join(dir,'device-provenance-restore'),catalogDir:null});
+ const backup=await library.exportLibrary(owner);
+ const legacy=structuredClone(backup);
+ const earlier=legacy.books.find(entry=>entry.book.bookId===revision.bookId).records.pendingAnchors[0].record;
+ delete earlier.clientPlatform;
+ delete earlier.quoteVariant;
+ await restored.restoreLibrary(owner,legacy);
+ await restored.restoreLibrary(owner,backup);
+ await restored.resolveSourceAnchor(owner,revision.bookId,{pendingId:pending.id,passageId:ps[0].id,contentVersion:revision.contentVersion});
+ await restored.restoreLibrary(owner,legacy);
+ const notebook=await restored.notebookPage(owner);
+ const entry=notebook.entries.find(entry=>entry.book.bookId===revision.bookId);
+ assert.deepEqual(sourceMetadata(entry.records.comments.find(note=>note.id===mac.id)),sourceMetadata(mac));
+ assert.equal((await restored.records(owner,revision.bookId)).pendingAnchors[0].state,'resolved');
+});
+
 test('revision rejects stale edits, unavailable evidence and other-owner access without creating a book',async t=>{
  const {library,book,ps}=await fixture(t);assert.equal(typeof library.createSourceRevision,'function','source revision domain method must be implemented');const input=correction(book,ps[0],'Changed source.');
  for(const bad of [{...input,baseContentVersion:'stale'},{...input,changes:[{...input.changes[0],before:'wrong source'}]},{...input,changes:[{...input.changes[0],evidence:{sha256:'0'.repeat(64),href:'source.txt'}}]},{...input,changes:[{...input.changes[0],visuallyChecked:true}]}])await assert.rejects(library.createSourceRevision(owner,book.bookId,bad),e=>[400,409,422].includes(e.status));

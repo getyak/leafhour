@@ -42,6 +42,7 @@ export function createPersonalRecordRenderer({document,getBook,scope,api,onUpdat
       if(disposed)return;view.settle=null;view.labels.clear();row.replaceChildren();area=null;
       if(state&&personalRecordRevision(state.record)>personalRecordRevision(current))current=state.record;
       const anchor=personalRecordAnchor(current,book),own=current.origin==='user';
+      if(anchor&&own&&!current.deletedAt&&current.contentVersion===bookVersion)row.dataset.recordId=current.id;
       if(withAnchor&&anchor)row.append(button(msg(type==='question'?'anchor.question':'anchor.thought',{section:anchor.section}),()=>onJump(current,type,anchor)));
       row.append(el('p','attribution',msg(own?(type==='question'?(current.status==='open'?'own.question.open':'own.question.unknown'):'own.words'):'originUnknown')),el('p','',current.text));
       if(current.quote){row.append(el('p','attribution',msg(current.quoteOrigin==='original'?'quote.original':current.quoteOrigin==='translation'?'quote.translation':'quote.unknown')),el('blockquote','',current.quote));}

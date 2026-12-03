@@ -1,6 +1,5 @@
 import SwiftUI
 import LeafhourCore
-import PDFKit
 
 struct ReaderContentsPanel: View {
     @Environment(\.locale) private var interfaceLocale
@@ -203,18 +202,12 @@ struct ReaderContentsPanel: View {
             .accessibilityIdentifier("reader-contents-hit-" + anchor.key)
     }
     private func jumpToSource(_ anchor: ReadingAnchor, chapterIndex: Int) {
-        guard session.book.chapters.indices.contains(chapterIndex), session.book.chapters[chapterIndex].id == anchor.chapterID,
-              let passage = session.book.chapters[chapterIndex].passages.first(where: { $0.id == anchor.passageID }) else { return }
+        guard session.book.chapters.indices.contains(chapterIndex) else { return }
+        let chapter = session.book.chapters[chapterIndex]
+        guard chapter.id == anchor.chapterID, chapter.passages.contains(where: { $0.id == anchor.passageID }) else { return }
         guard isPDF, session.state.preferences.viewMode == .source else { onJump(chapterIndex, anchor); return }
-        guard let page = PDFDocument(url: session.original)?.page(at: chapterIndex), let raw = page.string,
-              raw.utf16.elementsEqual(passage.text.utf16), anchor.characterOffset < raw.unicodeScalars.count else {
+        guard let exact = PDFTextAnchor.locate(anchor, chapter: chapter, at: chapterIndex, in: session.original) else {
             locationError = L("这页的文字层暂不能精确定位；可点击章节标题打开原页。"); return
-        }
-        let scalars = raw.unicodeScalars, start = scalars.index(scalars.startIndex, offsetBy: max(0, anchor.characterOffset))
-        let offset = String(scalars[..<start]).utf16.count
-        let range = (raw as NSString).rangeOfComposedCharacterSequences(for: NSRange(location: offset, length: 1))
-        guard let selection = page.selection(for: range), let exact = PDFTextAnchor.make(selection: selection, page: page, chapterID: anchor.chapterID, passageID: anchor.passageID) else {
-            locationError = L("这页暂不能精确定位；可点击章节标题打开原页。"); return
         }
         onJump(chapterIndex, exact)
     }

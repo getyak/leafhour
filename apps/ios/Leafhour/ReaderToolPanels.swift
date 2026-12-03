@@ -29,6 +29,7 @@ struct ReaderMorePanel: View {
     @Bindable var tools: ReaderCloudTools
     let cloud: CloudLibraryClient?
     var library: OfflineLibrary? = nil
+    var loadAccountNotes: (() async throws -> ReadingNotesPreview?)? = nil
     var reading: ReaderReadingContent? = nil
     let onJump: (Int, ReadingAnchor?) -> Void
     let onCompanion: () -> Void
@@ -38,6 +39,7 @@ struct ReaderMorePanel: View {
     var onBookmarks: () -> Void = {}
     var onReadingGuide: () -> Void = {}
     var onTranslation: () -> Void = {}
+    var onOriginalNoteJump: ((Int, ReadingAnchor) -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var export: RecordsDocument?
     @State private var exporting = false
@@ -47,7 +49,10 @@ struct ReaderMorePanel: View {
             VStack(alignment: .leading, spacing: 24) {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: typeSize.isAccessibilitySize ? 2 : 3), spacing: 12) {
                     NavigationLink { BookSearchPanel(session: session, onJump: onJump).modifier(ReaderToolContinuation()) } label: { toolTile(L("搜索"), symbol: "magnifyingglass") }.accessibilityLabel(L("搜索原文"))
-                    NavigationLink { ReaderRecordsPanel(session: session, onJump: onJump).modifier(ReaderToolContinuation()) } label: { toolTile(L("笔记"), symbol: "square.and.pencil") }.accessibilityLabel(L("我的记录"))
+                    NavigationLink {
+                        ReaderRecordsPanel(session: session, onJump: onJump, loadAccountNotes: loadAccountNotes, onOriginalNoteJump: onOriginalNoteJump)
+                            .modifier(ReaderToolContinuation())
+                    } label: { toolTile(L("笔记"), symbol: "square.and.pencil") }.accessibilityLabel(L("我的记录"))
                     Button(action: onShare) { toolTile(L("分享"), symbol: "square.and.arrow.up") }.accessibilityLabel(L("分享这本书")).accessibilityIdentifier("reader-share-book")
                     Button(action: onTranslation) { toolTile(L("翻译"), symbol: "character.book.closed") }
                     Button(action: onReadingGuide) { toolTile(L("阅读前导"), symbol: "text.book.closed") }.accessibilityIdentifier("reader-guide-tool")
@@ -215,6 +220,8 @@ struct ReaderConversationPanel: View {
     var autoLoad = true
     var targetTurnID: String? = nil
     var startsAtLatest = false
+    var onOpenSource: ((Int, ReadingAnchor, String) -> Void)? = nil
+    var expandedSourcesTurnID: String? = nil
     @State private var initialSelectionAttached = false
     private var source: String {
         let context = tools.chatContext
@@ -239,7 +246,7 @@ struct ReaderConversationPanel: View {
             onGuideFollowUp: { item in
                 guard let actual = readingGuide?.guide else { return }
                 await tools.sendGuideFollowUp(item, guide: actual, cloud: cloud)
-            }, autoLoad: autoLoad,
+            }, sourceBook: session.book, onOpenSource: onOpenSource, expandedSourcesTurnID: expandedSourcesTurnID, autoLoad: autoLoad,
             load: {
                 if let identity = session.book.cloud { await tools.restoreConversationDraft(identity: identity, library: library) }
                 let attach = !initialSelectionAttached && selection != nil

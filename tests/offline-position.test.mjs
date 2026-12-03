@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 import {parse} from 'acorn';
-import {resolveReadingPosition,chooseReadingPosition,resumeSummary,recoveredPositionNeedsChoice} from '../app/reading-progress.mjs';
+import {acknowledgePosition,resolveReadingPosition,chooseReadingPosition,resumeSummary,recoveredPositionNeedsChoice} from '../app/reading-progress.mjs';
 import {resolveReaderOpening} from '../app/reader-entry.mjs';
 import {openingReadingPreferences} from '../app/reading-preferences.mjs';
 import {mergeLoadedReadingRecords} from '../app/reading-load.mjs';
@@ -26,6 +26,23 @@ test('same-revision pending progress and ordinary confirmed positions retain the
  assert.equal(offline.offlinePositionChoice({book,local:pending(),remote:position('p1',1)}),null);
  assert.equal(offline.offlinePositionChoice({book,local:position('p2'),remote:position('p1',2)}),null);
  assert.equal(offline.offlinePositionChoice({book,local:pending(),remote:null,remoteAvailable:false}),null);
+});
+test('an exact cloud receipt clears the offline choice without guessing against a different location or view',()=>{
+ const local={...pending(),observedAt:'2026-11-02T03:04:05.123Z',withinParagraph:.3,font:24};
+ const remote={...position('p2',2),observedAt:'2026-11-02T11:04:05.123+08:00',withinParagraph:.3,font:24};
+ assert.equal(offline.offlinePositionChoice({book,local,remote}),null);
+ assert.equal(chooseReadingPosition({book,remote,local}).revision,2);
+ for(const changed of [{mode:'zh'},{font:25},{passageId:'p1',chapterId:'one'},{withinParagraph:.4},{observedAt:'2026-11-02T03:04:05.124Z'},{contentVersion:'older-source'},{revision:3}]){
+  const other={...remote,...changed};
+  assert.deepEqual(offline.offlinePositionChoice({book,local,remote:other}).remote,other);
+ }
+});
+test('positions at different original characters cannot recover the same pending save',()=>{
+ const local={...pending(),observedAt:'2026-11-02T03:04:05.123Z',sourceCharacterOffset:21};
+ const response={...position('p2',2),observedAt:local.observedAt};
+ assert.equal(offline.confirmsPendingPosition(book,local,response),false);
+ assert.equal(offline.confirmsPendingPosition(book,local,{...response,sourceCharacterOffset:22}),false);
+ assert.equal(offline.confirmsPendingPosition(book,local,{...response,sourceCharacterOffset:21}),true);
 });
 test('source changes and unknown paragraphs keep the unmapped position without inventing a new anchor',()=>{
  assert.equal(typeof offline.offlinePositionChoice,'function');
@@ -59,6 +76,7 @@ const reader=await readFile(new URL('../app/reader.js',import.meta.url),'utf8'),
 function readerContext(){
  const storage=memoryStorage(),local=pending(),remote=position('p1',2),nodes=new Map();storage.setItem('position',JSON.stringify(local));
  const context={recordsImportBusy:false,recordsImportGeneration:0,book:structuredClone(book),localStorage:storage,progressKey:'position',recordsPositionUnresolved:false,progressSync:{revision:1,adopt(value){this.revision=value;}},deferredProgress:false,progressAutosave:{cancel(){},schedule(){}},clearTimeout,READER_UI:'reader.b1.',positionRecovery:offline.createOfflinePositionRecovery?.({storage,key:'position'}),offlinePositionChoice:offline.offlinePositionChoice,refreshPositionRecovery(){},announceUi(){},$:id=>{if(!nodes.has(id))nodes.set(id,{hidden:true});return nodes.get(id);},recordsPending:true,loadGeneration:1,records:{comments:[],questions:[],position:null},recordsUnavailable:true,selectedBookId:'book',readerOwner:()=> 'account-a',document:{body:{dataset:{}}},entryInteracted:false,resolveReadingPosition,chooseReadingPosition,resumeSummary,recoveredPositionNeedsChoice,mergeLoadedReadingRecords,openingReadingPreferences,chineseOriginalOnly:()=>false,state:{chapterId:'two'},readingBook:{async ensure(){}},renderChapter(){},restoreAnchor(value){context.restored=value;},cachePosition(value){storage.setItem('position',JSON.stringify(value));},reportReadingResume(){},dispatchReaderEvent(){},queueReadingFlow(){},renderPanel(){},persist(){context.sent=true;}};
+ context.confirmsPendingPosition=offline.confirmsPendingPosition;
  context.progressActivity=createReadingActivityCheckpoint();vm.createContext(context);return {context,storage,local,remote,nodes};
 }
 test('the actual early opening preserves a conflicting local anchor and exposes the existing choice UI',()=>{
@@ -72,6 +90,22 @@ test('late records cannot replace pending offline progress before the reader cho
  await context.adopt({comments:[],questions:[],position:remote},{generation:1,explicitEntry:false,initialPosition:local});
  assert.equal(context.recordsPositionUnresolved,true);assert.equal(nodes.get('progress-notice').hidden,false);assert.equal(context.restored,undefined);assert.deepEqual(JSON.parse(storage.getItem('position')),local);assert.equal(context.sent,undefined);
 });
+test('late records can confirm the original submission without moving an active reader',async()=>{
+ const {context,storage,local,nodes}=readerContext();
+ local.observedAt='2026-11-02T03:04:05.123Z';
+ storage.setItem('position',JSON.stringify(local));
+ const remote={...position('p2',2),observedAt:local.observedAt};
+ Object.assign(context,{entryInteracted:true,latestPositionAttempt:null,confirmedPosition:null,acknowledgePosition,positionChanged(){}});
+ const functions=['acknowledgeReaderProgress','acceptRestoredPosition','adoptLoadedRecords'].map(declaration).join('\n');
+ vm.runInContext(functions+';this.adopt=adoptLoadedRecords;',context);
+ await context.adopt({comments:[],questions:[],position:remote},{generation:1,explicitEntry:false,initialPosition:local});
+ assert.equal(context.progressSync.revision,2);
+ assert.equal(context.recordsPositionUnresolved,false);
+ assert.equal(nodes.get('progress-notice').hidden,true);
+ assert.equal(context.restored,undefined);
+ assert.equal(JSON.parse(storage.getItem('position')).pending,false);
+ assert.equal(context.sent,undefined);
+});
 function choiceContext({unmapped=false,failRecovery=false}={}){
  const f=readerContext(),{context,storage,local,remote}=f;if(unmapped){local.contentVersion='previous-source';storage.setItem('position',JSON.stringify(local));}
  context.document.getElementById=context.$;
@@ -83,9 +117,21 @@ test('choosing the remote position preserves the local candidate before replacin
  const {context,local,remote,storage}=choiceContext();await context.choose(true);
  assert.equal(context.restored.passageId,'p1');assert.equal(JSON.parse(storage.getItem('position')).pending,false);assert.deepEqual(context.positionRecovery.backup().positions[0],{bookId:'book',local,remote});
 });
-test('choosing the local position restores that candidate and submits against the freshly confirmed remote revision',async()=>{
- const {context,storage}=choiceContext();context.state.chapterId='one';await context.choose(false);
- assert.equal(context.restored.passageId,'p2');assert.equal(context.state.chapterId,'two');assert.equal(JSON.parse(storage.getItem('position')).baseRevision,2);assert.equal(context.recordsPositionUnresolved,false);
+test('keep reading here saves the visible position and preserves the earlier offline candidate',async()=>{
+ const {context,storage,local,remote}=choiceContext();
+ const visible={...position('p1'),offset:-210},now=Date.parse('2026-12-03T00:00:00Z');
+ context.state.chapterId='one';
+ context.progressActivity=createReadingActivityCheckpoint({now:()=>now});
+ context.captureProgress=()=>({...visible,observedAt:context.progressActivity.observedAt,baseRevision:context.progressSync.revision});
+ let scheduled;
+ context.progressAutosave.schedule=value=>{scheduled=value;};
+ await context.choose(false,{isTrusted:true});
+ assert.equal(context.restored,undefined);
+ assert.equal(context.state.chapterId,'one');
+ assert.deepEqual(scheduled,{...visible,observedAt:new Date(now).toISOString(),baseRevision:2});
+ assert.equal(JSON.parse(storage.getItem('position')).passageId,visible.passageId);
+ assert.deepEqual(context.positionRecovery.backup().positions[0],{bookId:'book',local,remote});
+ assert.equal(context.recordsPositionUnresolved,false);
 });
 test('an unmapped original-source position remains recoverable after explicitly choosing the remote position',async()=>{
  const {context,local}=choiceContext({unmapped:true});await context.choose(true);

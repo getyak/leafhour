@@ -12,7 +12,7 @@ import {resolveVerifiedSource} from './verified-source.mjs';
 import {createChapterReadStore} from './chapter-read-store.mjs';
 import {createNativeReadingCopy} from './native-reading-copy.mjs';
 import {accountBookMetadata,shelfWithPins} from './account-shelf.mjs';
-import {readingTimestamp} from '../app/reading-session-record.mjs';
+import {readingTimestamp,READING_RECORD_PLATFORMS} from '../app/reading-session-record.mjs';
 import {renderPdfEvidence} from './pdf-source-evidence.mjs';
 import {epubSourceEvidence} from './epub-import.mjs';
 import {buildSourceRevision,migrateSourceNotes} from './source-revisions.mjs';
@@ -31,7 +31,7 @@ import {validateCurrentReadingChatQuote,normalizeReadingChatQuote} from '../app/
 import {saveHighlight,findHighlight,mergeHighlights,highlightKey} from '../app/highlights.mjs';
 import {inferSourceLanguage} from '../app/source-language.mjs';
 import {bookReadingLanguages} from '../app/book-reading-languages.mjs';
-import {validParagraphAnchor} from '../app/paragraph-anchor.mjs';
+import {validParagraphAnchor,validSourceCharacterOffset} from '../app/paragraph-anchor.mjs';
 import {applyPersonalRecordEdit} from '../app/personal-records.mjs';
 import {isReadingTimeSource} from '../app/reading-time-policy.mjs';
 import {translationRequestOptions,assertExpectedContentVersion,assertBatchPassage,assertGenerationSource,mergeGeneratedTranslations,hasCompleteTranslationPair} from './translation-batch.mjs';
@@ -559,9 +559,22 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   }
 
   const guardRecordSize=data=>{if(dataStore&&Buffer.byteLength(JSON.stringify(data))>3500000)throw Object.assign(fail('阅读记录已超过云端单书容量，请保留导出备份并在本机继续',413),{code:'PERSONAL_RECORD_CAPACITY'});};
-  async function saveReadingSession(user,id,input){
-    requireUser(user);const source=await recordSource(user,id),book=source.book,next=normalizeReadingSession(input,book);
-    return mutate(recordFile(user,id),emptyRecords(book),async raw=>{await assertRecordSource(user,id,source);const data=readingDefaults(raw),index=data.readingSessions.findIndex(s=>s.id===next.id),previous=index>=0?data.readingSessions[index]:null;if(!previous&&data.readingSessions.length>=10000)throw fail('阅读时段较多，请保留导出备份',413);const merged=mergeReadingSession(previous,next),saved=merged===previous?previous:{...merged,recordedAt:new Date().toISOString()};if(index>=0)data.readingSessions[index]=saved;else data.readingSessions.push(saved);guardRecordSize(data);return saved;});
+  async function saveReadingSession(user,id,input,{macClient=false}={}){
+    requireUser(user);
+    const source=await recordSource(user,id),book=source.book,submitted=normalizeReadingSession(input,book);
+    return mutate(recordFile(user,id),emptyRecords(book),async raw=>{
+      await assertRecordSource(user,id,source);
+      const data=readingDefaults(raw),index=data.readingSessions.findIndex(s=>s.id===submitted.id);
+      const previous=index>=0?data.readingSessions[index]:null;
+      if(!previous&&data.readingSessions.length>=10000)throw fail('阅读时段较多，请保留导出备份',413);
+      // A session already started with the legacy native label keeps that label.
+      const next=macClient&&submitted.clientPlatform==='ios'&&previous?.clientPlatform!=='ios'?{...submitted,clientPlatform:'macos'}:submitted;
+      const merged=mergeReadingSession(previous,next),saved=merged===previous?previous:{...merged,recordedAt:new Date().toISOString()};
+      if(index>=0)data.readingSessions[index]=saved;
+      else data.readingSessions.push(saved);
+      guardRecordSize(data);
+      return saved;
+    });
   }
   async function recordReadingMilestone(user,id,input){
     requireUser(user);const source=await recordSource(user,id),book=source.book,mark=normalizeReadingMilestone(input,book);
@@ -615,7 +628,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   async function addHighlight(user,id,input){
     requireUser(user);const book=await getBook(user,id);
     return mutate(recordFile(user,id),emptyRecords(book),raw=>{
-      if(input.clientPlatform!==undefined&&!['web','ios'].includes(input.clientPlatform))throw fail('记录来源不正确');
+      if(input.clientPlatform!==undefined&&!READING_RECORD_PLATFORMS.includes(input.clientPlatform))throw fail('记录来源不正确');
       const data=readingDefaults(raw),existed=data.highlights.some(row=>row.id===input.id),saved=saveHighlight(data.highlights,input,book);
       if(!existed&&input.clientPlatform)saved.clientPlatform=input.clientPlatform;
       guardRecordSize(data);return saved;
@@ -654,7 +667,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     requireUser(user);const book=await getBook(user,id);
     if(!['comments','questions'].includes(type)||typeof input?.id!=='string'||!input.id||input.id.length>128||typeof input.text!=='string'||!input.text.trim()||type==='comments'&&input.text.length>2000||!allPassages(book).some(p=>p.id===input.passageId)||input.origin&&input.origin!=='user'||input.contentVersion&&input.contentVersion!==book.contentVersion)throw fail('记录无法对应当前原文');
     const createdAt=new Date().toISOString(),record={id:input.id,bookId:id,contentVersion:book.contentVersion,passageId:input.passageId,text:input.text,origin:'user',createdAt,updatedAt:createdAt,revision:0,...(type==='questions'?{status:'open'}:{})};
-    if(input.clientPlatform!==undefined&&!['web','ios'].includes(input.clientPlatform))throw fail('记录来源不正确');
+    if(input.clientPlatform!==undefined&&!READING_RECORD_PLATFORMS.includes(input.clientPlatform))throw fail('记录来源不正确');
     if(input.clientPlatform)record.clientPlatform=input.clientPlatform;
     if(typeof input.quote==='string'&&input.quote.length<=4000){record.quote=input.quote;record.quoteLanguage=input.quoteLanguage==='en'?'en':'zh';if(['original','translation'].includes(input.quoteOrigin))record.quoteOrigin=input.quoteOrigin;if(input.quoteOrigin==='translation'&&['literal','interpretive'].includes(input.quoteVariant))record.quoteVariant=input.quoteVariant;}
     return mutate(recordFile(user,id),emptyRecords(book),data=>{const old=data[type].find(r=>r.id===record.id);if(old){if(old.passageId!==record.passageId||old.text!==record.text)throw fail('记录标识冲突',409);return old;}if(type==='comments'&&data[type].length>=10000)throw fail('请先导出记录',413);data[type].push(record);guardRecordSize(data);return record;});
@@ -672,11 +685,32 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     if(input.contentVersion!==undefined&&input.contentVersion!==book.contentVersion)throw fail('阅读位置的原文版本已更新，现有位置仍保留',409);
     const observed=input.observedAt===undefined?Date.now():readingTimestamp(input.observedAt);if(!Number.isFinite(observed)||observed>Date.now()+300000)throw fail('阅读活动时间不正确');
     if(!passage||passage.chapterId!==input.chapterId||!validParagraphAnchor(input)||!['zh','en','parallel'].includes(input.mode)||!['literal','interpretive'].includes(input.variant))throw fail('阅读位置无法对应原文');
-    let appearance;try{appearance=normalizeAppearance(input,true);}catch{throw fail('阅读设置不正确');}
+    if(input.sourceCharacterOffset!==undefined){
+      if(input.contentVersion!==book.contentVersion)throw fail('阅读位置无法对应原文');
+      // A private manifest contains IDs only. Verify against its one immutable
+      // source chapter, then fence that same snapshot before committing below.
+      const original=source.snapshot
+        ? allPassages(await chapterReads.chapter(user,id,source.snapshot,input.chapterId)).find(row=>row.id===input.passageId)?.original
+        : passage.original;
+      if(!validSourceCharacterOffset(input.sourceCharacterOffset,original))throw fail('阅读位置无法对应原文');
+    }
+    let appearancePatch;
+    try{
+      const supplied=normalizeAppearance(input,true);
+      appearancePatch=Object.fromEntries(Object.entries(supplied).filter(([key])=>input[key]!==undefined));
+    }catch{throw fail('阅读设置不正确');}
     if(input.baseRevision!==undefined&&(!Number.isInteger(input.baseRevision)||input.baseRevision<0))throw fail('阅读位置版本不正确');
     const chapter=book.chapters.find(row=>row.id===input.chapterId),chapterTitle=typeof chapter?.title==='string'?chapter.title:chapter?.title?.zh||chapter?.title?.en;
-    const position={chapterId:input.chapterId,passageId:input.passageId,contentVersion:book.contentVersion,observedAt:new Date(observed).toISOString(),...(chapterTitle?{chapterTitle}:{}),offset:input.offset,...(input.withinParagraph!==undefined?{withinParagraph:input.withinParagraph}:{}),mode:input.mode,variant:input.variant,...appearance};
-    return mutate(recordFile(user,id),emptyRecords(book),async data=>{await assertRecordSource(user,id,source);const revision=data.position?.revision||0;if(input.baseRevision!==undefined&&input.baseRevision!==revision)throw fail('阅读位置已在另一处更新，请选择从哪里继续',409);data.position={...position,revision:revision+1,updatedAt:new Date().toISOString()};guardRecordSize(data);return data.position;});
+    const position={chapterId:input.chapterId,passageId:input.passageId,contentVersion:book.contentVersion,observedAt:new Date(observed).toISOString(),...(chapterTitle?{chapterTitle}:{}),offset:input.offset,...(input.withinParagraph!==undefined?{withinParagraph:input.withinParagraph}:{}),...(input.sourceCharacterOffset!==undefined?{sourceCharacterOffset:input.sourceCharacterOffset}:{}),mode:input.mode,variant:input.variant,...appearancePatch};
+    return mutate(recordFile(user,id),emptyRecords(book),async data=>{
+      await assertRecordSource(user,id,source);
+      const revision=data.position?.revision||0;
+      if(input.baseRevision!==undefined&&input.baseRevision!==revision)throw fail('阅读位置已在另一处更新，请选择从哪里继续',409);
+      const previousAppearance=normalizeAppearance(data.position||{});
+      data.position={...previousAppearance,...position,revision:revision+1,updatedAt:new Date().toISOString()};
+      guardRecordSize(data);
+      return data.position;
+    });
   }
   function reportTranslationDelivery(outcome){
     if(!outcome||!onTranslationDelivery)return;

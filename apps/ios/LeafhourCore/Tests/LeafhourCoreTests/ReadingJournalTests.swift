@@ -8,11 +8,13 @@ final class ReadingJournalTests: XCTestCase {
     func testPlatformAndUpdatedDateRemainExplicitAndCloudIntervalsCanBeUnioned() throws {
         let record: CloudJSON = .object(["book": .object(["bookId": .string("book"), "title": .string("Book")]), "records": .object(["comments": .array([
             .object(["id": .string("note"), "origin": .string("user"), "text": .string("Thought"), "clientPlatform": .string("ios"), "createdAt": .string("2026-11-01T00:00:00Z"), "updatedAt": .string("2026-11-02T00:00:00Z")]),
+            .object(["id": .string("mac"), "origin": .string("user"), "text": .string("Mac thought"), "clientPlatform": .string("macos")]),
             .object(["id": .string("legacy"), "origin": .string("user"), "text": .string("Kept without guessing")])
         ])])])
         let notes = ReadingJournal.cloudNotes([record])
         XCTAssertEqual(notes.first(where: { $0.id.hasSuffix(":note") })?.platform, "ios")
         XCTAssertEqual(notes.first(where: { $0.id.hasSuffix(":note") })?.date, date("2026-11-02T00:00:00Z"))
+        XCTAssertEqual(notes.first(where: { $0.id.hasSuffix(":mac") })?.platform, "macos")
         XCTAssertNil(notes.first(where: { $0.id.hasSuffix(":legacy") })?.platform)
         let row: CloudJSON = .object(["intervals": .array([.object(["startedAt": .string("2026-11-02T00:00:00Z"), "endedAt": .string("2026-11-02T00:10:00Z")])])])
         let cloud = try XCTUnwrap(ReadingJournal.cloudIntervals(row, bookID: "book"))

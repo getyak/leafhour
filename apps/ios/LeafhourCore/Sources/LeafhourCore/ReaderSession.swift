@@ -46,6 +46,12 @@ public final class ReaderSession: Identifiable {
             chapterID: chapter.id, originalTitle: chapter.title, structure: publicCatalogPresentation?.sourceStructure,
             chapterIDs: book.chapters.map(\.id), language: language)
     }
+
+    public func readingPositionLocation(_ anchor: ReadingAnchor) -> (chapterTitle: String, paragraphNumber: Int?)? {
+        guard let chapter = book.chapters.first(where: { $0.id == anchor.chapterID }),
+              let index = chapter.passages.firstIndex(where: { $0.id == anchor.passageID }) else { return nil }
+        return (displayChapterTitle(chapter), chapter.passages.count > 1 ? index + 1 : nil)
+    }
     public let original: URL
     public let directory: URL
     private let library: any ReaderStateStore
@@ -400,6 +406,35 @@ public final class ReaderSession: Identifiable {
         state.lastActivityAt = position.activityAt
         go(to: index, anchor: position.anchor)
     }
+
+    public func resolveOpenCloudPosition(_ conflict: CloudSyncMetadata, useDevice: Bool, storage: OfflineLibrary,
+                                         sync: CloudBookSync, isCurrent: () -> Bool) async throws -> CloudSyncMetadata? {
+        guard isCurrent(), packageVerificationError == nil, let choice = conflict.pendingPositionChoice else { return nil }
+        protectOpeningPosition()
+        let intent = openingIntentRevision
+        let navigation = navigationID
+        let receipt = await flush()
+        guard isCurrent(), self.isCurrent(receipt), openingIntentRevision == intent else { return nil }
+        if !useDevice, let anchor = currentAnchor {
+            try await storage.retainPositionRecovery(
+                ReadingPositionRecovery(anchor: anchor, activityAt: state.lastActivityAt,
+                                        revision: conflict.positionRevision, origin: "device"), bookID: book.id)
+            guard isCurrent(), self.isCurrent(receipt), openingIntentRevision == intent else { return nil }
+        }
+        try await sync.resolvePosition(book.id, useDevice: useDevice, expectedRemote: choice)
+        let metadata = try await storage.cloudMetadata(book.id)
+        guard isCurrent() else { return nil }
+        if !useDevice, !metadata.positionConflict,
+           metadata.positionRevision == choice.revision, metadata.lastSyncedAnchor == choice.anchor {
+            if navigationID == navigation, openingIntentRevision == intent {
+                resumeOpening(choice)
+            } else {
+                // A reading action that happened during verification owns the live place.
+                save()
+            }
+        }
+        return metadata
+    }
     public func undoOpeningPosition() {
         guard let anchor = openingPositionUndo, let index = book.chapters.firstIndex(where: { $0.id == anchor.chapterID }) else { return }
         openingPositionUndo = nil
@@ -429,10 +464,11 @@ public final class ReaderSession: Identifiable {
             self.draft(quote, text: text)
         }
     }
-    @discardableResult public func saveNote(_ quote: SelectedQuote, text: String, id: UUID = UUID()) async -> Bool {
+    @discardableResult public func saveNote(_ quote: SelectedQuote, text: String, id: UUID = UUID(), clientPlatform: String? = "ios") async -> Bool {
         guard packageVerificationError == nil, noteSubmission == nil, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
         let previous = state.notes.first { $0.id == id }
-        let note = ReaderNote(id: id, anchor: quote.anchor, quote: quote.text, body: text, quoteOrigin: quote.origin, quoteVariant: quote.variant)
+        let note = ReaderNote(id: id, anchor: quote.anchor, quote: quote.text, body: text,
+                              quoteOrigin: quote.origin, quoteVariant: quote.variant, clientPlatform: clientPlatform)
         noteSubmission = note; noteSubmissionWasPersisted = false
         defer { noteSubmission = nil; noteSubmissionWasPersisted = false }
         if let index = state.notes.firstIndex(where: { $0.id == id }) { state.notes[index] = note }

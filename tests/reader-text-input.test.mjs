@@ -54,7 +54,7 @@ test('touch release does not reopen an old quote; native selection changes and m
  const {document}=fixture('<body><main id="chapter-text"><p>Native selected text</p></main></body>');
  const anchorNode=document.querySelector('p').childNodes[0],captured=[];
  let text='old quote';
- const scope={document,book:{},getSelection:()=>({anchorNode,toString:()=>text}),$:id=>document.getElementById(id),captureExcerpt:y=>captured.push({text,y}),clearTimeout,setTimeout,listen:(node,name,handler)=>node.addEventListener(name,handler)};
+ const scope={document,chapterText:document.getElementById('chapter-text'),book:{},getSelection:()=>({anchorNode,toString:()=>text}),captureExcerpt:y=>captured.push({text,y}),clearTimeout,setTimeout,listen:(node,name,handler)=>node.addEventListener(name,handler)};
  const releaseStart=source.indexOf("listen(document,'pointerup',e=>");
  const releaseEnd=source.indexOf('\n// Reading intent',releaseStart);
  new Function(...Object.keys(scope),'let excerptTimer;'+source.slice(releaseStart,releaseEnd))(...Object.values(scope));

@@ -81,6 +81,51 @@ final class CloudSyncTests: XCTestCase {
         let metadata = try await library.cloudMetadata(book.id)
         XCTAssertEqual(metadata.positionRevision, 4); XCTAssertEqual(metadata.lastSyncedAnchor, candidate.anchor); XCTAssertFalse(metadata.positionConflict)
     }
+    func testOpeningWithoutAnAcceptedPositionKeepsTheExistingChoice() async throws {
+        let library = try library(owner), book = try await library.importCloud(fixtureCopy())
+        let sync = CloudBookSync(client: client(), library: library)
+        let token = UUID()
+        await sync.claimReadingBook(book.id, token: token, opening: true)
+        var conflict = CloudSyncMetadata()
+        conflict.positionRevision = 3
+        conflict.positionConflict = true
+        conflict.remoteAnchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one", characterOffset: 2)
+        conflict.remotePositionRevision = 4
+        conflict.noteErrors = ["unrelated-note": "An unrelated pending save"]
+        try await library.saveCloudMetadata(conflict, bookID: book.id)
+        try await sync.finishOpening(book.id, token: token)
+        let retained = try await library.cloudMetadata(book.id)
+        XCTAssertEqual(retained, conflict)
+    }
+    func testExplicitCloudChoiceRequiresTheSameDeferredRemotePosition() async throws {
+        let library = try library(owner), book = try await library.importCloud(fixtureCopy())
+        let sync = CloudBookSync(client: client(), library: library)
+        var local = ReaderState()
+        local.anchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one")
+        try await library.saveState(local, bookID: book.id)
+        let choice = ReadingPositionRecovery(anchor: ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one", characterOffset: 2),
+                                             activityAt: nil, revision: 4, origin: "remote")
+        var metadata = CloudSyncMetadata()
+        metadata.positionRevision = 3
+        metadata.remoteAnchor = choice.anchor
+        metadata.remotePositionRevision = choice.revision
+        try await library.saveCloudMetadata(metadata, bookID: book.id)
+        var stale = choice; stale.revision -= 1
+        do {
+            try await sync.resolvePosition(book.id, useDevice: false, expectedRemote: stale)
+            XCTFail("A choice must still identify the saved remote candidate.")
+        } catch let error as CloudRequestError { XCTAssertEqual(error.status, 409) }
+        let retained = try await library.state(book.id)
+        XCTAssertEqual(retained, local)
+
+        try await sync.resolvePosition(book.id, useDevice: false, expectedRemote: choice)
+        let accepted = try await library.state(book.id)
+        let confirmed = try await library.cloudMetadata(book.id)
+        XCTAssertEqual(accepted.anchor, choice.anchor)
+        XCTAssertEqual(confirmed.lastSyncedAnchor, choice.anchor)
+        XCTAssertEqual(confirmed.positionRevision, choice.revision)
+    }
+
     func testOpeningLookupKeepsNewerLocalInteractionAndRejectsExpiredOwnership() async throws {
         let library = try library(owner), book = try await library.importCloud(fixtureCopy()), sync = CloudBookSync(client: client(), library: library)
         var state = ReaderState(); state.lastActivityAt = try XCTUnwrap(ReadingTimeDate.parse("2026-11-01T11:00:00Z"))
@@ -195,6 +240,121 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertEqual(ReadingTimeDate.parse(sent["observedAt"].string), state.lastActivityAt)
         let metadata = try await library.cloudMetadata(book.id)
         XCTAssertEqual(metadata.lastSyncedActivityAt, state.lastActivityAt)
+    }
+
+    func testLostProgressReceiptConfirmsExactCheckpointWithoutRewritingIt() async throws {
+        try await checkLostProgressReceipt(webOffset: false, pull: false)
+    }
+
+    func testPullConfirmsExactCheckpointWithoutDiscardingDeviceAnchorDetails() async throws {
+        try await checkLostProgressReceipt(webOffset: false, pull: true)
+    }
+
+    func testSimilarRemoteProgressWithDifferentOffsetRemainsDeferred() async throws {
+        try await checkLostProgressReceipt(webOffset: true, pull: false)
+    }
+
+    func testNativeProgressUsesExactSourceCoordinatesWhenTheAccountSupportsThem() async throws {
+        let library = try library(owner), book = try await library.importCloud(fixtureCopy())
+        let sync = CloudBookSync(client: client(), library: library)
+        let anchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one", characterOffset: 15)
+        var state = ReaderState()
+        state.anchor = anchor
+        try await library.saveState(state, bookID: book.id)
+        let first = try CloudJSON.decode(records()).object
+        let capable = try CloudJSON.encode(first.merging(["sourcePositionOffsets": .bool(true)], uniquingKeysWith: { _, new in new }))
+        var sent: CloudJSON = .null
+        CloudMockProtocol.handler = { request in
+            guard request.httpMethod == "POST" else { return (200, capable) }
+            sent = try CloudJSON.decode(Self.body(request))
+            return (200, try Self.progressReceipt(request, revision: 1))
+        }
+        try await sync.synchronize(book.id, pull: false)
+        XCTAssertEqual(sent["sourceCharacterOffset"].number, 15)
+        XCTAssertEqual(sent["withinParagraph"].number, 0.6)
+
+        let position = CloudJSON.object([
+            "chapterId": .string(anchor.chapterID), "passageId": .string(anchor.passageID), "contentVersion": .string("version-one"),
+            "sourceCharacterOffset": .number(15), "withinParagraph": .number(0.4)
+        ])
+        XCTAssertEqual(CloudBookSync.anchor(position, book: book), anchor)
+        var foreign = position.object
+        foreign["contentVersion"] = .string("another-edition")
+        XCTAssertEqual(CloudBookSync.anchor(.object(foreign), book: book)?.characterOffset, 10)
+        var legacyBook = book
+        legacyBook.chapters[0].passages[0].text += "!"
+        var legacy = position.object
+        legacy.removeValue(forKey: "sourceCharacterOffset")
+        legacy["withinParagraph"] = .number(15.0 / 26)
+        XCTAssertEqual(CloudBookSync.anchor(.object(legacy), book: legacyBook)?.characterOffset, 15)
+    }
+
+    func testNativePositionOmitsExactCoordinatesForOlderServicesAndTranslation() async throws {
+        for supportsOffset in [false, true] {
+            let library = try library(owner), book = try await library.importCloud(fixtureCopy())
+            let sync = CloudBookSync(client: client(), library: library)
+            var state = ReaderState()
+            state.anchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one", characterOffset: 2)
+            if supportsOffset { state.preferences.viewMode = .translation }
+            try await library.saveState(state, bookID: book.id)
+            var initial = try CloudJSON.decode(records()).object
+            if supportsOffset { initial["sourcePositionOffsets"] = .bool(true) }
+            let response = try CloudJSON.encode(initial)
+            CloudMockProtocol.handler = { request in
+                guard request.httpMethod == "POST" else { return (200, response) }
+                let position = try CloudJSON.decode(Self.body(request))
+                XCTAssertEqual(position["sourceCharacterOffset"], .null)
+                return (200, try Self.progressReceipt(request, revision: 1))
+            }
+            try await sync.synchronize(book.id, pull: false)
+            let metadata = try await library.cloudMetadata(book.id)
+            XCTAssertEqual(metadata.positionRevision, 1)
+        }
+    }
+
+    private func checkLostProgressReceipt(webOffset: Bool, pull: Bool) async throws {
+        let library = try library(owner), book = try await library.importCloud(fixtureCopy())
+        let sync = CloudBookSync(client: client(), library: library)
+        let anchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one", characterOffset: 3, pageY: 24)
+        var state = ReaderState()
+        state.anchor = anchor
+        state.preferences.viewMode = .parallel
+        state.lastActivityAt = Date(timeIntervalSince1970: 1_793_491_200)
+        try await library.saveState(state, bookID: book.id)
+        let empty = try records()
+        var receipt: Data?, writes = 0
+        CloudMockProtocol.handler = { request in
+            guard request.httpMethod == "POST" else { return (200, receipt ?? empty) }
+            writes += 1
+            var position = try CloudJSON.decode(Self.progressReceipt(request, revision: 1)).object
+            if webOffset { position["offset"] = .number(128) }
+            receipt = try self.records(position: .object(position))
+            throw URLError(.networkConnectionLost)
+        }
+
+        do {
+            try await sync.synchronize(book.id, pull: false)
+            XCTFail("The first write's response was lost")
+        } catch { XCTAssertEqual((error as? URLError)?.code, .networkConnectionLost) }
+        let unacknowledged = try await library.cloudMetadata(book.id)
+        XCTAssertEqual(unacknowledged.positionRevision, 0)
+        XCTAssertNil(unacknowledged.lastSyncedAnchor)
+        XCTAssertNotNil(unacknowledged.lastError)
+
+        // Use a new worker to exercise recovery after an app reconnect/restart.
+        let reconnected = CloudBookSync(client: client(), library: library)
+        try await reconnected.synchronize(book.id, pull: pull)
+        if pull { try await reconnected.synchronize(book.id, pull: true) }
+        let after = try await library.state(book.id)
+        let metadata = try await library.cloudMetadata(book.id)
+        XCTAssertEqual(writes, 1)
+        XCTAssertEqual(after, state)
+        XCTAssertFalse(metadata.positionConflict)
+        XCTAssertEqual(metadata.positionRevision, webOffset ? 0 : 1)
+        XCTAssertEqual(metadata.lastSyncedAnchor, webOffset ? nil : anchor)
+        XCTAssertEqual(metadata.lastSyncedActivityAt, webOffset ? nil : state.lastActivityAt)
+        XCTAssertEqual(metadata.lastSyncedViewMode, webOffset ? nil : "parallel")
+        XCTAssertEqual(metadata.remotePositionRevision, webOffset ? 1 : nil)
     }
     func testPushDetectsRemoteOnlyPositionChangeWithoutJumpingLiveState() async throws {
         let library = try library(owner), book = try await library.importCloud(fixtureCopy()), sync = CloudBookSync(client: client(), library: library)
@@ -333,6 +493,102 @@ final class CloudSyncTests: XCTestCase {
         catch let error as CloudRequestError { XCTAssertEqual(error.status, 409) }
         await logout.value
     }
+    func testOpenNotesReportLocalSyncStateEvenWhenTheAccountIsUnavailable() async throws {
+        let library = try library(owner), book = try await library.importCloud(fixtureCopy())
+        let sync = CloudBookSync(client: client(), library: library)
+        let anchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one")
+        let waiting = ReaderNote(anchor: anchor, quote: "quiet page", body: "Saved locally", quoteOrigin: "original")
+        let failed = ReaderNote(anchor: anchor, quote: "quiet page", body: "A note that needs another sync", quoteOrigin: "original")
+        let confirmed = ReaderNote(anchor: anchor, quote: "quiet page", body: "The service saved this note", quoteOrigin: "original")
+        var state = ReaderState(); state.notes = [waiting, failed, confirmed]
+        try await library.saveState(state, bookID: book.id)
+        var metadata = CloudSyncMetadata()
+        metadata.noteErrors[failed.id.uuidString] = "The last save was not confirmed."
+        try await library.saveCloudMetadata(metadata, bookID: book.id)
+
+        let token = UUID()
+        await sync.claimReadingBook(book.id, token: token)
+        let offlineResponse = Data("{}".utf8)
+        CloudMockProtocol.handler = { _ in (503, offlineResponse) }
+        let offline = try await sync.readingNotesPreview(book.id, token: token)
+        XCTAssertEqual(offline.availability, .unavailable)
+        XCTAssertEqual(offline.notes, state.notes)
+        XCTAssertEqual(offline.syncStatus, [waiting.id: .pending, failed.id: .notConfirmed, confirmed.id: .pending])
+
+        let saved: CloudJSON = .object([
+            "id": .string(confirmed.id.uuidString.lowercased()), "bookId": .string("book-one"),
+            "contentVersion": .string("version-one"), "passageId": .string(anchor.passageID),
+            "text": .string(confirmed.body), "quote": .string(confirmed.quote), "quoteOrigin": .string("original"),
+            "quoteLanguage": .string("en"), "origin": .string("user")
+        ])
+        let accountResponse = try records(notes: [saved])
+        CloudMockProtocol.handler = { _ in (200, accountResponse) }
+        let online = try await sync.readingNotesPreview(book.id, token: token)
+        XCTAssertEqual(online.availability, .current)
+        XCTAssertEqual(online.notes, state.notes)
+        XCTAssertEqual(online.syncStatus, [waiting.id: .pending, failed.id: .notConfirmed])
+        let durable = try await library.cloudMetadata(book.id)
+        XCTAssertEqual(durable, metadata, "The preview is read-only.")
+    }
+
+    func testLostNoteReceiptIsConfirmedByTheSavedRecordWithoutAnotherWrite() async throws {
+        let library = try library(owner), book = try await library.importCloud(fixtureCopy())
+        let sync = CloudBookSync(client: client(), library: library)
+        let note = ReaderNote(anchor: ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one", characterOffset: 2),
+                              quote: "quiet page", body: "My offline note", quoteOrigin: "original")
+        var state = ReaderState(); state.notes = [note]
+        try await library.saveState(state, bookID: book.id)
+        var saved: CloudJSON?, writes = 0
+        CloudMockProtocol.handler = { request in
+            if request.httpMethod == "POST" {
+                writes += 1
+                saved = .object(try Self.noteReceipt(request))
+                return (503, Data("{}".utf8))
+            }
+            return (200, try self.records(notes: saved.map { [$0] } ?? []))
+        }
+        try await sync.synchronize(book.id, pull: false)
+        let unconfirmed = try await library.cloudMetadata(book.id)
+        XCTAssertNil(unconfirmed.syncedNotes[note.id.uuidString])
+        try await sync.synchronize(book.id, pull: false)
+        let confirmed = try await library.cloudMetadata(book.id)
+        XCTAssertEqual(confirmed.syncedNotes[note.id.uuidString], note.id.uuidString.lowercased())
+        XCTAssertNil(confirmed.noteErrors[note.id.uuidString])
+        XCTAssertEqual(writes, 1)
+        let savedState = try await library.state(book.id)
+        XCTAssertEqual(savedState.notes, [note])
+    }
+
+    func testMismatchedNoteReceiptDoesNotReplaceOrAcknowledgeTheLocalNote() async throws {
+        let library = try library(owner), book = try await library.importCloud(fixtureCopy())
+        let sync = CloudBookSync(client: client(), library: library)
+        let note = ReaderNote(anchor: ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one"),
+                              quote: "quiet page", body: "Keep my own words", quoteOrigin: "original")
+        var state = ReaderState(); state.notes = [note]
+        try await library.saveState(state, bookID: book.id)
+        var remote: CloudJSON?, writes = 0
+        CloudMockProtocol.handler = { request in
+            if request.httpMethod == "POST" {
+                writes += 1
+                var wrong = try Self.noteReceipt(request)
+                wrong["text"] = .string("Different words under the same note identifier")
+                remote = .object(wrong)
+                return (201, try CloudJSON.encode(wrong))
+            }
+            return (200, try self.records(notes: remote.map { [$0] } ?? []))
+        }
+        try await sync.synchronize(book.id, pull: false)
+        let unconfirmed = try await library.cloudMetadata(book.id)
+        XCTAssertNil(unconfirmed.syncedNotes[note.id.uuidString])
+        XCTAssertNotNil(unconfirmed.noteErrors[note.id.uuidString])
+        try await sync.synchronize(book.id, pull: true)
+        let final = try await library.cloudMetadata(book.id), savedState = try await library.state(book.id)
+        XCTAssertEqual(savedState.notes, [note])
+        XCTAssertNil(final.syncedNotes[note.id.uuidString])
+        XCTAssertNotNil(final.noteErrors[note.id.uuidString])
+        XCTAssertEqual(writes, 1)
+    }
+
     func testFailedNoteUploadRemainsPendingAndRetryUsesSameID() async throws {
         let library = try library(owner), book = try await library.importCloud(fixtureCopy()), client = client(), sync = CloudBookSync(client: client, library: library)
         var state = ReaderState()
@@ -350,7 +606,7 @@ final class CloudSyncTests: XCTestCase {
             if request.httpMethod == "POST" {
                 let bytes = try Self.body(request), value = try CloudJSON.decode(bytes)
                 XCTAssertEqual(value["id"].string, note.id.uuidString.lowercased())
-                return (201, Data("{}".utf8))
+                return (201, try CloudJSON.encode(Self.noteReceipt(request)))
             }
             return (200, records)
         }
@@ -386,7 +642,7 @@ final class CloudSyncTests: XCTestCase {
                 if request.url!.path.hasSuffix("comments") {
                     XCTAssertEqual(value["text"].string, short.body)
                     XCTAssertEqual(value["quote"], .null)
-                    return (201, Data("{}".utf8))
+                    return (201, try CloudJSON.encode(Self.noteReceipt(request)))
                 }
                 XCTAssertTrue(request.url!.path.hasSuffix("progress"))
                 return (200, try Self.progressReceipt(request, revision: 1))
@@ -636,8 +892,8 @@ final class CloudSyncTests: XCTestCase {
                     uploading.fulfill()
                     guard release.wait(timeout: .now() + 5) == .success else { throw URLError(.timedOut) }
                 }
-                var record = value.object; record["deletedAt"] = .null
-                remoteNotes.append(.object(record)); return (201, Data("{}".utf8))
+                let record = try Self.noteReceipt(request)
+                remoteNotes.append(.object(record)); return (201, try CloudJSON.encode(record))
             }
             revision += 1
             var position = value.object; position["revision"] = .number(Double(revision)); remotePosition = .object(position)
@@ -677,6 +933,40 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertEqual(state.notes.map(\.body), ["A web thought"])
         XCTAssertEqual(fetches, 2, "The upgraded pull should run once after the push")
     }
+    func testSyncedOriginalNotesUseOnlyUniqueCurrentEditionSourcePoints() async throws {
+        let library = try library(owner)
+        var copy = try fixtureCopy()
+        let prefix = "甲🚆e\u{0301} "
+        copy.chapters[0].passages[0].text = prefix + "original quote. A repeat and another repeat."
+        let book = try await library.importCloud(copy)
+        let sync = CloudBookSync(client: client(), library: library)
+        func entry(_ id: String, quote: String, layer: String = "original", edition: CloudJSON = .string("version-one")) -> CloudJSON {
+            .object(["id": .string(id), "origin": .string("user"), "passageId": .string("passage-one"), "text": .string(id),
+                     "quote": .string(quote), "quoteOrigin": .string(layer), "contentVersion": edition])
+        }
+        let bytes = try records(notes: [
+            entry("unique", quote: "original quote"),
+            entry("ambiguous", quote: "repeat"),
+            entry("translated", quote: "original quote", layer: "translation"),
+            entry("legacy", quote: "original quote", edition: .null)
+        ])
+        CloudMockProtocol.handler = { request in
+            XCTAssertEqual(request.httpMethod, "GET")
+            return (200, bytes)
+        }
+        let token = UUID()
+        await sync.claimReadingBook(book.id, token: token)
+        let expected = ["unique": prefix.unicodeScalars.count, "ambiguous": 0, "translated": 0, "legacy": 0]
+        let preview = try await sync.readingNotesPreview(book.id, token: token)
+        XCTAssertEqual(Dictionary(uniqueKeysWithValues: preview.notes.map { ($0.body, $0.anchor.characterOffset) }), expected)
+        let whileReading = try await library.state(book.id)
+        XCTAssertTrue(whileReading.notes.isEmpty)
+        await sync.releaseReadingBook(book.id, token: token)
+        try await sync.synchronize(book.id)
+        let notes = try await library.state(book.id).notes
+        XCTAssertEqual(Dictionary(uniqueKeysWithValues: notes.map { ($0.body, $0.anchor.characterOffset) }), expected)
+    }
+
     func testPullPreservesVerifiedLocalNoteOffset() async throws {
         let library = try library(owner)
         var copy = try fixtureCopy()
@@ -688,8 +978,8 @@ final class CloudSyncTests: XCTestCase {
         var remoteNotes: [CloudJSON] = []
         CloudMockProtocol.handler = { request in
             if request.httpMethod == "POST" {
-                var record = try CloudJSON.decode(Self.body(request)).object; record["deletedAt"] = .null
-                remoteNotes.append(.object(record)); return (201, Data("{}".utf8))
+                let record = try Self.noteReceipt(request)
+                remoteNotes.append(.object(record)); return (201, try CloudJSON.encode(record))
             }
             return (200, try self.records(notes: remoteNotes))
         }
@@ -773,15 +1063,26 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertFalse(saved.positionConflict)
     }
     func testChoosingDevicePositionPublishesItEvenAfterReturningToLastSyncedAnchor() async throws {
+        try await verifyDevicePositionChoice(opening: false)
+    }
+    func testChoosingDevicePositionPublishesBeforeTheOpeningReadFinishes() async throws {
+        try await verifyDevicePositionChoice(opening: true)
+    }
+    private func verifyDevicePositionChoice(opening: Bool) async throws {
         let library = try library(owner), book = try await library.importCloud(fixtureCopy()), sync = CloudBookSync(client: client(), library: library)
         let deviceAnchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one", characterOffset: 2)
         var state = ReaderState(); state.anchor = deviceAnchor
+        state.lastActivityAt = ReadingTimeDate.parse("2026-11-19T12:00:00Z")
         try await library.saveState(state, bookID: book.id)
         var metadata = CloudSyncMetadata(); metadata.positionRevision = 1; metadata.lastSyncedAnchor = deviceAnchor
         metadata.positionConflict = true; metadata.remotePositionRevision = 4
         metadata.remoteAnchor = ReadingAnchor(chapterID: "chapter-one", passageID: "passage-one", characterOffset: 8)
+        metadata.remoteActivityAt = ReadingTimeDate.parse("2026-11-20T12:00:00Z")
         try await library.saveCloudMetadata(metadata, bookID: book.id)
-        let response = try records(position: .object(["chapterId": .string("chapter-one"), "passageId": .string("passage-one"), "withinParagraph": .number(0.32), "revision": .number(4)]))
+        let token = UUID()
+        if opening { await sync.claimReadingBook(book.id, token: token, opening: true) }
+        let response = try records(position: .object(["chapterId": .string("chapter-one"), "passageId": .string("passage-one"),
+            "withinParagraph": .number(0.32), "revision": .number(4), "observedAt": .string("2026-11-20T12:00:00Z")]))
         var writes = 0
         CloudMockProtocol.handler = { request in
             if request.httpMethod != "POST" { return (200, response) }
@@ -791,13 +1092,18 @@ final class CloudSyncTests: XCTestCase {
             XCTAssertEqual(body["withinParagraph"].number, 0.08)
             return (200, try Self.progressReceipt(request, revision: 5))
         }
-        try await sync.resolvePosition(book.id, useDevice: true)
+        if opening {
+            let automatic = try await sync.openingPosition(book.id, token: token, checkpoint: state)
+            XCTAssertNil(automatic, "An unresolved choice must not automatically open at the newer cloud point.")
+        }
+        try await sync.resolvePosition(book.id, useDevice: true, expectedRemote: metadata.pendingPositionChoice)
         let saved = try await library.state(book.id), resolved = try await library.cloudMetadata(book.id)
         XCTAssertEqual(saved.anchor, deviceAnchor, "Choosing this device must not pull the cloud anchor instead")
         XCTAssertEqual(resolved.lastSyncedAnchor, deviceAnchor)
         XCTAssertEqual(resolved.positionRevision, 5)
         XCTAssertFalse(resolved.positionConflict)
         XCTAssertEqual(writes, 1)
+        if opening { await sync.releaseReadingBook(book.id, token: token) }
     }
     func testFailedDevicePositionChoiceKeepsConflictAndPendingDeviceAnchorForRetry() async throws {
         let library = try library(owner), book = try await library.importCloud(fixtureCopy()), sync = CloudBookSync(client: client(), library: library)
@@ -866,7 +1172,7 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertNotNil(failed.noteErrors[first.id.uuidString])
         CloudMockProtocol.handler = { request in
             if request.httpMethod != "POST" { return (200, response) }
-            writes += 1; return (201, Data("{}".utf8))
+            writes += 1; return (201, try CloudJSON.encode(Self.noteReceipt(request)))
         }
         try await sync.synchronize(book.id, pull: false)
         let retried = try await library.cloudMetadata(book.id)
@@ -882,6 +1188,12 @@ final class CloudSyncTests: XCTestCase {
         do { _ = try await client().downloadReadingCopy(CloudShelfBook(id: "book-one", title: "Book", author: "", contentVersion: "version-one"), ownerID: owner); XCTFail("Duplicate IDs accepted") }
         catch let error as CloudRequestError { XCTAssertEqual(error.status, 409) }
     }
+    private static func noteReceipt(_ request: URLRequest) throws -> [String: CloudJSON] {
+        var record = try CloudJSON.decode(body(request)).object
+        record["bookId"] = .string("book-one")
+        return record
+    }
+
     private static func progressReceipt(_ request: URLRequest, revision: Int) throws -> Data {
         var position = try CloudJSON.decode(body(request)).object
         position.removeValue(forKey: "baseRevision"); position["revision"] = .number(Double(revision))

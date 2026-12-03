@@ -26,7 +26,39 @@ struct DesktopSource: Identifiable, Codable, Equatable {
     let passageID: String
     let layer: String
     let quote: String
-    var id: String { bookID + ":" + passageID + ":" + layer + ":" + quote }
+    var chapterID: String?
+    var contentVersion: String?
+    var location: String?
+    var translationStatus: String?
+
+    var id: String {
+        [bookID, contentVersion ?? "", chapterID ?? "", passageID, layer, quote].joined(separator: ":")
+    }
+
+    var attribution: String {
+        let layerName: String?
+        switch layer {
+        case "original": layerName = "Original"
+        case "literal": layerName = "Literal Translation"
+        case "interpretive": layerName = "Interpretive Translation"
+        default: layerName = nil
+        }
+        let draft = layer != "original" && translationStatus == "draft" ? "Draft" : nil
+        return [location, layerName, draft].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    func destination(in book: LocalBook) -> ReadingAnchor? {
+        guard layer == "original", bookID == (book.cloud?.bookID ?? book.id),
+              contentVersion == (book.cloud?.contentVersion ?? book.sourceVersion),
+              !quote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              let chapterID, let chapter = book.chapters.first(where: { $0.id == chapterID }),
+              let passage = chapter.passages.first(where: { $0.id == passageID }),
+              passage.resourcePath == nil, let match = passage.text.range(of: quote, options: .literal) else { return nil }
+        // Repeated excerpts still identify a passage. Only a unique match identifies a source line.
+        let unique = passage.text.range(of: quote, options: [.literal, .backwards]) == match
+        let offset = unique ? passage.text[..<match.lowerBound].unicodeScalars.count : 0
+        return ReadingAnchor(chapterID: chapterID, passageID: passageID, characterOffset: offset)
+    }
 }
 
 struct DesktopTurn: Identifiable, Codable {
@@ -34,31 +66,42 @@ struct DesktopTurn: Identifiable, Codable {
     var engine: Harness
     var question: String
     var passageID: String
+    var createdAt: Date?
     var answer = ""
+    var partialReply: String?
     var error: String?
     var sources: [DesktopSource] = []
     var followUps: [String] = []
     var request: Data?
     var terminalCloudFailure: Bool?
+
+    var replyText: String { answer.isEmpty ? partialReply ?? "" : answer }
 }
 
 @MainActor @Observable
 final class DesktopConversation {
     let session: ReaderSession
     let settings: AgentSettings
-    var draft = ""
-    var attachment: ReadingAnchor?
+    var draft = "" {
+        didSet { if draft != oldValue { scheduleComposerSave() } }
+    }
+    var attachment: ReadingAnchor? {
+        didSet { if attachment != oldValue { scheduleComposerSave() } }
+    }
     var turns: [DesktopTurn] = []
     var activeID: String?
     var error: String?
     var cloudScope = "book"
     var needsReadingAIConsent = false
     var savingReadingAIConsent = false
+    private var sourceVisit: (anchor: ReadingAnchor, navigationID: UUID)?
     @ObservationIgnored private let cloud: CloudLibraryClient
     @ObservationIgnored private let ownerID: String?
     @ObservationIgnored private let file: URL
     @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var composerSave: Task<Void, Never>?
     @ObservationIgnored private var scopeRevision = 0
+    @ObservationIgnored private var historyRevision = 0
     @ObservationIgnored private var cloudWasSubmitted = false
     @ObservationIgnored private var stopping = false
 
@@ -72,10 +115,19 @@ final class DesktopConversation {
            let saved = try? JSONDecoder().decode(Archive.self, from: data), saved.version == session.book.sourceVersion {
             turns = saved.turns.map { stored in
                 var turn = stored
-                if turn.answer.isEmpty && turn.error == nil { turn.error = "The reply was interrupted. Retry to resume." }
+                // Older archives stored streamed text in the answer field.
+                // A retained request means no final receipt was accepted.
+                if turn.request != nil && !turn.answer.isEmpty {
+                    turn.partialReply = turn.answer
+                    turn.answer = ""
+                }
+                if turn.answer.isEmpty && turn.error == nil { turn.error = String(localized: "The reply was interrupted. Retry to resume.") }
                 return turn
             }
             draft = saved.draft
+            if let anchor = saved.attachment, passage(for: anchor.passageID)?.chapter.id == anchor.chapterID {
+                attachment = anchor
+            }
         }
     }
 
@@ -83,16 +135,42 @@ final class DesktopConversation {
         let version: String
         let turns: [DesktopTurn]
         let draft: String
+        let attachment: ReadingAnchor?
     }
 
     var unavailableReason: String? {
-        if settings.selected == .leafhour { return ownerID == nil ? "Sign in to use Leafhour AI, or choose a local engine." : nil }
-        return settings.executable(for: settings.selected) == nil ? "Set up \(settings.selected.name) in Settings → AI Engines." : nil
+        if settings.selected == .leafhour { return ownerID == nil ? String(localized: "Sign in to use Leafhour AI, or choose a local engine.") : nil }
+        return settings.executable(for: settings.selected) == nil ? String(localized: "Set up \(settings.selected.name) in Settings → AI Engines.") : nil
     }
 
     var attachedText: String? {
         guard let attachment else { return nil }
         return passage(for: attachment.passageID)?.passage.text
+    }
+
+    var revealedOriginal: ReadingAnchor? {
+        let preferences = session.state.preferences
+        guard preferences.viewMode == .translation,
+              let sourceVisit, sourceVisit.navigationID == session.navigationID,
+              session.translations[sourceVisit.anchor.passageID]?.text(preferences.translationVariant) != nil else { return nil }
+        return sourceVisit.anchor
+    }
+
+    func openSourceInReader(_ anchor: ReadingAnchor) {
+        guard session.packageVerificationError == nil,
+              let index = session.book.chapters.firstIndex(where: { $0.id == anchor.chapterID }) else { return }
+        session.go(to: index, anchor: anchor)
+        session.recordReadingInteraction()
+        sourceVisit = (anchor, session.navigationID)
+    }
+
+    func showTranslationAtSource() {
+        guard let anchor = revealedOriginal else { return }
+        sourceVisit = nil
+        guard session.currentAnchor?.passageID == anchor.passageID else { return }
+        // Original and translated text have no shared character coordinate.
+        session.go(to: session.chapterIndex, anchor: ReadingAnchor(chapterID: anchor.chapterID, passageID: anchor.passageID))
+        session.recordReadingInteraction()
     }
 
     private func passage(for id: String) -> (chapter: BookChapter, passage: Passage)? {
@@ -108,24 +186,75 @@ final class DesktopConversation {
     }
 
     func updateScope() async {
-        guard activeID == nil, session.book.cloud != nil, let ownerID,
-              let bytes = try? await cloud.data(path: cloudPath, ownerID: ownerID),
-              let response = try? CloudJSON.decode(bytes) else { return }
-        guard activeID == nil, !Task.isCancelled else { return }
+        guard activeID == nil, !stopping, let identity = session.book.cloud,
+              let ownerID, identity.ownerID == ownerID else { return }
+        historyRevision += 1
+        let revision = historyRevision
+        guard let bytes = try? await cloud.data(path: cloudPath, ownerID: ownerID),
+              let response = try? CloudJSON.decode(bytes),
+              revision == historyRevision, !Task.isCancelled, !stopping,
+              response["bookId"].string.map({ $0 == identity.bookID }) ?? true else { return }
         applyScope(response)
-        let version = session.book.cloud?.contentVersion
+        let local = Dictionary(turns.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let restored = response["turns"].array.compactMap { value -> DesktopTurn? in
             guard let id = value["id"].string, let text = value["text"].string, let passage = value["passageId"].string,
-                  value["contentVersion"].string == version, value["origin"].string != "ai",
-                  let answer = value["answer"]["summary"].string, value["status"].string == "completed" else { return nil }
-            var turn = DesktopTurn(id: id, engine: .leafhour, question: text, passageID: passage, answer: answer)
+                  value["contentVersion"].string == identity.contentVersion, value["origin"].string != "ai" else { return nil }
+            if let stored = local[id] {
+                guard stored.engine == .leafhour else { return nil }
+                if let request = stored.request {
+                    return Self.recoverSubmittedTurn(stored, request: request, from: value)
+                }
+            }
+            guard let answer = value["answer"]["summary"].string, !answer.isEmpty,
+                  value["status"].string == "completed" else { return nil }
+            let time = ReadingRecency.date(value["createdAt"].string)
+            var turn = DesktopTurn(id: id, engine: .leafhour, question: text, passageID: passage, createdAt: time, answer: answer)
             turn.sources = Self.sources(value)
             turn.followUps = Self.followUps(value)
             return turn
         }
         let known = Set(restored.map(\.id))
-        turns = restored + turns.filter { !known.contains($0.id) }
+        let merged = restored + turns.filter { !known.contains($0.id) }
+        // Keep undated archives readable without letting them displace a dated
+        // conversation. The original order breaks ties and preserves legacy rows.
+        turns = merged.enumerated().sorted { left, right in
+            let first = left.element.createdAt ?? .distantPast
+            let second = right.element.createdAt ?? .distantPast
+            return first == second ? left.offset < right.offset : first < second
+        }.map(\.element)
         persist()
+    }
+
+    private static func recoverSubmittedTurn(_ stored: DesktopTurn, request: Data, from receipt: CloudJSON) -> DesktopTurn? {
+        guard let body = try? CloudJSON.decode(request), receipt["origin"].string == "user",
+              body["id"].string == stored.id, body["passageId"].string == stored.passageID,
+              let text = body["text"].string, stored.question.utf8.elementsEqual(text.utf8),
+              let echoed = receipt["text"].string, echoed.utf8.elementsEqual(text.utf8),
+              ["id", "passageId", "contentVersion"].allSatisfy({ body[$0] != .null && receipt[$0] == body[$0] }),
+              (receipt["scopeRevision"].number ?? 0) == (body["scopeRevision"].number ?? 0),
+              ["quote", "voice", "replyTo", "guideContext"].allSatisfy({ receipt[$0] == .null }),
+              ["selectionOnly", "peopleWrites", "preferenceWrites"].allSatisfy({ receipt[$0] != .bool(true) }),
+              receipt["reactionTargets"].array.isEmpty else { return nil }
+        var restored = stored
+        switch receipt["status"].string {
+        case "completed":
+            guard let answer = receipt["answer"]["summary"].string, !answer.isEmpty else { return nil }
+            restored.answer = answer
+            restored.partialReply = nil
+            restored.sources = sources(receipt)
+            restored.followUps = followUps(receipt)
+            restored.error = nil
+        case "failed", "cancelled":
+            restored.answer = ""
+            restored.error = receipt["error"].string
+                ?? (receipt["status"].string == "cancelled" ? "Reply stopped." : "Leafhour couldn’t finish this reply.")
+            restored.terminalCloudFailure = true
+        default:
+            return nil
+        }
+        restored.createdAt = ReadingRecency.date(receipt["createdAt"].string) ?? stored.createdAt
+        restored.request = nil
+        return restored
     }
 
     private func applyScope(_ response: CloudJSON) {
@@ -140,10 +269,10 @@ final class DesktopConversation {
         let anchor = attachment ?? session.currentAnchor
         guard !question.isEmpty else { return }
         guard let passageID = anchor?.passageID ?? session.chapter.passages.first?.id else {
-            error = "Open a passage with text first."
+            error = String(localized: "Open a passage with text first.")
             return
         }
-        let turn = DesktopTurn(engine: settings.selected, question: question, passageID: passageID)
+        let turn = DesktopTurn(engine: settings.selected, question: question, passageID: passageID, createdAt: Date())
         turns.append(turn)
         draft = ""
         attachment = nil
@@ -170,7 +299,7 @@ final class DesktopConversation {
     func retry(_ turn: DesktopTurn) {
         guard activeID == nil, !stopping, let index = turns.firstIndex(where: { $0.id == turn.id }) else { return }
         if turn.terminalCloudFailure == true {
-            let repeatTurn = DesktopTurn(engine: turn.engine, question: turn.question, passageID: turn.passageID)
+            let repeatTurn = DesktopTurn(engine: turn.engine, question: turn.question, passageID: turn.passageID, createdAt: Date())
             turns.append(repeatTurn)
             start(repeatTurn)
         } else {
@@ -180,17 +309,35 @@ final class DesktopConversation {
         }
     }
 
+    private func scheduleComposerSave() {
+        composerSave?.cancel()
+        composerSave = Task { [weak self] in
+            do { try await Task.sleep(for: .milliseconds(400)) } catch { return }
+            self?.persist()
+        }
+    }
+
+    func flushComposer() {
+        if composerSave != nil { persist() }
+    }
+
     func persist() {
-        do { try save() }
-        catch { self.error = "The conversation couldn’t be saved on this Mac." }
+        let failure = String(localized: "The conversation couldn’t be saved on this Mac.")
+        do {
+            try save()
+            if error == failure { error = nil }
+        } catch { self.error = failure }
     }
 
     private func save() throws {
-        let data = try JSONEncoder().encode(Archive(version: session.book.sourceVersion, turns: turns, draft: draft))
+        composerSave?.cancel()
+        composerSave = nil
+        let data = try JSONEncoder().encode(Archive(version: session.book.sourceVersion, turns: turns, draft: draft, attachment: attachment))
         try data.write(to: file, options: .atomic)
     }
 
     private func start(_ turn: DesktopTurn) {
+        historyRevision += 1
         error = nil
         activeID = turn.id
         cloudWasSubmitted = false
@@ -216,10 +363,10 @@ final class DesktopConversation {
                     await self?.preview(text, id: turn.id)
                 }
                 try Task.checkCancellation()
-                edit(turn.id) { $0.answer = reply }
+                edit(turn.id) { $0.answer = reply; $0.partialReply = nil }
             }
         } catch is CancellationError {
-            edit(turn.id) { $0.answer = ""; $0.error = "Reply stopped." }
+            edit(turn.id) { $0.answer = ""; $0.error = String(localized: "Reply stopped.") }
         } catch {
             edit(turn.id) { value in
                 value.answer = ""
@@ -377,6 +524,8 @@ final class DesktopConversation {
         }
         edit(turn.id) {
             $0.answer = answer
+            $0.partialReply = nil
+            $0.createdAt = ReadingRecency.date(result["createdAt"].string) ?? $0.createdAt
             $0.sources = Self.sources(result)
             $0.followUps = Self.followUps(result)
             $0.request = nil
@@ -386,8 +535,14 @@ final class DesktopConversation {
     private static func sources(_ result: CloudJSON) -> [DesktopSource] {
         result["answer"]["sourceRefs"].array.compactMap { value in
             guard let bookID = value["bookId"].string, let passageID = value["passageId"].string,
-                  let layer = value["layer"].string, let quote = value["quote"].string else { return nil }
-            return DesktopSource(bookID: bookID, passageID: passageID, layer: layer, quote: quote)
+                  let layer = value["layer"].string, let quote = value["quote"].string,
+                  quote.utf8.count <= 24_576, !quote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+            let titles = [value["bookTitle"], value["chapterTitle"]]
+                .filter { $0 != .null }.map(CloudShelfBook.title)
+            return DesktopSource(bookID: bookID, passageID: passageID, layer: layer, quote: quote,
+                                 chapterID: value["chapterId"].string, contentVersion: value["contentVersion"].string,
+                                 location: titles.isEmpty ? nil : titles.joined(separator: " · "),
+                                 translationStatus: value["translationStatus"].string)
         }
     }
 
@@ -396,8 +551,8 @@ final class DesktopConversation {
     }
 
     private func preview(_ text: String, id: String) {
-        guard activeID == id else { return }
-        edit(id) { $0.answer = text }
+        guard activeID == id, !text.isEmpty else { return }
+        edit(id) { $0.partialReply = text }
     }
 
     private func edit(_ id: String, _ update: (inout DesktopTurn) -> Void) {

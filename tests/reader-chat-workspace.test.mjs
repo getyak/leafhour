@@ -165,6 +165,51 @@ test('reference hydration verifies the actual text and keeps the narrow drawer o
  workspace.dispose();
 });
 
+test('a conversation citation can return to the same answer or stay in the text',async()=>{
+ const f=fixture(390);f.workspace.dispose();
+ const {document,window,root,reader}=f;
+ const book={bookId:'one',contentVersion:'v1',sections:[{paragraphs:[{id:'citation',original:'The exact source.'}]}]};
+ let lookup=null,anchor={passageId:'reading',offset:42};
+ const reply=document.createElement('article'),trigger=document.createElement('a'),openings=[];
+ reply.setAttribute('data-message-id','answer-17');
+ trigger.closest=selector=>selector==='[data-message-id]'?reply:null;
+ reply.append(trigger);root.append(reply);
+ document.getElementById=id=>id==='reader-conversation'?root:null;
+ Object.assign(reader,{getBook:()=>book,getOwner:()=> 'owner',getAnchor:()=>anchor,getLookup:()=>lookup,
+  async goToPassage(id,{validate,anchor:restored,lookup:next}){
+   if(!validate())return false;
+   lookup=next||null;anchor=restored||{passageId:id};
+   document.dispatchEvent(new Event('reader:jump'));
+   return true;
+  }});
+ const workspace=mountReaderChatWorkspace({root,document,window,getReader:()=>reader,translate:id=>id,isCurrent:()=>true});
+ const chat={open(options){openings.push(options);root.open=true;workspace.setOpen(true,{history:false});},
+  close(){root.open=false;workspace.setOpen(false,{history:false});document.body.focus();}};
+ const visit=()=>{
+  root.open=true;workspace.setOpen(true,{history:false});trigger.focus();
+  assert.equal(navigateReaderCitation({targetBook:'one',bookId:'one',passageId:'citation',trigger,
+   reference:{layer:'original',contentVersion:'v1',quote:'exact source'},getReader:()=>reader,workspace,chat,document,isCurrent:()=>true,onError:assert.fail}),true);
+ };
+ visit();await Promise.resolve();
+ const holder=document.body.children.find(node=>node.id==='reader-lookup-actions');
+ assert.equal(holder.children[0].textContent,'reader.lookup.backToAnswer');
+ holder.children[0].focus();
+ holder.children[0].dispatchEvent(new Event('click'));
+ await Promise.resolve();
+ assert.deepEqual(anchor,{passageId:'reading',offset:42});
+ assert.equal(root.open,true);
+ assert.equal(openings[0].messageId,'answer-17');
+ assert.equal(document.activeElement,trigger);
+
+ visit();await Promise.resolve();
+ holder.children[1].dispatchEvent(new Event('click'));
+ await Promise.resolve();
+ assert.equal(root.open,false);
+ assert.equal(openings.length,1);
+ assert.equal(anchor.passageId,'citation');
+ workspace.dispose();
+});
+
 test('returning to a selected source resolves the exact occurrence and rejects a mismatched range',async()=>{
  const f=fixture(),errors=[],targets=[];
  Object.assign(f.reader,{getBook:()=>({bookId:'one',contentVersion:'v1',sections:[{paragraphs:[{id:'p12',original:'Same. Then Same.'}]}]}),getLookup:()=>null,

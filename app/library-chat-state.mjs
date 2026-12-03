@@ -1,7 +1,8 @@
 export const chatFailureUncertain=error=>error?.preSubmit!==true&&!['not_started','released','cancelled','reversed'].includes(error?.billingOperation?.status)&&(!error?.status||error.status===409||error.status>=500);
 import {READING_CHAT_SCOPES,readChatScope} from './reading-chat-scope.mjs';
 import {normalizeReadingChatQuote} from './reading-chat-quote.mjs';
-export const CHAT_TEXT_LIMIT=2000;
+import {CHAT_TEXT_LIMIT,chatRequestPayload as payloadFor,readPendingChatRequest,matchesChatRequest as matches,validChatPreview,validRevision,interruptedChatTurn} from './library-chat-context.mjs';
+export {CHAT_TEXT_LIMIT} from './library-chat-context.mjs';
 const draftText=value=>typeof value==='string'?value:typeof value?.text==='string'?value.text:'';
 const quoteState=(quote=null,quoteRevision=null,selectionOnly=false)=>({quote,quoteRevision,selectionOnly});
 const bindDraftToQuote=(draft,head)=>draft?.selectionOnly&&(!head.selectionOnly||head.quoteRevision!==draft.quoteRevision)?quoteState(null,draft.quoteRevision,true):head;
@@ -9,7 +10,7 @@ const bindDraftToQuote=(draft,head)=>draft?.selectionOnly&&(!head.selectionOnly|
 // Async tickets are scoped to both the account and the selected book. Stopping a
 // run changes its operation ticket before a late send response can be applied.
 export function createLibraryChatState({readDraft=()=>'',writeDraft=()=>{},readPending=()=>null,writePending=()=>{},readQuoteHead=()=>null,writeQuoteHead=()=>{},readQuoteAck=()=>null,writeQuoteAck=()=>{},makeQuoteRevision=()=>crypto.randomUUID(),makeId=()=>crypto.randomUUID()}={}){
-  let epoch=0,loadSequence=0,operation=0,scopeOperation=0,unsavedQuote=null,quoteRejectedRevision=null;
+  let epoch=0,loadSequence=0,operation=0,scopeOperation=0,streamSequence=0,unsavedQuote=null,quoteRejectedRevision=null;
   const freshState=()=>({owner:null,bookId:null,draft:'',...quoteState(),data:null,turns:[],phase:'idle',loadError:null,pending:null,retry:null,notice:'',scopePending:null,scopeUnconfirmed:false});
   let state=freshState();
   const current=ticket=>!!ticket&&ticket.epoch===epoch&&ticket.owner===state.owner&&ticket.bookId===state.bookId;
@@ -25,21 +26,11 @@ export function createLibraryChatState({readDraft=()=>'',writeDraft=()=>{},readP
     }
     try{saveDraft(state.draft,state.selectionOnly,state.quoteRevision);return true;}catch{return false;}
   };
-  const payloadFor=turn=>({id:turn.id,passageId:turn.passageId,text:turn.text,...(turn.preferenceWrites===true?{preferenceWrites:true}:{}),...(turn.peopleWrites===true?{peopleWrites:true}:{}),...(turn.quote!==undefined?{quote:normalizeReadingChatQuote(turn.quote)}:{}),...(turn.selectionOnly===true?{selectionOnly:true}:{}),contentVersion:turn.contentVersion,...(turn.scopeRevision!==undefined?{scopeRevision:turn.scopeRevision}:{})});
-  const persistPending=record=>{if(state.owner&&state.bookId&&typeof record?.draftText==='string')try{writePending(state.owner,state.bookId,{schemaVersion:1,owner:state.owner,bookId:state.bookId,payload:payloadFor(record.payload),draftText:record.draftText,...(record.quoteRevision?{quoteRevision:record.quoteRevision}:{})});}catch{}};
+  const persistPending=record=>{if(state.owner&&state.bookId&&typeof record?.draftText==='string')try{writePending(state.owner,state.bookId,{schemaVersion:1,owner:state.owner,bookId:state.bookId,payload:payloadFor(record.payload),draftText:record.draftText,...(record.quoteRevision?{quoteRevision:record.quoteRevision}:{}),...(record.partial?{partial:record.partial}:{})});}catch{}};
   const clearPending=payload=>{if(state.owner&&state.bookId)try{const saved=readPending(state.owner,state.bookId);if(!saved||saved.payload?.id===payload.id)writePending(state.owner,state.bookId,null);}catch{}};
   function restoredPending(owner,bookId){
-    let saved;try{saved=readPending(owner,bookId);}catch{return null;}
-    const p=saved?.payload;
-    if(saved?.schemaVersion!==1||saved.owner!==owner||saved.bookId!==bookId||typeof saved.draftText!=='string'||saved.draftText.length>CHAT_TEXT_LIMIT||!saved.draftText.isWellFormed()||typeof p?.id!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/.test(p.id)||typeof p.text!=='string'||!p.text.trim()||p.text.length>CHAT_TEXT_LIMIT||!p.text.isWellFormed()||saved.draftText.trim()!==p.text||typeof p.passageId!=='string'||!p.passageId||p.passageId.length>128||typeof p.contentVersion!=='string'||!p.contentVersion||p.contentVersion.length>256||p.preferenceWrites!==undefined&&typeof p.preferenceWrites!=='boolean'||p.peopleWrites!==undefined&&typeof p.peopleWrites!=='boolean'||p.scopeRevision!==undefined&&(!Number.isSafeInteger(p.scopeRevision)||p.scopeRevision<0))return null;
-    try{
-      if(p.selectionOnly!==undefined&&(p.selectionOnly!==true||p.quote===undefined||p.peopleWrites===true||p.preferenceWrites===true))return null;
-      if(p.quote===undefined&&saved.quoteRevision!==undefined)return null;
-      if(p.quote!==undefined&&(!validRevision(saved.quoteRevision)||p.quote.bookId!==bookId||p.quote.parts?.[0]?.passageId!==p.passageId||p.quote.contentVersion!==p.contentVersion))return null;
-      return {payload:payloadFor(p),draftText:saved.draftText,quoteRevision:saved.quoteRevision||null,uncertain:true,checked:false};
-    }catch{return null;}
+    try{return readPendingChatRequest(readPending(owner,bookId),owner,bookId);}catch{return null;}
   }
-  const validRevision=value=>typeof value==='string'&&/^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/.test(value);
   const acknowledged=new Set();
   function readQuote(owner,bookId,fallback=quoteState()){
     try{
@@ -65,9 +56,6 @@ export function createLibraryChatState({readDraft=()=>'',writeDraft=()=>{},readP
     acknowledged.add(owner+'\0'+bookId+'\0'+revision);
     const fallback=state.quoteRevision===revision?quoteState(null,revision):state;
     Object.assign(state,readQuote(owner,bookId,fallback));return saved;
-  }
-  function matches(turn,payload){
-    try{return !!turn&&!!turn.selectionOnly===!!payload.selectionOnly&&!!turn.peopleWrites===!!payload.peopleWrites&&!!turn.preferenceWrites===!!payload.preferenceWrites&&turn.id===payload.id&&turn.text===payload.text&&turn.passageId===payload.passageId&&turn.contentVersion===payload.contentVersion&&(turn.scopeRevision??0)===(payload.scopeRevision??0)&&JSON.stringify(turn.quote===undefined?null:normalizeReadingChatQuote(turn.quote))===JSON.stringify(payload.quote??null);}catch{return false;}
   }
   const canChangeQuote=()=>!!state.owner&&!!state.bookId&&!state.pending&&!state.retry?.uncertain&&!state.scopePending;
   function quoteReady(){
@@ -101,9 +89,11 @@ export function createLibraryChatState({readDraft=()=>'',writeDraft=()=>{},readP
   const validText=()=>!!state.draft.trim()&&state.draft.length<=CHAT_TEXT_LIMIT;
   const canSend=()=>!!state.owner&&!!state.bookId&&state.phase==='ready'&&state.data?.available===true&&!!state.data.context?.passageId&&!state.pending&&!state.scopePending&&!state.scopeUnconfirmed&&(state.retry?.uncertain?state.retry.checked&&state.data.context.passageId===state.retry.payload.passageId:quoteReady()&&validText());
   function finish(turn){
-    const pending=state.pending,tracked=pending?.id===turn.id?pending:state.retry?.payload.id===turn.id?state.retry:null;putTurn(turn);
+    const pending=state.pending,tracked=pending?.id===turn.id?pending:state.retry?.payload.id===turn.id?state.retry:null;
+    const preview=turn.status==='running'&&state.turns.find(t=>t.id===turn.id)?.partial;
+    putTurn(preview?{...turn,partial:preview}:turn);
     if(turn.status==='running'){
-      state.pending={...(pending||{}),id:turn.id,text:turn.text,payload:payloadFor(turn),draftText:tracked?.draftText??null,quoteRevision:tracked?.quoteRevision||null,status:'running'};persistPending(state.pending);return;
+      state.pending={...(pending||{}),id:turn.id,text:turn.text,payload:payloadFor(turn),draftText:tracked?.draftText??null,quoteRevision:tracked?.quoteRevision||null,partial:tracked?.partial,status:'running'};persistPending(state.pending);return;
     }
     state.pending=null;
     if(turn.status==='completed'){
@@ -147,7 +137,7 @@ export function createLibraryChatState({readDraft=()=>'',writeDraft=()=>{},readP
       const retry=owner&&bookId?restoredPending(owner,bookId):null;
       const head=owner&&bookId?readQuote(owner,bookId):quoteState();
       // A concurrent receipt can retire the quote head, but never the draft's restriction.
-      state={...freshState(),owner,bookId,draft:draftText(saved),...bindDraftToQuote(saved,head),retry,notice:retry?{id:'c.notice.checking'}:null};return true;
+      state={...freshState(),owner,bookId,draft:draftText(saved),...bindDraftToQuote(saved,head),retry,turns:retry?.partial?[interruptedChatTurn(retry)]:[],notice:retry?{id:'c.notice.checking'}:null};return true;
     },
     reset(){epoch++;operation++;unsavedQuote=null;quoteRejectedRevision=null;state=freshState();},
     setDraft(text){
@@ -170,7 +160,8 @@ export function createLibraryChatState({readDraft=()=>'',writeDraft=()=>{},readP
       }
       else if(!state.pending&&state.retry?.uncertain){const changed=state.retry.payload.contentVersion!==data.contentVersion,unavailable=data.available===false;state.retry={...state.retry,uncertain:!changed&&!unavailable,checked:true};if(changed||unavailable)clearPending(state.retry.payload);state.notice={id:unavailable?'cs.unavailable':changed?'cs.versionUpdated':'cs.noAnswerContinue'};}
       if(!state.pending){const running=state.turns.find(t=>t.status==='running'&&t.kind!=='companion');if(running)finish(running);}
-      if(state.pending&&!state.turns.some(t=>t.id===state.pending.id)){const local=previous.find(t=>t.id===state.pending.id);if(local)state.turns.push(local);}
+      const waitingId=state.pending?.id||(state.retry?.uncertain&&state.retry.payload.contentVersion===data.contentVersion?state.retry.payload.id:null);
+      if(waitingId&&!state.turns.some(t=>t.id===waitingId)){const local=previous.find(t=>t.id===waitingId);if(local)state.turns.push(local);}
       return true;
     },
     rejectLoad(request,error){if(!current(request)||request.loadSequence!==loadSequence)return false;state.phase=state.data?'ready':'error';state.loadError={id:'cs.loadFailed'};return true;},
@@ -194,15 +185,15 @@ export function createLibraryChatState({readDraft=()=>'',writeDraft=()=>{},readP
       if(typeof peopleWrites!=='boolean'||typeof preferenceWrites!=='boolean'||!canSend())return null;
       const text=state.draft.trim(),old=state.retry;
       const payload=old?.uncertain&&old.checked?{...old.payload}:{...(state.selectionOnly?{selectionOnly:true}:{...(peopleWrites?{peopleWrites:true}:{}),...(preferenceWrites?{preferenceWrites:true}:{})}),id:makeId(),passageId:state.data.context.passageId,text,...(state.quote?{quote:structuredClone(state.quote)}:{}),contentVersion:state.data.contentVersion,...(state.data.scope?{scopeRevision:state.data.scope.revision}:{})};
-      const request=ticket({operation:++operation,id:payload.id});state.pending={id:payload.id,text:payload.text,payload,draftText:old?.uncertain?old.draftText:state.draft,quoteRevision:old?.uncertain?old.quoteRevision:state.quote?state.quoteRevision:null,status:'running'};state.retry=null;state.notice='';persistPending(state.pending);
-      putTurn({...payload,origin:'user',createdAt:new Date().toISOString(),status:'running',answer:null});
+      const request=ticket({operation:++operation,id:payload.id});state.pending={id:payload.id,text:payload.text,payload,draftText:old?.uncertain?old.draftText:state.draft,quoteRevision:old?.uncertain?old.quoteRevision:state.quote?state.quoteRevision:null,partial:old?.uncertain?old.partial:undefined,status:'running'};state.retry=null;state.notice='';persistPending(state.pending);
+      streamSequence=0;putTurn(interruptedChatTurn(state.pending,new Date().toISOString()));
       // Save the original id before dispatch so reloading cannot create a paid duplicate.
       return {ticket:request,payload};
     },
     resolveProgress(request,value){
-      if(!current(request)||request.operation!==operation||request.id!==state.pending?.id||state.pending.status!=='running'||value?.id!==request.id||!Number.isSafeInteger(value.sequence)||value.sequence<1||typeof value.text!=='string'||value.text.length>12000||!value.text.isWellFormed())return false;
-      const turn=state.turns.find(t=>t.id===request.id);if(!turn||turn.status!=='running'||value.sequence<=(turn.partial?.sequence||0))return false;
-      putTurn({...turn,partial:{sequence:value.sequence,text:value.text}});return true;
+      if(!current(request)||request.operation!==operation||request.id!==state.pending?.id||state.pending.status!=='running'||value?.id!==request.id||!validChatPreview(value))return false;
+      const turn=state.turns.find(t=>t.id===request.id);if(!turn||turn.status!=='running'||value.sequence<=streamSequence)return false;
+      streamSequence=value.sequence;putTurn({...turn,partial:{sequence:value.sequence,text:value.text}});return true;
     },
     resolveSend(request,turn){
       if(!current(request)||request.operation!==operation||request.id!==state.pending?.id||state.pending.status==='stopping'||!matches(turn,state.pending.payload))return false;
@@ -214,12 +205,12 @@ export function createLibraryChatState({readDraft=()=>'',writeDraft=()=>{},readP
     rejectSend(request,error,{uncertain=false}={}){
       if(!current(request)||request.operation!==operation||request.id!==state.pending?.id)return false;
       if(error?.status===412)state.scopeUnconfirmed=true;
-      const pending=state.pending;if(error?.status===422&&pending.payload.quote&&state.quoteRevision===pending.quoteRevision)quoteRejectedRevision=pending.quoteRevision;state.pending=null;restore(pending.text,pending.payload.selectionOnly);state.retry={payload:pending.payload,draftText:pending.draftText,quoteRevision:pending.quoteRevision,uncertain,checked:!uncertain};if(uncertain)persistPending(state.retry);else clearPending(pending.payload);
-      putTurn({...state.turns.find(t=>t.id===pending.id),status:uncertain?'running':'failed',...(!uncertain&&error?.preSubmit===true?{failureCode:'not_submitted'}:!uncertain&&error?.status>=400&&error.status<500?{failureCode:'request_rejected'}:{}),error:error?.message});
+      const pending=state.pending,local=state.turns.find(t=>t.id===pending.id);if(error?.status===422&&pending.payload.quote&&state.quoteRevision===pending.quoteRevision)quoteRejectedRevision=pending.quoteRevision;state.pending=null;restore(pending.text,pending.payload.selectionOnly);state.retry={payload:pending.payload,draftText:pending.draftText,quoteRevision:pending.quoteRevision,partial:uncertain?local?.partial:undefined,uncertain,checked:!uncertain};if(uncertain)persistPending(state.retry);else clearPending(pending.payload);
+      putTurn({...local,status:uncertain?'running':'failed',...(!uncertain&&error?.preSubmit===true?{failureCode:'not_submitted'}:!uncertain&&error?.status>=400&&error.status<500?{failureCode:'request_rejected'}:{}),error:error?.message});
       state.notice={id:uncertain?'cs.interrupted':error?.status===422?'chat.quote.changed':'cs.noAnswer'};return true;
     },
     beginCancel(){if(!state.pending||state.pending.status==='stopping')return null;loadSequence++;state.phase=state.data?'ready':'idle';const request=ticket({operation:++operation,id:state.pending.id});state.pending={...state.pending,status:'stopping'};return request;},
     resolveCancel(request,turn){if(!current(request)||request.operation!==operation||request.id!==state.pending?.id||!matches(turn,state.pending.payload)||!['completed','failed','cancelled'].includes(turn.status))return false;finish(turn);return true;},
-    rejectCancel(request,error){if(!current(request)||request.operation!==operation||request.id!==state.pending?.id)return false;const pending=state.pending;if(error?.status===422&&pending.payload.quote&&state.quoteRevision===pending.quoteRevision)quoteRejectedRevision=pending.quoteRevision;state.pending=null;restore(pending.text,pending.payload.selectionOnly);state.retry={payload:pending.payload,draftText:pending.draftText,quoteRevision:pending.quoteRevision,uncertain:true,checked:false};persistPending(state.retry);state.notice={id:'cs.stopUncertain'};state.loadError=error?.message||'';return true;}
+    rejectCancel(request,error){if(!current(request)||request.operation!==operation||request.id!==state.pending?.id)return false;const pending=state.pending,local=state.turns.find(t=>t.id===pending.id);if(error?.status===422&&pending.payload.quote&&state.quoteRevision===pending.quoteRevision)quoteRejectedRevision=pending.quoteRevision;state.pending=null;restore(pending.text,pending.payload.selectionOnly);state.retry={payload:pending.payload,draftText:pending.draftText,quoteRevision:pending.quoteRevision,partial:local?.partial,uncertain:true,checked:false};persistPending(state.retry);state.notice={id:'cs.stopUncertain'};state.loadError=error?.message||'';return true;}
   };
 }

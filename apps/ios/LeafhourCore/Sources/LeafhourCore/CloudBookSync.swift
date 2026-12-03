@@ -30,6 +30,31 @@ public struct CloudSyncMetadata: Codable, Equatable, Sendable {
     public var remotePositionRevision: Int?
     public var lastError: String?
     public init() {}
+
+    public var pendingPositionChoice: ReadingPositionRecovery? {
+        guard positionConflict, let remoteAnchor, let remotePositionRevision else { return nil }
+        return ReadingPositionRecovery(anchor: remoteAnchor, activityAt: remoteActivityAt,
+                                       revision: remotePositionRevision, origin: "remote")
+    }
+
+    fileprivate func hasPendingPosition(_ state: ReaderState, book: LocalBook) -> Bool {
+        let changedPreferences = state.preferences.viewMode.rawValue != (lastSyncedViewMode ?? "source")
+            || state.preferences.translationVariant.rawValue != (lastSyncedTranslationVariant ?? "literal")
+        // An untouched first-page hint has no observed reading event.
+        let untouchedStart = state.lastActivityAt == nil && lastSyncedAnchor == nil
+            && book.readingStartAnchor != nil && state.anchor == book.readingStartAnchor && !positionConflict
+        let changedAnchor = state.anchor != lastSyncedAnchor && !untouchedStart
+        return changedAnchor || changedPreferences || state.lastActivityAt != lastSyncedActivityAt
+    }
+}
+
+public struct ReadingNotesPreview: Sendable {
+    public enum Availability: Equatable, Sendable { case current, cached, unavailable }
+    public enum SyncStatus: Equatable, Sendable { case pending, notConfirmed }
+    public let notes: [ReaderNote]
+    public let availability: Availability
+    public let syncStatus: [UUID: SyncStatus]
+    public var isCached: Bool { availability == .cached }
 }
 
 public struct CloudReadingStartHint: Sendable {
@@ -234,7 +259,8 @@ public actor CloudBookSync {
         guard records["bookId"].string == identity.bookID, records["contentVersion"].string == identity.contentVersion else { return nil }
         let metadata = try await library.cloudMetadata(bookID), position = records["position"]
         guard openingBooks[bookID] == token, readingBooks[bookID] == token else { return nil }
-        guard metadata.explicitDeviceChoice != true, let anchor = Self.anchor(position, book: book),
+        guard metadata.explicitDeviceChoice != true, metadata.pendingPositionChoice == nil,
+              let anchor = Self.anchor(position, book: book),
               let number = position["revision"].number, number.isFinite, number >= 0, number.rounded() == number, number < Double(Int.max) else { return nil }
         let revision = Int(number)
         guard revision >= metadata.positionRevision, revision >= (metadata.remotePositionRevision ?? 0) else { return nil }
@@ -267,6 +293,15 @@ public actor CloudBookSync {
         deferred[bookID] = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(2)); try Task.checkCancellation(); try await self?.synchronize(bookID, pull: false) } catch {}
         }
+    }
+    /// Discovers edits that survived a restart without the in-memory scheduler.
+    public func hasPendingChanges(_ book: LocalBook) async throws -> Bool {
+        guard book.cloud != nil else { return false }
+        let state = try await library.state(book.id)
+        let metadata = try await library.cloudMetadata(book.id)
+        if state.anchor != nil, metadata.hasPendingPosition(state, book: book) { return true }
+        if state.notes.contains(where: { metadata.syncedNotes[$0.id.uuidString] == nil }) { return true }
+        return try await !library.readingTimeLedger(bookID: book.id).pending.isEmpty
     }
     public func synchronize(_ bookID: String, pull: Bool = true) async throws {
         if var current = running[bookID] {
@@ -339,58 +374,31 @@ public actor CloudBookSync {
             if metadata.explicitDeviceChoice != true { metadata.positionConflict = false }
             var state = try await library.state(bookID)
             let snapshot = state
-            var byID: [String: (String, String)] = [:]
-            for chapter in book.chapters { for passage in chapter.passages {
-                guard byID[passage.id] == nil else { throw CloudRequestError(status: 409, message: "离线段落标识重复，未上传记录。") }
-                byID[passage.id] = (chapter.id, passage.text)
-            } }
-            if pull {
-                metadata.noteConflict = false
-                let rows = records["comments"].array.map { ($0, false) } + records["questions"].array.map { ($0, true) }
-                for (row, question) in rows {
-                    guard row["origin"].string == "user", let remoteID = row["id"].string,
-                          let passageID = row["passageId"].string, let passage = byID[passageID], let text = row["text"].string else { continue }
-                    let id = Self.noteID(question ? "question:" + remoteID : remoteID), key = id.uuidString
-                    let existing = state.notes.firstIndex(where: { $0.id == id })
-                    let localChanged = existing.map { metadata.syncedNoteBodies[key] != nil && state.notes[$0].body != metadata.syncedNoteBodies[key] } ?? false
-                    if row["deletedAt"] != .null {
-                        if let existing { if localChanged { metadata.noteConflict = true } else { state.notes.remove(at: existing) } }
-                        metadata.syncedNotes[key] = remoteID
-                        continue
-                    }
-                    let quote = row["quote"].string ?? String(passage.1.prefix(200))
-                    var anchor = ReadingAnchor(chapterID: passage.0, passageID: passageID)
-                    if let existing {
-                        let local = state.notes[existing]
-                        // Cloud comments do not carry a character offset. The
-                        // same note/quote in this verified content version keeps
-                        // its local selection, including formatted Markdown text.
-                        if local.anchor.chapterID == passage.0, local.anchor.passageID == passageID, local.quote == quote,
-                           (0...passage.1.unicodeScalars.count).contains(local.anchor.characterOffset) {
-                            anchor = local.anchor
-                        }
-                    }
-                    let remoteNote = ReaderNote(id: id, anchor: anchor, quote: quote, body: text, modifiedAt: Self.date(row["updatedAt"].string ?? row["createdAt"].string), quoteOrigin: row["quoteOrigin"].string == "translation" ? "translation" : nil, quoteVariant: row["quoteVariant"].string, clientPlatform: row["clientPlatform"].string)
-                    if let existing {
-                        if localChanged && state.notes[existing].body != text { metadata.noteConflict = true }
-                        else { state.notes[existing] = remoteNote }
-                    } else { state.notes.append(remoteNote) }
-                    metadata.syncedNotes[key] = remoteID
-                    if !localChanged { metadata.syncedNoteBodies[key] = text }
-                }
-            }
+            let byID = try Self.syncPassages(book)
+            if pull { Self.mergeAuthoredNotes(records, identity: identity, passages: byID, notes: &state.notes, metadata: &metadata) }
             metadata.noteErrors = [:]
-            for note in snapshot.notes where metadata.syncedNotes[note.id.uuidString] == nil {
+            let pendingNotes = snapshot.notes.filter { metadata.syncedNotes[$0.id.uuidString] == nil }
+            let existingComments = pendingNotes.isEmpty ? [:] : Self.commentsByUUID(records)
+            for note in pendingNotes {
                 let key = note.id.uuidString, id = key.lowercased()
                 guard (note.body as NSString).length <= 2000 else {
                     metadata.noteErrors[key] = "这条笔记超过云端 2000 字元上限，完整内容仍保存在设备，可从书籍详情导出。"
                     continue
                 }
-                var payload: [String: CloudJSON] = ["id": .string(id), "passageId": .string(note.anchor.passageID), "contentVersion": .string(identity.contentVersion), "text": .string(note.body), "quoteOrigin": .string(note.quoteOrigin == "translation" ? "translation" : "original"), "quoteLanguage": .string(note.quoteOrigin == "translation" ? "zh" : "en"), "origin": .string("user")]
-                if (note.quote as NSString).length <= 4000 { payload["quote"] = .string(note.quote) }
-                if let variant = note.quoteVariant, ["literal", "interpretive"].contains(variant) { payload["quoteVariant"] = .string(variant) }
+                let payload = Self.noteSubmission(note, identity: identity)
                 do {
-                    _ = try await client.data(path: path + "/comments", method: "POST", body: CloudJSON.encode(payload), ownerID: identity.ownerID)
+                    if let existing = existingComments[note.id] {
+                        guard existing.count == 1, let record = existing.first,
+                              Self.matchesNoteReceipt(record, submitted: payload, identity: identity) else {
+                            throw CloudRequestError(status: 409, message: "云端已有同标识笔记，无法核对原文与正文。本机笔记仍保留。")
+                        }
+                    } else {
+                        let receipt = try CloudJSON.decode(await client.data(path: path + "/comments", method: "POST",
+                            body: CloudJSON.encode(payload), ownerID: identity.ownerID))
+                        guard Self.matchesNoteReceipt(receipt, submitted: payload, identity: identity) else {
+                            throw CloudRequestError(status: 502, message: "书房尚未确认这条笔记，本机笔记仍保留。")
+                        }
+                    }
                     metadata.syncedNotes[key] = id; metadata.syncedNoteBodies[key] = note.body
                     metadata = try await library.saveSynchronizationMetadata(metadata, bookID: bookID, preservePositionChoice: !explicitDeviceResolution)
                 } catch let error as CloudRequestError {
@@ -407,18 +415,34 @@ public actor CloudBookSync {
             // Opening can acquire ownership while an older pull awaits a note
             // POST. Re-read as push before adopting any remote records/position.
             if pull, !explicitDeviceResolution, readingBooks[bookID] != nil { return try await performSynchronization(bookID, pull: false, retryPositionWrite: retryPositionWrite) }
-            if openingBooks[bookID] == nil {
+            // Opening defers ordinary writes, but a verified explicit choice
+            // can commit while the initial read is still in flight.
+            if openingBooks[bookID] == nil || explicitDeviceResolution {
             let position = records["position"]
-            let remoteRevision = Int(position["revision"].number ?? 0)
+            let revisionNumber = position["revision"].number ?? 0
+            guard revisionNumber >= 0, revisionNumber.rounded() == revisionNumber, revisionNumber < Double(Int.max) else {
+                throw CloudRequestError(status: 502, message: "书房的阅读位置版本无法核对，本机记录仍保留。")
+            }
+            let remoteRevision = Int(revisionNumber)
             let remoteAnchor = Self.anchor(position, book: book)
             let remoteActivity = ReadingTimeDate.parse(position["observedAt"].string ?? position["updatedAt"].string)
-            let pendingPreferences = snapshot.preferences.viewMode.rawValue != (metadata.lastSyncedViewMode ?? "source") || snapshot.preferences.translationVariant.rawValue != (metadata.lastSyncedTranslationVariant ?? "literal")
-            // A newly restored first-page hint has no observed reading event.
-            let untouchedStart = snapshot.lastActivityAt == nil && metadata.lastSyncedAnchor == nil && book.readingStartAnchor != nil && snapshot.anchor == book.readingStartAnchor && !metadata.positionConflict
-            let changedAnchor = snapshot.anchor != metadata.lastSyncedAnchor && !untouchedStart
-            var pendingPosition = changedAnchor || pendingPreferences || snapshot.lastActivityAt != metadata.lastSyncedActivityAt
+            var pendingPosition = metadata.hasPendingPosition(snapshot, book: book)
+            let checkpoint = snapshot.anchor.map { anchor in
+                Self.positionFields(anchor: anchor, identity: identity, preferences: snapshot.preferences,
+                                    count: byID[anchor.passageID]?.text.unicodeScalars.count ?? 0,
+                                    observedAt: snapshot.lastActivityAt ?? metadata.lastSyncedActivityAt,
+                                    supportsSourceOffset: records["sourcePositionOffsets"] == .bool(true))
+            }
+            let confirmedPosition = pendingPosition && checkpoint.map { fields in
+                fields["observedAt"] != nil && Self.matchesPositionReceipt(position, fields: fields, baseRevision: metadata.positionRevision)
+            } == true
             var deferredRemote = false
-            if !explicitDeviceResolution, metadata.explicitDeviceChoice != true, remoteRevision != metadata.positionRevision, let remoteAnchor {
+            // The response can be lost after the account commits the write. Match
+            // the exact next revision and a known local observation before resuming or rebasing.
+            if confirmedPosition {
+                Self.confirmPosition(snapshot, revision: remoteRevision, metadata: &metadata)
+                pendingPosition = false
+            } else if !explicitDeviceResolution, metadata.explicitDeviceChoice != true, remoteRevision != metadata.positionRevision, let remoteAnchor {
                 if pendingPosition, snapshot.anchor != nil, let localActivity = snapshot.lastActivityAt, let remoteActivity, localActivity > remoteActivity {
                     // A real newer offline reading event wins. Retain the displaced
                     // remote checkpoint before rebasing the CAS to this exact GET.
@@ -446,24 +470,28 @@ public actor CloudBookSync {
                     metadata.positionConflict = false; pendingPosition = false; deferredRemote = true
                 }
             }
-            if pendingPosition, let anchor = snapshot.anchor {
+            if pendingPosition, var fields = checkpoint {
                 if remoteRevision != metadata.positionRevision {
                     metadata.positionConflict = true; metadata.remoteAnchor = remoteAnchor; metadata.remotePositionRevision = remoteRevision; metadata.remoteActivityAt = remoteActivity
                 } else {
-                    let count = byID[anchor.passageID]?.1.unicodeScalars.count ?? 0
-                    var payload: [String: CloudJSON] = ["chapterId": .string(anchor.chapterID), "passageId": .string(anchor.passageID), "contentVersion": .string(identity.contentVersion), "offset": .number(0), "withinParagraph": .number(count > 0 ? min(1, Double(anchor.characterOffset) / Double(count)) : 0), "mode": .string(snapshot.preferences.viewMode.webMode), "variant": .string(snapshot.preferences.translationVariant.rawValue), "baseRevision": .number(Double(metadata.positionRevision))]
-                    if let observedAt = snapshot.lastActivityAt ?? metadata.lastSyncedActivityAt ?? remoteActivity { payload["observedAt"] = .string(ReadingTimeDate.string(observedAt)) }
+                    if fields["observedAt"] == nil, let remoteActivity {
+                        fields["observedAt"] = .string(ReadingTimeDate.string(remoteActivity))
+                    }
+                    var payload = fields
+                    payload["baseRevision"] = .number(Double(metadata.positionRevision))
                     let body = try CloudJSON.encode(payload)
                     do {
                         let saved = try CloudJSON.decode(await client.data(path: path + "/progress", method: "POST", body: body, ownerID: identity.ownerID))
-                        guard saved["revision"].number == Double(remoteRevision + 1), payload.filter({ $0.key != "baseRevision" }).allSatisfy({ saved[$0.key] == $0.value }) else { throw CloudRequestError(status: 502, message: "书房尚未确认阅读位置，本机记录仍保留。") }
-                        metadata.positionRevision = remoteRevision + 1; metadata.lastSyncedAnchor = anchor; metadata.lastSyncedActivityAt = snapshot.lastActivityAt; metadata.lastSyncedViewMode = snapshot.preferences.viewMode.rawValue; metadata.lastSyncedTranslationVariant = snapshot.preferences.translationVariant.rawValue; metadata.positionConflict = false; metadata.explicitDeviceChoice = nil
+                        guard Self.matchesPositionReceipt(saved, fields: fields, baseRevision: remoteRevision) else {
+                            throw CloudRequestError(status: 502, message: "书房尚未确认阅读位置，本机记录仍保留。")
+                        }
+                        Self.confirmPosition(snapshot, revision: remoteRevision + 1, metadata: &metadata)
                     } catch let error as CloudRequestError where error.status == 409 {
                         if retryPositionWrite, canDrain { throw PositionWriteRace() }
                         throw error
                     }
                 }
-            } else if pull {
+            } else if pull, !confirmedPosition, remoteRevision != metadata.positionRevision || metadata.lastSyncedAnchor == nil {
                 state.anchor = remoteAnchor; state.lastActivityAt = remoteActivity; metadata.lastSyncedAnchor = remoteAnchor; metadata.lastSyncedActivityAt = remoteActivity; metadata.positionRevision = remoteRevision; metadata.positionConflict = false
             } else if remoteRevision != metadata.positionRevision && !deferredRemote {
                 metadata.positionConflict = true; metadata.remoteAnchor = remoteAnchor; metadata.remotePositionRevision = remoteRevision; metadata.remoteActivityAt = remoteActivity
@@ -496,22 +524,241 @@ public actor CloudBookSync {
             throw error
         }
     }
-    public func resolvePosition(_ bookID: String, useDevice: Bool) async throws {
+    /// Project the account's latest authored notes without writing a live reader's
+    /// position, drafts or synchronization metadata.
+    public func readingNotes(_ bookID: String, token: UUID) async throws -> [ReaderNote] {
+        try await readingNotesPreview(bookID, token: token, useCacheOnFailure: false).notes
+    }
+
+    public func readingNotesPreview(_ bookID: String, token: UUID, useCacheOnFailure: Bool = true) async throws -> ReadingNotesPreview {
+        guard readingBooks[bookID] == token else { throw CancellationError() }
+        let book = try await library.book(bookID)
+        guard let identity = book.cloud else { throw CancellationError() }
+        let path = "/api/library/books/" + CloudJSON.component(identity.bookID) + "/records"
+        let records: CloudJSON
+        let availability: ReadingNotesPreview.Availability
+        do {
+            let fresh = try CloudJSON.decode(await client.data(path: path, ownerID: identity.ownerID, timeout: 15))
+            try Task.checkCancellation()
+            guard readingBooks[bookID] == token else { throw CancellationError() }
+            guard fresh["bookId"].string == identity.bookID, fresh["contentVersion"].string == identity.contentVersion else {
+                throw CloudRequestError(status: 409, message: "The notes belong to another edition.")
+            }
+            records = fresh
+            availability = .current
+        } catch {
+            try Task.checkCancellation()
+            guard useCacheOnFailure, Self.canUseCachedNotes(error) else { throw error }
+            if let cache = try? await library.cachedOpenReaderNotes(bookID, token: token, identity: identity) {
+                records = cache.records
+                availability = .cached
+            } else {
+                records = .object([:])
+                availability = .unavailable
+            }
+        }
+        if availability == .current {
+            let rows = Dictionary(uniqueKeysWithValues: ["comments", "questions"].map { key in
+                (key, CloudJSON.array(records[key].array.filter { Self.isAuthoredNote($0, identity: identity) }))
+            })
+            let cache = OfflineLibrary.OpenReaderNoteCache(identity: identity, records: .object(rows))
+            try? await library.cacheOpenReaderNotes(cache, bookID: bookID, token: token)
+        }
+        guard var snapshot = try await library.openReaderNoteSnapshot(bookID, token: token),
+              readingBooks[bookID] == token, !Task.isCancelled else { throw CancellationError() }
+        let localStatus = Self.noteSyncStatus(snapshot.notes, metadata: snapshot.metadata, records: records, identity: identity)
+        Self.mergeAuthoredNotes(records, identity: identity, passages: try Self.syncPassages(book),
+                                notes: &snapshot.notes, metadata: &snapshot.metadata)
+        return ReadingNotesPreview(notes: snapshot.notes, availability: availability, syncStatus: localStatus)
+    }
+
+    private static func canUseCachedNotes(_ error: Error) -> Bool {
+        if let request = error as? CloudRequestError { return (500...599).contains(request.status) }
+        guard let network = error as? URLError else { return false }
+        return [.notConnectedToInternet, .networkConnectionLost, .timedOut, .cannotFindHost, .cannotConnectToHost,
+                .dnsLookupFailed, .internationalRoamingOff, .dataNotAllowed].contains(network.code)
+    }
+
+    private static func isAuthoredNote(_ row: CloudJSON, identity: CloudBookIdentity) -> Bool {
+        row["origin"].string == "user"
+            && (row["bookId"] == .null || row["bookId"].string == identity.bookID)
+            && (row["contentVersion"] == .null || row["contentVersion"].string == identity.contentVersion)
+    }
+
+    private typealias SyncPassages = [String: (chapterID: String, text: String, isTextual: Bool)]
+
+    private static func syncPassages(_ book: LocalBook) throws -> SyncPassages {
+        var byID: SyncPassages = [:]
+        for chapter in book.chapters {
+            for passage in chapter.passages {
+                guard byID[passage.id] == nil else {
+                    throw CloudRequestError(status: 409, message: "离线段落标识重复，未上传记录。")
+                }
+                byID[passage.id] = (chapter.id, passage.text, book.kind != .pdf && passage.resourcePath == nil)
+            }
+        }
+        return byID
+    }
+
+    private static func mergeAuthoredNotes(_ records: CloudJSON, identity: CloudBookIdentity,
+                                           passages byID: SyncPassages,
+                                           notes: inout [ReaderNote], metadata: inout CloudSyncMetadata) {
+        metadata.noteConflict = false
+        let rows = records["comments"].array.map { ($0, false) } + records["questions"].array.map { ($0, true) }
+        for (row, question) in rows {
+            guard isAuthoredNote(row, identity: identity), let remoteID = row["id"].string,
+                  let passageID = row["passageId"].string, let passage = byID[passageID], let text = row["text"].string else { continue }
+            let id = Self.noteID(question ? "question:" + remoteID : remoteID), key = id.uuidString
+            let existing = notes.firstIndex(where: { $0.id == id })
+            // A local UUID is still pending. Only the upload path can confirm
+            // that a server record with that ID contains the submitted note.
+            if !question, existing != nil, metadata.syncedNotes[key] == nil, UUID(uuidString: remoteID) != nil { continue }
+            let localChanged = existing.map { metadata.syncedNoteBodies[key] != nil && notes[$0].body != metadata.syncedNoteBodies[key] } ?? false
+            if row["deletedAt"] != .null {
+                if let existing { if localChanged { metadata.noteConflict = true } else { notes.remove(at: existing) } }
+                metadata.syncedNotes[key] = remoteID
+                continue
+            }
+            let explicitQuote = row["quote"].string
+            let quote = explicitQuote ?? String(passage.text.prefix(200))
+            let origin = row["quoteOrigin"].string.flatMap { ["original", "translation"].contains($0) ? $0 : nil }
+            var anchor = ReadingAnchor(chapterID: passage.chapterID, passageID: passageID)
+            if let existing {
+                let local = notes[existing]
+                // Cloud comments do not carry a character offset. The
+                // same note/quote in this verified content version keeps
+                // its local selection, including formatted Markdown text.
+                if local.anchor.chapterID == passage.chapterID, local.anchor.passageID == passageID, local.quote == quote,
+                   (0...passage.text.unicodeScalars.count).contains(local.anchor.characterOffset) {
+                    anchor = local.anchor
+                }
+            }
+            if anchor.characterOffset == 0, anchor.pageY == nil, anchor.resourceY == nil, passage.isTextual,
+               origin == "original", row["contentVersion"].string == identity.contentVersion, let explicitQuote,
+               let offset = SourceTextOffsets.uniqueScalarOffset(of: explicitQuote, in: passage.text) {
+                anchor.characterOffset = offset
+            }
+            let remoteNote = ReaderNote(id: id, anchor: anchor, quote: quote, body: text,
+                                        modifiedAt: Self.date(row["updatedAt"].string ?? row["createdAt"].string),
+                                        quoteOrigin: origin, quoteVariant: row["quoteVariant"].string, clientPlatform: row["clientPlatform"].string)
+            if let existing {
+                if localChanged && notes[existing].body != text { metadata.noteConflict = true }
+                else { notes[existing] = remoteNote }
+            } else { notes.append(remoteNote) }
+            metadata.syncedNotes[key] = remoteID
+            if !localChanged { metadata.syncedNoteBodies[key] = text }
+        }
+    }
+
+    private static func commentsByUUID(_ records: CloudJSON) -> [UUID: [CloudJSON]] {
+        var comments: [UUID: [CloudJSON]] = [:]
+        for row in records["comments"].array {
+            if let id = row["id"].string.flatMap(UUID.init(uuidString:)) { comments[id, default: []].append(row) }
+        }
+        return comments
+    }
+
+    private static func noteSubmission(_ note: ReaderNote, identity: CloudBookIdentity) -> [String: CloudJSON] {
+        let translated = note.quoteOrigin == "translation"
+        var payload: [String: CloudJSON] = [
+            "id": .string(note.id.uuidString.lowercased()), "passageId": .string(note.anchor.passageID),
+            "contentVersion": .string(identity.contentVersion), "text": .string(note.body), "origin": .string("user"),
+            "quoteOrigin": .string(translated ? "translation" : "original"), "quoteLanguage": .string(translated ? "zh" : "en")
+        ]
+        if (note.quote as NSString).length <= 4000 { payload["quote"] = .string(note.quote) }
+        if let variant = note.quoteVariant, ["literal", "interpretive"].contains(variant) { payload["quoteVariant"] = .string(variant) }
+        return payload
+    }
+
+    private static func noteSyncStatus(_ notes: [ReaderNote], metadata: CloudSyncMetadata, records: CloudJSON,
+                                       identity: CloudBookIdentity) -> [UUID: ReadingNotesPreview.SyncStatus] {
+        let pending = notes.filter { metadata.syncedNotes[$0.id.uuidString] == nil }
+        guard !pending.isEmpty else { return [:] }
+        let comments = commentsByUUID(records)
+        var status: [UUID: ReadingNotesPreview.SyncStatus] = [:]
+        for note in pending {
+            if let matches = comments[note.id], matches.count == 1, let record = matches.first,
+               matchesNoteReceipt(record, submitted: noteSubmission(note, identity: identity), identity: identity) { continue }
+            status[note.id] = metadata.noteErrors[note.id.uuidString] == nil ? .pending : .notConfirmed
+        }
+        return status
+    }
+
+    private static func matchesNoteReceipt(_ record: CloudJSON, submitted: [String: CloudJSON], identity: CloudBookIdentity) -> Bool {
+        guard record["bookId"].string == identity.bookID, record["deletedAt"] == .null,
+              ["id", "contentVersion", "passageId", "origin"].allSatisfy({ submitted[$0] == record[$0] }),
+              let body = submitted["text"]?.string, let returnedBody = record["text"].string,
+              body.utf8.elementsEqual(returnedBody.utf8) else { return false }
+        guard let quote = submitted["quote"]?.string else { return record["quote"] == .null }
+        return record["quote"].string.map { quote.utf8.elementsEqual($0.utf8) } == true
+            && ["quoteOrigin", "quoteLanguage"].allSatisfy { submitted[$0] == record[$0] }
+            && (submitted["quoteOrigin"] != .string("translation") || (submitted["quoteVariant"] ?? .null) == record["quoteVariant"])
+    }
+
+    private static func positionFields(anchor: ReadingAnchor, identity: CloudBookIdentity, preferences: ReaderPreferences,
+                                       count: Int, observedAt: Date?, supportsSourceOffset: Bool) -> [String: CloudJSON] {
+        var fields: [String: CloudJSON] = [
+            "chapterId": .string(anchor.chapterID), "passageId": .string(anchor.passageID),
+            "contentVersion": .string(identity.contentVersion), "offset": .number(0),
+            "withinParagraph": .number(count > 0 ? min(1, Double(anchor.characterOffset) / Double(count)) : 0),
+            "mode": .string(preferences.viewMode.webMode), "variant": .string(preferences.translationVariant.rawValue)
+        ]
+        if let observedAt { fields["observedAt"] = .string(ReadingTimeDate.string(observedAt)) }
+        // A translated position has a passage boundary but no corresponding
+        // author-text character. Only publish a coordinate actually known here.
+        if supportsSourceOffset, count > 0, (0...count).contains(anchor.characterOffset),
+           anchor.resourceY == nil, anchor.pageY == nil,
+           preferences.viewMode == .source || (preferences.viewMode == .parallel && anchor.characterOffset > 0) {
+            fields["sourceCharacterOffset"] = .number(Double(anchor.characterOffset))
+        }
+        return fields
+    }
+
+    private static func matchesPositionReceipt(_ receipt: CloudJSON, fields: [String: CloudJSON], baseRevision: Int) -> Bool {
+        baseRevision >= 0 && baseRevision < Int.max && receipt["revision"].number == Double(baseRevision + 1)
+            && fields.allSatisfy { receipt[$0.key] == $0.value }
+    }
+
+    private static func confirmPosition(_ state: ReaderState, revision: Int, metadata: inout CloudSyncMetadata) {
+        metadata.positionRevision = revision
+        metadata.lastSyncedAnchor = state.anchor
+        metadata.lastSyncedActivityAt = state.lastActivityAt
+        metadata.lastSyncedViewMode = state.preferences.viewMode.rawValue
+        metadata.lastSyncedTranslationVariant = state.preferences.translationVariant.rawValue
+        metadata.positionConflict = false
+        metadata.explicitDeviceChoice = nil
+        metadata.remoteAnchor = nil
+        metadata.remotePositionRevision = nil
+        metadata.remoteActivityAt = nil
+    }
+
+    public func resolvePosition(_ bookID: String, useDevice: Bool, expectedRemote: ReadingPositionRecovery? = nil) async throws {
         // Recheck after suspension: another resolver may have acquired this book
         // while multiple callers were waiting for the previous worker.
         while let current = running[bookID] { try await current.task.value }
         let marker = UUID()
         let work = Task {
             defer { finishWork(bookID, marker: marker) }
-            guard try await performPositionResolution(bookID, useDevice: useDevice) else { return }
+            guard try await performPositionResolution(bookID, useDevice: useDevice, expectedRemote: expectedRemote) else { return }
             try await drainSynchronization(bookID, marker: marker, firstPull: nextSynchronization(bookID, marker: marker))
         }
         running[bookID] = Work(id: marker, task: work, activePull: nil)
         try await work.value
     }
-    private func performPositionResolution(_ bookID: String, useDevice: Bool) async throws -> Bool {
+    private func performPositionResolution(_ bookID: String, useDevice: Bool, expectedRemote: ReadingPositionRecovery?) async throws -> Bool {
         var metadata = try await library.cloudMetadata(bookID)
-        guard metadata.positionConflict, let revision = metadata.remotePositionRevision else { return true }
+        if let expectedRemote {
+            // Background sync can clear the notice while its exact remote candidate
+            // is still available. An explicit tap applies only to that candidate.
+            guard expectedRemote.revision >= metadata.positionRevision,
+                  metadata.remoteAnchor == expectedRemote.anchor, metadata.remotePositionRevision == expectedRemote.revision,
+                  metadata.remoteActivityAt == expectedRemote.activityAt else {
+                throw CloudRequestError(status: 409, message: "云端阅读位置已变化，请重新核对后选择。")
+            }
+        } else if !metadata.positionConflict {
+            return true
+        }
+        guard let revision = metadata.remotePositionRevision else { return true }
         if useDevice {
             guard try await library.state(bookID).anchor != nil else { throw CloudRequestError(status: 409, message: "此设备暂没有可同步的阅读位置，请选择云端位置。") }
             // Choosing this device is an explicit write, even if the user has
@@ -535,8 +782,16 @@ public actor CloudBookSync {
     public static func anchor(_ value: CloudJSON, book: LocalBook) -> ReadingAnchor? {
         guard let chapterID = value["chapterId"].string, let passageID = value["passageId"].string,
               let passage = book.chapters.first(where: { $0.id == chapterID })?.passages.first(where: { $0.id == passageID }) else { return nil }
-        let ratio = min(1, max(0, value["withinParagraph"].number ?? 0))
-        return ReadingAnchor(chapterID: chapterID, passageID: passageID, characterOffset: Int(Double(passage.text.unicodeScalars.count) * ratio))
+        let count = passage.text.unicodeScalars.count
+        if passage.resourcePath == nil, let version = value["contentVersion"].string, version == (book.cloud?.contentVersion ?? book.sourceVersion),
+           let offset = value["sourceCharacterOffset"].number, (0...Double(count)).contains(offset), offset.rounded() == offset {
+            return ReadingAnchor(chapterID: chapterID, passageID: passageID, characterOffset: Int(offset))
+        }
+        let fallback = value["withinParagraph"].number ?? 0
+        let ratio = fallback.isFinite ? min(1, max(0, fallback)) : 0
+        // Multiplying an old native fraction can fall one floating-point step below its source integer.
+        let projected = min(Double(count), (Double(count) * ratio).nextUp)
+        return ReadingAnchor(chapterID: chapterID, passageID: passageID, characterOffset: Int(projected))
     }
     private static func date(_ string: String?) -> Date {
         guard let string else { return .distantPast }

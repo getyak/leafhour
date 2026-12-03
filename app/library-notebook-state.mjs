@@ -2,6 +2,7 @@
 const text=value=>typeof value==='string'?value:'';
 const date=value=>typeof value==='string'&&Number.isFinite(Date.parse(value))?value:'';
 const rows=value=>Array.isArray(value)?value:[];
+const linkableId=value=>/^[A-Za-z0-9_-]{1,128}$/.test(value);
 export function collectNotebookEntries(book,records){
   if(!book?.bookId||records?.bookId!==book.bookId)return [];
   const entries=[],title=typeof book.title==='string'?book.title:book.title?.zh||book.title?.en||book.bookId;
@@ -13,7 +14,10 @@ export function collectNotebookEntries(book,records){
     const params=new URLSearchParams({book:book.bookId});
     if(sourceAvailable){
       params.set('passage',passageId);
-      if(kind==='comment'||kind==='question')params.set('note',kind);
+      if(kind==='comment'||kind==='question'){
+        params.set('note',kind);
+        if(record.contentVersion&&linkableId(record.id))params.set('noteId',record.id);
+      }
       if(version)params.set('contentVersion',version);
       if(kind==='annotation'&&['original','literal','interpretive'].includes(record.variant)){
         params.set('layer',record.variant);
@@ -25,12 +29,12 @@ export function collectNotebookEntries(book,records){
         if(version&&record.targetLanguage)params.set('targetLanguage',record.targetLanguage);
       }
       const first=record.parts?.[0];
-      if(kind==='highlight'&&version&&/^[A-Za-z0-9_-]{1,128}$/.test(record.id)){
+      if(kind==='highlight'&&version&&linkableId(record.id)){
         const layer=first?.language==='en'?'original':first?.language==='zh'&&['literal','interpretive'].includes(first.variant)?first.variant:null;
         if(layer){params.set('layer',layer);params.set('highlight',record.id);if(first.targetLanguage)params.set('targetLanguage',first.targetLanguage);}
       }
     }
-    entries.push({key:JSON.stringify([book.bookId,kind,record.id]),id:record.id,bookId:book.bookId,title,titleEn:typeof book.title==='object'?text(book.title?.en):'',author:text(book.author),kind,...(kind==='annotation'?{provenance:record.provenance}:{}),text:body,quote,quoteOrigin:kind==='highlight'?(record.parts?.[0]?.language==='en'?'original':record.parts?.[0]?.language==='zh'?'translation':'selection'):text(record.quoteOrigin),createdAt:date(record.createdAt),updatedAt:date(record.updatedAt),revision:Number.isSafeInteger(record.revision)?record.revision:0,lastEditId:text(record.lastEditId),contentVersion:version,passageId,sourceAvailable,href:'/read?'+params,origin:record.origin});
+    entries.push({key:JSON.stringify([book.bookId,kind,record.id]),id:record.id,bookId:book.bookId,title,titleEn:typeof book.title==='object'?text(book.title?.en):'',author:text(book.author),kind,...(kind==='annotation'?{provenance:record.provenance}:{}),text:body,quote,quoteOrigin:kind==='highlight'?(record.parts?.[0]?.language==='en'?'original':record.parts?.[0]?.language==='zh'?'translation':'selection'):text(record.quoteOrigin),createdAt:date(record.createdAt),updatedAt:date(record.updatedAt),revision:Number.isSafeInteger(record.revision)?record.revision:0,lastEditId:text(record.lastEditId),contentVersion:version,passageId,sourceAvailable,href:'/read?'+params,origin:record.origin,...(text(record.clientPlatform)?{clientPlatform:record.clientPlatform}:{})});
   }
   return entries;
 }

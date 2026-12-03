@@ -34,6 +34,7 @@ struct TextReadingView: UIViewRepresentable {
     var isReadingSurfaceActive = true
     var isSurfaceVisible = true
     var translatedPassageIDs: Set<String> = []
+    var originalRevealNavigationID: UUID? = nil
     var pageRequest: ReaderPageRequest? = nil
     var onPageRequestResult: ((UUID, ReaderPageRequestOutcome) -> Void)? = nil
     var onBookmark: ((ReadingAnchor) -> Void)? = nil
@@ -159,6 +160,10 @@ struct TextReadingView: UIViewRepresentable {
             }
             coordinator.renderedSize = view.bounds.size; coordinator.renderedInsets = column.insets
             let preferences = session.state.preferences
+            if coordinator.navigationID != session.navigationID, parent.originalRevealNavigationID == session.navigationID,
+               preferences.viewMode == .translation, let anchor, anchor.chapterID == session.chapter.id {
+                revealedSources.insert(anchor.passageID)
+            }
             let width = column.contentWidth
             var followingNewWindow = false
             if parent.followsSpeech, view.selectedRange.length == 0, let highlight = parent.speechHighlight,
@@ -1636,7 +1641,7 @@ struct TextReadingView: UIViewRepresentable {
                     self.parent.onExplain?(value)
                 }, at: 0)
             }
-            if parent.onTranslate != nil, let selected, selected.origin == nil || parent.session.state.preferences.viewMode != .translation {
+            if parent.onTranslate != nil, selected?.origin == nil || parent.session.state.preferences.viewMode != .translation {
                 actions.append(UIAction(title: L("翻译此段"), image: UIImage(systemName: "character.bubble")) { [weak self] _ in
                     guard let self, let value = quote(), let passage = self.parent.session.chapter.passages.first(where: { $0.id == value.anchor.passageID }) else { return }
                     self.openTranslation(for: passage)

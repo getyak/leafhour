@@ -423,6 +423,7 @@ export async function buildReaderWeb({root,outputDir,html}){
   'reader-location.mjs':{kind:'dynamic-import',importer:'reader.js'},
   'reader-dock.mjs':{kind:'dynamic-import',importer:'reader.js'},
   'reader-chat-workspace.mjs':{kind:'import-statement',importers:['reader-conversation.mjs','reader-highlights.mjs','library-chat.mjs']},
+  'library-chat-context.mjs':{kind:'import-statement',importers:['library-chat-state.mjs','library-chat.mjs']},
   // Pure canvas layout waits for Share, preserving the fixed reader budget.
   'share-model.mjs':{kind:'dynamic-import',importer:'share.js'},
   'original-download.mjs':{kind:'dynamic-import',importer:'reader-translation.js'},
@@ -433,6 +434,7 @@ export async function buildReaderWeb({root,outputDir,html}){
   // One raw offline boundary keeps durable storage outside the fixed reader budget.
   'offline-reading.mjs':{kind:'import-statement',importer:'reader-api.mjs'},
   'offline-position.mjs':{kind:'import-statement',importer:'reader.js'},
+  'progress-sync.mjs':{kind:'import-statement',importer:'reader.js'},
   // The independently served audio engine keeps loop preparation out of the fixed reader asset.
   'atmosphere-audio.mjs':{kind:'import-statement',importer:'reader-atmosphere.js'},
   'chat-book-upload.mjs':{kind:'dynamic-import',importer:'library-chat.mjs'},
@@ -526,7 +528,7 @@ export async function buildReaderWeb({root,outputDir,html}){
    if(!candidates.some(file=>file&&file.startsWith('app/ui-catalogs/')))return undefined;
    throw Error('Non-public ui-catalogue bundle edge: '+args.path);
   });
-  b.onResolve({filter:/^\.\/(?:book-presentation|account-privacy|auth-session-activity|observability-bridge|reader-close-reading|reader-selection-original|reader-account|reader-progress-refresh|reader-return|reader-touch-selection|atmosphere-motion|atmosphere-audio|original-download|reader-continuous-translation|translation-state|translation-first-use|credit-client|offline-reading|offline-position|chat-book-upload|chat-stream|library-chat-markdown|reader-book-actions|gift-compose|arrival-catalog|share-fonts|share-model|reader-settings-choices|reader-page-inputs|reader-page-surface|reader-location|reader-dock|reader-chat-workspace|person-return-controller|reader-companion-loader|reader-reading-guide|command-palette)\.mjs(?:\?.*)?$/},args=>{
+  b.onResolve({filter:/^\.\/(?:book-presentation|account-privacy|auth-session-activity|observability-bridge|reader-close-reading|reader-selection-original|reader-account|reader-progress-refresh|progress-sync|reader-return|reader-touch-selection|atmosphere-motion|atmosphere-audio|original-download|reader-continuous-translation|translation-state|translation-first-use|credit-client|offline-reading|offline-position|chat-book-upload|chat-stream|library-chat-markdown|library-chat-context|reader-book-actions|gift-compose|arrival-catalog|share-fonts|share-model|reader-settings-choices|reader-page-inputs|reader-page-surface|reader-location|reader-dock|reader-chat-workspace|person-return-controller|reader-companion-loader|reader-reading-guide|command-palette)\.mjs(?:\?.*)?$/},args=>{
   const at=args.path.indexOf('?'),query=at<0?'':args.path.slice(at);
   if(query&&args.path!==paletteRetry&&args.path!==accountRetry&&args.path!==closeReadingRetry&&args.path!==selectionRetry)throw Error('Non-public lazy reader module: '+args.path);
   const entry=lazyModules[args.path.slice(2,query?at:undefined)];
@@ -556,7 +558,7 @@ export async function buildReaderWeb({root,outputDir,html}){
   await writeFile(path.join(outputDir,'reader-quiet.css'),bytes);files.push('reader-quiet.css');inputs.add('app/reader-quiet.css');
  }
  html=html.replace(/<script\s+type="module"\s+src="\/[^"]+"\s*><\/script>/g,'').replace(/<link\s+rel="stylesheet"\s+href="\/[^"]+"\s*>/g,'');
- const preloads=['/reading-tool-focus.mjs','/reader-return.mjs'].filter(file=>Buffer.from(js).includes(file)).map(file=>'<link rel="modulepreload" href="'+file+'">').join('');
+ const preloads=['/reading-tool-focus.mjs','/reader-return.mjs','/progress-sync.mjs'].filter(file=>Buffer.from(js).includes(file)).map(file=>'<link rel="modulepreload" href="'+file+'">').join('');
  html=html.replace('</head>','<style data-reader-critical>'+READER_CRITICAL_CSS+'</style><link rel="preload" as="style" href="/'+files[1]+'" data-reader-styles>'+preloads+'<script type="module" src="/'+files[0]+'"></script></head>');
  return {html,files,inputs:[...inputs].sort()};
 }

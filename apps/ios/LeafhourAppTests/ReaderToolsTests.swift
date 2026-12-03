@@ -453,7 +453,7 @@ final class ReaderToolsTests: XCTestCase {
         probe.respond = { request, _ in
             XCTAssertEqual(request.httpMethod, "GET")
             if request.url!.path.hasSuffix("introduction") { return (200, ["source": "ai", "text": "已保存的开篇导读"]) }
-            return (200, ["available": true, "scope": ["mode": "book", "revision": 2], "turns": [["id": "saved", "text": "我之前的问题", "status": "completed", "answer": ["summary": "已保存的回答"]]]])
+            return (200, ["bookId": "cloud-book", "available": true, "scope": ["mode": "book", "revision": 2], "turns": [["id": "saved", "text": "我之前的问题", "status": "completed", "answer": ["summary": "已保存的回答"]]]])
         }
         ReaderToolsURLProtocol.install(probe)
         let tools = ReaderCloudTools()
@@ -728,7 +728,7 @@ final class ReaderToolsTests: XCTestCase {
         let fixture = try await fixture(), probe = ReaderToolsProbe()
         probe.respond = { [self] request, _ in
             if request.url!.path == "/api/auth/session" { return (200, metadata(enabled: false)) }
-            if request.httpMethod == "GET" { return (200, ["available": true, "scope": ["mode": "book", "revision": 3], "turns": []]) }
+            if request.httpMethod == "GET" { return (200, ["bookId": "cloud-book", "available": true, "scope": ["mode": "book", "revision": 3], "turns": []]) }
             return (412, ["error": "查阅范围已变化"])
         }
         ReaderToolsURLProtocol.install(probe)
@@ -810,7 +810,7 @@ final class ReaderToolsTests: XCTestCase {
             }
             let components = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)
             XCTAssertEqual(components?.queryItems?.first { $0.name == "passageId" }?.value, selected.anchor.passageID)
-            return (200, ["available": true, "scope": ["mode": "book", "revision": 0], "turns": []])
+            return (200, ["bookId": "cloud-book", "available": true, "scope": ["mode": "book", "revision": 0], "turns": []])
         }
         ReaderToolsURLProtocol.install(probe)
         let tools = ReaderCloudTools(); tools.question = "Explain my captured selection."
@@ -943,7 +943,7 @@ final class ReaderToolsTests: XCTestCase {
         }
         InterfaceLanguage.saveSelection("zh-Hans")
         let fixture = try await fixture(), tools = ReaderCloudTools()
-        let probe = ReaderToolsProbe(); probe.respond = { _, _ in (200, ["available": true, "turns": []]) }
+        let probe = ReaderToolsProbe(); probe.respond = { _, _ in (200, ["bookId": "cloud-book", "available": true, "turns": []]) }
         ReaderToolsURLProtocol.install(probe)
         let anchor = ReadingAnchor(chapterID: fixture.session.chapter.id, passageID: fixture.passage.id)
         let short = SelectedQuote(anchor: anchor, text: "A")
@@ -966,7 +966,7 @@ final class ReaderToolsTests: XCTestCase {
             let release = DispatchSemaphore(value: 0)
             let anchor = ReadingAnchor(chapterID: fixture.session.chapter.id, passageID: fixture.passage.id)
             probe.respond = { [self] request, body in
-                if request.httpMethod == "GET", request.url?.path != "/api/auth/session" { return (200, ["available": true, "turns": []]) }
+                if request.httpMethod == "GET", request.url?.path != "/api/auth/session" { return (200, ["bookId": "cloud-book", "available": true, "turns": []]) }
                 if request.url?.path == suspendedPath {
                     entered.fulfill()
                     _ = release.wait(timeout: .now() + 5)
@@ -997,7 +997,7 @@ final class ReaderToolsTests: XCTestCase {
 
     func testNewExplicitSelectionReplacesDraftQuoteWithoutDiscardingQuestion() async throws {
         let fixture = try await fixture(), tools = ReaderCloudTools(), probe = ReaderToolsProbe()
-        probe.respond = { _, _ in (200, ["available": true, "turns": []]) }
+        probe.respond = { _, _ in (200, ["bookId": "cloud-book", "available": true, "turns": []]) }
         ReaderToolsURLProtocol.install(probe)
         let anchor = ReadingAnchor(chapterID: fixture.session.chapter.id, passageID: fixture.passage.id)
         await tools.loadConversation(fixture.session, cloud: fixture.cloud, selection: SelectedQuote(anchor: anchor, text: "A"))
@@ -1279,7 +1279,7 @@ extension ReaderToolsTests {
         let fixture = try await fixture(persistCloud: true), tools = ReaderCloudTools(), probe = ReaderToolsProbe()
         probe.respond = { [self] request, body in
             if request.url!.path == "/api/auth/session" { Thread.sleep(forTimeInterval: 0.05); return (200, metadata(enabled: false)) }
-            if request.httpMethod == "GET" { return (200, ["available": true, "turns": []]) }
+            if request.httpMethod == "GET" { return (200, ["bookId": "cloud-book", "available": true, "turns": []]) }
             XCTAssertNil(body["voice"]); XCTAssertNil(body["quote"])
             let reply = body["replyTo"] as? [String: String]; XCTAssertEqual(reply?["turnId"], "parent"); XCTAssertEqual(reply?["role"], "assistant")
             return (200, ["id": body["id"]!, "text": body["text"]!, "status": "completed", "answer": ["summary": "The finite game has a boundary."]])
@@ -1536,7 +1536,7 @@ extension ReaderToolsTests {
             if request.url!.path.hasSuffix("/start") { uploaded = body; return (200, ["count": 1, "partBytes": 2097152, "received": [0]]) }
             if request.url!.path.hasSuffix("/complete") { return (200, uploaded) }
             if request.url!.path == transcriptionPath { return (200, ["available": true, "text": "解释这段原文。", "provider": "doubao", "model": "volc.seedasr.sauc.duration"]) }
-            if request.httpMethod == "GET" { return (200, ["available": true, "scope": ["mode": "book", "revision": 0], "turns": []]) }
+            if request.httpMethod == "GET" { return (200, ["bookId": "cloud-book", "available": true, "scope": ["mode": "book", "revision": 0], "turns": []]) }
             XCTAssertEqual(request.url!.path, chatPath); XCTAssertEqual(body["id"] as? String, id.uuidString.lowercased())
             XCTAssertEqual(body["text"] as? String, "解释这段原文。")
             return (200, ["id": body["id"]!, "text": body["text"]!, "voice": body["voice"]!, "status": "completed", "answer": ["summary": "One answer"]])
@@ -1628,7 +1628,7 @@ extension ReaderToolsTests {
             if request.url!.path == "/api/auth/session" { return (200, metadata(enabled: false)) }
             if request.url!.path.hasSuffix("/start") { uploaded = body; return (200, ["count": 1, "partBytes": 2097152, "received": [0]]) }
             if request.url!.path.hasSuffix("/complete") { return (200, uploaded) }
-            if request.httpMethod == "GET" { return (200, ["available": true, "scope": ["mode": "book", "revision": 0], "turns": []]) }
+            if request.httpMethod == "GET" { return (200, ["bookId": "cloud-book", "available": true, "scope": ["mode": "book", "revision": 0], "turns": []]) }
             XCTAssertEqual(body["text"] as? String, "Explain this original")
             XCTAssertEqual(body["passageId"] as? String, context.passageID)
             XCTAssertNotNil(body["voice"])
@@ -1689,7 +1689,7 @@ extension ReaderToolsTests {
             if request.url!.path == "/api/auth/session" { return (200, metadata(enabled: false)) }
             if request.url!.path.hasSuffix("/start") { uploaded = body; return (200, ["count": 1, "partBytes": 2097152, "received": [0]]) }
             if request.url!.path.hasSuffix("/complete") { return (200, uploaded) }
-            if request.httpMethod == "GET" { return (200, ["available": true, "scope": ["mode": "book", "revision": 0], "turns": savedTurns]) }
+            if request.httpMethod == "GET" { return (200, ["bookId": "cloud-book", "available": true, "scope": ["mode": "book", "revision": 0], "turns": savedTurns]) }
             sent.append(body["text"] as? String ?? "")
             let turn: [String: Any] = ["id": body["id"]!, "text": body["text"]!, "contentVersion": "source-v1", "voice": body["voice"]!, "status": "completed", "answer": ["summary": "Synthetic answer"]]
             savedTurns.append(turn); return (200, turn)
@@ -1711,7 +1711,7 @@ extension ReaderToolsTests {
             if request.url!.path == "/api/auth/session" { return (200, metadata(enabled: false)) }
             if request.url!.path.hasSuffix("/start") { uploaded = body; return (200, ["count": 1, "partBytes": 2097152, "received": [0]]) }
             if request.url!.path.hasSuffix("/complete") { return (200, uploaded) }
-            if request.httpMethod == "GET" { return (200, ["available": true, "scope": ["mode": "book", "revision": 0], "turns": []]) }
+            if request.httpMethod == "GET" { return (200, ["bookId": "cloud-book", "available": true, "scope": ["mode": "book", "revision": 0], "turns": []]) }
             submitted.append(body["id"] as? String ?? "")
             if reject { return (403, ["error": "Synthetic rejection before generation"]) }
             return (200, ["id": body["id"]!, "text": body["text"]!, "voice": body["voice"]!, "status": "completed", "answer": ["summary": "Recovered answer"]])
@@ -1739,7 +1739,7 @@ extension ReaderToolsTests {
             if request.url!.path == "/api/auth/session" { return (200, metadata(enabled: false)) }
             if request.url!.path.hasSuffix("/start") { uploaded = body; return (200, ["count": 1, "partBytes": 2097152, "received": [0]]) }
             if request.url!.path.hasSuffix("/complete") { return (200, uploaded) }
-            if request.httpMethod == "GET" { return (200, ["available": true, "scope": ["mode": "book", "revision": 0], "turns": []]) }
+            if request.httpMethod == "GET" { return (200, ["bookId": "cloud-book", "available": true, "scope": ["mode": "book", "revision": 0], "turns": []]) }
             sent.fulfill(); return (200, ["id": body["id"]!, "text": body["text"]!, "voice": body["voice"]!, "status": "completed", "answer": ["summary": "Synthetic answer"]])
         }
         ReaderToolsURLProtocol.install(probe)
@@ -1759,12 +1759,22 @@ extension ReaderToolsTests {
         await tools.submitQuickVoice(ChatRecordedVoice(id: id, url: source, durationMs: 1200, transcript: "Already accepted"), context: context, cloud: fixture.cloud, library: fixture.library)
         let restored = ReaderCloudTools()
         await restored.restoreConversationDraft(identity: try XCTUnwrap(fixture.session.book.cloud), library: fixture.library)
+        let draft = try XCTUnwrap(restored.quickVoiceOutbox.first)
+        let voice = try JSONSerialization.jsonObject(with: JSONEncoder().encode(draft.voice))
+        var correctReceipt = false
         probe.respond = { request, _ in
-            if request.httpMethod != "GET" { XCTFail("The server already owns this request; do not rebuild or upload it"); return (409, [:]) }
-            return (200, ["available": true, "scope": ["mode": "book", "revision": 9], "turns": [["id": id.uuidString.lowercased(), "text": "Already accepted", "status": "completed", "answer": ["summary": "Already saved answer"]]]])
+            if request.httpMethod != "GET" { XCTFail("The server already owns this request ID; do not rebuild or upload it"); return (409, [:]) }
+            let turn: [String: Any] = ["id": draft.id, "text": correctReceipt ? draft.text : "Different spoken question",
+                "origin": "user", "passageId": draft.context.passageID, "contentVersion": draft.context.identity.contentVersion,
+                "voice": voice, "status": "completed", "answer": ["summary": "Already saved answer"]]
+            return (200, ["bookId": "cloud-book", "available": true, "scope": ["mode": "book", "revision": 9], "turns": [turn]])
         }
         ReaderToolsURLProtocol.install(probe)
         await restored.sendQuickVoiceDraft(cloud: fixture.cloud)
+        XCTAssertEqual(restored.quickVoiceOutbox.first?.id, draft.id, "An unrelated receipt must not consume the retained voice")
+        XCTAssertNil(restored.turns.last?.answer)
+        correctReceipt = true
+        await restored.sendQueuedVoice(draft.id, cloud: fixture.cloud)
         XCTAssertEqual(restored.turns.last?.answer, "Already saved answer")
         XCTAssertTrue(restored.quickVoiceOutbox.isEmpty)
     }
@@ -1803,7 +1813,7 @@ extension ReaderToolsTests {
             if request.url!.path == "/api/auth/session" { return (200, metadata(enabled: false)) }
             if request.url!.path.hasSuffix("/start") { uploaded = body; return (200, ["count": 1, "partBytes": 2097152, "received": [0]]) }
             if request.url!.path.hasSuffix("/complete") { return (200, uploaded) }
-            if request.httpMethod == "GET" { return (200, ["available": true, "scope": ["mode": "book", "revision": 0], "turns": []]) }
+            if request.httpMethod == "GET" { return (200, ["bookId": "cloud-book", "available": true, "scope": ["mode": "book", "revision": 0], "turns": []]) }
             questions.append(body["text"] as? String ?? "")
             XCTAssertEqual(body["contentVersion"] as? String, "source-v2")
             return (200, ["id": body["id"]!, "text": body["text"]!, "voice": body["voice"]!, "status": "completed", "answer": ["summary": "Current source answer"]])

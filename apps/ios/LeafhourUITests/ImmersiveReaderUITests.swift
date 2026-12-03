@@ -50,6 +50,106 @@ final class ImmersiveReaderUITests: XCTestCase {
         reader.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.3)).press(forDuration: 1.2)
         require(app.descendants(matching: .any)["reader-selection-dock"].firstMatch)
     }
+    func testAccountNotesAppearInTheReaderAndRemainAvailableOffline() {
+        open(extra: ["--reader-account-notes"], title: "GET317 合成验收 · 双译")
+        func openRecords() {
+            wake()
+            let tools = app.buttons["reader-more"]
+            require(tools); tools.tap()
+            let records = app.buttons["我的记录"]
+            require(records); records.tap()
+        }
+        let note = app.staticTexts["这条笔记来自网页版。"]
+        openRecords()
+        require(note)
+        let close = app.buttons["reader-tool-continue"]
+        require(close); close.tap()
+        require(reader)
+
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        openRecords()
+        require(app.staticTexts["离线显示此前同步的笔记"])
+        require(note)
+        let source = app.buttons["回到原句"]
+        require(source); source.tap()
+        let moved = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            !note.exists && (self.reader.value as? String)?.contains("GET317 SYNTHETIC c2") == true
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [moved], timeout: 10), .completed, app.debugDescription)
+    }
+
+    func testChooseCloudProgressWhileTheReaderIsOpen() throws {
+        open(extra: ["--reader-position-conflict"], title: "GET317 合成验收 · 双译")
+        let choice = app.buttons["reader-position-choice"]
+        require(choice, timeout: 8)
+        let cloudLocation = app.descendants(matching: .any)["reader-position-cloud-location"].firstMatch
+        require(cloudLocation)
+        XCTAssertTrue((cloudLocation.value as? String)?.contains("第 4 段") == true)
+        XCTAssertTrue((reader.value as? String)?.contains("GET317 SYNTHETIC c1") == true)
+        choice.tap()
+        let cloud = app.buttons["从云端位置继续"]
+        require(cloud); cloud.tap()
+        let moved = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            (self.reader.value as? String)?.contains("GET317 SYNTHETIC c2") == true && !choice.exists
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [moved], timeout: 10), .completed, app.debugDescription)
+    }
+
+    func testKeepCurrentDeviceProgressWhileTheReaderIsOpen() throws {
+        open(extra: ["--reader-position-conflict"], title: "GET317 合成验收 · 双译")
+        let choice = app.buttons["reader-position-choice"]
+        require(choice, timeout: 8)
+        XCTAssertTrue((reader.value as? String)?.contains("GET317 SYNTHETIC c1") == true)
+        choice.tap()
+        let local = app.buttons["使用此设备的位置"]
+        require(local); local.tap()
+        let kept = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            (self.reader.value as? String)?.contains("GET317 SYNTHETIC c1") == true && !choice.exists
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [kept], timeout: 10), .completed, app.debugDescription)
+    }
+
+    func testAccountNotesIdentifyTheNoteThatRemainsOnThisDevice() {
+        open(extra: ["--reader-account-notes", "--reader-note-sync-status"], title: "GET317 合成验收 · 双译")
+        wake()
+        let tools = app.buttons["reader-more"]
+        require(tools); tools.tap()
+        let records = app.buttons["我的记录"]
+        require(records); records.tap()
+        let recent = app.staticTexts["这条笔记已保存在此设备。"]
+        let older = app.staticTexts["这条笔记来自网页版。"]
+        require(recent)
+        require(older)
+        XCTAssertLessThan(recent.frame.minY, older.frame.minY, "The newer saved note comes before older account history.")
+        let status = app.descendants(matching: .any).matching(identifier: "reader-note-sync-status").firstMatch
+        require(status)
+        XCTAssertTrue(status.label.contains("已保存在此设备"), status.debugDescription)
+        XCTAssertTrue(status.label.contains("等待同步") || status.label.contains("同步未确认"))
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "reader-note-sync-status").count, 1)
+    }
+
+    func testOriginalAccountNoteRevealsItsPassageWhileReadingATranslation() {
+        open(extra: ["--reader-account-notes"], title: "GET317 合成验收 · 双译")
+        configureUnifiedReader(translated: true, vertical: true)
+        wake()
+        let tools = app.buttons["reader-more"]
+        require(tools); tools.tap()
+        let records = app.buttons["我的记录"]
+        require(records); records.tap()
+        let note = app.staticTexts["这条笔记来自网页版。"]
+        require(note)
+
+        let source = app.buttons["回到原句"]
+        require(source); source.tap()
+        let revealed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            let text = self.reader.value as? String ?? ""
+            return !note.exists && text.contains("GET317 SYNTHETIC c2 paragraph 4.")
+                && text.contains("收起") && text.contains("GET317 合成直译")
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [revealed], timeout: 10), .completed, app.debugDescription)
+    }
+
     func testParagraphSelectionKeepsItsActionsAndCountWhileTurningPages() throws {
         open(extra: ["--reader-navigation-trace"])
         let readerFrame = reader.frame
@@ -227,6 +327,61 @@ final class ImmersiveReaderUITests: XCTestCase {
         XCTAssertTrue((reader.value as? String ?? "").contains("ORCHARD_3"))
         capture("contents-body-precise-return")
     }
+
+    func testContentsSearchOpensTheNativePDFAtTheMatchingPage() throws {
+        open(title: "GET317 合成验收 · PDF")
+        wake()
+        app.buttons["reader-contents"].tap()
+        require(app.navigationBars["目录"])
+
+        let marker = "Page 2 of 3"
+        let search = app.searchFields.firstMatch
+        require(search)
+        search.tap()
+        search.typeText(marker)
+        let hit = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "reader-contents-hit-")).firstMatch
+        require(hit)
+        hit.tap()
+        require(reader)
+
+        let visible = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            guard let screenshot = XCUIScreen.main.screenshot().image.cgImage else { return false }
+            let recognition = VNRecognizeTextRequest()
+            guard (try? VNImageRequestHandler(cgImage: screenshot).perform([recognition])) != nil else { return false }
+            return recognition.results?.contains { $0.topCandidates(1).first?.string.contains(marker) == true } == true
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [visible], timeout: 10), .completed)
+    }
+
+    func testWholeBookSearchRevealsTheMatchingLineOfATallPDFPage() throws {
+        open(extra: ["--pdf-deep-search"], title: "GET317 合成验收 · PDF")
+        configureUnifiedReader(translated: false, vertical: true)
+        wake()
+        let more = app.buttons["reader-more"]
+        require(more); more.tap()
+        let searchTool = app.buttons["搜索原文"]
+        require(searchTool); searchTool.tap()
+        require(app.navigationBars["书内搜索"])
+
+        let marker = "violet lighthouse"
+        let search = app.searchFields.firstMatch
+        require(search); search.tap(); search.typeText(marker)
+        let match = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", marker)).firstMatch
+        require(match); match.tap()
+        XCTAssertTrue(app.navigationBars["书内搜索"].waitForNonExistence(timeout: 8))
+        require(reader)
+
+        let visible = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            guard let image = XCUIScreen.main.screenshot().image.cgImage else { return false }
+            let recognition = VNRecognizeTextRequest()
+            guard (try? VNImageRequestHandler(cgImage: image).perform([recognition])) != nil else { return false }
+            return recognition.results?.contains {
+                $0.boundingBox.midY > 0.5 && $0.topCandidates(1).first?.string.contains(marker) == true
+            } == true
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [visible], timeout: 10), .completed, "The matching line must be visible in the upper half of the PDF reader.")
+    }
+
     private func configureUnifiedReader(translated: Bool, vertical: Bool) {
         wake(); app.buttons["reader-typography"].tap()
         let categories = app.segmentedControls["reading-style-categories"]; require(categories); categories.buttons["阅读"].tap()
@@ -925,6 +1080,51 @@ final class ImmersiveReaderUITests: XCTestCase {
         app.buttons["reader-chat-return"].tap(); require(reader)
         XCTAssertFalse(app.descendants(matching: .any)["reader-selection-dock"].firstMatch.exists)
     }
+
+    func testAnswerSourceOpensTheCitedPassageInTheReader() {
+        verifyReturningFromCitedPassage(readsTranslation: false)
+    }
+
+    func testAnswerSourceRevealsTheOriginalWhileReadingATranslation() {
+        verifyReturningFromCitedPassage(readsTranslation: true)
+    }
+
+    private func verifyReturningFromCitedPassage(readsTranslation: Bool) {
+        open(extra: ["--chat-answer-source"], title: "GET317 合成验收 · 双译")
+        if readsTranslation { configureUnifiedReader(translated: true, vertical: true) }
+        wake()
+        let companion = app.buttons["reader-ai"]
+        require(companion); companion.tap()
+
+        let history = app.scrollViews["reader-conversation-history"].firstMatch
+        require(history)
+        let sources = app.descendants(matching: .any)["chat-answer-sources"].firstMatch
+        if !sources.isHittable { history.swipeDown() }
+        require(sources); sources.tap()
+        let quote = app.staticTexts["GET317 SYNTHETIC c2 paragraph 3."]
+        require(quote)
+        let jump = app.buttons["在书中查看"].firstMatch
+        require(jump); jump.tap()
+
+        let anchored = XCTNSPredicateExpectation(predicate: NSPredicate { [self] _, _ in
+            let text = reader.value as? String ?? ""
+            return !jump.exists && text.contains("CLOUD_ORCHARD_c2_3")
+                && (!readsTranslation || (text.contains("收起") && text.contains("GET317 合成直译")))
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [anchored], timeout: 10), .completed, app.debugDescription)
+        capture("answer-source-target")
+
+        let backToAnswer = app.buttons["reader-back-to-answer"]
+        require(backToAnswer); backToAnswer.tap()
+        require(quote)
+        XCTAssertTrue(quote.isHittable, "The earlier answer reopens with its own evidence expanded")
+        require(jump); jump.tap()
+        let keepReading = app.buttons["reader-keep-source"]
+        require(keepReading); keepReading.tap()
+        XCTAssertFalse(backToAnswer.exists)
+        XCTAssertTrue((reader.value as? String)?.contains("CLOUD_ORCHARD_c2_3") == true)
+    }
+
     func testDraggingExcerptToAIOpensChatWithoutSubmitting() {
         open(); select()
         let chip = app.descendants(matching: .any)["reader-selection-drag"].firstMatch

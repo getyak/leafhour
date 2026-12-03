@@ -35,13 +35,19 @@ class Element extends EventTarget {
 const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};
 function setup(t,{handler,storageEntries,billing=false,accountDefault=false,navigate,onViewChange,uploadController,uploadOptions,loadUpload,uploadPlacement,renderMarkdown=renderChatMarkdown,loadMarkdown,books=[{bookId:'one',contentVersion:'v1',title:{zh:'书名'}}]}={}){
  const doc=new EventTarget();doc.createElement=tag=>new Element(tag,doc);doc.createTextNode=text=>{const n=new Element('#text',doc);n.textContent=text;return n;};doc.body=doc.createElement('body');const all=()=>{const visit=n=>[n,...n.children.flatMap(visit)];return visit(doc.body);};doc.getElementById=id=>all().find(n=>n.id===id);doc.querySelectorAll=()=>[];
- const previous={document:globalThis.document,localStorage:globalThis.localStorage,window:globalThis.window};const storage=new Map(storageEntries);globalThis.document=doc;globalThis.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};const viewport=new EventTarget();viewport.height=800;viewport.offsetTop=0;globalThis.window={matchMedia:()=>({matches:false}),visualViewport:viewport};t.after(()=>Object.assign(globalThis,previous));
+ const previous={document:globalThis.document,localStorage:globalThis.localStorage,window:globalThis.window};const storage=new Map(storageEntries);globalThis.document=doc;globalThis.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};const viewport=new EventTarget();viewport.height=800;viewport.offsetTop=0;const browser=Object.assign(new EventTarget(),{matchMedia:()=>({matches:false}),visualViewport:viewport});globalThis.window=browser;doc.visibilityState='visible';t.after(()=>Object.assign(globalThis,previous));
  const root=doc.createElement('dialog');root.id='chat';doc.body.append(root);const external=doc.createElement('button');doc.body.append(external);external.focus();let owner='alice',passage='p1',turns=[],bookReads=0;const calls=[];
  const api=async(url,payload,options)=>{calls.push({url,payload});if(handler)return handler(url,payload,{turns,setTurns:v=>turns=v,options});if(payload){const turn={...payload,status:'running',answer:null};turns=[...turns,turn];return turn;}return {bookId:'one',available:true,contentVersion:'v1',scope:{mode:'book',revision:0},context:{passageId:new URL(url,'http://local').searchParams.get('passageId')||'p1',chapterTitle:'章节',original:'Source'},turns};};
  const chat=mountLibraryChat({root,api,accountDefault,uploadController,mountUpload:uploadController?mountChatBookUpload:null,uploadOptions,loadUpload,uploadPlacement,renderMarkdown,loadMarkdown,getSession:()=>owner?{user:{id:owner},...(billing?{billing:{enabled:true}}:{})}:null,getOwner:()=>owner,getBooks:()=>{bookReads++;return books;},openAuth(){},getCurrentBook:()=> 'one',getCurrentPassage:()=>passage,onNavigateToPassage:navigate||(()=>true),onViewChange});t.after(()=>chat.close());t.after(()=>chat.dispose?.());
- return {root,chat,doc,calls,external,viewport,all,bookReads:()=>bookReads,find:cls=>all().find(n=>n.className.split(' ').includes(cls)),input:()=>doc.getElementById('library-chat-input'),setTurns:v=>turns=v,setOwner:v=>owner=v,setPassage:v=>passage=v,complete:()=>{turns=turns.map(turn=>turn.status==='completed'?turn:({...turn,status:'completed',answer:{summary:'真实回答',sourceRefs:[]}}));}};
+ return {root,chat,doc,browser,calls,external,viewport,all,bookReads:()=>bookReads,find:cls=>all().find(n=>n.className.split(' ').includes(cls)),input:()=>doc.getElementById('library-chat-input'),setTurns:v=>turns=v,setOwner:v=>owner=v,setPassage:v=>passage=v,complete:()=>{turns=turns.map(turn=>turn.status==='completed'?turn:({...turn,status:'completed',answer:{summary:'真实回答',sourceRefs:[]}}));}};
 }
 function type(el,text){el.value=text;el.dispatchEvent(new Event('input'));}
+function assertSourceNavigation(call,reference,trigger){
+ assert.deepEqual(call.slice(0,3),reference);
+ assert.equal(call.length,4);
+ assert.ok(call[3]===trigger,'the original source control is available to restore focus');
+}
+
 
 test('the reader shows one loading status above a usable draft and reveals retry only on failure',async t=>{
  let fail;
@@ -253,7 +259,7 @@ test('one quiet disclosure reveals ordered lookup objects, empty results and dir
  const detail=plain(evidence);for(const text of ['Book One','Chapter One','infinite play','public context','An exact source sentence.','已返回 2 段','未找到匹配内容','还有后续内容'])assert.ok(detail.includes(text),text);
  const source=s.all().find(n=>n.className==='library-chat-source-link'&&n.parentElement?.tagName==='BLOCKQUOTE');assert.ok(source);
  const url=new URL(source.href,'https://leafhour.example');assert.equal(url.searchParams.get('contentVersion'),'v1');assert.equal(url.searchParams.get('layer'),'original');
- type(s.input(),'Retained draft');const click=new Event('click',{cancelable:true});source.dispatchEvent(click);assert.equal(click.defaultPrevented,true);assert.deepEqual(navigations.at(-1),['one','p1',ref]);
+ type(s.input(),'Retained draft');const click=new Event('click',{cancelable:true});source.dispatchEvent(click);assert.equal(click.defaultPrevented,true);assertSourceNavigation(navigations.at(-1),['one','p1',ref],source);
  s.chat.open();await flush();assert.equal(s.input().value,'Retained draft');assert.equal(s.calls.filter(c=>c.payload).length,0);
 });
 
@@ -271,7 +277,8 @@ test('a scoped original answer exposes its verified quote directly while preserv
  assert.ok(plain(audit).includes(ref.quote));
  assert.equal(audit.children.flatMap(item=>item.children).some(item=>item.children.some(child=>child.tagName==='A')),false);
  direct.click();
- assert.deepEqual(moves,[['one','p1',{...ref,start:2,end:5}]]);
+ assert.equal(moves.length,1);
+ assertSourceNavigation(moves[0],['one','p1',{...ref,start:2,end:5}],direct);
  assert.equal(s.root.open,false);
  assert.equal(s.calls.filter(call=>call.payload).length,0);
 });
@@ -286,7 +293,8 @@ test('a scoped answer without verified sources can return to the submitted origi
  assert.equal(direct.textContent,uiText('chat.returnToOriginalSelection'));
  assert.equal(s.find('library-chat-evidence'),undefined);
  direct.click();
- assert.deepEqual(moves,[['one','p1',{bookId:'one',passageId:'p1',contentVersion:'v1',layer:'original',quote:'Source',start:8,end:14}]]);
+ assert.equal(moves.length,1);
+ assertSourceNavigation(moves[0],['one','p1',{bookId:'one',passageId:'p1',contentVersion:'v1',layer:'original',quote:'Source',start:8,end:14}],direct);
 });
 
 test('legacy editions and nonunique or unattributed citations stay in the full evidence disclosure',async t=>{
@@ -422,6 +430,45 @@ test('completed turn nodes and expanded citations survive refresh and another an
 
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};
 const response=turns=>({bookId:'one',available:true,contentVersion:'v1',scope:{mode:'book',revision:0},context:{passageId:'p1',chapterTitle:'章节',original:'Source'},turns});
+
+test('returning online fetches the saved answer once without resending the question',async t=>{
+ let online=true,saved;
+ const s=setup(t,{handler:async (_url,payload)=>{
+  if(payload){
+   saved={...payload,status:'completed',answer:{summary:'The server already finished this answer.',sourceRefs:[]}};
+   online=false;
+   throw new TypeError('Connection lost after dispatch');
+  }
+  if(!online)throw new TypeError('Offline');
+  return response(saved?[saved]:[]);
+ }});
+ s.chat.open();await flush();
+ type(s.input(),'What happens next?');
+ s.find('library-chat-composer').dispatchEvent(new Event('submit',{cancelable:true}));await flush();await flush();
+ assert.ok(saved);
+ assert.equal(s.find('library-chat-markdown'),undefined);
+ assert.equal(s.input().disabled,true);
+ const before=s.calls.length;
+
+ online=true;
+ s.doc.visibilityState='hidden';
+ s.browser.dispatchEvent(new Event('online'));
+ await flush();
+ assert.equal(s.calls.length,before,'a hidden conversation does not fetch');
+ s.doc.visibilityState='visible';
+ s.doc.dispatchEvent(new Event('visibilitychange'));
+ s.browser.dispatchEvent(new Event('online'));
+ await flush();
+ assert.equal(s.calls.length,before+1,'foreground and reconnect share a single lookup');
+ assert.equal(s.calls.filter(call=>call.payload).length,1);
+ assert.match(plain(s.find('library-chat-markdown')),/server already finished/);
+ assert.equal(s.input().value,'');
+ assert.equal(s.input().disabled,false);
+
+ s.browser.dispatchEvent(new Event('online'));
+ await flush();
+ assert.equal(s.calls.length,before+1,'a completed conversation needs no further recovery lookup');
+});
 const plain=n=>String(n.textContent||'')+n.children.map(plain).join('');
 
 test('scope is visible near send and saving it preserves newer typing without dispatching generation',async t=>{
@@ -527,6 +574,33 @@ test('a newly completed long answer opens at its beginning without moving the pa
  receipt={...receipt,status:'completed',answer:{summary:longAnswer,sourceRefs:[]}};post.resolve(receipt);await flush();
  assert.equal(messages.scrollTop,420,'align the new AI answer beginning, not its long tail');
  messages.scrollTop=180;s.chat.close();s.chat.open();await flush();assert.equal(messages.scrollTop,180,'reopening existing completed history preserves its position');
+});
+test('the visible turn keeps its offset when another device adds earlier history',async t=>{
+ const s=setup(t),messages=s.find('library-chat-messages');
+ const turn=id=>({id,text:'Synthetic question '+id,status:'completed',answer:{summary:'Synthetic reply '+id,sourceRefs:[]}});
+ const original=Array.from({length:8},(_,index)=>turn('history-'+index));
+ messages.getBoundingClientRect=()=>({top:100});
+ Object.defineProperty(messages,'scrollHeight',{get:()=>messages.children.length*220});
+ const create=s.doc.createElement;
+ s.doc.createElement=tag=>{
+  const element=create(tag);
+  element.getBoundingClientRect=()=>{
+   const top=100+messages.children.indexOf(element)*220-messages.scrollTop;
+   return {top,bottom:top+220};
+  };
+  return element;
+ };
+ s.setTurns(original);
+ s.chat.open();
+ await flush();
+ const anchor=messages.children[3];
+ messages.scrollTop=684;
+ const previous=anchor.getBoundingClientRect().top;
+ s.setTurns([original[0],turn('other-device'),...original.slice(1)]);
+ await s.chat.refresh();
+ assert.equal(messages.children[4],anchor);
+ assert.equal(anchor.getBoundingClientRect().top,previous);
+ assert.equal(messages.scrollTop,904);
 });
 test('pending turn has one stable status for neutral thinking and real tool activity',async t=>{
  await requestUiRoute('zh-Hans');t.after(async()=>{await requestUiRoute('en');});
@@ -679,7 +753,8 @@ test('verified excerpt answers link directly from each quoted passage',async t=>
  assert.equal(modified.defaultPrevented,false);
  assert.deepEqual(navigated,[]);
  links[1].click();
- assert.deepEqual(navigated,[['one','p2',sourceRefs[1]]]);
+ assert.equal(navigated.length,1);
+ assertSourceNavigation(navigated[0],['one','p2',sourceRefs[1]],links[1]);
  assert.equal(s.root.open,false);
 });
 

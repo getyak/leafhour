@@ -9,6 +9,9 @@ struct GlobalChatScreen: View {
     @State private var choosing = false
     @State private var query = ""
     @State private var login = false
+    @State private var answerSourceTask: Task<Void, Never>?
+    @State private var downloadingSourceID: String?
+    @State private var answerSourceUnavailable = false
     private var matchingBooks: [CloudShelfBook] { model.cloudBooks.filter { query.isEmpty || $0.title.localizedStandardContains(query) || $0.author.localizedStandardContains(query) } }
     private var book: CloudShelfBook? { model.cloudBooks.first { $0.id == bookID } }
     var body: some View {
@@ -18,7 +21,7 @@ struct GlobalChatScreen: View {
                 if let book, let owner = model.account?.id, case let tools = model.conversationTools(bookID: book.id) {
                     ChatConversationView(tools: tools, cloud: model.cloud, title: book.title, bookTitle: book.title,
                         source: tools.chatContext?.selection?.text ?? tools.chatContext?.original ?? "", sourceLabel: tools.chatContext.map { [$0.chapterTitle, $0.sourceLabel].filter { !$0.isEmpty }.joined(separator: " · ") } ?? L("引用的原文"),
-                        onComposerFocusChange: { composerFocused = $0 }, load: {
+                        onComposerFocusChange: { composerFocused = $0 }, librarySourceAction: action(for:), load: {
                             await tools.restoreConversationDraft(identity: CloudBookIdentity(ownerID: owner, bookID: book.id, contentVersion: book.contentVersion, sourceFormat: ""), library: model.library)
                             await tools.loadConversation(book: book, ownerID: owner, cloud: model.cloud)
                         }, send: { await tools.prepareConversation(cloud: model.cloud) })
@@ -27,7 +30,7 @@ struct GlobalChatScreen: View {
                     let tools = model.conversationTools(bookID: ReaderCloudTools.libraryChatID)
                     ChatConversationView(tools: tools, cloud: model.cloud, title: L("松鼠 AI"), bookTitle: "", source: "",
                         localOnly: model.account == nil, isLibraryConversation: true, onSignIn: { login = true },
-                        onComposerFocusChange: { composerFocused = $0 }, load: {
+                        onComposerFocusChange: { composerFocused = $0 }, librarySourceAction: action(for:), load: {
                             guard let owner = model.account?.id else { return }
                             await tools.restoreConversationDraft(identity: ReaderCloudTools.libraryChatIdentity(ownerID: owner), library: model.library)
                             await tools.loadLibraryConversation(ownerID: owner, cloud: model.cloud)
@@ -71,7 +74,46 @@ struct GlobalChatScreen: View {
                 }.presentationDetents([.large])
             }
             .sheet(isPresented: $login) { AccountScreen(model: model) }
-        }.accessibilityIdentifier("global-chat-screen")
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if let downloadingSourceID, model.activeBookID == downloadingSourceID {
+                    HStack {
+                        if let progress = model.activityProgress { ProgressView(value: progress).frame(width: 54) }
+                        else { ProgressView() }
+                        Text(model.status).font(.footnote).frame(maxWidth: .infinity, alignment: .leading)
+                        if model.activityCanCancel {
+                            Button(L("取消")) { answerSourceTask?.cancel() }.frame(minHeight: 44)
+                                .accessibilityIdentifier("chat-source-download-cancel")
+                        }
+                    }.padding(.horizontal, 16).padding(.vertical, 4).background(.bar)
+                }
+            }
+            .alert(L("暂时无法定位这条引文"), isPresented: $answerSourceUnavailable) {
+                Button(L("知道了"), role: .cancel) {}
+            }
+        }
+        .accessibilityIdentifier("global-chat-screen")
+        .onDisappear { answerSourceTask?.cancel() }
+    }
+
+    private func action(for source: ChatAnswerSource) -> ChatAnswerSourceAction? {
+        guard let access = model.answerSourceAccess(source) else { return nil }
+        let downloadID: String?
+        if case .downloadable(let book) = access { downloadID = book.id }
+        else { downloadID = nil }
+        return ChatAnswerSourceAction(title: downloadID == nil ? L("在书中查看") : L("下载并查看原文"),
+                                      systemImage: downloadID == nil ? "book" : "arrow.down.circle",
+                                      enabled: answerSourceTask == nil && !model.busy) {
+            guard answerSourceTask == nil, !model.busy else { return }
+            downloadingSourceID = downloadID
+            let accountContext = model.importAccountContext
+            answerSourceTask = Task {
+                defer { answerSourceTask = nil; downloadingSourceID = nil }
+                let opened = await model.openAnswerSource(source)
+                if !opened, !Task.isCancelled, model.importAccountContext == accountContext {
+                    answerSourceUnavailable = true
+                }
+            }
+        }
     }
 }
 
@@ -89,7 +131,8 @@ struct LeafhourRootScreen: View {
         let _ = interfaceLocale
         RootTabPager(selection: $tab, pages: [
             AnyView(LibraryScreen(model: model, rootReturnID: shelfReturnID).environment(\.rootNavigationDepthChanged, { navigationDepth[0] = $0 })),
-            AnyView(GlobalChatScreen(model: model, bookID: $companionBookID, composerFocused: $chatComposerFocused).id(model.importAccountContext)),
+            AnyView(GlobalChatScreen(model: model, bookID: $companionBookID, composerFocused: $chatComposerFocused)
+                .id(model.importAccountContext)),
             AnyView(MyReadingScreen(model: model).id(model.importAccountContext).environment(\.rootNavigationDepthChanged, { navigationDepth[2] = $0 }))
         ], canSwipe: !navigationDepth[tab], reduceMotion: reduceMotion,
                      interfaceLanguage: InterfaceLanguage.resolve(selection: "system", preferred: [interfaceLocale.identifier.replacingOccurrences(of: "_", with: "-")]),
@@ -101,10 +144,22 @@ struct LeafhourRootScreen: View {
             model.shelfBookFeed = nil
         }
         .onOpenURL { url in tab = 0; model.receiveIncomingURL(url) }
-            .fullScreenCover(item: $model.reader, onDismiss: { Task { await model.reload(); await model.synchronize() } }) { session in
-                ReaderScreen(session: session, systemColorScheme: systemColorScheme, cloud: model.account == nil ? nil : model.cloud, library: model.library, positionConflict: model.syncIssues[session.book.id]?.positionConflict == true, resolvePosition: { useDevice in Task { await model.resolveActivePosition(useDevice: useDevice) } }, conversationTools: model.conversationTools(bookID: session.book.cloud?.bookID ?? session.book.id),
+            .fullScreenCover(item: $model.reader, onDismiss: {
+                Task { await model.reload(); await model.synchronize() }
+            }) { session in
+                let readingFromAnswer = model.readerOpensFromAnswer
+                let syncIssue = model.syncIssues[session.book.id]
+                ReaderScreen(session: session, systemColorScheme: systemColorScheme, cloud: model.account == nil ? nil : model.cloud, library: model.library,
+                    loadAccountNotes: { try await model.readingNotesPreview(for: session) },
+                    positionConflict: syncIssue?.positionConflict == true, cloudPosition: syncIssue?.remoteAnchor,
+                    resolvePosition: { useDevice in await model.resolveActivePosition(useDevice: useDevice) },
+                    conversationTools: model.conversationTools(bookID: session.book.cloud?.bookID ?? session.book.id),
                     playback: model.listening, initialMode: model.readerSurfaceMode, opensContents: model.listeningOpensContents,
-                    onReturnToShelf: { tab = 0; shelfReturnID = UUID() }, feedOwner: model.account?.id ?? "device")
+                    returnToConversation: readingFromAnswer,
+                    onReturnToShelf: {
+                        if readingFromAnswer { tab = 1 }
+                        else { tab = 0; shelfReturnID = UUID() }
+                    }, feedOwner: model.account?.id ?? "device")
             }
             .fullScreenCover(item: $model.shelfBookFeed, onDismiss: continueFromShelfFeed) { request in
                 BookFeedScreen(book: request.book, owner: request.owner, entry: request.entry, cloud: model.cloud,
