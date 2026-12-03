@@ -256,6 +256,7 @@ export default Object.freeze({
   "shell.about.source": "查看開源專案 ↗",
   "shell.about.privacy": "隱私說明 ↗",
   "shell.sidebar.collapse": "收合側欄",
+  "shell.sidebar.download": "下載 Leafhour",
   "shell.sidebar.expand": "展開側欄",
   "shell.sidebar.closeNav": "關閉導覽",
   "ui.generic.error": "暫時無法完成，請稍後重試。",

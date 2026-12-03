@@ -18,3 +18,26 @@
 "Show the original and translation of the spoken paragraph" = "Show the original and translation of the spoken paragraph";
 "Locate Spoken Sentence" = "Locate Spoken Sentence";
 "Locate Playback" = "Locate Playback";
+
+"Reading Time" = "Reading Time";
+"Save pending" = "Save pending";
+"Ready to record" = "Ready to record";
+"Session ended" = "Session ended";
+"Resumes in reader" = "Resumes in reader";
+"Paused" = "Paused";
+"Focus timer" = "Focus timer";
+"Foreground estimate" = "Foreground estimate";
+"Automatically record reading time" = "Automatically record reading time";
+"Automatic timing pauses after two minutes of inactivity. Both timers pause away from the reading page." = "Automatic timing pauses after two minutes of inactivity. Both timers pause away from the reading page.";
+"Reading history" = "Reading history";
+"This Mac" = "This Mac";
+"Synced across devices" = "Synced across devices";
+"The synced total can include time from this Mac." = "The synced total can include time from this Mac.";
+"Loading reading history…" = "Loading reading history…";
+"Couldn’t load time from this Mac." = "Couldn’t load time from this Mac.";
+"Couldn’t load synced reading time." = "Couldn’t load synced reading time.";
+"Start Focus Timer" = "Start Focus Timer";
+"Pause Timer" = "Pause Timer";
+"Resume Timer" = "Resume Timer";
+"End Session" = "End Session";
+"Download Leafhour" = "Download Leafhour";
