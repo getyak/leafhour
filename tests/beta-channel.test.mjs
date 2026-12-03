@@ -43,7 +43,7 @@ test('invalid or missing beta invitations leave the public channels usable',asyn
  assert.match(available,/href="https:\/\/apps\.apple\.com\/app\/leafhour\/id6828101923"/);
 });
 
-test('the download section leads with the Mac disk image and retains the other platform links',async()=>{
+test('all download platforms are named and available on the first render',async()=>{
  const {betaPage}=await import('../app/beta-page.mjs');
  for(const [locale,slug] of [['en','en'],['zh-Hans','zh-hans'],['zh-Hant','zh-hant'],['ja','ja']]){
   const html=betaPage({locale,testflightUrl:null});
@@ -54,7 +54,8 @@ test('the download section leads with the Mac disk image and retains the other p
   assert.ok(downloads.includes(`href="/${slug}/mcp"`));
   assert.match(downloads,/href="https:\/\/github\.com\/getyak\/leafhour#running-locally"/);
   assert.match(downloads,/href="https:\/\/apps\.apple\.com\/app\/leafhour\/id6828101923"/);
-  assert.match(downloads,/data-download-platforms><div class="beta-download-option" id="macos"><a href="https:\/\/github\.com\/getyak\/leafhour\/releases\/download\/macos-v0\.1\.0\/Leafhour\.dmg"/);
+  assert.match(downloads,/href="https:\/\/github\.com\/getyak\/leafhour\/releases\/download\/macos-v0\.1\.0\/Leafhour\.dmg"/);
+  assert.deepEqual([...downloads.matchAll(/<h2 lang="en">([^<]+)<\/h2>/g)].map(match=>match[1]),['macOS','iOS / iPadOS','Web']);
   assert.doesNotMatch(downloads,/TestFlight|\bundefined\b/);
  }
 });
