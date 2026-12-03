@@ -62,6 +62,9 @@ struct DesktopShelf: View {
                                     .accessibilityLabel(Text("Open \(entry.title)"))
                                     .accessibilityValue(entry.local?.hasOnlySomeChapters == false ? Text("Available offline") : Text(""))
                                     .contextMenu {
+                                        Button("Reading Notes", systemImage: "note.text") {
+                                            Task { await library.open(entry, readingNotes: true) }
+                                        }
                                         if let remote = entry.remote {
                                             if entry.local == nil || entry.local?.hasOnlySomeChapters == true || entry.local?.cloud?.contentVersion != remote.contentVersion {
                                                 Button("Save for Offline Reading") { library.saveOffline(remote) }

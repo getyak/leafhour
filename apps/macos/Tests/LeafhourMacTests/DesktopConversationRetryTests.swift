@@ -8,7 +8,7 @@ final class DesktopConversationRetryTests: XCTestCase {
     func testRejectedQuoteIsReplacedWithoutChangingTheQuestionIdentity() async throws {
         let (conversation, root) = try await makeConversation()
         defer { try? FileManager.default.removeItem(at: root) }
-        let passage = try XCTUnwrap(conversation.session.chapter.passages.first)
+        let passage = try XCTUnwrap(conversation.session?.chapter.passages.first)
         let turn = DesktopTurn(id: "question-one", engine: .leafhour, question: "What does this mean?", passageID: passage.id,
                                request: Data(#"{"id":"question-one","billing":{"quoteId":"expired","idempotencyKey":"question-one"}}"#.utf8))
         conversation.turns = [turn]
@@ -30,7 +30,7 @@ final class DesktopConversationRetryTests: XCTestCase {
     func testCancelBeforeTurnIsVisibleKeepsTheRequestForRecovery() async throws {
         let (conversation, root) = try await makeConversation()
         defer { try? FileManager.default.removeItem(at: root) }
-        let passage = try XCTUnwrap(conversation.session.chapter.passages.first)
+        let passage = try XCTUnwrap(conversation.session?.chapter.passages.first)
         let turn = DesktopTurn(id: "question-to-stop", engine: .leafhour, question: "What happens next?", passageID: passage.id,
                                request: Data(#"{"id":"question-to-stop"}"#.utf8))
         conversation.turns = [turn]
@@ -52,15 +52,15 @@ final class DesktopConversationRetryTests: XCTestCase {
         let prefix = "🎯 Read this first. "
         let (conversation, root) = try await makeConversation(source: prefix + selected + " And one after.")
         defer { try? FileManager.default.removeItem(at: root) }
-        let passage = try XCTUnwrap(conversation.session.chapter.passages.first)
-        let anchor = ReadingAnchor(chapterID: conversation.session.chapter.id, passageID: passage.id,
+        let passage = try XCTUnwrap(conversation.session?.chapter.passages.first)
+        let anchor = ReadingAnchor(chapterID: try XCTUnwrap(conversation.session?.chapter.id), passageID: passage.id,
                                    characterOffset: prefix.unicodeScalars.count)
         XCTAssertFalse(conversation.attachSentence(anchor, quote: "A different sentence."))
         XCTAssertTrue(conversation.attachSentence(anchor, quote: selected))
         XCTAssertEqual(conversation.attachedText, selected)
         conversation.draft = "Explain the sentence."
         conversation.persist()
-        let reopened = DesktopConversation(session: conversation.session,
+        let reopened = DesktopConversation(session: try XCTUnwrap(conversation.session),
                                            cloud: CloudLibraryClient(baseURL: URL(string: "https://billing-retry.invalid")!),
                                            settings: conversation.settings, ownerID: nil)
         XCTAssertEqual(reopened.attachment, anchor)
@@ -80,8 +80,8 @@ final class DesktopConversationRetryTests: XCTestCase {
         let selected = "A sentence worth asking about."
         let (conversation, root) = try await makeConversation(source: selected)
         defer { try? FileManager.default.removeItem(at: root) }
-        let passage = try XCTUnwrap(conversation.session.chapter.passages.first)
-        let anchor = ReadingAnchor(chapterID: conversation.session.chapter.id, passageID: passage.id)
+        let passage = try XCTUnwrap(conversation.session?.chapter.passages.first)
+        let anchor = ReadingAnchor(chapterID: try XCTUnwrap(conversation.session?.chapter.id), passageID: passage.id)
         XCTAssertTrue(conversation.attachSentence(anchor, quote: selected))
         conversation.draft = "Mismatched quote."
         conversation.send()

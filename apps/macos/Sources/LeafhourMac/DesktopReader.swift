@@ -73,10 +73,10 @@ struct DesktopReader: View {
 
             if drawer == .conversation {
                 ConversationPane(conversation: conversation, palette: palette, isActive: windowActive,
-                                 pauseBookAudio: { library.listening.pause() }) { anchor in
+                                 pauseBookAudio: { library.listening.pause() }, openSource: { anchor in
                     if listeningHere { library.listening.followAlong = false }
                     conversation.openSourceInReader(anchor)
-                } close: { drawer = nil }
+                }, close: { drawer = nil })
                 .frame(minWidth: 305, idealWidth: 360, maxWidth: 520)
                 .background(palette.panel)
             }
@@ -105,6 +105,7 @@ struct DesktopReader: View {
         }
         .disabled(library.working != nil)
         .onAppear {
+            if library.takeReadingNotesRequest() { notes = DesktopNotesRequest(quote: nil) }
             session.setReadingVisible(readingActive)
             session.startAutomaticReadingTimeIfNeeded()
         }
