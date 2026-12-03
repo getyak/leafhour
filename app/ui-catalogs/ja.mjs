@@ -256,6 +256,7 @@ export default Object.freeze({
   "shell.about.source": "オープンソースを見る ↗",
   "shell.about.privacy": "プライバシー ↗",
   "shell.sidebar.collapse": "サイドバーを折りたたむ",
+  "shell.sidebar.download": "Leafhourを入手",
   "shell.sidebar.expand": "サイドバーを展開",
   "shell.sidebar.closeNav": "ナビゲーションを閉じる",
   "ui.generic.error": "完了できませんでした。しばらくしてからもう一度お試しください。",

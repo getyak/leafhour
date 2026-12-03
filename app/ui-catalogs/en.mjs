@@ -257,6 +257,7 @@ export default Object.freeze({
   "shell.about.source": "View the open-source project ↗",
   "shell.about.privacy": "Privacy notice ↗",
   "shell.sidebar.collapse": "Collapse sidebar",
+  "shell.sidebar.download": "Download Leafhour",
   "shell.sidebar.expand": "Expand sidebar",
   "shell.sidebar.closeNav": "Close navigation",
   "ui.generic.error": "Unable to complete this. Please try again shortly.",
