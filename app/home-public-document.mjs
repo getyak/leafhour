@@ -1,7 +1,7 @@
 // Public marketing delivery must not boot the private-library application.
 // The source template remains shared; /library retains its original assets.
 // The version moves browsers off the previous long-lived URL. Hosted responses revalidate it.
-export const homePublicStylesheet = "/home-public.css?v=3a614017239a";
+export const homePublicStylesheet = "/home-public.css?v=332fbf18221f";
 export function publicHomeDocument(source,{automatic=false}={}){
  if(!source.includes('id="product-stage"'))return source;
  const keep=new Set(['/home-sample.mjs','/home-experience.mjs']);
