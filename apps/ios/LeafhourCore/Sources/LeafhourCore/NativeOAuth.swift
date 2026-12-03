@@ -72,15 +72,26 @@ public enum NativeOAuthPolicy {
     }
     static func invalid() -> CloudRequestError { CloudRequestError(status: 400, message: "登录回程无法安全核对，请重新开始。") }
 }
+public struct DesktopPairingFlow: Sendable {
+    public let scanURL: URL
+    public let confirmationCode: String
+    public let expiresAt: Date
+    public let pollInterval: TimeInterval
+}
+
+public enum DesktopPairingStatus: Equatable, Sendable { case pending, ready }
+
 public struct NativeAuthenticationStatus: Equatable, Sendable {
     public let available: Bool
     public let providers: Set<NativeOAuthProvider>
+    public let pairingAvailable: Bool
     public let emailAvailable: Bool?
     public let passwordAvailable: Bool?
     public let codeLength: Int
     public let codeLifetime: TimeInterval
     init(_ json: CloudJSON) {
         available = json["nativeOAuth"]["version"].number == 1
+        pairingAvailable = json["pairing"]["version"].number == 1
         if case .bool(let email) = json["emailAvailable"] { emailAvailable = email } else { emailAvailable = nil }
         if case .bool(let password) = json["passwordAvailable"] { passwordAvailable = password } else { passwordAvailable = nil }
         let digits = json["otp"]["digits"].number

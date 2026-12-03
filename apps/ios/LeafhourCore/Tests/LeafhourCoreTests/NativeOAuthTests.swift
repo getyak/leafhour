@@ -184,6 +184,134 @@ final class NativeOAuthTests: XCTestCase {
         do { _ = try await client.completeNativeOAuth(flowID: flow.id, callbackURL: callback()); XCTFail("Link replaced its parent session") } catch { }
         let after = await client.savedCredential(); XCTAssertEqual(after?.token, token)
     }
+    func testCancelledPairingApprovalDoesNotSendAnAuthenticatedRequest() async throws {
+        let client = client(signedIn: true)
+        NativeOAuthProtocol.handler = { _ in
+            XCTFail("The cancelled approval reached the transport")
+            return (200, [:], [:])
+        }
+        let approval = Task { [owner] in
+            withUnsafeCurrentTask { $0?.cancel() }
+            return try await client.data(path: "/api/auth/pairing/approve", method: "POST", ownerID: owner)
+        }
+        do {
+            _ = try await approval.value
+            XCTFail("The cancelled approval succeeded")
+        } catch is CancellationError { }
+    }
+
+    func testDesktopPairingStagesReceiptBeforeAdoptingIt() async throws {
+        let client = client(), flowID = UUID()
+        NativeOAuthProtocol.handler = { [self] request in
+            XCTAssertNil(request.value(forHTTPHeaderField: "Cookie"))
+            XCTAssertNil(request.value(forHTTPHeaderField: "X-Reader-Owner"))
+            if request.url?.path == "/api/auth/session" {
+                return (200, ["pairing": ["version": 1]], [:])
+            }
+            XCTAssertEqual(request.httpMethod, "POST")
+            if request.url?.path == "/api/auth/pairing/start" {
+                XCTAssertEqual(try NativeOAuthProtocol.body(request) as? [String: String], ["target": "macos"])
+                return (200, ["id": transaction, "verifier": verifier, "confirmationCode": "072615", "expiresIn": 180, "pollInterval": 2], [:])
+            }
+            XCTAssertEqual(request.url?.path, "/api/auth/pairing/poll")
+            XCTAssertEqual(try NativeOAuthProtocol.body(request) as? [String: String], ["id": transaction, "verifier": verifier])
+            return (200, ["status": "pending"], [:])
+        }
+        let status = try await client.nativeAuthenticationStatus()
+        XCTAssertTrue(status.pairingAvailable)
+        XCTAssertFalse(status.available)
+        let flow = try await client.beginDesktopPairing(flowID: flowID)
+        XCTAssertEqual(flow.scanURL.absoluteString, "leafhour://pair/" + transaction)
+        XCTAssertEqual(flow.confirmationCode, "072615")
+        XCTAssertEqual(flow.pollInterval, 2)
+        let pending = try await client.pollDesktopPairing(flowID: flowID)
+        XCTAssertEqual(pending, .pending)
+
+        NativeOAuthProtocol.handler = { [self] request in
+            XCTAssertEqual(request.url?.path, "/api/auth/pairing/poll")
+            XCTAssertNil(request.value(forHTTPHeaderField: "Cookie"))
+            return (200, ["status": "complete", "user": ["id": owner]],
+                    ["Set-Cookie": "marginalia_session=\(token); Path=/; Secure; HttpOnly"])
+        }
+        let ready = try await client.pollDesktopPairing(flowID: flowID)
+        XCTAssertEqual(ready, .ready)
+        let provisional = await client.savedCredential()
+        XCTAssertNil(provisional)
+
+        let account = try await client.completeDesktopPairing(flowID: flowID, persist: { [owner, token] receipt in
+            XCTAssertEqual(receipt.account.id, owner)
+            XCTAssertEqual(receipt.token, token)
+        })
+        XCTAssertEqual(account.id, owner)
+        let credential = await client.savedCredential()
+        XCTAssertEqual(credential?.token, token)
+        do {
+            _ = try await client.completeDesktopPairing(flowID: flowID)
+            XCTFail("A redeemed pairing receipt was reused")
+        } catch { }
+    }
+
+    func testDesktopPairingRejectsNonHttpOnlyCookieAndCancelsWithProof() async throws {
+        let client = client(), flowID = UUID()
+        NativeOAuthProtocol.handler = { [self] request in
+            switch request.url?.path {
+            case "/api/auth/pairing/start":
+                return (200, ["id": transaction, "verifier": verifier, "confirmationCode": "072615", "expiresIn": 180, "pollInterval": 2], [:])
+            case "/api/auth/pairing/poll":
+                return (200, ["status": "complete", "user": ["id": owner]],
+                        ["Set-Cookie": "marginalia_session=\(token); Path=/; Secure"])
+            case "/api/auth/pairing/cancel":
+                XCTAssertEqual(try NativeOAuthProtocol.body(request) as? [String: String], ["id": transaction, "verifier": verifier])
+                XCTAssertNil(request.value(forHTTPHeaderField: "Cookie"))
+                return (200, ["cancelled": true], [:])
+            default:
+                XCTFail("Unexpected pairing request")
+                throw URLError(.badURL)
+            }
+        }
+
+        _ = try await client.beginDesktopPairing(flowID: flowID)
+        do {
+            _ = try await client.pollDesktopPairing(flowID: flowID)
+            XCTFail("A cookie without HttpOnly became a pairing receipt")
+        } catch { }
+        await client.cancelDesktopPairing(flowID: flowID)
+        do {
+            _ = try await client.pollDesktopPairing(flowID: flowID)
+            XCTFail("A cancelled pairing could be polled")
+        } catch { }
+        let credential = await client.savedCredential()
+        XCTAssertNil(credential)
+    }
+
+    func testCancelledDesktopPairingCannotApplyAStagedReceipt() async throws {
+        let client = client(), flowID = UUID()
+        NativeOAuthProtocol.handler = { [self] request in
+            switch request.url?.path {
+            case "/api/auth/pairing/start":
+                return (200, ["id": transaction, "verifier": verifier, "confirmationCode": "072615", "expiresIn": 180, "pollInterval": 2], [:])
+            case "/api/auth/pairing/poll":
+                return (200, ["status": "complete", "user": ["id": owner]],
+                        ["Set-Cookie": "marginalia_session=\(token); Path=/; Secure; HttpOnly"])
+            case "/api/auth/pairing/cancel":
+                return (200, ["cancelled": false], [:])
+            default:
+                XCTFail("Unexpected pairing request")
+                throw URLError(.badURL)
+            }
+        }
+        _ = try await client.beginDesktopPairing(flowID: flowID)
+        let ready = try await client.pollDesktopPairing(flowID: flowID)
+        XCTAssertEqual(ready, .ready)
+        await client.cancelDesktopPairing(flowID: flowID)
+        do {
+            _ = try await client.completeDesktopPairing(flowID: flowID)
+            XCTFail("A late, cancelled pairing receipt was applied")
+        } catch { }
+        let account = await client.activeAccount()
+        XCTAssertNil(account)
+    }
+
     func testOnlyOnePendingFlowAndIdentityOwnerMustMatch() async throws {
         let client = client(signedIn: true), proof = try NativeOAuthProof(state: state, codeVerifier: verifier)
         NativeOAuthProtocol.handler = { [self] request in

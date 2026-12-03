@@ -14,6 +14,12 @@ targets:
       - Sources/LeafhourMac
       - path: Resources
         buildPhase: resources
+      - path: ../../app/auth-assets/google.png
+        buildPhase: resources
+      - path: ../../app/auth-assets/apple.svg
+        buildPhase: resources
+      - path: ../../app/brand-assets/leafhour-mark.svg
+        buildPhase: resources
       - path: ../../app/brand-assets/reading-window.webp
         buildPhase: resources
       - path: ../../app/book-covers/alice-320.webp
@@ -41,6 +47,7 @@ targets:
         PRODUCT_NAME: Leafhour
         PRODUCT_BUNDLE_IDENTIFIER: org.leafhour.macos
         SWIFT_VERSION: '5.0'
+        INFOPLIST_FILE: Info.plist
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Leafhour
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.books

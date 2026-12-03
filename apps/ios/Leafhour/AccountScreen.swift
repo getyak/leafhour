@@ -2,11 +2,17 @@ import SwiftUI
 import LeafhourCore
 
 struct AccountScreen: View {
+    private struct PairingPresentation: Identifiable {
+        let id: UUID
+        let account: CloudAccount
+    }
+
     @Environment(\.locale) private var interfaceLocale
     @Bindable var model: LibraryModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @State private var choosingAvatar = false
+    @State private var pairing: PairingPresentation?
     @State private var authentication = NativeProviderAuthentication()
     @State private var error: String?
     @State private var signingOut = false
@@ -29,6 +35,15 @@ struct AccountScreen: View {
                             NavigationLink { AccountNameScreen(model: model).id(account.id) } label: {
                                 LabeledContent(L("名称"), value: account.displayName?.isEmpty == false ? account.displayName! : L("设置名称"))
                             }.accessibilityIdentifier("account-edit-name")
+                        }
+                        Section {
+                            Button {
+                                pairing = PairingPresentation(id: model.importAccountContext, account: account)
+                            } label: {
+                                Label(L("扫码登录"), systemImage: "qrcode.viewfinder").frame(minHeight: 44)
+                            }
+                            .disabled(model.nativeAuthenticating)
+                            .accessibilityIdentifier("account-cross-device-sign-in")
                         }
                         Section {
                             NavigationLink(L("隐私与 AI 服务")) { AccountPrivacyScreen(cloud: model.cloud, ownerID: account.id).id(model.importAccountContext) }
@@ -66,6 +81,9 @@ struct AccountScreen: View {
                 }
                 .background(NativeAuthenticationAnchor(onWindow: authentication.setAnchor).frame(width: 0, height: 0))
                 .sheet(isPresented: $choosingAvatar) { ProfileAvatarPicker(owner: model.account?.id ?? "device").id(model.account?.id ?? "device") }
+                .fullScreenCover(item: $pairing) { pairing in
+                    CrossDeviceSignInScreen(model: model, account: pairing.account, accountContext: pairing.id)
+                }
                 .task { await model.loadAuthenticationOptions() }
                 .onChange(of: scenePhase) { _, phase in if phase == .active { authentication.checkExpiry() } }
                 .onChange(of: model.account?.id) { _, _ in if authentication.isActive { Task { await model.cancelNativeAuthentication() } } }

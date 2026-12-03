@@ -19,9 +19,9 @@ export function mountReaderLogin({document=globalThis.document,session,getReturn
  let disposed=false,pending=null,dialog=null,auth=null,opener=null,revision=0;const cleanup=[];
  const destination=()=>safeReaderReturn(getReturnTo());
  const resume=()=>{const target=destination();if(!disposed&&target)navigate(target);};
- const api=async(url,data)=>{
+ const api=async(url,data,{keepalive=false}={})=>{
   if(disposed||!url.startsWith('/api/auth/'))throw Error('Login unavailable');
-  const response=await request(url,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{'Content-Type':'application/json'}}),value=await response.json();
+  const response=await request(url,{...(keepalive?{keepalive:true}:{}),...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{'Content-Type':'application/json'}}),value=await response.json();
   if(disposed)throw Error('Login disposed');if(!response.ok)throw Object.assign(Error(value.error||'Login unavailable'),{...value,status:response.status});return value;
  };
  const ensure=()=>pending??=(async()=>{
@@ -33,5 +33,5 @@ export function mountReaderLogin({document=globalThis.document,session,getReturn
   const button=dialog.querySelector('[data-close="auth-dialog"]'),sample=dialog.querySelector('.auth-skip');button?.addEventListener('click',close);sample?.addEventListener('click',close);dialog.addEventListener('close',onClose);
   cleanup.push(()=>button?.removeEventListener('click',close),()=>sample?.removeEventListener('click',close),()=>dialog.removeEventListener('close',onClose));
  })().catch(error=>{pending=null;throw error;});
- return {async open(){if(disposed)return;revision++;opener=document.activeElement;await ensure();if(!disposed)auth.open();},dispose(){if(disposed)return;disposed=true;revision++;for(const off of cleanup)off();auth?.dispose();dialog?.remove();}};
+ return {async open(){if(disposed)return;revision++;opener=document.activeElement;await ensure();if(!disposed)auth.open();},dispose(){if(disposed)return;revision++;for(const off of cleanup)off();auth?.dispose();disposed=true;dialog?.remove();}};
 }

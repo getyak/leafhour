@@ -1,3 +1,5 @@
 "NSPhotoLibraryAddUsageDescription" = "将你选择分享的书摘或书籍卡片保存到照片。";
 "NSMicrophoneUsageDescription" = "录制语音消息和提问。开启豆包实时转写后，说话时会向豆包发送音频片段。";
 "NSSpeechRecognitionUsageDescription" = "将你说的话转成可编辑的文字，并随语音消息一起发送。";
+"NSCameraUsageDescription" = "扫描你的电脑上用于登录 Leafhour 的二维码。";
+"NSFaceIDUsageDescription" = "批准 Leafhour 登录前，验证你的身份。";

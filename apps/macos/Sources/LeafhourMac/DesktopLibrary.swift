@@ -167,8 +167,38 @@ final class DesktopLibrary {
         else { user = try await cloud.signIn(email: email, password: password) }
         do {
             if persist { try DesktopCredential.write(await cloud.savedCredential()) }
-            try await setScope(user)
         } catch {
+            await cloud.signOut()
+            if persist { try? DesktopCredential.write(nil) }
+            throw error
+        }
+        try await openSignedInLibrary(user)
+    }
+
+    func completeProviderSignIn(flowID: UUID, callback: URL) async throws {
+        guard reader == nil, account == nil, working == nil else { throw LibraryError.invalid("Close the book before signing in.") }
+        working = String(localized: "Signing in…")
+        defer { working = nil }
+        let user = try await cloud.completeNativeOAuth(flowID: flowID, callbackURL: callback, persist: persistSignIn)
+        try await openSignedInLibrary(user)
+    }
+
+    func completePairingSignIn(flowID: UUID) async throws {
+        guard reader == nil, account == nil, working == nil else { throw LibraryError.invalid("Close the book before signing in.") }
+        working = String(localized: "Signing in…")
+        defer { working = nil }
+        let user = try await cloud.completeDesktopPairing(flowID: flowID, persist: persistSignIn)
+        try await openSignedInLibrary(user)
+    }
+
+    private var persistSignIn: (@Sendable (CloudCredential) throws -> Void)? {
+        guard persist else { return nil }
+        return { try DesktopCredential.write($0) }
+    }
+
+    private func openSignedInLibrary(_ user: CloudAccount) async throws {
+        do { try await setScope(user) }
+        catch {
             await cloud.signOut()
             if persist { try? DesktopCredential.write(nil) }
             throw error

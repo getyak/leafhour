@@ -19,6 +19,7 @@
 		15202B5A76165033FC8762BD /* ReaderQuickAIButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD99AF37146FF54FFCADFAFC /* ReaderQuickAIButton.swift */; };
 		160D17291638E7FD4E9053B7 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 73C1C96A178ECCD1080F6032 /* Localizable.strings */; };
 		161419720C6B96BEE62261B9 /* IOSLibraryChatUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63960B847F3EAF490A1A0B40 /* IOSLibraryChatUITests.swift */; };
+		16CFB443538C05E1B07E71D0 /* CrossDeviceSignInScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82C566981240ABDCCBF26DFC /* CrossDeviceSignInScreen.swift */; };
 		19311EB7B4DAB7C05859FE39 /* ReaderVoiceCaptureBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1908F4FD573C39515462FB4F /* ReaderVoiceCaptureBar.swift */; };
 		19B30A084D356D91ACFAD6BA /* ListeningActivityPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECCE34854DC84CFA4568965D /* ListeningActivityPresentation.swift */; };
 		19BBC6D5D67673584FF94DF4 /* ReaderAIPullGestureHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7758975F34E4FEFD294E9388 /* ReaderAIPullGestureHandler.swift */; };
@@ -95,6 +96,7 @@
 		707871E2FD60C515348951E7 /* ReaderNaturalSpeechPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC9D00689528BA9887DCA69 /* ReaderNaturalSpeechPlayer.swift */; };
 		7144A56C573A7AC17E1538E4 /* ListeningWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 85C951DED8B54C767F59DE0C /* ListeningWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		71D7BC983038774FE90D4F62 /* ListeningLocalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C98F5ECFA6EB34631D747BF /* ListeningLocalization.swift */; };
+		746E54A034746C5C4C3306DE /* CrossDeviceSignInFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC00256AC7C3F3ACFC2987ED /* CrossDeviceSignInFlow.swift */; };
 		7552883649D4AED7DD18C9DA /* ReaderListeningArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E707B8E3427E6B978CD122C /* ReaderListeningArtwork.swift */; };
 		75843C61ABCC16CE94FAF661 /* LeafhourCore in Frameworks */ = {isa = PBXBuildFile; productRef = C6097A4216730EFB1A068F30 /* LeafhourCore */; };
 		75FB0FE337B7B01724D4DB7F /* AccountCredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 481F0681E0F3596BCE8B90A0 /* AccountCredentialStore.swift */; };
@@ -350,6 +352,7 @@
 		81A9E415B6692FC595C35D26 /* NaturalSpeechContinuityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NaturalSpeechContinuityTests.swift; sourceTree = "<group>"; };
 		821F135BAFCE8D6A02F2A137 /* GET328CurrentAcceptance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GET328CurrentAcceptance.swift; sourceTree = "<group>"; };
 		8283072689D0FDAAAA2743F8 /* ReadingJournalModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingJournalModel.swift; sourceTree = "<group>"; };
+		82C566981240ABDCCBF26DFC /* CrossDeviceSignInScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrossDeviceSignInScreen.swift; sourceTree = "<group>"; };
 		83381AFED743E65F99D97E33 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		85C951DED8B54C767F59DE0C /* ListeningWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = ListeningWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		878434EEA066C19B2F60BD71 /* TextReadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextReadingView.swift; sourceTree = "<group>"; };
@@ -385,6 +388,7 @@
 		B3353ABD63405F436156C439 /* ReaderVisiblePageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderVisiblePageTests.swift; sourceTree = "<group>"; };
 		B5C469621A039D07DB1A0EA9 /* ReadingJournalCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingJournalCalendar.swift; sourceTree = "<group>"; };
 		B79F9183B6564CE1231C1B0A /* NotoSerif-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "NotoSerif-OFL.txt"; sourceTree = "<group>"; };
+		BC00256AC7C3F3ACFC2987ED /* CrossDeviceSignInFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrossDeviceSignInFlow.swift; sourceTree = "<group>"; };
 		BCBCD433CAA919F173FDF279 /* LibraryImportActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryImportActivity.swift; sourceTree = "<group>"; };
 		BCF573520407A93144E699EC /* ReaderCloudTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderCloudTools.swift; sourceTree = "<group>"; };
 		BF6F7938AA16EAFA7061DD3A /* AppSettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettingsScreen.swift; sourceTree = "<group>"; };
@@ -578,6 +582,8 @@
 				4F7B0B7670287CF8691154BB /* ChatSpeechRecorder.swift */,
 				6E6D94924914C560E7475F27 /* ChatVoiceMessageView.swift */,
 				DBECE02C85F9369140720368 /* ContentsAISearch.swift */,
+				BC00256AC7C3F3ACFC2987ED /* CrossDeviceSignInFlow.swift */,
+				82C566981240ABDCCBF26DFC /* CrossDeviceSignInScreen.swift */,
 				4BAB84A2112BE185B3E42591 /* DuplicateImportView.swift */,
 				C570DC7E9672A324A7083ECF /* GiftLetterView.swift */,
 				29EBA500F9597E0BADCF2559 /* GlobalChatScreen.swift */,
@@ -1005,6 +1011,8 @@
 				BFA7AC08A52DA4A33CE4F4AD /* ChatSpeechRecorder.swift in Sources */,
 				5187BF455579DCFB418B3D98 /* ChatVoiceMessageView.swift in Sources */,
 				A975E48ACC37E9D00FBD1466 /* ContentsAISearch.swift in Sources */,
+				746E54A034746C5C4C3306DE /* CrossDeviceSignInFlow.swift in Sources */,
+				16CFB443538C05E1B07E71D0 /* CrossDeviceSignInScreen.swift in Sources */,
 				A3514B34E02C33C88F2646E9 /* DuplicateImportView.swift in Sources */,
 				0130B85C41F3179659552678 /* GiftLetterView.swift in Sources */,
 				435C0CA8678042B6A3EFBF42 /* GlobalChatScreen.swift in Sources */,

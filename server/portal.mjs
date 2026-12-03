@@ -409,6 +409,22 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
       res.setHeader('Set-Cookie',cookies);res.setHeader('Cache-Control','private, no-store');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Location',new URL(next,publicOrigin).href);res.statusCode=303;res.end();return true;
     }
     const token=cookieToken(req);
+    if(p.startsWith('/api/auth/pairing/')){
+      res.setHeader('Cache-Control','private, no-store');res.setHeader('Referrer-Policy','no-referrer');
+      const action=p.slice('/api/auth/pairing/'.length);
+      const isApproval=action==='approve'||action==='inspect';
+      if(!publicOrigin?.startsWith('https://')||!auth.pairing||!['start','inspect','approve','poll','cancel'].includes(action))throw fail('这个登录入口尚未开放',404);
+      if(req.method!=='POST')throw fail('不支持这个请求',405);
+      if(req.headers.origin!==publicOrigin)throw fail('请求来源未授权',403);
+      if(isApproval&&(clientPlatform!=='ios'||macClient))throw fail('请使用 iPhone 上的 Leafhour 授权。',403);
+      const input=await jsonBody(req,1024);
+      const result=await auth.pairing[action](input,{token,owner:req.headers['x-reader-owner'],target:macClient?'macos':'web'});
+      if(action==='poll'&&result.status==='complete'){
+        res.setHeader('Set-Cookie',sessionCookie(result.token,{secure:true}));
+        send(200,{status:result.status,user:result.user});
+      }else send(200,result);
+      return true;
+    }
     if(p==='/api/auth/logout'&&req.method==='POST'){await jsonBody(req,4096);try{await auth.logout(token,{expectedOwner:req.headers['x-reader-owner']});liveVoice?.cancelSession(token);if(/^[A-Za-z0-9_-]{43}$/.test(token||''))await people.fenceWrites();}catch(error){if(error.readerSessionChanged)res.setHeader('X-Reader-Session-Changed','1');throw error;}res.setHeader('Set-Cookie',`marginalia_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${publicOrigin?.startsWith('https:')?'; Secure':''}`);send(200,{signedOut:true});return true;}
     const excerptRoute=p.match(/^\/api\/public-excerpts\/([A-Za-z0-9_-]{1,128})\/([A-Za-z0-9_.:-]{1,256})$/);
     if(excerptRoute){
@@ -585,8 +601,10 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     if(p==='/api/auth/session'&&req.method==='GET'){
       const capabilities=auth.capabilities?await auth.capabilities():{email:auth.emailAvailable,providers:{google:false,apple:false},otp:{digits:6,expiresIn:600,retryAfter:60}};
       // Host only hides unusable OAuth buttons; it never authorizes a web origin.
-      const providers=publicOrigin&&req.headers.host!==new URL(publicOrigin).host?{google:false,apple:false}:capabilities.providers;
-      send(200,{user:await visibleUser(user),emailAvailable:capabilities.email,passwordAvailable:capabilities.password===true,providers,...(typeof auth.beginNativeOAuth==='function'?{nativeOAuth:{version:1}}:{}),otp:capabilities.otp,localAvailable:localAllowed,translationAvailable:library.translationAvailable,continuousTranslationAvailable:!!continuousTranslation,directUpload:!!dataStore?.beginUpload,documentJobs:true,documentChunks:true,pdfOcrAvailable:!!provider,readingPreferences:user?await library.getReadingPreferences(user):null,billing:{enabled:billing.enabled&&!statisticsOnly,usagePolicy:statisticsOnly?'beta':'metered',statisticsOnly,mode:billing.mode,prices:{translation:1000000,conversation:4000000,annotation:4000000},unitsPerPoint:1000000},preferenceMemory:user?await library.getPreferenceMemory(user):null});return true;
+      const canonicalHost=publicOrigin&&req.headers.host===new URL(publicOrigin).host;
+      const providers=publicOrigin&&!canonicalHost?{google:false,apple:false}:capabilities.providers;
+      const pairingAvailable=publicOrigin?.startsWith('https://')&&auth.pairing&&(clientPlatform==='ios'||canonicalHost);
+      send(200,{user:await visibleUser(user),emailAvailable:capabilities.email,passwordAvailable:capabilities.password===true,providers,...(typeof auth.beginNativeOAuth==='function'?{nativeOAuth:{version:1}}:{}),...(pairingAvailable?{pairing:{version:1}}:{}),otp:capabilities.otp,localAvailable:localAllowed,translationAvailable:library.translationAvailable,continuousTranslationAvailable:!!continuousTranslation,directUpload:!!dataStore?.beginUpload,documentJobs:true,documentChunks:true,pdfOcrAvailable:!!provider,readingPreferences:user?await library.getReadingPreferences(user):null,billing:{enabled:billing.enabled&&!statisticsOnly,usagePolicy:statisticsOnly?'beta':'metered',statisticsOnly,mode:billing.mode,prices:{translation:1000000,conversation:4000000,annotation:4000000},unitsPerPoint:1000000},preferenceMemory:user?await library.getPreferenceMemory(user):null});return true;
     }
     if(p==='/api/auth/identities'&&req.method==='GET'){
       if(typeof auth.identitiesFor!=='function')throw fail('账号绑定服务正在更新，请稍后重试。',503);

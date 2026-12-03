@@ -30,6 +30,15 @@
 .auth-provider img{width:18px;height:18px;flex:none}
 .auth-provider:hover:enabled{background:#f2f3eb;border-color:var(--line-control)}
 .auth-provider .provider-state{font-size:12px;font-weight:400;color:var(--auth-muted)}
+.auth-dialog #auth-title:focus{outline:none}
+.auth-dialog .auth-pairing-entry{margin-bottom:10px}
+.auth-pairing-qr{width:min(205px,100%);margin:0 auto;background:white;forced-color-adjust:none}
+.auth-pairing-qr svg{display:block;width:100%;shape-rendering:crispEdges}
+.auth-pairing-check{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;margin:12px 0 4px;font-size:13px;color:var(--auth-muted)}
+.auth-pairing-check strong{font:600 20px/1.25 ui-monospace,SFMono-Regular,monospace;letter-spacing:.12em;color:var(--auth-ink)}
+.auth-pairing-status{min-height:1.65em;margin:8px 0 4px;text-align:center;font-size:13px;line-height:1.65;color:var(--auth-muted)}
+#auth-pairing-code[hidden]+.auth-pairing-status{text-align:left}
+.auth-pairing-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;column-gap:12px;margin-top:8px}
 .auth-dialog .auth-divider{display:flex;align-items:center;font-size:12px;margin:1px 0 11px;color:#8b9085;gap:12px}
 .auth-dialog .auth-divider::before,.auth-dialog .auth-divider::after{content:"";height:1px;background:var(--line-hairline);flex:1}
 .auth-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:10px}

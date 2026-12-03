@@ -17,6 +17,8 @@
 <key>UIBackgroundModes</key><array><string>audio</string></array>
 <key>NSSupportsLiveActivities</key><true/>
 <key>ITSAppUsesNonExemptEncryption</key><false/>
+<key>NSCameraUsageDescription</key><string>Scan a Leafhour sign-in QR code on your computer.</string>
+<key>NSFaceIDUsageDescription</key><string>Verify your identity before approving a Leafhour sign-in.</string>
 <key>NSPhotoLibraryAddUsageDescription</key><string>将你选择分享的书摘或书籍卡片保存到照片。</string>
 <key>NSMicrophoneUsageDescription</key><string>录制语音消息和提问。开启豆包实时转写后，说话时会向豆包发送音频片段。</string>
 <key>NSSpeechRecognitionUsageDescription</key><string>将你说的话转成可编辑的文字，并随语音消息一起发送。</string>
