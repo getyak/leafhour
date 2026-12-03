@@ -84,6 +84,32 @@ test('Seed dispatch stays unknown after an incomplete or invalid provider stream
  }
 });
 
+test('Seed book editions retain only source-verified word times across mixed text',async()=>{
+ const text='中文。 Read it!';
+ const words=[
+  {word:'中文',startTime:0,endTime:0.01},
+  {word:'read',startTime:0.02,endTime:0.03},
+  {word:'it',startTime:0.03,endTime:0.04}
+ ];
+ let match=true;
+ const provider=createBookAudioProvider({env,fetcher:async(_url,options)=>{
+  assert.equal(JSON.parse(options.body).enable_subtitle,true);
+  return response([ready,audioEvent(audio),{event:'alignment',
+   words:match?words:[words[0],{...words[1],word:'changed'},words[2]]},final]);
+ }});
+ const input={text,language:'zh',editionId:'fixture-edition'};
+ const result=await provider.synthesize(input);
+ assert.deepEqual(result.timings,[
+  {start:0,end:2,startTime:0,endTime:0.01},
+  {start:4,end:8,startTime:0.02,endTime:0.03},
+  {start:9,end:11,startTime:0.03,endTime:0.04}
+ ]);
+ match=false;
+ const normalized=await provider.synthesize(input);
+ assert.equal(normalized.timings,undefined);
+ assert.deepEqual(normalized.bytes,audio);
+});
+
 test('Seed rechecks an expiring grant after recording dispatch and leaves the network untouched',async()=>{
  const rows=[];
  const provider=createBookAudioProvider({env,fetcher:async()=>assert.fail('revoked request must not reach provider')});

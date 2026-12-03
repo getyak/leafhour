@@ -61,6 +61,11 @@ struct DesktopReader: View {
                 } else {
                     readerFooter
                 }
+                if let preparation = library.listening.chapterPreparation, preparation.reader === session,
+                   preparation.chapterID == session.chapter.id {
+                    ChapterAudioStatus(preparation: preparation, palette: palette,
+                                       dismiss: library.listening.cancelChapterPreparation)
+                }
             }
             .frame(minWidth: drawer == nil ? 420 : 385, maxWidth: .infinity, maxHeight: .infinity)
             .background(palette.paper)
@@ -109,6 +114,12 @@ struct DesktopReader: View {
             if active { session.startAutomaticReadingTimeIfNeeded() }
         }
         .onChange(of: showContents) { _, visible in if visible { drawer = nil } }
+        .onChange(of: DesktopListening.translationPreference(session.state.preferences)) { _, _ in
+            library.listening.readingLayerChanged(in: session)
+        }
+        .onChange(of: session.translationSettings.targetLanguage) { _, _ in
+            library.listening.readingLayerChanged(in: session)
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { event in
             keyWindow = (event.object as? NSWindow)?.identifier?.rawValue == "reading-room"
         }
@@ -165,14 +176,23 @@ struct DesktopReader: View {
                 }
             Button { showFind = false; showType.toggle() } label: { Label("Reading Appearance", systemImage: "textformat.size") }
                 .help("Typography, themes and translation")
-            Button {
-                if readPDF && !(listeningHere && library.listening.phase == .playing) { pdfMode = false }
-                library.listening.toggle(session)
-            } label: {
-                let playing = listeningHere && library.listening.phase == .playing
-                Label(playing ? String(localized: "Pause Listening") : String(localized: "Listen"),
-                      systemImage: playing ? "pause.circle" : "headphones")
-            }.keyboardShortcut("l", modifiers: [.command, .option])
+            if session.book.cloud != nil {
+                Menu {
+                    Button(action: toggleListening) { listeningLabel }
+                    Button("Prepare Chapter Audio", systemImage: "arrow.down.circle") {
+                        library.listening.prepareChapter(in: session)
+                    }
+                    .disabled(library.listening.phase == .playing || library.listening.isPreparingChapter)
+                } label: {
+                    listeningLabel
+                } primaryAction: {
+                    toggleListening()
+                }
+                .keyboardShortcut("l", modifiers: [.command, .option])
+            } else {
+                Button(action: toggleListening) { listeningLabel }
+                    .keyboardShortcut("l", modifiers: [.command, .option])
+            }
             Button { notes = DesktopNotesRequest(quote: nil) } label: {
                 Label("Reading Notes", systemImage: "note.text")
             }.help("Reading Notes")
@@ -186,6 +206,17 @@ struct DesktopReader: View {
                 .keyboardShortcut("j", modifiers: .command)
                 .help("Open reading conversation")
         }
+    }
+
+    private var listeningLabel: some View {
+        let playing = listeningHere && library.listening.phase == .playing
+        return Label(playing ? String(localized: "Pause Listening") : String(localized: "Listen"),
+                     systemImage: playing ? "pause.circle" : "headphones")
+    }
+
+    private func toggleListening() {
+        if readPDF && !(listeningHere && library.listening.phase == .playing) { pdfMode = false }
+        library.listening.toggle(session)
     }
 
     private var contents: some View {

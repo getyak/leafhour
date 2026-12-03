@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 import LeafhourCore
 import os
 import XCTest
@@ -34,6 +35,100 @@ final class DesktopBookAudioTests: XCTestCase {
 
     func testUnapprovedSeedVoiceContinuesWithMacVoiceAtTheSelectedOriginalPoint() async throws {
         try await runSeedPauseTest(useTranslation: false, explicitOriginal: true, permissionRequired: true)
+    }
+
+    func testNextChapterAudioIsPreparedWhileFastPlaybackIsStillInTheFirstChapter() async throws {
+        try await withRollingAudio(acrossChapters: true) { listening, reader, passages, fixture in
+            listening.speed = 2
+            listening.play(reader, passageID: passages[0].id, sourceOffset: 0)
+            await self.fulfillment(of: [fixture.nextPrepared], timeout: 5)
+            XCTAssertEqual(listening.passageID, passages[0].id)
+            XCTAssertNotNil(listening.spokenClip)
+            for _ in 0..<100 where listening.passageID != passages[1].id {
+                try await Task.sleep(for: .milliseconds(25))
+            }
+            XCTAssertEqual(listening.passageID, passages[1].id)
+            XCTAssertEqual(listening.anchor?.chapterID, reader.book.chapters[1].id)
+            XCTAssertEqual(fixture.requests.withLock { $0.filter { $0.0 == passages[1].id }.count }, 1)
+        }
+    }
+
+    func testJumpCancelsOldLookaheadAndStartsAtTheVerifiedWordTime() async throws {
+        try await withRollingAudio(holdNext: true) { listening, reader, passages, fixture in
+            listening.play(reader, passageID: passages[0].id, sourceOffset: 0)
+            await self.fulfillment(of: [fixture.nextPrepared], timeout: 5)
+            let priorRequest = fixture.requests.withLock { $0.last?.1 }
+            let target = passages[2]
+            let offset = (target.text as NSString).range(of: "Selected").location
+            listening.play(reader, passageID: target.id, sourceOffset: offset)
+            await self.fulfillment(of: [fixture.cancelled], timeout: 5)
+            XCTAssertEqual(fixture.cancelledID.withLock { $0 }, priorRequest)
+            for _ in 0..<100 where listening.spokenClip?.sourceRange.location != offset {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            XCTAssertEqual(listening.passageID, target.id)
+            XCTAssertEqual(listening.spokenClip?.sourceRange.location, offset)
+            XCTAssertEqual(listening.preview, "Selected sentence.")
+        }
+    }
+
+    func testPreparedChapterReplaysFromTheVerifiedDeviceCache() async throws {
+        try await withRollingAudio { listening, reader, passages, fixture in
+            listening.prepareChapter(in: reader)
+            for _ in 0..<150 where listening.isPreparingChapter {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            guard case .ready? = listening.chapterPreparation?.state else { return XCTFail("The chapter was not ready") }
+            XCTAssertEqual(listening.chapterPreparation?.completed, passages.count)
+            XCTAssertEqual(fixture.requests.withLock { $0.count }, passages.count)
+            fixture.offline.withLock { $0 = true }
+            listening.play(reader, passageID: passages[0].id, sourceOffset: 0)
+            for _ in 0..<100 where listening.spokenClip == nil {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            XCTAssertTrue(listening.usingSeed)
+            XCTAssertNotNil(listening.spokenClip)
+            XCTAssertEqual(fixture.requests.withLock { $0.count }, passages.count)
+        }
+    }
+
+    private func withRollingAudio(acrossChapters: Bool = false, holdNext: Bool = false,
+        check: (DesktopListening, ReaderSession, [Passage], DesktopBookAudioFixture) async throws -> Void
+    ) async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let file = directory.appendingPathComponent("rolling.txt")
+        try Data("The ferry waited.\n\nThe boat crossed.\n\nEarlier sentence. Selected sentence.".utf8).write(to: file)
+        let library = try OfflineLibrary(root: directory.appendingPathComponent("books"), scope: .device)
+        var book = try await library.importFile(file)
+        var first = try XCTUnwrap(book.chapters.first)
+        let passages = first.passages
+        XCTAssertEqual(passages.count, 3)
+        if acrossChapters {
+            var second = first
+            first.passages = Array(passages.prefix(1))
+            second.id = "second-chapter"
+            second.passages = Array(passages.dropFirst())
+            book.chapters = [first, second]
+        }
+        book.cloud = CloudBookIdentity(ownerID: DesktopBookAudioProtocol.owner, bookID: "fixture-book",
+                                       contentVersion: "edition-2", sourceFormat: "txt")
+        let fixture = DesktopBookAudioFixture(denyPermission: false,
+            audioPassages: Dictionary(uniqueKeysWithValues: passages.map { ($0.id, $0.text) }),
+            nextID: passages[1].id, holdNext: holdNext)
+        DesktopBookAudioProtocol.fixture.withLock { $0 = fixture }
+        defer { DesktopBookAudioProtocol.fixture.withLock { $0 = nil } }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DesktopBookAudioProtocol.self]
+        let client = CloudLibraryClient(
+            baseURL: URL(string: "https://desktop-book-audio.invalid")!, credential: CloudCredential(
+                account: CloudAccount(id: DesktopBookAudioProtocol.owner, email: nil), token: "fixture"),
+            configuration: configuration, naturalNarrationJournalDirectory: directory.appendingPathComponent("journal"))
+        let reader = ReaderSession(book: book, state: ReaderState(), original: file, directory: directory, library: library)
+        let listening = DesktopListening(cloud: client)
+        defer { listening.stop() }
+        try await check(listening, reader, passages, fixture)
     }
 
     private func runSeedPauseTest(useTranslation: Bool, explicitOriginal: Bool = false,
@@ -126,17 +221,46 @@ final class DesktopBookAudioTests: XCTestCase {
 
 private final class DesktopBookAudioFixture: @unchecked Sendable {
     let denyPermission: Bool
+    let audioPassages: [String: String]
+    let nextID: String?
+    let holdNext: Bool
     let prepared = XCTestExpectation(description: "Seed edition prepare")
+    let nextPrepared = XCTestExpectation(description: "Next Seed audio prepared")
     let cancelled = XCTestExpectation(description: "Seed edition cancel")
     let receipt = OSAllocatedUnfairLock<CloudJSON?>(initialState: nil)
     let cancelledID = OSAllocatedUnfairLock<String?>(initialState: nil)
+    let requests = OSAllocatedUnfairLock<[(String, String)]>(initialState: [])
+    let offline = OSAllocatedUnfairLock(initialState: false)
 
-    init(denyPermission: Bool) { self.denyPermission = denyPermission }
+    init(denyPermission: Bool, audioPassages: [String: String] = [:], nextID: String? = nil, holdNext: Bool = false) {
+        self.denyPermission = denyPermission
+        self.audioPassages = audioPassages
+        self.nextID = nextID
+        self.holdNext = holdNext
+    }
 }
 
 private final class DesktopBookAudioProtocol: URLProtocol {
     static let owner = "4ed5e9c7-2692-432d-bb07-a24095b3e56e"
     static let fixture = OSAllocatedUnfairLock<DesktopBookAudioFixture?>(initialState: nil)
+    private static let audio: Data = {
+        let pcmBytes: UInt32 = 96_000
+        var data = Data()
+        func append<T: FixedWidthInteger>(_ value: T) {
+            var littleEndian = value.littleEndian
+            withUnsafeBytes(of: &littleEndian) { data.append(contentsOf: $0) }
+        }
+        data.append(contentsOf: "RIFF".utf8); append(UInt32(36) + pcmBytes)
+        data.append(contentsOf: "WAVEfmt ".utf8); append(UInt32(16)); append(UInt16(1)); append(UInt16(1))
+        append(UInt32(16_000)); append(UInt32(32_000)); append(UInt16(2)); append(UInt16(16))
+        data.append(contentsOf: "data".utf8); append(pcmBytes)
+        data.append(Data(count: Int(pcmBytes)))
+        return data
+    }()
+
+    private static func hash(_ bytes: Data) -> String {
+        SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+    }
 
     override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "desktop-book-audio.invalid" }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -147,18 +271,58 @@ private final class DesktopBookAudioProtocol: URLProtocol {
             client?.urlProtocol(self, didFailWithError: URLError(.userAuthenticationRequired))
             return
         }
+        if fixture.offline.withLock({ $0 }) {
+            client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
+            return
+        }
         if url.path == "/api/library/books/fixture-book/audio/capabilities", request.httpMethod == "GET" {
             respond("""
                 {"speechAvailable":false,"bookAudio":{"available":true,"provider":"volcengine-seed-tts-3.0","model":"seed-tts-3.0"}}
                 """)
         } else if url.path == "/api/library/books/fixture-book/audio/editions/prepare", request.httpMethod == "POST",
                   let data = body(), let input = try? CloudJSON.decode(data) {
+            if let passage = input["from"]["passageId"].string, let text = fixture.audioPassages[passage],
+               let chapter = input["chapterId"].string, let key = input["idempotencyKey"].string {
+                let first = fixture.requests.withLock { requests in
+                    let first = !requests.contains { $0.0 == passage }
+                    requests.append((passage, key))
+                    return first
+                }
+                if passage == fixture.nextID, first { fixture.nextPrepared.fulfill() }
+                if passage == fixture.nextID, fixture.holdNext { return }
+                let length = (text as NSString).length
+                let offset = (text as NSString).range(of: "Selected").location
+                var clip: [String: CloudJSON] = [
+                    "id": .string(passage), "chapterId": .string(chapter), "passageId": .string(passage),
+                    "start": .number(0), "end": .number(Double(length)), "text": .string(text),
+                    "sourceHash": .string(Self.hash(Data(text.utf8))), "textRepresentation": .string("native-plain-v1"),
+                    "bytes": .number(Double(Self.audio.count)), "sha256": .string(Self.hash(Self.audio)),
+                    "mimeType": .string("audio/wav"), "status": .string("ready"), "durationSeconds": .number(3)
+                ]
+                if offset != NSNotFound {
+                    clip["timings"] = .array([
+                        .object(["start": .number(0), "end": .number(7), "startTime": .number(0), "endTime": .number(0.6)]),
+                        .object(["start": .number(Double(offset)), "end": .number(Double(offset + 8)),
+                                 "startTime": .number(1.2), "endTime": .number(1.8)])
+                    ])
+                }
+                if let json = try? CloudJSON.encode([
+                    "id": .string("fixture-job"), "editionId": .string("fixture-edition"),
+                    "bookId": .string("fixture-book"), "contentVersion": .string("edition-2"),
+                    "idempotencyKey": .string(key), "variant": .string("original"),
+                    "model": .string("seed-tts-3.0"), "provider": .string(NaturalNarrationVoice.volcengineProvider),
+                    "status": .string("ready"), "clips": .array([.object(clip)])
+                ]) { respond(String(decoding: json, as: UTF8.self)) }
+                return
+            }
             fixture.receipt.withLock { $0 = input }
             fixture.prepared.fulfill()
             if fixture.denyPermission {
                 respond(#"{"error":"Online voice permission required","code":"ai_consent_required","scope":"speech"}"#, status: 428)
             }
             // Pause must retire this request while its prepare response is pending.
+        } else if url.path.contains("/editions/fixture-edition/clips/"), !fixture.audioPassages.isEmpty {
+            send(Self.audio, status: 200, mime: "audio/wav")
         } else if url.path.hasPrefix("/api/library/books/fixture-book/audio/editions/requests/"),
                   url.lastPathComponent == "cancel", request.httpMethod == "POST" {
             let id = url.deletingLastPathComponent().lastPathComponent
@@ -177,11 +341,15 @@ private final class DesktopBookAudioProtocol: URLProtocol {
     override func stopLoading() {}
 
     private func respond(_ json: String, status: Int = 200) {
+        send(Data(json.utf8), status: status, mime: "application/json")
+    }
+
+    private func send(_ data: Data, status: Int, mime: String) {
         guard let url = request.url,
               let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil,
-                                             headerFields: ["Content-Type": "application/json"]) else { return }
+                                             headerFields: ["Content-Type": mime]) else { return }
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-        client?.urlProtocol(self, didLoad: Data(json.utf8))
+        client?.urlProtocol(self, didLoad: data)
         client?.urlProtocolDidFinishLoading(self)
     }
 

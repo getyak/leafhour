@@ -247,6 +247,13 @@
 "Show the original and translation of the spoken paragraph" = "显示当前朗读段落的原文和译文";
 "Locate Spoken Sentence" = "定位当前句";
 "Locate Playback" = "定位朗读位置";
+"Preparing next audio…" = "正在准备接下来的朗读…";
+"Prepare Chapter Audio" = "准备本章朗读";
+"Preparing chapter audio…" = "正在准备本章朗读…";
+"Chapter audio available offline" = "本章已可离线听";
+"Chapter audio could not finish. You can retry." = "本章朗读尚未准备完成，可以重试。";
+"Some translations in this chapter are not available yet." = "本章有些段落还没有译文。";
+"Online voice is unavailable." = "在线语音暂不可用。";
 
 /* 本机引擎连接 */
 "Sign in to use Leafhour AI, or connect a local engine in Settings." = "请登录后使用 Leafhour AI，或在设置中连接本机引擎。";
