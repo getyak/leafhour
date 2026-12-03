@@ -142,7 +142,6 @@ export function mountHomeExperience(root,win=root?.ownerDocument?.defaultView){
     gsap.fromTo(demo,{rotateY:7,rotateX:5,rotateZ:-1.5},{rotateY:-2,rotateX:0,rotateZ:0,y:-22,ease:'none',scrollTrigger:{trigger:stage,start:'top 65%',end:'bottom top',scrub:.7}});
     gsap.to(root.querySelector('.phone-demo'),{y:-52,rotateZ:1,ease:'none',scrollTrigger:{trigger:stage,start:'top 65%',end:'bottom top',scrub:.9}});
     gsap.to(root.querySelector('.floating-voice'),{y:-24,rotateZ:0,ease:'none',scrollTrigger:{trigger:stage,start:'top 65%',end:'bottom top',scrub:.8}});
-    gsap.fromTo(root.querySelector('.platform-desktop'),{rotateY:-13,rotateZ:-4},{rotateY:0,rotateZ:0,ease:'none',scrollTrigger:{trigger:'#platforms',start:'top bottom',end:'center center',scrub:.8}});
    },root);
    // The product and controls are already usable before any 3D dependency loads.
    const canvas=stage.querySelector('canvas'),context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});

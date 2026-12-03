@@ -58,7 +58,7 @@ test('every language discovery page exposes usable content and metadata before J
     else assert.ok(html.includes('href="'+entry+(home?'&amp;':'?')+'ui='+lang+'"'),route+' preserves its authored locale in canonical navigation');
     if(home){
       assert.doesNotMatch(html,/https:\/\/github\.com\/getyak\/leafhour/);
-      assert.match(html,/href="#platforms">iPhone<\/a>/);
+      assert.match(html,/href="#platforms">(?:Platforms|各端体验|各端體驗|対応プラットフォーム)<\/a>/);
       assert.match(html,/href="https:\/\/apps\.apple\.com\/us\/app\/leafhour\/id6828101923"/);
     }
     assert.ok(schemas(html).some(s=>s['@type']==='WebPage'||s['@type']==='TechArticle'));

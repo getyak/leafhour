@@ -204,18 +204,21 @@ export const experienceStrings=[
     "試試閱讀對話",
     "読書の対話を試す"
   ],
-  [
-    "在电脑上展开，在手心里继续。",
-    "Room to explore. A book to carry.",
-    "在電腦上展開，在手心裡繼續。",
-    "大きな画面で深め、手のひらで続ける。"
-  ],
-  [
-    "Web 留给原文、对照和长一点的思考。iPhone 把逐句听读、随读翻译与语音提问，放进随身的阅读时间。",
-    "On the web, give the original, translations and longer thoughts some room. On iPhone, bring sentence-by-sentence listening, reading translation and voice questions along.",
-    "Web 留給原文、對照和長一點的思考。iPhone 把逐句聽讀、隨讀翻譯與語音提問，放進隨身的閱讀時間。",
-    "Web では原文、訳文、じっくり考える余白を。iPhone では一文ずつの音声、随時翻訳、声での質問を持ち歩けます。"
-  ],
+  ["各端体验", "Platforms", "各端體驗", "対応プラットフォーム"],
+  ["同一本书，三种读法。", "One book, three ways to read.", "同一本書，三種讀法。", "一冊の本、三つの読み方。"],
+  ["《爱丽丝梦游仙境》第一章 · 应用实拍", "Alice’s Adventures in Wonderland, Chapter 1 · App screenshots", "《愛麗絲夢遊仙境》第一章 · 應用程式實拍", "『不思議の国のアリス』第1章 · アプリの実画面"],
+  ["选择要预览的平台", "Choose a platform to preview", "選擇要預覽的平台", "プレビューするプラットフォームを選ぶ"],
+  ["在浏览器里，对照着读。", "Read side by side in your browser.", "在瀏覽器裡，對照著讀。", "ブラウザーで原文と訳文を見比べる。"],
+  ["把英文原文和中文译文并排打开，读到难句时可以逐段核对。", "Keep the English original and Chinese translation open side by side. Compare the passages as you read.", "把英文原文和中文譯文並排打開，讀到難句時可以逐段核對。", "英語の原文と中国語訳を並べ、難しい箇所を段落ごとに確認できます。"],
+  ["在 Web 试读这一页", "Read this page on the web", "在 Web 試讀這一頁", "Web でこのページを読む"],
+  ["放大 Web 截图：英文原文和中文译文并排阅读", "Enlarge the web screenshot showing English and Chinese side by side", "放大 Web 截圖：英文原文和中文譯文並排閱讀", "英語の原文と中国語訳を並べた Web のスクリーンショットを拡大"],
+  ["在 iPhone 上，接着听。", "Keep listening on iPhone.", "在 iPhone 上，接著聽。", "iPhone では、続きを耳で。"],
+  ["从正在读的段落开始听，跟着屏幕上的原文走，也可以调节语速。", "Start listening from the passage you’re reading. Follow the original on screen and adjust the speed.", "從正在讀的段落開始聽，跟著畫面上的原文走，也可以調整語速。", "読んでいる一節から朗読へ。原文を目で追いながら聴いて、再生速度も調整できます。"],
+  ["放大 iPhone 截图：英文原文和听书控制", "Enlarge the iPhone screenshot showing the English original and playback controls", "放大 iPhone 截圖：英文原文和聽書控制", "英語の原文と再生コントロールを表示した iPhone のスクリーンショットを拡大"],
+  ["在 Mac 上，专心读。", "Settle into the native Mac reader.", "在 Mac 上，專心讀。", "Mac で、読書に集中。"],
+  ["原生阅读窗口把正文放在中央，目录、搜索和字号设置就在工具栏里。", "The native reader puts the text in the centre, with contents, search and text size in the toolbar.", "原生閱讀視窗把正文放在中央，目錄、搜尋和字級設定就在工具列裡。", "ネイティブの読書画面は本文を中央に置き、ツールバーから目次、検索、文字サイズを開けます。"],
+  ["获取 macOS 版", "Get Leafhour for Mac", "取得 macOS 版", "Mac 版を入手"],
+  ["放大 macOS 截图：原生阅读窗口里的《爱丽丝梦游仙境》", "Enlarge the macOS screenshot showing Alice in the native reader", "放大 macOS 截圖：原生閱讀視窗裡的《愛麗絲夢遊仙境》", "ネイティブの読書画面でアリスを表示した macOS のスクリーンショットを拡大"],
   [
     "打开 Web 书房",
     "Open the web reading room",
