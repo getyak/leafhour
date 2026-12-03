@@ -31,7 +31,8 @@ Use server environment variables or deployment Secrets. Never put credentials in
 
 | Variable | Purpose |
 | --- | --- |
-| `READER_BILLING_ENABLED` | Exact `true` enables commercial admission. Default is disabled. |
+| `READER_BILLING_ENABLED` | Exact `true` enables the billing runtime. Default is disabled. |
+| `READER_BILLING_CHECKOUT_ENABLED` | Set to `false` to stop new checkout sessions while retaining the ledger, rechecks and signed payment processing. Defaults to `true` for previously configured deployments. |
 | `CREEM_MODE` | `test` or `live`; never share products, event IDs or ledger rows across modes. |
 | `CREEM_API_KEY` | Server-only API key for the selected environment. |
 | `CREEM_WEBHOOK_SECRET` | Server-only secret for raw-byte HMAC verification. |
@@ -41,10 +42,11 @@ Use server environment variables or deployment Secrets. Never put credentials in
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Dedicated relational store through the service-only PostgREST RPC. |
 | `READER_BILLING_SCHEMA_VERIFIED` | Set to exact `true` for live operation only after the SQL prerequisite below has been independently executed and reviewed. This flag itself is not verification evidence. |
 | `READER_BILLING_ADMIN_USER_IDS` | Comma-separated trusted Auth user IDs permitted to read operator summaries. Emails are not authorization IDs. |
+| `READER_BILLING_TRIAL_POINTS_PER_ACCOUNT` | One promotional grant per eligible verified account. Defaults to 10 points. Zero pauses new grants. Account balances already granted stay available. |
 | `READER_BILLING_TRIAL_BUDGET_POINTS` | Nonnegative integer total trial-campaign budget, in points. The runtime defaults to 0, including live mode. |
 | `READER_PUBLIC_ORIGIN` | Trusted browser origin and purchase-return origin, normally `https://leafhour.com`. |
 
-A verified account receives 10 trial points automatically when opening billing or submitting its first authorized AI quote, using the idempotent trial POST/command and fresh server-side email verification. Account GET never grants points. Already claimed trials are never replenished. An exhausted campaign does not prevent spending purchased points. The trial campaign has a database-wide, environment-specific atomic budget. The activation proposal is 10,000 total trial points (at most 1,000 accounts); set a different explicit finite budget if needed. A zero budget rejects new grants.
+An eligible verified account receives the configured trial grant automatically when opening billing or submitting its first authorized AI quote, using the idempotent trial POST/command and fresh server-side email verification. Account GET never grants points. Already claimed trials are never replenished. An exhausted campaign does not prevent spending purchased points. The trial campaign has a database-wide, environment-specific atomic budget. The budget is cumulative across the ledger environment. New grants require enough remaining points for the entire per-account grant. Beta routes preserve existing account history and block new trial claims, paid quotes and checkout.
 
 When commercial billing is requested but its configuration or durable store is unavailable, financial mutations and paid generation fail closed. Saved reading and export remain available. The catalog reports the unavailable state, and the account purchase control remains disabled. A local persistent JSON reference is suitable for isolated test mode only and is never accepted for live accounting.
 
@@ -149,7 +151,7 @@ Leafhour is a web application at https://leafhour.com. Registered readers can ke
 
 ### First paid offer
 
-Start with the existing US$5 monthly plan and 100 points per successful renewal. Use the public-domain sample reader as the entry from GitHub and the website. A verified account can try two paragraph translations and two cited questions with the existing ten-point grant, subject to a finite campaign budget. One monthly grant covers up to 100 paragraph translations or 25 questions at current rates, with mixed use drawing from the same balance. Set a pilot budget and compare renewals, paid usage, supplier invoices and payment fees before offering an annual plan or changing the allowance.
+Start with the existing US$5 monthly plan and 100 points per successful renewal. Use the public-domain sample reader as the entry from GitHub and the website. The default ten-point grant is a compatibility setting. The founding-reader proposal below uses a larger configured allowance and a finite campaign budget. One monthly grant covers up to 100 paragraph translations or 25 questions at current rates, with mixed use drawing from the same balance. Set a pilot budget and compare renewals, paid usage, supplier invoices and payment fees before offering an annual plan or changing the allowance.
 
 The offer covers new hosted reading assistance. Local reading, self-hosting, basic reading and notes, saved results and exporting or restoring the library remain available. Keep the existing point balance after cancellation. Larger cloud libraries and premium audio are candidates for a later service tier. Publish those benefits once the server can enforce the promised storage or audio allowance and give users a clear path to retain and export their files.
 
@@ -189,3 +191,38 @@ Keep product amounts, payment environment, verified account and receipt identity
 On December 3, the authenticated Creem test catalog returned matching monthly and annual products. The real sandbox checkout accepted a test card. Provider reconciliation granted 100 points to the isolated account, with a second reconciliation preserving the same balance. The subscription owner opened Creem's test customer portal, while an unrelated account received a 404. The cancellation screen reported that the subscription could no longer be canceled. The provider API confirmed its status was canceled, and the isolated balance remained 100 points.
 
 The public catalog continued to report beta mode with checkout unavailable. Delivery of signed provider webhooks to an isolated deployment and actual provider renewals and refunds remain open. Local tests exercise those operations with fixtures, including duplicate delivery and ledger reconciliation.
+
+
+## Production launch and founding-reader allowance
+
+### What readers get
+
+| Reading plan | Product promise |
+| --- | --- |
+| Free reading | Read complete eligible public editions and your own supported books, revisit saved translations or answers, make notes and export the library without using points. Offer rights-cleared, editorially verified full translations as free editions when available. Those editions use separately documented distribution rights. |
+| Founding-reader pilot | Proposed one-time grant of 2,500 points per verified reader on an isolated metered pilot. Ten invited accounts would require a point budget of up to 25,000, plus any trial grants already recorded in that ledger environment. Remaining points stay available if new grants pause. |
+| Hosted subscription | Keep the existing US$5 monthly SKU for the end-to-end payment verification. Before public marketing, use actual usage and provider invoices to choose a recurring allowance that makes sense after the founding grant. Version any new SKU and retain existing purchase terms and balances. |
+
+On December 4, the local library service loaded three complete English originals with the following paragraph counts after excluding source headings. The included Mandarin files are opening samples.
+
+| Edition | Source paragraphs | Both translations already saved | Source paragraphs over 4,000 characters |
+| --- | ---: | ---: | ---: |
+| Alice's Adventures in Wonderland | 805 | 6 | 0 |
+| Meditations | 732 | 4 | 3 |
+| Walden | 566 | 4 | 8 |
+
+At the current prices, 2,500 points can fund up to 2,500 new one-point paragraph requests, or a mix of translations and four-point cited questions. Across the three measured books, 2,078 untranslated paragraphs are within the single-paragraph character limit before further request checks. The eleven longer paragraphs require a separately verified translation path with stable source anchors. The pilot supports on-demand translation under the existing reader limits. Preparing distributable full translations needs separate rights, coverage and quality checks. Continue presenting the original text where translation is missing.
+
+### Financial limits and rollout
+
+The point budget limits grants in the ledger. The operator approved a US$100 pilot model budget conditional on proving the hard spending cap before activation. Verify an independent, dedicated model budget that stops new trial-funded work before exhausting the agreed spend. Meter known and unknown attempts, account for retries and requests in flight, and include each funding source in the cost view. Conversation provider costs can vary with the model context and tool calls. Measure cost per delivered translation and per cited answer on authorized material. Track payment fees and storage separately. The larger grant and public paid offers remain inactive. [DeepSeek prices](https://api-docs.deepseek.com/quick_start/pricing/)
+
+Run the following phases on the approved deployment and seller account.
+
+1. Use the approved isolated endpoint `https://billing-qa.leafhour.com/api/webhooks/creem` with a distinct test ledger. Register only test events and store the signing secret in the isolated service environment. Roll back by disabling the test endpoint in Creem and removing the isolated ingress route while retaining the acceptance records.
+2. Test provider-originated signed delivery, retries, paid-cycle renewals, failures, cancellation and refunds. Compare provider receipts with ledger grants and adjustments, including a repeated or out-of-order event. Check a distinct account cannot view, cancel or reconcile the order. Existing local fixtures exercise these cases. The previous real sandbox checkout used provider reconciliation, with a single 100-point delivery and provider-confirmed cancellation.
+3. Confirm the actual Leafhour reading features with Creem review. Verify the legal seller, live payout and product configuration, published checkout terms, tax and refund handling. Install the verified source on the authorised VPS release path with new checkout paused, and confirm source identity, HTTPS and preserved read/export access before any paid rollout.
+4. Start the small metered pilot at the approved isolated origin, or deploy account-level admission first. The current mode applies to an entire deployment, so keep the public Beta instance outside the pilot. Approve the currency spend cap and invite count before enabling the large trial. Record live cash transactions separately from sandbox activity.
+5. If new purchases must pause, set `READER_BILLING_CHECKOUT_ENABLED=false` and keep the billed account and webhook service running. Previously issued Creem checkouts may still complete. Track and settle them according to their original terms. Set the trial grant to zero to pause new gifts. Monitor existing purchased balances and usage independently.
+
+Read-only production checks on December 4 found the public catalogue still in beta with checkout disabled. The existing Creem test key could list webhook endpoints, and the test account returned no registered endpoints. The local sandbox had no signing secret configured. The production HTTPS route returned 405 to GET, which confirms routing only. [Creem webhooks](https://docs.creem.io/code/webhooks)

@@ -150,3 +150,16 @@ test('monthly invoice without a discount field derives zero only from complete a
  assert.equal((await f.service.account({ownerId})).availableUnits,100*U);
  const order=(await f.service.orders({ownerId})).orders[0];assert.equal(order.discountAmount,0);assert.equal(order.paidAmount,550);assert.equal(order.taxAmount,50);
 });
+
+test('pausing new checkout still reconciles a paid checkout created before the pause',async()=>{
+ const f=await fixture();
+ const {order}=await f.buy();
+ const paused=createBillingService({store:f.store,creem:f.creem,enabled:true,checkoutEnabled:false,publicOrigin:'https://leafhour.example'});
+ assert.equal((await paused.catalog()).available,false);
+ assert.equal((await paused.readiness()).reason,'checkout_paused');
+ await assert.rejects(paused.checkout({ownerId:'another-reader',intentKey:'while-paused'}),{code:'checkout_paused',status:503});
+ assert.equal(f.creations,1);
+ const confirmed=await paused.order({ownerId,orderId:order.id,reconcile:true});
+ assert.equal(confirmed.paymentVerified,true);
+ assert.equal((await paused.account({ownerId})).availableUnits,100*U);
+});

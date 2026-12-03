@@ -20,7 +20,7 @@ test('public pricing and policy pages have four canonical localized paths and tr
   assert.doesNotMatch(html,/noindex|local-owner|Most popular/);
  }
  const en=pages.commercePage({kind:'pricing',locale:'en',billingEnabled:false});
- for(const text of ['US$0','US$5','US$50','100 reading points','1,200 reading points','10 trial points','1 point','4 points','automatically renews','automatic companion','Self-hosting','Reading and export stay free'])assert.ok(en.includes(text),text);
+ for(const text of ['US$0','US$5','US$50','100 reading points','1,200 reading points','trial points','1 point','4 points','automatically renews','automatic companion','Self-hosting','Reading and export stay free'])assert.ok(en.includes(text),text);
  assert.match(en,/Payments are not open/);
  const terms=pages.commercePage({kind:'terms',locale:'en'});assert.match(terms,/private uploads/i);assert.match(terms,/copyright/i);assert.match(terms,/AI.*draft/i);
  const refunds=pages.commercePage({kind:'refunds',locale:'en'});assert.match(refunds,/14 days/);assert.match(refunds,/unused purchased points/);assert.match(refunds,/Creem/);assert.match(refunds,/statutory rights/);
@@ -392,4 +392,12 @@ test('the billing browser opens the verified sandbox login only when the catalog
  await client.refreshSession();
  await client.loadCatalog();
  assert.equal((await client.portal('sub_test')).portalUrl,url);
+});
+
+test('billing displays the configured trial grant and hides the claim when the campaign is paused',()=>{
+ const render=helper('renderBillingAccount');
+ const view={locale:'en',session:session('A'),account:{availableUnits:0,trialGranted:false}};
+ assert.match(render({...view,catalog:{...liveCatalog,trialUnits:2500_000_000}}),/Trial points: 2,500/);
+ const paused=render({...view,catalog:{...liveCatalog,trialUnits:0}});
+ assert.doesNotMatch(paused,/data-billing-action="trial"/);
 });
