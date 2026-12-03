@@ -198,6 +198,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
     func stop() {
         checkpoint()
         retireCloudPlayback()
+        needsSpeechPermission = false
         voice = .automatic
         forceOriginal = false
         preferredTranslation = nil
@@ -301,7 +302,6 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         seedOutputActive = false
         preparingSeed = false
         usingPreviousDownload = false
-        needsSpeechPermission = false
     }
 
     private func clearPassagePosition() {
@@ -456,15 +456,18 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
                     error = String(localized: "The source changed while preparing online audio.")
                     return
                 }
-                if (failure as? URLError)?.code == .notConnectedToInternet {
+                if (failure as? CloudRequestError)?.status == 428 {
+                    needsSpeechPermission = true
+                    useMacVoice()
+                    return
+                }
+                if let network = failure as? URLError,
+                   [.notConnectedToInternet, .networkConnectionLost, .timedOut].contains(network.code) {
                     useMacVoice()
                     return
                 }
                 phase = .paused
-                needsSpeechPermission = (failure as? CloudRequestError)?.status == 428
-                error = needsSpeechPermission
-                    ? String(localized: "Review the Seed TTS disclosure in your reading room to use online narration.")
-                    : String(localized: "Seed TTS could not continue here. Retry or use Mac Voice.")
+                error = String(localized: "Online voice is unavailable. Try again or use Mac voice.")
                 checkpoint()
             }
         }
