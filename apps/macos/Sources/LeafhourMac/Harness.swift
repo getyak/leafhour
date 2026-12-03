@@ -4,6 +4,7 @@ import LeafhourCore
 enum Harness: String, Codable, CaseIterable, Identifiable, Sendable {
     case leafhour, claude, codex, pi, opencode
     var id: String { rawValue }
+    static var localEngines: [Self] { allCases.filter { $0 != .leafhour } }
     var name: String {
         switch self {
         case .leafhour: "Leafhour"
@@ -79,7 +80,13 @@ enum Harness: String, Codable, CaseIterable, Identifiable, Sendable {
 
 struct HarnessFailure: LocalizedError {
     let message: String
+    let requiresReconnect: Bool
     var errorDescription: String? { message }
+
+    init(message: String, requiresReconnect: Bool = false) {
+        self.message = message
+        self.requiresReconnect = requiresReconnect
+    }
 }
 
 struct HarnessEventDecoder {
@@ -166,7 +173,7 @@ private final class HarnessProcess: @unchecked Sendable {
 
 enum LocalHarness {
     static func reply(using harness: Harness, executable: URL, model: String, prompt: String,
-                      environment: [String: String] = ProcessInfo.processInfo.environment,
+                      environment: [String: String] = ProcessInfo.processInfo.environment, timeout: Duration = .seconds(180),
                       onText: @escaping @Sendable (String) async -> Void) async throws -> String {
         let process = HarnessProcess()
         return try await withTaskCancellationHandler {
@@ -175,9 +182,9 @@ enum LocalHarness {
                     try await run(using: harness, executable: executable, model: model, prompt: prompt, inherited: environment, process: process, onText: onText)
                 }
                 group.addTask {
-                    try await Task.sleep(for: .seconds(180))
+                    try await Task.sleep(for: timeout)
                     process.cancel()
-                    throw HarnessFailure(message: "The engine took too long to reply. You can retry or choose another engine.")
+                    throw HarnessFailure(message: String(localized: "The engine took too long to reply. You can retry or choose another engine."))
                 }
                 defer { group.cancelAll(); process.cancel() }
                 guard let answer = try await group.next() else { throw CancellationError() }
@@ -266,7 +273,7 @@ enum LocalHarness {
         child.standardError = diagnosticsWriter
         do { try process.launch(child) }
         catch is CancellationError { throw CancellationError() }
-        catch { throw HarnessFailure(message: "Couldn’t start \(harness.name). Check its executable in Settings.") }
+        catch { throw HarnessFailure(message: String(localized: "Couldn’t start \(harness.name). Check its executable in Settings."), requiresReconnect: true) }
 
         let reader = output.fileHandleForReading
         defer { try? reader.close() }
@@ -294,29 +301,29 @@ enum LocalHarness {
             defer { try? file?.close() }
             let detail = (try? file?.read(upToCount: 12_000)) ?? Data()
             let hint = decoder.failureHint + " " + String(decoding: detail, as: UTF8.self)
-            throw HarnessFailure(message: failureMessage(for: harness, diagnostics: hint))
+            throw failure(for: harness, diagnostics: hint)
         }
         return decoder.answer
     }
 
-    private static func failureMessage(for harness: Harness, diagnostics: String) -> String {
+    private static func failure(for harness: Harness, diagnostics: String) -> HarnessFailure {
         let message = diagnostics.lowercased()
+        if ["unknown option", "unrecognized option", "unknown argument"].contains(where: message.contains) {
+            return HarnessFailure(message: String(localized: "This version of \(harness.name) isn’t compatible with the reading adapter. Check the CLI version."), requiresReconnect: true)
+        }
         if ["unauthorized", "401", "not logged in", "apikey", "api key", "authentication", "credentials"].contains(where: message.contains) {
-            return "\(harness.name) couldn’t authenticate with its model provider. Check the CLI’s sign-in or API key."
+            return HarnessFailure(message: String(localized: "\(harness.name) couldn’t authenticate with its model provider. Check the CLI’s sign-in or API key."), requiresReconnect: true)
         }
         if ["modelnotfound", "model not found", "no models", "unknown model"].contains(where: message.contains) {
-            return "\(harness.name) couldn’t find the configured model. Check the model in AI Engines settings."
+            return HarnessFailure(message: String(localized: "\(harness.name) couldn’t find the configured model. Check the model in AI Engines settings."), requiresReconnect: true)
         }
         if ["connection", "econnrefused", "fetch failed", "network", "timed out", "dns"].contains(where: message.contains) {
-            return "\(harness.name) couldn’t reach its model provider. Check your connection and provider settings."
-        }
-        if ["unknown option", "unrecognized option", "unknown argument"].contains(where: message.contains) {
-            return "This version of \(harness.name) isn’t compatible with the reading adapter. Check the CLI version."
+            return HarnessFailure(message: String(localized: "\(harness.name) couldn’t reach its model provider. Check your connection and provider settings."))
         }
         if ["listen", "eaddrinuse", "eacces", "permission denied", "operation not permitted"].contains(where: message.contains) {
-            return "\(harness.name) couldn’t start its local runtime. Check that it can run from this Mac."
+            return HarnessFailure(message: String(localized: "\(harness.name) couldn’t start its local runtime. Check that it can run from this Mac."))
         }
-        return "\(harness.name) returned no reply. Check its sign-in, model and CLI version in Terminal."
+        return HarnessFailure(message: String(localized: "\(harness.name) returned no reply. Check its sign-in, model and CLI version in Terminal."))
     }
 
     private static func openCodeProviderConfig(environment: inout [String: String], directory: URL) throws -> [String: Any] {
@@ -330,7 +337,7 @@ enum LocalHarness {
             guard FileManager.default.fileExists(atPath: url.path) else { continue }
             guard let bytes = try? Data(contentsOf: url),
                   let value = (try? JSONSerialization.jsonObject(with: bytes, options: [.json5Allowed])) as? [String: Any] else {
-                throw HarnessFailure(message: "OpenCode’s provider configuration isn’t a JSON object.")
+                throw HarnessFailure(message: String(localized: "OpenCode’s provider configuration isn’t a JSON object."), requiresReconnect: true)
             }
             config.merge(value.filter { allowed.contains($0.key) }) { _, current in current }
         }
@@ -372,7 +379,7 @@ enum LocalHarness {
             return Int(digits.prefix(while: \.isNumber))
         }.last
         guard version.terminationStatus == 0, let major, [1, 2].contains(major) else {
-            throw HarnessFailure(message: "Choose a supported OpenCode 1.x or 2.x executable in Settings.")
+            throw HarnessFailure(message: String(localized: "Choose a supported OpenCode 1.x or 2.x executable in Settings."), requiresReconnect: true)
         }
         return major
     }
