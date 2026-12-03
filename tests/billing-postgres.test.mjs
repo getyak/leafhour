@@ -144,6 +144,25 @@ test('isolated Postgres executes billing invariants and concurrent reservation f
     const raced=await Promise.all([reserve(1),reserve(2)]);
     assert.equal(raced.filter(result=>result.status===0).length,1,JSON.stringify(raced));
     assert.match(raced.find(result=>result.status!==0).output,/reader_billing:insufficient_credits/);
+    // A large promotional allowance exceeds int32. The original grant command
+    // must still admit only two readers under one finite campaign budget.
+    const psqlArgs=['-h',root,'-d','postgres','-v','ON_ERROR_STOP=1','-X','-Atc'];
+    const initial=run('psql',[...psqlArgs,"select coalesce(sum(units),0) from public.billing_entries where mode='test' and type='grant' and source='trial'"]);
+    assert.equal(initial.status,0,initial.stderr);
+    const grantUnits=2500_000_000,campaignBudgetUnits=Number(initial.stdout.trim())+2*grantUnits;
+    const grantSql=ownerId=>{
+      const payload=JSON.stringify({mode:'test',ownerId,grantId:'trial:'+ownerId,units:grantUnits,campaignBudgetUnits});
+      return `select public.reader_billing_command('trial','${payload}');`;
+    };
+    const grant=ownerId=>processResult(spawn(join(candidate,'psql'),[...psqlArgs,grantSql(ownerId)],{env:{PATH:process.env.PATH,HOME:root,LC_ALL:'C'}}));
+    const readers=['promo-a','promo-b','promo-c'];
+    const grants=await Promise.all(readers.map(grant));
+    assert.equal(grants.filter(result=>result.status===0).length,2,JSON.stringify(grants));
+    assert.match(grants.find(result=>result.status!==0).output,/reader_billing:trial_budget_exhausted/);
+    const admitted=readers[grants.findIndex(result=>result.status===0)];
+    const retry=run('psql',[...psqlArgs,grantSql(admitted)]);
+    assert.equal(retry.status,0,retry.stderr);
+    assert.equal(JSON.parse(retry.stdout.trim()).availableUnits,grantUnits);
   }finally{
     if(started)run('pg_ctl',['-D',data,'-m','immediate','stop']);
     await rm(root,{recursive:true,force:true});

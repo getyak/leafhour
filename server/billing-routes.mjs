@@ -34,6 +34,9 @@ export function createBillingRoutes({billing,publicOrigin,gate,verifyEmail}={}){
   if(expected&&expected!==user.id||req.method==='POST'&&expected!==user.id)throw error('账户已切换，请重新进入书房',409);
   if(req.method==='POST'&&publicOrigin&&req.headers?.origin!==publicOrigin)throw error('请求来源未授权',403);
   const ownerId=user.id;
+  if(req.method==='POST'&&billing.usagePolicy==='beta'&&['/api/billing/trial','/api/billing/quotes','/api/billing/checkouts'].includes(p)){
+   throw error('内测期间免费使用，无需领取或购买阅读点',409);
+  }
   if(p==='/api/billing/account'&&req.method==='GET'){send(200,await billing.account({ownerId}));return true;}
   if(p==='/api/billing/subscriptions'&&req.method==='GET'){send(200,await billing.subscriptions({ownerId}));return true;}
   if(p==='/api/billing/portal'&&req.method==='POST'){
@@ -48,7 +51,6 @@ export function createBillingRoutes({billing,publicOrigin,gate,verifyEmail}={}){
   const order=p.match(/^\/api\/billing\/orders\/([a-zA-Z0-9_-]{1,128})$/);
   if(order&&req.method==='GET'){if([...url.searchParams.keys()].some(k=>k!=='reconcile'))throw error('订单查询参数无效');send(200,await billing.order({ownerId,orderId:order[1],reconcile:url.searchParams.get('reconcile')==='1'}));return true;}
   if(p==='/api/billing/checkouts'&&req.method==='POST'){
-   if(billing.usagePolicy==='beta')throw error('内测期间免费使用，无需购买阅读点',409);
    exact(body,['productKey','intentKey']);send(201,await billing.checkout({ownerId,productKey:body.productKey,intentKey:body.intentKey}));return true;
   }
   if(p==='/api/billing/quotes'&&req.method==='POST'){
