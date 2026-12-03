@@ -190,6 +190,12 @@
 "Latest" = "最新";
 "Jump to Latest Reply" = "跳到最新回复";
 "Close Conversation" = "关闭对话";
+"Reading Conversation" = "阅读对话";
+"Ask about your library" = "问问书房里的书";
+"What should I read next?" = "接下来读什么？";
+"Sign in to continue your reading conversations across devices." = "登录后，可以在不同设备上继续阅读对话。";
+"The library conversation couldn’t be verified." = "暂时无法核对书房对话。";
+"This source couldn’t be located in the book." = "暂时无法在书中定位这条引文。";
 "Read a little deeper" = "多读一层";
 "Ask a question about the page, or pick a passage from its context menu." = "可以就当前页提问，也可以从段落菜单带上原文。";
 "What is the main idea here?" = "这里主要在说什么？";
