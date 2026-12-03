@@ -15,7 +15,7 @@ const hidden=()=>audioError('找不到这次听读。',404,'not_found');
 const seedOutcomeMessage='上次朗读的结果尚未确认。请先核对原请求，以免重复计费。';
 const seedOutcomePending=()=>audioError(seedOutcomeMessage,409,'already_submitted');
 const interruptSession=(s,message='上次声音请求已中断，请明确重新开始。')=>{
- const uncertainSeed=s.clips.some(clip=>clip.seedDispatch);
+ const uncertainSeed=s.clips?.some(clip=>clip.seedDispatch);
  s.status='interrupted';
  s.error=uncertainSeed?{code:'already_submitted',message:seedOutcomeMessage}
   :{code:'interrupted',message};
@@ -46,7 +46,7 @@ export async function createAudioService({store,getBook,speechProvider,dialogueG
   if(input.mode==='ai-response'){if(typeof input.text!=='string'||!input.text.trim()||input.text.length>4000)throw audioError('回答朗读最多 4,000 字。');const book=await getBook(owner,bookId);return chunkAudio({bookId,contentVersion:book.contentVersion,chapterId:null,language:'zh',variant:'interpretive',origin:'ai-response',clips:[{text:input.text,textHash:audioHash(input.text),sourceHash:audioHash(input.text),language:'zh',variant:'interpretive',start:0,end:input.text.length}]},chunkingVersion);}
   return chunkAudio(prepareReading(await getBook(owner,bookId),input,{chunkingVersion}),chunkingVersion);
  }
- const publicSession=s=>{const {requestHash,input,lease,workerState,authorityKey,...result}=s;return structuredClone({...result,clips:result.clips.map(({seedDispatch,...clip})=>clip),...(input.mode==='dialogue'?{dialogueId:input.dialogueId}:{})});};
+ const publicSession=s=>{const {requestHash,input,lease,workerState,authorityKey,...result}=s;return structuredClone({...result,...(result.clips?{clips:result.clips.map(({seedDispatch,...clip})=>clip)}:{}),...(input.mode==='dialogue'?{dialogueId:input.dialogueId}:{})});};
  async function current(owner,bookId,s,data){const now=await content(owner,bookId,s.input,data,s.dialogueSnapshot,s.chunkingVersion??1);if(audioHash(now.clips)!==s.contentHash)throw audioError('文字已经变化，请重新准备声音。',409,'stale_source');}
  const pump=()=>{while(!closed&&running<2&&queue.length){const job=queue.shift();running++;job().finally(()=>{running--;pump();});}};
  function enqueue(owner,bookId,id,authority={}){
@@ -85,7 +85,7 @@ export async function createAudioService({store,getBook,speechProvider,dialogueG
      activeGuide(d,s.input);
      if(seedKey){
       // Retain a content-scoped dispatch across cancellation, process loss, and new request IDs.
-      if(d.sessions.some(session=>session.clips.some(c=>c.seedDispatch?.key===seedKey)))throw seedOutcomePending();
+      if(d.sessions.some(session=>session.clips?.some(c=>c.seedDispatch?.key===seedKey)))throw seedOutcomePending();
       s.clips[i].seedDispatch={key:seedKey};
      }
      s.workerState='in-flight';s.lease.expiresAt=Date.now()+85000;

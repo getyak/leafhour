@@ -22,6 +22,17 @@ test('no audio intent loads only one shared read-only metadata promise and hones
  const before={...f.counts},calls=f.calls.length;for(const language of ['ja','zh-Hant','zh-Hans','en'])await locale.requestUiRoute(language);assert.equal(f.calls.length,calls);assert.equal(f.counts.reads,before.reads);assert.equal(f.counts.storage,before.storage);assert.equal(f.counts.imports,0);assert.equal(f.counts.uuid,0);
  click(f,'open-voice-settings');await flush();assert.equal(f.calls.filter(c=>c.url.endsWith('/capabilities')).length,1);assert.equal(f.calls.filter(c=>c.url.endsWith('/preferences')).length,1);assert.equal(f.$('audio-dialog').open,true);
 });
+test('the Seed capability defaults to online chapters only for signed-in readers',async()=>{
+ const request=url=>url.endsWith('/capabilities')?Response.json({speechAvailable:true,voices:[],bookAudio:{generationAvailable:true,provider:'volcengine-seed-tts-3.0'}}):undefined;
+ for(const anonymous of [true,false]){
+  const f=await audioBoundaryFixture({anonymous,request});
+  try{
+   await flush();
+   assert.equal(f.$('listen-chapter').hasAttribute('data-online-default'),!anonymous);
+   assert.equal(f.counts.imports,0);
+  }finally{f.close();}
+ }
+});
 for(const code of ['en','ja','zh-Hans'])for(const state of ['available','missing','unsupported'])test('cold source narration summary shows the actual '+state+' account choice in '+code+' without importing playback',async t=>{
  await locale.requestUiRoute(code);const f=await audioBoundaryFixture({markers:{'leafhour-source-narration-voice-v1|owner-a':'natural-minimax'},request:url=>url.endsWith('/capabilities')?Response.json({local:true,speechAvailable:true,voices:[{id:'Sulafat',label:'温暖'},...(state==='missing'?[]:[{id:'natural-minimax',label:'自然朗读 · MiniMax',provider:'minimax',languages:['en','zh','ja']}])]}):url.endsWith('/preferences')?Response.json({narrator:'Sulafat',speed:1.25,follow:false}):undefined});t.after(()=>{f.close();return locale.requestUiRoute('en');});if(state==='unsupported')f.book.sourceLanguage='bn';await flush();
  const expectedVoice=state==='available'?'MiniMax':locale.t('audio.voicesUnavailable');assert.equal(f.$('settings-listening-summary').textContent,locale.t('audio.summary',{voice:expectedVoice,speed:1.25,follow:locale.t('audio.freeReading')}));assert.equal(f.counts.imports,0);assert.equal(f.$('reader-audio-media'),null);assert.deepEqual(f.calls.map(c=>c.url),['/api/audio/capabilities','/api/audio/preferences']);

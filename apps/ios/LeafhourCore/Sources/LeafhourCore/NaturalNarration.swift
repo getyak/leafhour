@@ -173,7 +173,11 @@ extension CloudLibraryClient {
             try validateReadingDownload(ownerID: owner, generation: marker)
         }
         var input = selection.input
-        if layer != "original" { input["language"] = .string("zh"); input["variant"] = .string(layer) }
+        if layer != "original" {
+            input["language"] = .string("zh")
+            input["variant"] = .string(layer)
+            if let target = selection.targetLanguage, target != "zh" { input["targetLanguage"] = .string(target) }
+        }
         let prepared = try CloudJSON.decode(await data(path: selection.path + "prepare", method: "POST", body: CloudJSON.encode(input), ownerID: owner))
         try validateReadingDownload(ownerID: owner, generation: marker)
         let expected = prepared["clips"].array

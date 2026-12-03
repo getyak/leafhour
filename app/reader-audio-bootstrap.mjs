@@ -116,7 +116,7 @@ export function mountAudioBootstrap({document=globalThis.document,window=documen
      if(!validScope(s))return;const p=snapshot.prefs;
      if(snapshot.error){label($('settings-listening-summary'),'audioBootstrap.metadataFailed');return;}
      const bookAudio=snapshot.capabilities.bookAudio;
-     onlineChapter(bookAudio?.generationAvailable&&bookAudio.provider==='volcengine-seed-tts-3.0');
+     onlineChapter(s.ownerId&&bookAudio?.generationAvailable&&bookAudio.provider==='volcengine-seed-tts-3.0');
      const chosen=snapshot.sourceVoice,available=chosen&&sourceNarrationVoices({capabilities:snapshot.capabilities,book:s.owner.getBook(),input:{language:s.owner.getState().mode==='en'?'en':'zh'}}).some(voice=>voice.id===chosen);
      const voice=chosen?(available?sourceNarrationVoiceName(chosen):{id:'audio.voicesUnavailable'}):audioVoiceUi(snapshot.capabilities.voices?.find(v=>v.id===p.narrator))||{id:'audio.narrator'};
      label($('settings-listening-summary'),'audio.summary',{voice,speed:p.speed,follow:{id:p.follow?'audio.following':'audio.freeReading'}});
