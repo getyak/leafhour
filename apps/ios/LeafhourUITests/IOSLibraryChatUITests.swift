@@ -90,6 +90,22 @@ final class IOSLibraryChatUITests: XCTestCase {
         capture("Chat · native Markdown direct answer")
     }
 
+    func testFetchedHistorySurvivesColdOfflineLaunchWithoutEditingTheDraft() {
+        launch(["--ios-library-chat-fetched"])
+        app.tabBars.buttons["松鼠 AI"].tap()
+        let answer = app.textViews.matching(NSPredicate(format: "label CONTAINS %@", "从其他设备同步的合成回答。")).firstMatch
+        require(answer)
+
+        app.terminate()
+        app.launchArguments.removeAll { $0 == "--get317-reset" || $0 == "--ios-library-chat-fetched" }
+        app.launchArguments.append("--ios-library-chat-fetched-offline")
+        app.launch()
+        let tab = app.tabBars.buttons["松鼠 AI"]
+        require(tab); tab.tap()
+        require(app.staticTexts["验收夹具：当前无法读取云端对话。"])
+        require(answer, timeout: 6)
+    }
+
     func testInterruptedPartialReplySurvivesRelaunchAndIsReplacedByTheFullReply() {
         launch(["--ios-library-chat-partial"])
         app.tabBars.buttons["松鼠 AI"].tap()
