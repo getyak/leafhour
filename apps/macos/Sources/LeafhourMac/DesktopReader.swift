@@ -63,7 +63,8 @@ struct DesktopReader: View {
                                 scene: library.atmosphere.showsBackdrop ? library.atmosphere.scene : nil,
                                 chapterTitle: { translation.title($0, in: session, library: library) },
                                 navigate: { navigate(to: $0) }, visibleChapters: $visibleContentsChapters)
-                    .frame(minWidth: 214, idealWidth: 232, maxWidth: 304)
+                    .frame(minWidth: 214, idealWidth: 238, maxWidth: 304)
+                    .desktopSidebarReveal(from: .leading)
             }
             VStack(spacing: 0) {
                 openingPositionNotice
@@ -113,6 +114,7 @@ struct DesktopReader: View {
                 sidebarPane(sidebar)
                 .frame(minWidth: 305, idealWidth: 360, maxWidth: 520)
                 .background(palette.panel)
+                .desktopSidebarReveal(from: .trailing)
             }
         }
         .navigationTitle(title)
@@ -130,7 +132,12 @@ struct DesktopReader: View {
             if active { session.startAutomaticReadingTimeIfNeeded() }
             else { Task { _ = await session.flushReadingTime() } }
         }
-        .onChange(of: showContents) { _, visible in if visible { sidebar = nil } }
+        .onChange(of: showContents) { _, visible in
+            if visible {
+                sidebar = nil
+                showReadingTime = false
+            }
+        }
         .onChange(of: readPDF) { _, _ in toolbarVisibility.reveal() }
         .onChange(of: DesktopListening.translationPreference(session.state.preferences)) { _, _ in
             library.listening.readingLayerChanged(in: session)
@@ -202,6 +209,7 @@ struct DesktopReader: View {
             }
         }
         showContents = false
+        showReadingTime = false
         sidebar = tab
     }
 
@@ -302,20 +310,15 @@ struct DesktopReader: View {
             }
             Button {
                 showFind = false
-                showReadingTime = true
+                showType = false
+                showAtmosphere = false
+                showReadingTime.toggle()
             } label: {
-                HStack(spacing: 5) {
-                    Image(systemName: "clock")
-                    if session.readingTimePhase != .idle {
-                        Text(desktopSessionTime(session.readingTimeDurationSeconds)).monospacedDigit()
-                    }
-                }
-                .foregroundStyle(session.readingTimePhase == .active ? palette.accent : Color.secondary)
-                .readerToolbarLabel(dimToolbar)
+                Label("Reading Time", systemImage: "clock")
+                    .readerToolbarLabel(dimToolbar)
             }
             .help("Reading Time")
-            .accessibilityLabel("Reading Time")
-            .accessibilityValue(Text(desktopSessionTime(session.readingTimeDurationSeconds)))
+            .accessibilityIdentifier("mac-reading-time")
             .popover(isPresented: $showReadingTime, arrowEdge: .bottom) {
                 DesktopReadingTime(library: library, session: session, title: title) { showReadingTime = false }
             }

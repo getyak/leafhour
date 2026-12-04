@@ -434,3 +434,17 @@
 "Space" = "空格键";
 "Pause playback (Space)" = "暂停播放（空格键）";
 "Resume playback (Space)" = "继续播放（空格键）";
+"Devices" = "设备管理";
+"All Devices" = "全部设备";
+"Web" = "网页";
+"Chapter %lld of %lld" = "第 %lld 章，共 %lld 章";
+"Sync Reading Time" = "同步阅读时间";
+"Sign in to sync reading time and view records from your other devices." = "登录后可同步阅读时间，并查看其他设备的记录。";
+"Reading time is waiting to sync." = "有阅读时段待同步。";
+"Some records from this Mac couldn’t be read." = "这台 Mac 的部分记录暂时无法读取。";
+"Reading Date" = "阅读日期";
+"Reading Source" = "记录来源";
+"No reading time recorded for this date." = "这天没有阅读时段。";
+"Reading records are unavailable for this source." = "暂时无法读取这个来源的阅读记录。";
+"Includes local reading and sessions waiting to sync." = "包含本机阅读与待同步的时段。";
+"Some older records appear only in All Devices." = "部分较早的记录仅在「全部设备」中显示。";

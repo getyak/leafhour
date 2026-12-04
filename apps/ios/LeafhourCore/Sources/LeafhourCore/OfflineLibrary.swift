@@ -596,7 +596,7 @@ public actor OfflineLibrary {
         try Disk.fm.removeItem(at: journal)
     }
     /// A cloud copy contains extracted text and its web IDs; it never masquerades as the uploaded original.
-    private nonisolated static func sourceVersionMatches(_ book: LocalBook, digest: String) throws -> Bool {
+    nonisolated static func sourceVersionMatches(_ book: LocalBook, digest: String) throws -> Bool {
         if book.usesChapterCache == true {
             guard book.kind == .txt, let identity = book.cloud, book.id == (try Self.chapterCacheID(identity)) else { return false }
             // Caching another chapter changes the disk projection's digest, not

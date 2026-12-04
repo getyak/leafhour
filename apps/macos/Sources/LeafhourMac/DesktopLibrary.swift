@@ -769,25 +769,72 @@ final class DesktopLibrary {
 
     func readingTimeOnMac(for session: ReaderSession) async throws -> [ReadingJournal.Interval] {
         guard reader === session, let library else { throw CancellationError() }
-        let snapshots = try await library.readingTimeLedger(bookID: session.book.id).snapshots
+        let marker = scopeID
+        let ledger = try await library.readingTimeLedger(bookID: session.book.id)
+        try checkReadingTimeScope(marker)
         guard reader === session else { throw CancellationError() }
-        return snapshots.flatMap { snapshot in
-            snapshot.segments.map {
-                ReadingJournal.Interval(bookID: snapshot.bookId, start: $0.startedAt, end: $0.endedAt)
-            }
-        }
+        return ledger.snapshots.flatMap { $0.journalIntervals(bookID: session.book.id) }
     }
 
-    func accountReadingTime(for session: ReaderSession, month: String, calendar: Calendar) async throws -> CloudJSON? {
-        guard let identity = session.book.cloud else { return nil }
-        guard reader === session, account?.id == identity.ownerID else { throw CancellationError() }
+    func deviceReadingTime(retryUploads: Bool) async throws -> DesktopDeviceReadingTime {
+        guard let library else { throw CancellationError() }
+        let marker = scopeID, owner = account?.id
+        var result = DesktopDeviceReadingTime()
+        for book in try await library.books() {
+            try checkReadingTimeScope(marker)
+            do {
+                var ledger = try await library.readingTimeLedger(bookID: book.id)
+                try checkReadingTimeScope(marker)
+                let cloudBound = owner != nil && book.cloud?.ownerID == owner
+                if cloudBound, retryUploads, !ledger.pending.isEmpty, let sync {
+                    // The shared worker preserves session identity and confirms every write against its receipt.
+                    try? await sync.synchronize(book.id, pull: false)
+                    try checkReadingTimeScope(marker)
+                    ledger = try await library.readingTimeLedger(bookID: book.id)
+                }
+                if cloudBound { result.pending += ledger.pending.count }
+                result.books.append(.init(id: book.id, title: book.title,
+                    intervals: ledger.snapshots.flatMap { $0.journalIntervals(bookID: book.id) }))
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                result.incomplete = true
+            }
+        }
+        try checkReadingTimeScope(marker)
+        return result
+    }
+
+    func syncReadingTime(for session: ReaderSession) async throws -> Bool {
+        guard reader === session, let library else { throw CancellationError() }
+        guard let identity = session.book.cloud, account?.id == identity.ownerID, let sync else { return true }
+        let marker = scopeID
+        let ledger = try await library.readingTimeLedger(bookID: session.book.id)
+        try checkReadingTimeScope(marker)
+        guard reader === session else { throw CancellationError() }
+        guard !ledger.pending.isEmpty else { return true }
+        try? await sync.synchronize(session.book.id, pull: false)
+        try checkReadingTimeScope(marker)
+        let pending = try await library.readingTimeLedger(bookID: session.book.id).pending
+        try checkReadingTimeScope(marker)
+        guard reader === session else { throw CancellationError() }
+        return pending.isEmpty
+    }
+
+    func accountReadingTime(month: String, calendar: Calendar, ownerID: String) async throws -> CloudJSON {
+        let marker = scopeID
+        guard account?.id == ownerID else { throw CancellationError() }
         let zone = CloudJSON.component(calendar.timeZone.identifier)
         let data = try await cloud.data(path: "/api/library/reading-summary?month=" + month + "&timeZone=" + zone,
-                                        ownerID: identity.ownerID)
-        guard reader === session, account?.id == identity.ownerID else { throw CancellationError() }
+                                        ownerID: ownerID)
+        try checkReadingTimeScope(marker)
         let result = try CloudJSON.decode(data)
         try ReadingJournal.validateMonth(result, month: month, calendar: calendar)
         return result
+    }
+
+    private func checkReadingTimeScope(_ marker: UUID) throws {
+        guard marker == scopeID, !Task.isCancelled else { throw CancellationError() }
     }
 
     func readingNotesPreview(for session: ReaderSession) async throws -> ReadingNotesPreview? {
@@ -807,5 +854,11 @@ final class DesktopLibrary {
         defer { working = nil }
         do { try await closeReader() }
         catch { self.error = error.localizedDescription }
+    }
+}
+
+private extension ReadingTimeSnapshot {
+    func journalIntervals(bookID: String) -> [ReadingJournal.Interval] {
+        segments.map { .init(bookID: bookID, start: $0.startedAt, end: $0.endedAt) }
     }
 }

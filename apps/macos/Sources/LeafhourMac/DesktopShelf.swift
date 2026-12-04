@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-enum ShelfPage: Hashable { case library, classics }
+enum ShelfPage: Hashable { case library, classics, devices }
 
 struct DesktopShelf: View {
     let library: DesktopLibrary
