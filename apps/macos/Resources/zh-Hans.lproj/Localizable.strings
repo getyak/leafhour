@@ -210,6 +210,8 @@
 "There is no selectable text to read aloud here." = "这里没有可供朗读的文字。";
 
 /* 笔记与阅读对话 */
+"Reading Sidebar" = "阅读侧栏";
+"Close Sidebar" = "关闭侧栏";
 "Reading Notes" = "阅读笔记";
 "Reading Note" = "阅读笔记";
 "Add Note to This Passage" = "为这段写笔记";

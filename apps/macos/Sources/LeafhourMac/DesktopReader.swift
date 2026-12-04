@@ -11,7 +11,7 @@ struct DesktopReader: View {
     var requestSignIn: (() -> Void)?
     @Environment(\.colorScheme) private var appearance
     @Environment(\.scenePhase) private var scenePhase
-    @State private var drawer: Drawer?
+    @State private var sidebar: DesktopReaderSidebarTab?
     @State private var showContents = false
     @State private var visibleContentsChapters = Set<String>()
     @State private var showType = false
@@ -19,7 +19,8 @@ struct DesktopReader: View {
     @State private var showFind = false
     @State private var showReadingTime = false
     @State private var findQuery = ""
-    @State private var notes: DesktopNotesRequest?
+    @State private var noteRequest: DesktopNotesRequest?
+    @State private var toolbarVisibility = DesktopReaderToolbarVisibility()
     @State private var pdfMode: Bool?
     @State private var showListeningTranslation = true
     @State private var playbackScrollDeferred = false
@@ -30,7 +31,6 @@ struct DesktopReader: View {
     }
     @State private var keyWindow = true
 
-    private enum Drawer { case conversation }
     private var paper: DesktopPaper { DesktopPaper(theme: session.state.preferences.theme) }
     private var palette: ReadingPalette { .init(theme: session.state.preferences.theme, appearance: appearance) }
     private var title: String { library.readerClassic?.title ?? session.displayTitle }
@@ -44,23 +44,35 @@ struct DesktopReader: View {
 
     private var readingActive: Bool {
         windowActive && library.listening.phase != .playing
-            && drawer == nil && !showType && !showAtmosphere && !showFind && !showReadingTime && notes == nil
+            && sidebar == nil && !showType && !showAtmosphere && !showFind && !showReadingTime
+    }
+    private var sidebarTab: Binding<DesktopReaderSidebarTab> {
+        Binding(get: { sidebar ?? .conversation }, set: { openSidebar($0) })
+    }
+    private var dimToolbar: Bool {
+        toolbarVisibility.isDimmed && !showType && !showAtmosphere && !showFind && !showReadingTime
     }
 
     var body: some View {
         HSplitView {
             if showContents {
-                contents.frame(minWidth: 172, idealWidth: 216, maxWidth: 285)
+                DesktopContents(session: session, palette: palette,
+                                scene: library.atmosphere.showsBackdrop ? library.atmosphere.scene : nil,
+                                chapterTitle: { translation.title($0, in: session, library: library) },
+                                navigate: { navigate(to: $0) }, visibleChapters: $visibleContentsChapters)
+                    .frame(minWidth: 214, idealWidth: 232, maxWidth: 304)
             }
             VStack(spacing: 0) {
                 openingPositionNotice
                 if readPDF {
-                    NativePDF(session: session, surround: palette.paper)
+                    NativePDF(session: session, surround: palette.paper, onUserScroll: { offset in
+                        toolbarVisibility.update(offset: offset, userDriven: true)
+                    })
                 } else {
                     ChapterPage(session: session, palette: palette, title: title, author: author, classic: library.readerClassic,
                                 conversation: conversation, listening: library.listening, library: library,
                                 translation: translation, translationActive: windowActive, contentsVisible: showContents,
-                                contentsChapters: visibleContentsChapters,
+                                contentsChapters: visibleContentsChapters, toolbarVisibility: toolbarVisibility,
                                 showListeningTranslation: showListeningTranslation, playbackScrollDeferred: $playbackScrollDeferred,
                                 onAsk: attachPassage, onAskSentence: attachSentence,
                                 onListen: { anchor, offset in
@@ -88,19 +100,12 @@ struct DesktopReader: View {
                                        dismiss: library.listening.cancelChapterPreparation)
                 }
             }
-            .frame(minWidth: drawer == nil ? 420 : 385, maxWidth: .infinity, maxHeight: .infinity)
+            .frame(minWidth: sidebar == nil ? 420 : 385, maxWidth: .infinity, maxHeight: .infinity)
             .background(palette.paper)
             .layoutPriority(1)
 
-            if drawer == .conversation {
-                ConversationPane(conversation: conversation, palette: palette, isActive: windowActive,
-                                 pauseBookAudio: {
-                                     library.listening.pause()
-                                     library.atmosphere.stop()
-                                 }, openSource: { anchor in
-                    if listeningHere { library.listening.followAlong = false }
-                    conversation.openSourceInReader(anchor)
-                }, close: { drawer = nil })
+            if let sidebar {
+                sidebarPane(sidebar)
                 .frame(minWidth: 305, idealWidth: 360, maxWidth: 520)
                 .background(palette.panel)
             }
@@ -108,16 +113,9 @@ struct DesktopReader: View {
         .navigationTitle(title)
         .toolbar { toolbar }
         .preferredColorScheme(paper == .system ? nil : paper.colorScheme(following: appearance))
-        .sheet(item: $notes) { request in
-            DesktopReadingNotes(session: session, initialQuote: request.quote, loadAccountNotes: {
-                try await library.readingNotesPreview(for: session)
-            }) { note in
-                openSavedNoteSource(note)
-            }
-        }
         .disabled(library.working != nil)
         .onAppear {
-            if library.takeReadingNotesRequest() { notes = DesktopNotesRequest(quote: nil) }
+            if library.takeReadingNotesRequest() { openSidebar(.notes) }
             session.setReadingVisible(readingActive)
             session.startAutomaticReadingTimeIfNeeded()
         }
@@ -127,7 +125,8 @@ struct DesktopReader: View {
             if active { session.startAutomaticReadingTimeIfNeeded() }
             else { Task { _ = await session.flushReadingTime() } }
         }
-        .onChange(of: showContents) { _, visible in if visible { drawer = nil } }
+        .onChange(of: showContents) { _, visible in if visible { sidebar = nil } }
+        .onChange(of: readPDF) { _, _ in toolbarVisibility.reveal() }
         .onChange(of: DesktopListening.translationPreference(session.state.preferences)) { _, _ in
             library.listening.readingLayerChanged(in: session)
         }
@@ -170,6 +169,42 @@ struct DesktopReader: View {
         }
     }
 
+    @ViewBuilder private func sidebarPane(_ tab: DesktopReaderSidebarTab) -> some View {
+        switch tab {
+        case .conversation:
+            ConversationPane(conversation: conversation, palette: palette, isActive: windowActive,
+                             pauseBookAudio: {
+                                 library.listening.pause()
+                                 library.atmosphere.stop()
+                             }, openSource: { anchor in
+                if listeningHere { library.listening.followAlong = false }
+                conversation.openSourceInReader(anchor)
+            }, close: { sidebar = nil }, readerSidebarTab: sidebarTab)
+        case .notes:
+            VStack(spacing: 0) {
+                DesktopReaderSidebarHeader(tab: sidebarTab, palette: palette, close: { sidebar = nil })
+                DesktopReadingNotes(session: session, loadAccountNotes: {
+                    try await library.readingNotesPreview(for: session)
+                }, onJump: openSavedNoteSource, palette: palette, request: $noteRequest)
+            }
+        }
+    }
+
+    private func openSidebar(_ tab: DesktopReaderSidebarTab) {
+        if tab == .conversation, session.book.cloud == nil, session.currentAnchor == nil, conversation.attachment == nil {
+            conversation.attachment = session.chapter.passages.first.map {
+                ReadingAnchor(chapterID: session.chapter.id, passageID: $0.id)
+            }
+        }
+        showContents = false
+        sidebar = tab
+    }
+
+    private func toggleSidebar(_ tab: DesktopReaderSidebarTab) {
+        if sidebar == tab { sidebar = nil }
+        else { openSidebar(tab) }
+    }
+
     private func selectLanguageMode(_ mode: ReaderViewMode) {
         var preferences = session.state.preferences
         preferences.viewMode = mode
@@ -190,16 +225,20 @@ struct DesktopReader: View {
                 .keyboardShortcut("[", modifiers: .command)
         }
         ToolbarItemGroup {
-            Toggle(isOn: $showContents) { Label("Contents", systemImage: "list.bullet") }
+            Toggle(isOn: $showContents) {
+                Label("Contents", systemImage: "list.bullet").readerToolbarLabel(dimToolbar && !showContents)
+            }
                 .toggleStyle(.button).help("Show or hide contents").keyboardShortcut("1", modifiers: [.command, .option])
             if session.book.kind == .pdf {
-                Toggle(isOn: originalPDF) { Label("Original PDF", systemImage: "doc.richtext") }.toggleStyle(.button)
+                Toggle(isOn: originalPDF) {
+                    Label("Original PDF", systemImage: "doc.richtext").readerToolbarLabel(dimToolbar)
+                }.toggleStyle(.button)
             }
             Button {
                 showType = false
                 showAtmosphere = false
                 showFind = true
-            } label: { Label("Find in Book", systemImage: "magnifyingglass") }
+            } label: { Label("Find in Book", systemImage: "magnifyingglass").readerToolbarLabel(dimToolbar) }
                 .keyboardShortcut("f", modifiers: .command)
                 .help("Find in Book (⌘F)")
                 .popover(isPresented: $showFind, arrowEdge: .bottom) {
@@ -213,7 +252,7 @@ struct DesktopReader: View {
                 showFind = false
                 showAtmosphere = false
                 showType.toggle()
-            } label: { Label("Reading Appearance", systemImage: "textformat.size") }
+            } label: { Label("Reading Appearance", systemImage: "textformat.size").readerToolbarLabel(dimToolbar) }
                 .help("Typography, themes and translation")
                 .accessibilityIdentifier("mac-reading-appearance")
                 .popover(isPresented: $showType, arrowEdge: .bottom) {
@@ -230,6 +269,7 @@ struct DesktopReader: View {
                 withTransaction(transaction) { showAtmosphere.toggle() }
             } label: {
                 Label("Reading Atmosphere", systemImage: library.atmosphere.wantsPlayback ? "waveform.circle.fill" : "waveform.circle")
+                    .readerToolbarLabel(dimToolbar)
             }
             .help("Reading Atmosphere")
             .accessibilityIdentifier("mac-reading-atmosphere")
@@ -245,13 +285,13 @@ struct DesktopReader: View {
                     }
                     .disabled(library.listening.phase == .playing || library.listening.isPreparingChapter)
                 } label: {
-                    listeningLabel
+                    listeningLabel.readerToolbarLabel(dimToolbar)
                 } primaryAction: {
                     toggleListening()
                 }
                 .keyboardShortcut("l", modifiers: [.command, .option])
             } else {
-                Button(action: toggleListening) { listeningLabel }
+                Button(action: toggleListening) { listeningLabel.readerToolbarLabel(dimToolbar) }
                     .keyboardShortcut("l", modifiers: [.command, .option])
             }
             Button {
@@ -265,6 +305,7 @@ struct DesktopReader: View {
                     }
                 }
                 .foregroundStyle(session.readingTimePhase == .active ? palette.accent : Color.secondary)
+                .readerToolbarLabel(dimToolbar)
             }
             .help("Reading Time")
             .accessibilityLabel("Reading Time")
@@ -272,16 +313,16 @@ struct DesktopReader: View {
             .popover(isPresented: $showReadingTime, arrowEdge: .bottom) {
                 DesktopReadingTime(library: library, session: session, title: title) { showReadingTime = false }
             }
-            Button { notes = DesktopNotesRequest(quote: nil) } label: {
+            Button { toggleSidebar(.notes) } label: {
                 Label("Reading Notes", systemImage: "note.text")
+                    .foregroundStyle(sidebar == .notes ? palette.accent : Color.primary)
+                    .readerToolbarLabel(dimToolbar && sidebar != .notes)
             }.help("Reading Notes")
-            Button {
-                drawer = drawer == .conversation ? nil : .conversation
-                if drawer != nil, session.book.cloud == nil, session.currentAnchor == nil {
-                    conversation.attachment = session.chapter.passages.first.map { ReadingAnchor(chapterID: session.chapter.id, passageID: $0.id) }
-                }
-                if drawer != nil { showContents = false }
-            } label: { Label("Ask Leafhour", systemImage: "bubble.left") }
+            .accessibilityIdentifier("mac-reading-notes")
+            Button { toggleSidebar(.conversation) } label: {
+                Label("Ask Leafhour", systemImage: sidebar == .conversation ? "bubble.left.fill" : "bubble.left")
+                    .readerToolbarLabel(dimToolbar && sidebar != .conversation)
+            }
                 .keyboardShortcut("j", modifiers: .command)
                 .help("Open reading conversation")
         }
@@ -296,33 +337,6 @@ struct DesktopReader: View {
     private func toggleListening() {
         if readPDF && !(listeningHere && library.listening.phase == .playing) { pdfMode = false }
         library.listening.toggle(session)
-    }
-
-    private var contents: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Contents").font(.system(size: 13, weight: .semibold)).padding(.horizontal, 12)
-            ScrollViewReader { proxy in
-                List {
-                    ForEach(Array(session.book.chapters.enumerated()), id: \.element.id) { index, chapter in
-                        Button {
-                            navigate(to: index)
-                        } label: {
-                            Text(translation.title(chapter, in: session, library: library))
-                                .font(.system(size: 12, weight: index == session.chapterIndex ? .semibold : .regular))
-                                .foregroundStyle(index == session.chapterIndex ? palette.accent : palette.ink)
-                                .lineLimit(3).multilineTextAlignment(.leading)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.vertical, 5)
-                        .onAppear { visibleContentsChapters.insert(chapter.id) }
-                        .onDisappear { visibleContentsChapters.remove(chapter.id) }
-                    }
-                }
-                .listStyle(.sidebar)
-                .onAppear { proxy.scrollTo(session.chapter.id, anchor: .center) }
-            }
-        }.padding(.top, 14)
     }
 
     private var readerFooter: some View {
@@ -411,14 +425,12 @@ struct DesktopReader: View {
 
     private func attachPassage(_ anchor: ReadingAnchor) {
         conversation.attachment = anchor
-        showContents = false
-        drawer = .conversation
+        openSidebar(.conversation)
     }
 
     private func attachSentence(_ anchor: ReadingAnchor, _ quote: String) {
         guard conversation.attachSentence(anchor, quote: quote) else { return }
-        showContents = false
-        drawer = .conversation
+        openSidebar(.conversation)
     }
 
     private func locateListening() {
@@ -432,12 +444,13 @@ struct DesktopReader: View {
     private func openNote(_ anchor: ReadingAnchor) {
         guard let quote = DesktopReadingNotes.originalQuote(in: session, at: anchor) else { return }
         session.protectOpeningPosition()
-        notes = DesktopNotesRequest(quote: quote)
+        noteRequest = DesktopNotesRequest(quote: quote)
+        openSidebar(.notes)
     }
 
     func openSavedNoteSource(_ note: ReaderNote) {
+        if listeningHere { library.listening.followAlong = false }
         if note.quoteOrigin == "original" {
-            if listeningHere { library.listening.followAlong = false }
             conversation.openSourceInReader(note.anchor)
         } else {
             pdfMode = false
@@ -459,6 +472,7 @@ struct DesktopReader: View {
         guard session.book.chapters.indices.contains(index) else { return }
         session.go(to: index, anchor: anchor)
         if userDriven {
+            toolbarVisibility.reveal()
             if listeningHere { library.listening.followAlong = false }
             session.recordReadingInteraction()
         }
@@ -482,6 +496,7 @@ private struct ChapterPage: View {
     var translationActive: Bool
     var contentsVisible: Bool
     var contentsChapters: Set<String>
+    let toolbarVisibility: DesktopReaderToolbarVisibility
     var showListeningTranslation: Bool
     @Binding var playbackScrollDeferred: Bool
     var onAsk: (ReadingAnchor) -> Void
@@ -574,7 +589,11 @@ private struct ChapterPage: View {
                 .padding(.horizontal, Self.pageInset).padding(.top, 43)
                 .frame(maxWidth: .infinity)
                 .coordinateSpace(name: DesktopSourceLine.contentSpace)
+                .modifier(LegacyReaderScrollOffset { offset in
+                    toolbarVisibility.update(offset: offset, userDriven: laidOut && pendingRestore == nil)
+                })
             })
+            .onChange(of: session.chapter.id) { _, _ in toolbarVisibility.reveal() }
             .coordinateSpace(name: Self.coordinateSpace)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                 viewportHeight = height
@@ -700,6 +719,11 @@ private struct ChapterPage: View {
             view.modifier(DesktopSourceLineScroller(request: sourceRestore, reflow: translationReflow) { request in
                 if sourceRestore == request { sourceRestore = nil }
             })
+            .onScrollGeometryChange(for: CGFloat.self, of: { geometry in
+                ((geometry.contentOffset.y + geometry.contentInsets.top) / 4).rounded() * 4
+            }, action: { _, offset in
+                toolbarVisibility.update(offset: offset, userDriven: userScrolling && pendingRestore == nil)
+            })
             .onScrollPhaseChange { _, phase in
                 userScrolling = phase == .interacting || (phase == .decelerating && userScrolling)
                 if phase == .interacting {
@@ -721,6 +745,22 @@ private struct ChapterPage: View {
             .onDisappear { playbackScrollDeferred = false }
         } else {
             view
+        }
+    }
+}
+
+private struct LegacyReaderScrollOffset: ViewModifier {
+    var update: (CGFloat) -> Void
+
+    func body(content: Content) -> some View {
+        if #available(macOS 15, *) {
+            content
+        } else {
+            content.onGeometryChange(for: CGFloat?.self) { geometry in
+                geometry.bounds(of: .scrollView(axis: .vertical)).map { ($0.minY / 4).rounded() * 4 }
+            } action: { offset in
+                if let offset { update(offset) }
+            }
         }
     }
 }
