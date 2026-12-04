@@ -106,6 +106,8 @@ public struct ReaderPreferences: Codable, Equatable, Sendable {
     public var viewMode: ReaderViewMode = .source
     public var translationVariant: ReaderTranslationVariant = .literal
     public var parallelOrder: ReaderParallelOrder = .sourceFirst
+    public var parallelLayout: ReaderParallelLayout = .stack
+    public var parallelStyle: ReaderParallelStyle = .plain
     public var parallelSourceScale: Double = 1
     public var parallelSourceOpacity: Double = 0.8
     public var parallelSpacing: Double = 8
@@ -114,7 +116,7 @@ public struct ReaderPreferences: Codable, Equatable, Sendable {
     public var autoPageInterval: Double = 30
     public var automaticReadingTime = true
     public init() {}
-    private enum CodingKeys: String, CodingKey { case latinFont, fontStyle, fontSize, lineSpacing, firstLineIndent, theme, navigationMode, pageAnimation, pageInput, pageTapDelay, alwaysShowReadingProgress, viewMode, translationVariant, parallelOrder, parallelSourceScale, parallelSourceOpacity, parallelSpacing, listeningShowsComparison, speechSpeed, autoPageInterval, automaticReadingTime }
+    private enum CodingKeys: String, CodingKey { case latinFont, fontStyle, fontSize, lineSpacing, firstLineIndent, theme, navigationMode, pageAnimation, pageInput, pageTapDelay, alwaysShowReadingProgress, viewMode, translationVariant, parallelOrder, parallelLayout, parallelStyle, parallelSourceScale, parallelSourceOpacity, parallelSpacing, listeningShowsComparison, speechSpeed, autoPageInterval, automaticReadingTime }
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         latinFont = (try values.decodeIfPresent(String.self, forKey: .latinFont)).flatMap(ReaderLatinFont.init(rawValue:)) ?? .automatic
@@ -133,6 +135,8 @@ public struct ReaderPreferences: Codable, Equatable, Sendable {
         viewMode = (try values.decodeIfPresent(String.self, forKey: .viewMode)).flatMap(ReaderViewMode.init(rawValue:)) ?? .source
         translationVariant = (try values.decodeIfPresent(String.self, forKey: .translationVariant)).flatMap(ReaderTranslationVariant.init(rawValue:)) ?? .literal
         parallelOrder = (try values.decodeIfPresent(String.self, forKey: .parallelOrder)).flatMap(ReaderParallelOrder.init(rawValue:)) ?? .sourceFirst
+        parallelLayout = (try values.decodeIfPresent(String.self, forKey: .parallelLayout)).flatMap(ReaderParallelLayout.init(rawValue:)) ?? .stack
+        parallelStyle = (try values.decodeIfPresent(String.self, forKey: .parallelStyle)).flatMap(ReaderParallelStyle.init(rawValue:)) ?? .plain
         parallelSourceScale = Self.normalizedParallelSourceScale(try values.decodeIfPresent(Double.self, forKey: .parallelSourceScale) ?? 1)
         parallelSourceOpacity = Self.normalizedParallelSourceOpacity(try values.decodeIfPresent(Double.self, forKey: .parallelSourceOpacity) ?? 0.8)
         parallelSpacing = Self.normalizedParallelSpacing(try values.decodeIfPresent(Double.self, forKey: .parallelSpacing) ?? 8)

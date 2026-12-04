@@ -18,21 +18,18 @@ body[data-parallel-style=quote] .parallel-translation{border-inline-start:2px so
 body[data-parallel-background=soft] .parallel-translation,
 body[data-parallel-background=auto][data-parallel-style=tint] .parallel-translation{background:color-mix(in srgb,var(--parallel-tone) 7%,var(--paper));padding:16px 20px;border-radius:var(--radius-dialog,10px)}
 .parallel-reveal{display:none}
-body[data-parallel-style=reveal] .parallel-reveal{display:block;font:12px/1.6 var(--interface);color:var(--parallel-tone);border:1px dashed color-mix(in srgb,var(--parallel-tone) 55%,var(--paper));padding:10px 16px;border-radius:var(--radius-control,6px);min-height:44px;text-align:start}
+body[data-parallel-style=reveal] .parallel-reveal{display:block;font:12px/1.6 var(--interface);color:var(--parallel-tone);border:0;background:none;padding:4px 0;min-height:44px;text-align:start;text-decoration:underline;text-underline-offset:.24em;text-decoration-color:color-mix(in srgb,var(--parallel-tone) 50%,var(--paper))}
 body[data-parallel-style=reveal] .parallel-translation[data-revealed=false] .parallel-translation-text{display:none}
 body[data-parallel-style=reveal] .parallel-translation[data-revealed=true] .parallel-reveal{margin-bottom:12px}
 .parallel-preview{background:var(--paper);border:1px solid var(--line-hairline);padding:17px 14px;border-radius:var(--radius-dialog,10px);margin:0 0 18px}
 .parallel-preview>.parallel-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .parallel-preview p{font:15px/1.8 var(--book);margin:0;overflow-wrap:anywhere}
 .parallel-preview p[lang=en]{font-family:var(--english)}
-.parallel-preview .parallel-translation{padding:8px}
-.parallel-preview .parallel-reveal{font-size:12px;padding:8px;min-height:40px}
-.parallel-preview-label{font-size:12px;color:var(--muted);margin:0 0 9px}
+body[data-parallel-background=soft] .parallel-preview .parallel-translation,
+body[data-parallel-background=auto][data-parallel-style=tint] .parallel-preview .parallel-translation{padding:8px}
+.parallel-preview .parallel-reveal{font-size:12px;min-height:40px}
 @media(max-width:767px){.book-page .parallel-pair,.parallel-preview>.parallel-pair{grid-template-columns:minmax(0,1fr);gap:20px}}
-@media(forced-colors:active){.parallel-translation{color:CanvasText!important}.parallel-style-options>button[aria-pressed=true]{outline:2px solid Highlight}.parallel-reveal{border-color:ButtonText!important}}
+@media(forced-colors:active){.parallel-translation{color:CanvasText!important}.parallel-reveal{color:LinkText!important}}
 @media print{body[data-parallel-style=reveal] .parallel-translation-text{display:block!important}.parallel-reveal{display:none!important}}
 
 body[data-mode=en] .sample-boundary{display:none}
-
-/* Keep translation identifiable across long pairs and the narrow stacked layout. */
-.book-page .parallel-translation{border-inline-start:1px solid var(--line-hairline);padding-inline-start:16px}

@@ -17,6 +17,10 @@ struct DesktopSelectableProse: NSViewRepresentable {
     var onSelection: (DesktopProseSelection?) -> Void
     var onSourceLine: (CGFloat?) -> Void
     var onPlaybackLine: (CGRect?) -> Void
+    var originalTitle: String = ""
+    var onOriginal: (() -> Void)? = nil
+    var translationDetails: String? = nil
+    var status: String? = nil
 
     func makeNSView(context: Context) -> DesktopProseTextView {
         let storage = NSTextStorage()
@@ -43,6 +47,10 @@ struct DesktopSelectableProse: NSViewRepresentable {
     func updateNSView(_ view: DesktopProseTextView, context: Context) {
         view.onSelection = onSelection
         view.onSourceLine = onSourceLine
+        view.originalTitle = originalTitle
+        view.onOriginal = onOriginal
+        view.translationDetails = translationDetails
+        view.setAccessibilityLabel(status)
         if let storage = view.textStorage, !storage.isEqual(to: text) {
             let selection = view.selectedRange()
             let sameText = storage.string == text.string
@@ -80,10 +88,33 @@ final class DesktopProseTextView: NSTextView {
     var followsPlayback = false
     var onPlaybackLine: ((CGRect?) -> Void)?
     var selectionReset: UUID?
+    var originalTitle = ""
+    var onOriginal: (() -> Void)?
+    var translationDetails: String?
     private var layoutReportPending = false
     private var reportedPlaybackLine: CGRect?
     private var trackingMouse = false
     private var clearingSelection = false
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        let standard = super.menu(for: event)
+        guard onOriginal != nil || translationDetails != nil else { return standard }
+        let menu = standard?.copy() as? NSMenu ?? NSMenu()
+        if menu.numberOfItems > 0 { menu.insertItem(.separator(), at: 0) }
+        if onOriginal != nil {
+            let original = NSMenuItem(title: originalTitle, action: #selector(toggleOriginal(_:)), keyEquivalent: "")
+            original.target = self
+            menu.insertItem(original, at: 0)
+        }
+        if let translationDetails {
+            let details = NSMenuItem(title: translationDetails, action: nil, keyEquivalent: "")
+            details.isEnabled = false
+            menu.insertItem(details, at: 0)
+        }
+        return menu
+    }
+
+    @objc private func toggleOriginal(_ sender: Any?) { onOriginal?() }
 
     override func mouseDown(with event: NSEvent) {
         trackingMouse = true

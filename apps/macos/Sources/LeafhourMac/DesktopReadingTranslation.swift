@@ -6,9 +6,15 @@ import LeafhourCore
 import Observation
 
 struct DesktopTranslationViewport {
+    static let columnGap: CGFloat = 34
     let height: CGFloat
     let width: CGFloat
     let frames: [String: CGRect]
+
+    static func usesColumns(width: CGFloat, preferences: ReaderPreferences) -> Bool {
+        preferences.viewMode == .parallel && preferences.parallelLayout == .columns
+            && width >= max(720, preferences.fontSize * 25)
+    }
 
     var visible: Set<String> {
         Set(frames.filter { $0.value.maxY > 0 && $0.value.minY < height }.map(\.key))
@@ -41,7 +47,9 @@ struct DesktopTranslationViewport {
                                              font: font, lineSpacing: preferences.lineSpacing, color: .labelColor)
         let storage = NSTextStorage(attributedString: document.text)
         let layout = NSLayoutManager()
-        let container = NSTextContainer(containerSize: NSSize(width: width, height: .greatestFiniteMagnitude))
+        let measuredWidth = !passage.heading && Self.usesColumns(width: width, preferences: preferences)
+            ? (width - Self.columnGap) / 2 : width
+        let container = NSTextContainer(containerSize: NSSize(width: measuredWidth, height: .greatestFiniteMagnitude))
         container.lineFragmentPadding = 0
         storage.addLayoutManager(layout)
         layout.addTextContainer(container)
