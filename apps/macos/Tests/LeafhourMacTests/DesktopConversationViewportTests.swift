@@ -26,7 +26,7 @@ final class DesktopConversationViewportTests: XCTestCase {
         }
         conversation.draft = "An unsent follow-up stays here."
         let pane = ConversationPane(conversation: conversation, palette: ReadingPalette(theme: "paper", appearance: .light),
-                                    isActive: true, openSource: { _ in }, close: {})
+                                    isActive: true, openSource: { _ in }, requestSignIn: {}, close: {})
         _ = NSApplication.shared
         let window = NSWindow(contentRect: NSRect(x: 100, y: 100, width: 380, height: 550), styleMask: [.titled],
                               backing: .buffered, defer: false)

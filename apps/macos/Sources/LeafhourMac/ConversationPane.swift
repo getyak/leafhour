@@ -9,6 +9,7 @@ struct ConversationPane: View {
     var pauseBookAudio: () -> Void = {}
     var librarySourceAction: ((DesktopSource) -> (() -> Void)?)? = nil
     var openSource: (ReadingAnchor) -> Void
+    var requestSignIn: () -> Void
     var close: () -> Void
     var readerSidebarTab: Binding<DesktopReaderSidebarTab>?
     var focusRequest: UUID?
@@ -355,7 +356,7 @@ struct ConversationPane: View {
                         .buttonStyle(.link)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                        .disabled(dictation.isActive || conversation.activeID != nil || conversation.unavailableReason != nil
+                        .disabled(dictation.isActive || conversation.activeID != nil || conversation.engineBlocker != nil
                                   || !conversation.draft.isEmpty)
                     }
                 }
@@ -397,6 +398,7 @@ struct ConversationPane: View {
 
     private var composer: some View {
         let outline = RoundedRectangle(cornerRadius: 17)
+        let engineBlocker = conversation.engineBlocker
         return VStack(alignment: .leading, spacing: 8) {
             if let error = dictation.error {
                 Text(error)
@@ -404,8 +406,14 @@ struct ConversationPane: View {
                     .foregroundStyle(palette.muted)
                     .padding(.horizontal, 4)
             }
-            if let error = conversation.error ?? conversation.unavailableReason {
+            if let error = conversation.error ?? engineBlocker?.message {
                 composerNotice(error)
+                    .padding(.horizontal, 4)
+            }
+            if engineBlocker == .signIn {
+                Button("Sign In", action: requestSignIn)
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("conversation-sign-in")
                     .padding(.horizontal, 4)
             }
             VStack(alignment: .leading, spacing: 4) {
@@ -488,7 +496,7 @@ struct ConversationPane: View {
                 Button("Review") { reviewSharing = true }
                     .buttonStyle(.link)
                     .disabled(conversation.savingReadingAIConsent)
-            } else if conversation.unavailableReason != nil {
+            } else if case .reconnect = conversation.engineBlocker {
                 SettingsLink { Text("Settings") }.buttonStyle(.link)
             }
         }
@@ -580,7 +588,7 @@ struct ConversationPane: View {
             } else {
                 iconButton("Send", symbol: "return", prominent: true, action: conversation.send)
                     .keyboardShortcut(.return, modifiers: .command)
-                    .disabled(conversation.unavailableReason != nil)
+                    .disabled(conversation.engineBlocker != nil)
                     .help("Send question (↩ or ⌘↩). New line (⇧↩).")
             }
         }
