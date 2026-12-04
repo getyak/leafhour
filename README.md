@@ -8,7 +8,7 @@
 
 I built Leafhour as an open-source reading agent. When a sentence stops me, I want to ask about it on the page, see which passages the answer draws on, and go back to the book. Bring a book of your own or start with a public-domain classic.
 
-[**Read Alice on the Web**](https://leafhour.com/read?book=gutenberg-alice&passage=01b38ea4c710a84b-p00008&layer=original&ui=en) · [iPhone & iPad](https://apps.apple.com/app/leafhour/id6828101923) · [macOS](https://leafhour.com/en/beta#macos) · [Run locally](#running-locally)
+[**Read Alice on the Web**](https://leafhour.com/read?book=gutenberg-alice&passage=01b38ea4c710a84b-p00008&layer=original&ui=en) · [iPhone & iPad](https://apps.apple.com/app/leafhour/id6828101923) · [macOS](https://leafhour.com/en/beta#macos) · [Run locally](#running-locally) · [Promotion kit and screenshots](docs/design/leafhour-promotion/README.md)
 
 ![Leafhour’s Web reader with the Alice passage on the left and the agent’s answer and source on the right](docs/readme-media/reading-agent.webp)
 
