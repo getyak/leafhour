@@ -6,6 +6,8 @@ public enum ReaderViewMode: String, Codable, CaseIterable, Sendable {
     var webMode: String { switch self { case .source: "en"; case .translation: "zh"; case .parallel: "parallel" } }
 }
 public enum ReaderParallelOrder: String, Codable, CaseIterable, Sendable { case sourceFirst, translationFirst }
+public enum ReaderParallelLayout: String, Codable, CaseIterable, Sendable { case stack, columns }
+public enum ReaderParallelStyle: String, Codable, CaseIterable, Sendable { case plain, muted, quote, tint, reveal }
 public enum ReaderTranslationVariant: String, Codable, CaseIterable, Sendable { case literal, interpretive }
 
 public struct ReadingTranslation: Codable, Equatable, Sendable {

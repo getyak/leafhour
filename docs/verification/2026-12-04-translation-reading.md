@@ -1,0 +1,6 @@
+# Translation reading on December 4, 2026
+
+- Web: built the reader within the existing asset budgets. All 42 targeted tests passed. Opened the built reader in Chromium with the public Alice edition and checked the quieter style preview, wide columns, quote rule, on-demand reveal, and stacked layout at 390 px.
+- iPhone: built for Simulator and passed 18 tests covering reading settings and following translation. The shared native suite passed 16 targeted tests, including preference persistence and compatibility with older saved preferences.
+- macOS: built and ad-hoc signed the app. Opened the bundled Alice edition with an isolated local library. Checked translation-only prose, original text and draft status in the native context menu, side-by-side layout, translation-first ordering, the side rule, the complete live preview, and preference persistence across launch. The desktop suite ran 85 tests, with two opt-in playback checks skipped. After fixing the popover size, all 42 focused desktop tests passed.
+- The full local JavaScript run hit the macOS publish checks' 15 GiB free-space threshold. The PDF, runtime package, and reading-guide checks passed when retried separately. Copy lint passed with the pinned tools.
