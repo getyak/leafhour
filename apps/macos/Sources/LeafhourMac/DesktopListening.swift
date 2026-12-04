@@ -835,10 +835,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         needsSpeechPermission = false
         persistPosition()
         let window = audioWindow(target, start: start, voice: voice, reader: reader, cursor: cursor, id: id)
-        bookAudio.start(window, speed: speed, next: { [weak self, weak reader] end in
-            guard let self, let reader else { return nil }
-            return await nextAudioWindow(after: end, target: target, voice: voice, reader: reader, cursor: cursor, id: id)
-        }) { [weak self, weak reader] event in
+        bookAudio.start(window, speed: speed) { [weak self, weak reader] event in
             guard let self, let reader, self.reader === reader, playbackID == id else { return }
             defer { updateNowPlaying() }
             switch event {
@@ -974,11 +971,15 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
             .init(playbackID: id, chapterID: chapter.id, passageID: passage.id, layer: source.layer,
                   sourceFingerprint: source.fingerprint, range: range)
         }
+        let next: @MainActor (Int) async -> DesktopBookAudio.Window? = { [weak self, weak reader] end in
+            guard let self, let reader, matchesSource() else { return nil }
+            return await nextAudioWindow(after: end, target: target, voice: voice, reader: reader, cursor: cursor, id: id)
+        }
         switch voice {
         case .online(let cloud, let identity, let voice):
             let selection = source.selection(identity: identity, chapterID: target.chapterID, passageID: target.passageID,
                                              start: start, voice: voice)
-            return DesktopBookAudio.Window(key: key(selection.sourceRange), isCurrent: matchesSource) { receive in
+            return DesktopBookAudio.Window(key: key(selection.sourceRange), isCurrent: matchesSource, next: next) { receive in
                 try await cloud.streamNaturalNarration(selection, voiceID: voice.id, requestID: UUID(), layer: source.layer) { clip in
                     guard clip.isOfflineEditionFallback || (clip.provider == voice.provider && clip.model == voice.model) else {
                         throw LibraryError.invalid(String(localized: "The online narration voice changed. Try again."))
@@ -994,7 +995,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
             let text = source.text.substring(with: range)
             let language = source.targetLanguage?.rawValue ?? reader.detectedSourceLanguage?.rawValue
                 ?? NLLanguageRecognizer.dominantLanguage(for: passage.text)?.rawValue
-            return DesktopBookAudio.Window(key: key(range), isCurrent: matchesSource) { [localNarrator] receive in
+            return DesktopBookAudio.Window(key: key(range), isCurrent: matchesSource, next: next) { [localNarrator] receive in
                 let audio = try await localNarrator.audio(for: text, voice: model, language: language)
                 try receive(.init(bytes: audio, range: range, text: text))
             }
@@ -1003,7 +1004,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
 
     private func nextAudioWindow(after end: Int, target: AudioPassage, voice: GeneratedVoice,
                                  reader: ReaderSession, cursor: NarrationCursor, id: UUID) async -> DesktopBookAudio.Window? {
-        guard playbackID == id, self.reader === reader, phase == .playing, self.cursor == cursor else { return nil }
+        guard playbackID == id, self.reader === reader, phase == .playing else { return nil }
         let source = target.source
         if end < source.text.length, !source.text.substring(from: end).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return audioWindow(target, start: end, voice: voice, reader: reader, cursor: cursor, id: id)
@@ -1012,7 +1013,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         if cursor.passage + 1 == chapters[cursor.chapter].passages.count,
            chapters.indices.contains(nextChapter), chapters[nextChapter].passages.isEmpty {
             guard await reader.loadChapterForListening(nextChapter), !Task.isCancelled,
-                  playbackID == id, self.reader === reader, self.cursor == cursor else { return nil }
+                  playbackID == id, self.reader === reader, phase == .playing else { return nil }
         }
         guard let next = cursor.moving(1, in: reader.book.chapters)?.readable(in: reader.book.chapters) else { return nil }
         let passage = reader.book.chapters[next.chapter].passages[next.passage]
