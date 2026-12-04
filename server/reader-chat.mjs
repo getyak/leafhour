@@ -1,6 +1,7 @@
 import {withBackendExecutionAuthority} from '../packages/domain/execution-authority.mjs';
 import {chatImageIntent} from './chat-image-intent.mjs';
 import {withCandidateDelivery} from '../packages/domain/execution-delivery.mjs';
+import {agentTraceDelivery} from './agent-tracing.mjs';
 import {normalizeChatGuideTarget,chatGuideTarget} from '../app/chat-guide-context.mjs';
 import {normalizeChatReactionTargets,resolveChatReactions} from '../app/chat-reactions.mjs';
 import {createLocalReaderChatService} from './local-reader-chat.mjs';
@@ -195,7 +196,7 @@ export async function createReaderChatService({statisticsOnly=false,library,read
   async function finish(user,bookId,id,runId,changes){
     return mutateBook(user,bookId,data=>{const turn=data.turns.find(t=>t.id===id);if(!turn)throw invalid('找不到这次提问',404);if(turn.status==='running'&&turn.runId===runId)Object.assign(turn,changes);return publicTurn(turn);});
   }
-  async function sendSubject(user,bookId,input,{onProgress,authorizePeople,authorizeImage,authorizeReadingRecords,readingRecordTimeZone,clientPlatform}={}){
+  async function sendSubject(user,bookId,input,{onProgress,authorizePeople,authorizeImage,authorizeReadingRecords,readingRecordTimeZone,clientPlatform,operationId}={}){
     const libraryChat=bookId===null;
     const book=libraryChat?(identity(user),null):await bookFor(user,bookId);
     if(!input||Object.keys(input).some(k=>!['id','text','passageId','contentVersion','scopeRevision','quote','selectionOnly','replyTo','guideContext','reactions','preferenceWrites','peopleWrites','voice','billing'].includes(k))||!safeId(input.id)||!text(input.text,Number.MAX_SAFE_INTEGER)||!text(input.contentVersion,256)||!text(input.passageId,128))throw invalid('请提交有效消息');
@@ -240,12 +241,13 @@ export async function createReaderChatService({statisticsOnly=false,library,read
       const previousImage=!!(previousTurn?.images||previousTurn?.answer?.images)?.length;
       data.turns.push(turn);return {created:true,turn:publicTurn(turn),history,scope,paused,location,imageRequested:!input.selectionOnly&&chatImageIntent(input.text,{previousImage})};
     });
-    if(claimed.archiveNeeded){await archiveLibraryWindow(user,bookId);return sendSubject(user,bookId,input,{onProgress,authorizePeople,authorizeImage,authorizeReadingRecords,readingRecordTimeZone,clientPlatform});}
+    if(claimed.archiveNeeded){await archiveLibraryWindow(user,bookId);return sendSubject(user,bookId,input,{onProgress,authorizePeople,authorizeImage,authorizeReadingRecords,readingRecordTimeZone,clientPlatform,operationId});}
     if(!claimed.created)return claimed.turn;
     for(const run of active.values())if(run.user.id===user.id&&run.bookId===bookId&&claimed.paused.includes(run.id))run.controller.abort();
     const controller=new AbortController(),key=runId;
     const running={controller,user,bookId,id:input.id,runId};active.set(key,running);
-    let timer,ticket=null,stopWatching=()=>{},phase='record-question';
+    const traceDelivery=operationId?Promise.withResolvers():null;
+    let timer,ticket=null,stopWatching=()=>{},phase='record-question',traceOutcome;
     try{
       if(closed)return await finish(user,bookId,input.id,runId,{status:'cancelled',answer:null});
       if(book)try{await library.addComment(user,bookId,{id:'chat-'+input.id,passageId:input.passageId,text:input.text,origin:'user',contentVersion:input.contentVersion,clientPlatform},'questions');}
@@ -298,7 +300,13 @@ export async function createReaderChatService({statisticsOnly=false,library,read
         // not add a cloud-storage read per chunk or persist provisional text.
         sequence=value.sequence;await onProgress({type:'progress',id:input.id,sequence,text:value.text});
       }:undefined;
-      phase='generation';const candidate=await Promise.race([Promise.resolve().then(()=>withBackendExecutionAuthority(user,async()=>{await tools.assertReadingRecords();return !controller.signal.aborted;},()=>generator({kind:'conversation',...claimed.location,history:claimed.history,readingRecordAccess:!!authorizeReadingRecords&&!input.selectionOnly,runId,requestId:input.id,signal:controller.signal,tools:agentTools,...(progress?{onProgress:progress}:{})}))),abort]);
+      const job={kind:'conversation',...claimed.location,history:claimed.history,readingRecordAccess:!!authorizeReadingRecords&&!input.selectionOnly,runId,requestId:input.id,...(operationId?{operationId}:{}),signal:controller.signal,tools:agentTools,...(progress?{onProgress:progress}:{})};
+      // The delivery promise is local to this process and must stay out of provider jobs.
+      if(traceDelivery)Object.defineProperty(job,agentTraceDelivery,{value:{startedAt:now,promise:traceDelivery.promise}});
+      phase='generation';
+      const candidate=await Promise.race([
+        Promise.resolve().then(()=>withBackendExecutionAuthority(user,async()=>{await tools.assertReadingRecords();return !controller.signal.aborted;},()=>generator(job))),abort
+      ]);
       phase='verify-source';
       if(candidate?.kind!=='conversation'||!text(candidate.summary,Number.MAX_SAFE_INTEGER))throw invalid('回答内容无效');
       await tools.verify();
@@ -315,15 +323,21 @@ export async function createReaderChatService({statisticsOnly=false,library,read
       if(controller.signal.aborted)throw invalid('回答已取消',408);
       phase='save-answer';
       if(noCharacterEvidence)return await finish(user,bookId,input.id,runId,{status:'failed',answer:null,error:NO_CHARACTER_EVIDENCE,failureCode:'no_character_evidence'});
-      return await withCandidateDelivery(candidate,()=>finish(user,bookId,input.id,runId,{status:'completed',answer}),{accept:value=>value?.status==='completed'});
+      const saved=await withCandidateDelivery(candidate,()=>finish(user,bookId,input.id,runId,{status:'completed',answer}),{accept:value=>value?.status==='completed'});
+      traceOutcome={status:saved.status,output:saved.answer?.summary};
+      return saved;
     }catch(error){
       if(!controller.signal.aborted&&error?.status!==429)try{onError(error,{phase,requestId:input.id});}catch{}
       const code=Object.getOwnPropertyDescriptor(error||{},'code')?.value;
       const failureCode=phase==='save-answer'?'save_failed':code==='PRICING_REFERENCE_UNAVAILABLE'?'pricing_unavailable':phase==='verify-source'?'result_invalid':phase==='verify-version'?'context_changed':'generation_failed';
       const turn=await finish(user,bookId,input.id,runId,{status:'failed',answer:null,error:FAILED,failureCode});
+      traceOutcome={status:turn.status};
       if(error?.status===429)throw error;
       return turn;
-    }finally{stopWatching();clearTimeout(timer);controller.abort();active.delete(key);if(ticket)await releaseGlobal(ticket).catch(()=>{});}
+    }finally{
+      traceDelivery?.resolve(traceOutcome??{status:controller.signal.aborted?'cancelled':'failed'});
+      stopWatching();clearTimeout(timer);controller.abort();active.delete(key);if(ticket)await releaseGlobal(ticket).catch(()=>{});
+    }
   }
   const send=(user,bookId,input,options)=>{if(bookId===null)return Promise.reject(invalid('找不到这本书',404));return sendSubject(user,bookId,input,options);};
   const sendLibrary=(user,input,options)=>sendSubject(user,null,{...input,passageId:input?.passageId??LIBRARY_CHAT_PASSAGE,contentVersion:input?.contentVersion??LIBRARY_CHAT_VERSION,scopeRevision:input?.scopeRevision??0},options);

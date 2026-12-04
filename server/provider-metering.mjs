@@ -54,7 +54,7 @@ export async function recordProviderCall(facts){
 // authoritative step counter. A failed assistant/attempt has compact stream
 // records {type:'chunk',time,chunk:{type:'usage',usage}}. Never sum the stream
 // and message counter, nor add reasoningTokens to outputTokens.
-export function createDshMeter({model='deepseek-flash',startedAt=new Date().toISOString(),idPrefix=randomUUID()}={}){
+export function createDshMeter({model='deepseek-flash',startedAt=new Date().toISOString(),idPrefix=randomUUID(),onCall}={}){
  const events=[],seenSeq=new Set(),seenObjects=new WeakSet();let flushed=false,flushing;
  return {
   observe(event){
@@ -72,7 +72,9 @@ export function createDshMeter({model='deepseek-flash',startedAt=new Date().toIS
     for(let i=0;i<Math.max(events.length,attempts.length);i++){
      const event=events[i],attempt=attempts[i],usage=event?.usage??normalizeDshUsage();
      const begun=attempt?.startedAt||startedAt;
-     await recordProviderCall({id:attempt?.id||`${idPrefix}:${event?.seq??i}`,provider:'deepseek',model,status:event?.status||'unknown',usage,startedAt:begun,finishedAt:event?.finishedAt||finishedAt,...priceProviderUsage({usage,model,startedAt:begun})});
+     const facts={id:attempt?.id||`${idPrefix}:${event?.seq??i}`,provider:'deepseek',model,status:event?.status||'unknown',usage,startedAt:begun,finishedAt:event?.finishedAt||finishedAt,...priceProviderUsage({usage,model,startedAt:begun})};
+     try{onCall?.(facts);}catch{}
+     await recordProviderCall(facts);
     }
     flushed=true;
    })();

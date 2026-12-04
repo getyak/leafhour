@@ -58,3 +58,12 @@ test('anonymous system faults still report when account identity secret is misco
 test('anonymous system fault transport has a separate bounded rate',async t=>{const f=await fixture(t);for(let n=0;n<5;n++)assert.equal(await f.service.reportSystemError(Error('SECRET_INIT')),true);assert.equal(await f.service.reportSystemError(Error('SECRET_INIT')),false);await f.flush();assert.equal(f.outgoing.length,5);});
 test('background owner-only events preserve trusted test-account exclusion from consent',async t=>{const f=await fixture(t),qa={id:'trusted-background-qa',email:'test@cubxxw.com'};await f.service.setConsent(qa,{analytics:true,diagnostics:true});assert.equal(await f.service.event({id:qa.id},'ingestion_failed',{stage:'ingestion',outcome:'failure',errorKind:'parse'}),true);assert.equal(await f.service.event({id:qa.id},'reader_active',{stage:'reader_active'}),false);await f.flush();const ph=f.outgoing.find(row=>row.url.includes('posthog'));assert.equal(JSON.parse(ph.body).properties.synthetic,true);assert.ok(!JSON.stringify(f.outgoing).includes(qa.id));});
 test('trusted stable domain receipts deduplicate without exporting their private receipt key',async t=>{const f=await fixture(t);await f.service.setConsent(user,{analytics:false,diagnostics:true});assert.equal(await f.service.event(user,'chat_failed',{page:'reader',stage:'chat',outcome:'failure',errorKind:'internal'},{dedupKey:'PRIVATE_RECEIPT_SENTINEL'}),true);assert.equal(await f.service.event(user,'chat_failed',{page:'reader',stage:'chat',outcome:'failure',errorKind:'internal'},{dedupKey:'PRIVATE_RECEIPT_SENTINEL'}),false);await f.flush();assert.equal(f.outgoing.length,2);assert.ok(!JSON.stringify(f.outgoing).includes('PRIVATE_'));});
+
+test('the immutable VPS release is tagged as production and read-only candidates as preview',async()=>{
+ const {observabilityEnvironment}=await import('../server/observability.mjs');
+ const env={LEAFHOUR_SOURCE_COMMIT:'f'.repeat(40)};
+ assert.equal(observabilityEnvironment(env),'production');
+ assert.equal(observabilityEnvironment({...env,LEAFHOUR_CANDIDATE_READONLY:'1'}),'preview');
+ assert.equal(observabilityEnvironment({VERCEL_ENV:'preview'}),'preview');
+ assert.equal(observabilityEnvironment({}),'development');
+});

@@ -31,7 +31,7 @@ Product-event v1 covers the signed-in web reader. Native iOS frontend visibility
 - **首次阅读**: sequential `library_opened` → `reader_open_requested` → `reader_content_visible`, with unique actors, sample counts and a bounded conversion window. The opening event means the current reader document observed after its initial consent check; it is timestamped then rather than backdated to navigation. A later opt-in does not reconstruct prior actions. Public catalogue browsing and private import are not conflated into an upload requirement.
 - **回来续读**: first `reader_active` to a subsequent `reader_active` within seven days, plus actual `reader_resume_result` outcome. `reader_active` is a foreground interaction proxy and does not prove understanding. Initial content visibility is not proof that delayed saved-position restoration succeeded. A saved target that cannot yet be observed remains pending; absence of a confirmed outcome is unknown, never a guessed success or failure.
 
-Production views exclude synthetic events and verification accounts. Consent-off visitors and missed delivery are outside observed samples; absence of an event alone does not prove abandonment. No synthetic adoption history is generated to fill dashboards. Fresh retention cohorts require real elapsed time.
+The immutable VPS release is tagged as production. Its read-only candidate is tagged as preview. Production views exclude synthetic events and verification accounts. Consent-off visitors and missed delivery are outside observed samples; absence of an event alone does not prove abandonment. No synthetic adoption history is generated to fill dashboards. Fresh retention cohorts require real elapsed time.
 
 Companion generation reports a server-only `companion_failed` outcome at the
 `companion` stage after an unexpected failed result is persisted, including when
@@ -61,3 +61,41 @@ Retention target for raw observability events is 30 days where provider configur
 Verification requires secret-sentinel transport tests, default/withdrawn consent, account isolation, test-account exclusion, deduplication, body/rate limits, vendor failure isolation, meaningful browser timing, full project build/tests, actual vendor receipt and matching-commit production smoke evidence. Never equate configured projects or local tests with accepted production delivery.
 
 Primary references: [Sentry data filtering](https://docs.sentry.io/platforms/javascript/data-management/sensitive-data/), [PostHog capture API](https://posthog.com/docs/api/capture), [PostHog dashboards API](https://posthog.com/docs/api/dashboards), [Vercel background work](https://vercel.com/docs/functions/functions-api-reference/vercel-functions-package).
+
+## Langfuse Cloud Agent traces
+
+The hosted reading Agent exports one OTLP trace with model and tool
+observations, timing, outcome, provider-reported usage, and the deployed
+revision. The Web and native apps share the hosted runtime. The request
+operation ID links the chat trace to the existing Sentry and PostHog
+diagnostics. History compaction runs separately under the same operation ID.
+Tracing is best effort and does not control the reading request. There is a
+bounded number of observations and concurrent sends per process.
+
+Set `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY`, and `LANGFUSE_SECRET_KEY` in
+the production secret environment. Use the Cloud project's exact regional
+origin. Verify a synthetic Agent run in the Cloud UI or observations API,
+including a generation, a tool, and the expected release. Disable export by
+removing the credentials at the next configuration deployment.
+[Langfuse OTLP format](https://langfuse.com/integrations/native/opentelemetry).
+
+For hosted accounts only, `LEAFHOUR_LANGFUSE_CONTENT_ENABLED=true` exposes
+a separate, default-off switch in Web **Settings → Data**. Current reading
+AI consent is a prerequisite. Enabling the switch allows future conversations
+with a validated, saved answer to export bounded excerpts of the submitted
+question, saved answer, and original passages returned by the context and chapter
+tools. Full tool payloads, entire books, historic conversation context, and
+tool results from account history, preferences, and web search are outside
+this scope. The server checks consent again immediately before export. Native
+clients use the same account setting for hosted conversations.
+
+Before enabling the switch in production, review the Cloud project access
+rules and retention, and exercise an account trace deletion with synthetic
+data. Turning the switch off stops future content export. Existing content
+can be removed through the account team's manual deletion process, using the
+Langfuse User ID derived as `HMAC-SHA256(OBSERVABILITY_ID_SECRET,
+'langfuse-agent:' + accountId)` in hex. Verify the matching traces are gone
+before closing a deletion request. Preserve old keys securely for deletions
+after rotation. The Cloud plan's visible data window alone does not verify
+erasure. Do not promote private user traces into datasets.
+[Langfuse deletion](https://langfuse.com/docs/administration/data-deletion).
