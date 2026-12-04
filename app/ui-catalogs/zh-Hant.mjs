@@ -80,6 +80,9 @@ export default Object.freeze({
 
   "chat.activity.running": "進行中",
   "chat.activity.other": "閱讀工具",
+  "chat.activity.readingHistory": "閱讀歷史",
+  "chat.activity.readingStats": "閱讀日曆",
+  "chat.activity.bookProgress": "續讀位置",
   "chat.activity.preferences": "閱讀偏好",
   "chat.activity.cite": "核對引文",
   "chat.activity.web": "檢索網路",

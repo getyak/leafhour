@@ -472,7 +472,7 @@ struct ChatConversationView: View {
                 if selectedMessages.contains(key) { selectedMessages.remove(key) } else { selectedMessages.insert(key) }
             },
             onShare: { role in presentShare(ids: [turn.id + ":" + role]) },
-            sourceBook: sourceBook, onOpenSource: onOpenSource,
+            sourceBook: sourceBook, onOpenSource: onOpenSource, accountSourceBaseURL: cloud?.baseURL,
             expandSources: turn.id == expandedSourcesTurnID, librarySourceAction: librarySourceAction,
             questionExpanded: Binding(get: { expandedQuestions.contains(turn.id) }, set: { expanded in
                 if expanded { scrollPosition.pauseFollowing(); expandedQuestions.insert(turn.id) } else { expandedQuestions.remove(turn.id) }
@@ -1186,9 +1186,17 @@ private struct ChatTurnView: View {
     let onShare: (String) -> Void
     var sourceBook: LocalBook? = nil
     var onOpenSource: ((Int, ReadingAnchor, String) -> Void)? = nil
+    var accountSourceBaseURL: URL? = nil
     var expandSources = false
     var librarySourceAction: ((ChatAnswerSource) -> ChatAnswerSourceAction?)? = nil
     @Binding var questionExpanded: Bool
+    private func readingSourceTitle(_ kind: AccountReadingSource.Kind) -> String {
+        switch kind {
+        case .history: return L("阅读历史")
+        case .stats: return L("阅读日历")
+        case .progress: return L("续读位置")
+        }
+    }
     private func sourceAction(_ source: ChatAnswerSource) -> ChatAnswerSourceAction? {
         if let sourceBook, let onOpenSource, let destination = source.destination(in: sourceBook) {
             return ChatAnswerSourceAction(title: L("在书中查看"), systemImage: "book") {
@@ -1275,6 +1283,20 @@ private struct ChatTurnView: View {
                     if turn.status == "completed" {
                         ChatAnswerSources(references: turn.sourceRefs ?? [], action: sourceAction,
                                           initiallyExpanded: expandSources)
+                        if let accountSourceBaseURL {
+                            ForEach(turn.readingSources ?? []) { source in
+                                if let url = source.url(relativeTo: accountSourceBaseURL) {
+                                    Link(destination: url) {
+                                        Label(readingSourceTitle(source.kind), systemImage: "book.closed")
+                                            .font(.caption).frame(minHeight: 44)
+                                    }
+                                    .accessibilityHint(source.dateRange)
+                                    if !source.dateRange.isEmpty {
+                                        Text(source.dateRange).font(.caption2).foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                        }
                         ChatFollowUpButtons(items: turn.followUpSuggestions, enabled: followUpsEnabled, compact: marginalNote, onSend: onFollowUp)
                     }
                 }

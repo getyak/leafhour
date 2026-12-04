@@ -83,6 +83,7 @@ struct DesktopTurn: Identifiable, Codable {
     var partialReply: String?
     var error: String?
     var sources: [DesktopSource] = []
+    var readingSources: [AccountReadingSource]? = nil
     var followUps: [String] = []
     var request: Data?
     var terminalCloudFailure: Bool?
@@ -124,6 +125,7 @@ final class DesktopConversation {
     private var sourceVisit: (anchor: ReadingAnchor, navigationID: UUID)?
     @ObservationIgnored private let answerAudio = DesktopAnswerAudio()
     @ObservationIgnored private let cloud: CloudLibraryClient
+    var accountSourceBaseURL: URL { cloud.baseURL }
     @ObservationIgnored private let ownerID: String?
     @ObservationIgnored let archiveURL: URL
     @ObservationIgnored private var task: Task<Void, Never>?
@@ -292,6 +294,7 @@ final class DesktopConversation {
                 turn.sentence = sentence
             }
             turn.sources = Self.sources(value)
+            turn.readingSources = AccountReadingSource.receipts(value["activity"].array)
             turn.followUps = Self.followUps(value)
             return turn
         }
@@ -325,6 +328,7 @@ final class DesktopConversation {
             restored.answer = answer
             restored.partialReply = nil
             restored.sources = sources(receipt)
+            restored.readingSources = AccountReadingSource.receipts(receipt["activity"].array)
             restored.followUps = followUps(receipt)
             restored.error = nil
         case "failed", "cancelled":
@@ -693,6 +697,7 @@ final class DesktopConversation {
             $0.partialReply = nil
             $0.createdAt = ReadingRecency.date(result["createdAt"].string) ?? $0.createdAt
             $0.sources = Self.sources(result)
+            $0.readingSources = AccountReadingSource.receipts(result["activity"].array)
             $0.followUps = Self.followUps(result)
             $0.request = nil
         }

@@ -24,6 +24,7 @@ struct ReaderConversationTurn: Identifiable, Codable {
     var replyTo: ReaderMessageReference? = nil
     var contentVersion: String? = nil
     var sourceRefs: [CloudJSON]? = nil
+    var readingSources: [AccountReadingSource]? = nil
     var generatedImages: [ChatGeneratedImage]? = nil
     var followUps: [ChatFollowUp]? = nil
     var guideContext: ChatGuideContext? = nil
@@ -599,6 +600,12 @@ final class ReaderCloudTools {
               quote.parts.allSatisfy({ !$0.text.isEmpty && ["original", "literal", "interpretive"].contains($0.layer) }) else { return nil }
         return quote
     }
+    private static func accountReadingSources(_ value: Any?) -> [AccountReadingSource]? {
+        guard let array = value as? [Any], let data = try? JSONSerialization.data(withJSONObject: array),
+              let rows = try? JSONDecoder().decode([CloudJSON].self, from: data) else { return nil }
+        let sources = AccountReadingSource.receipts(rows)
+        return sources.isEmpty ? nil : sources
+    }
     private static func sourceReferences(_ value: Any?) -> [CloudJSON]? {
         guard let value = value as? [[String: Any]], let data = try? JSONSerialization.data(withJSONObject: value) else { return nil }
         return try? JSONDecoder().decode([CloudJSON].self, from: data)
@@ -651,7 +658,7 @@ final class ReaderCloudTools {
             return ReaderConversationTurn(id: id, question: question, answer: answer?["summary"] as? String,
                 status: status, voice: Self.voiceReceipt(turn["voice"]), quote: Self.readTurnQuote(turn["quote"]),
                 replyTo: Self.readMessageReference(turn["replyTo"]), contentVersion: version,
-                sourceRefs: Self.sourceReferences(answer?["sourceRefs"]), generatedImages: Self.generatedImages(turn["images"] ?? answer?["images"]),
+                sourceRefs: Self.sourceReferences(answer?["sourceRefs"]), readingSources: Self.accountReadingSources(turn["activity"]), generatedImages: Self.generatedImages(turn["images"] ?? answer?["images"]),
                 followUps: Self.suppliedFollowUps(answer?["followUps"]), guideContext: Self.readGuideContext(turn["guideContext"]),
                 partialReply: partialReply)
         }
@@ -777,7 +784,7 @@ final class ReaderCloudTools {
                 let answer = row["answer"] as? [String: Any]
                 turns[index] = ReaderConversationTurn(id: id, question: turns[index].question, answer: answer?["summary"] as? String,
                     status: status, voice: turns[index].voice, quote: turns[index].quote, replyTo: turns[index].replyTo, contentVersion: turns[index].contentVersion,
-                    sourceRefs: Self.sourceReferences(answer?["sourceRefs"]), generatedImages: Self.generatedImages(row["images"] ?? answer?["images"]), followUps: Self.suppliedFollowUps(answer?["followUps"]))
+                    sourceRefs: Self.sourceReferences(answer?["sourceRefs"]), readingSources: Self.accountReadingSources(row["activity"]), generatedImages: Self.generatedImages(row["images"] ?? answer?["images"]), followUps: Self.suppliedFollowUps(answer?["followUps"]))
             }
             if status == "completed" {
                 retry = nil; error = nil
@@ -1390,7 +1397,7 @@ final class ReaderCloudTools {
                     voice: Self.voiceReceipt(value["voice"]) ?? index.flatMap { turns[$0].voice }, quote: Self.readTurnQuote(value["quote"]) ?? index.flatMap { turns[$0].quote },
                     replyTo: Self.readMessageReference(value["replyTo"]) ?? index.flatMap { turns[$0].replyTo },
                     contentVersion: value["contentVersion"] as? String ?? submitted["contentVersion"] as? String ?? index.flatMap { turns[$0].contentVersion },
-                    sourceRefs: Self.sourceReferences(answer?["sourceRefs"]), generatedImages: Self.generatedImages(value["images"] ?? answer?["images"]), followUps: Self.suppliedFollowUps(answer?["followUps"]), guideContext: Self.readGuideContext(value["guideContext"]),
+                    sourceRefs: Self.sourceReferences(answer?["sourceRefs"]), readingSources: Self.accountReadingSources(value["activity"]), generatedImages: Self.generatedImages(value["images"] ?? answer?["images"]), followUps: Self.suppliedFollowUps(answer?["followUps"]), guideContext: Self.readGuideContext(value["guideContext"]),
                     partialReply: partialReply)
                 if let index { turns[index] = turn } else { turns.append(turn) }
                 responseText = ""

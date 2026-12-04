@@ -1,3 +1,4 @@
+import {accountReadingResult} from './account-reading-tools.mjs';
 import {publicExcerpt} from './public-excerpt.mjs';
 import {withBackendExecutionAuthority} from '../packages/domain/execution-authority.mjs';
 import {withCandidateDelivery} from '../packages/domain/execution-delivery.mjs';
@@ -679,6 +680,46 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     }}
     await Promise.all(Array.from({length:Math.min(3,rows.length)},worker));return buildReadingSummary(entries,query);
   }
+  async function accountReading(user, action, args, {timeZone, now=Date.now(), signal}={}){
+    requireUser(user);
+    if(user.is_anonymous)throw fail('请先登录自己的书房',401);
+    signal?.throwIfAborted();
+    const [all,shelf]=await Promise.all([allShelfRows(user),read(shelfFile(user),emptyShelf())]);
+    const rows=[...new Map(all.map(row=>[row.bookId,row])).values()].filter(row=>!args.bookId||row.bookId===args.bookId);
+    const entries=new Array(rows.length);
+    let next=0,missingBooks=0;
+    const inspectProgress=action==='reader_get_book_progress';
+    async function worker(){
+      while(next<rows.length){
+        signal?.throwIfAborted();
+        const index=next++,row=rows[index];
+        try{
+          const stored=await read(recordFile(user,row.bookId),null);
+          const archived=Object.hasOwn(shelf.archived,row.bookId);
+          if(stored && stored.bookId!==row.bookId){missingBooks++;continue;}
+          const records=stored||emptyRecords(row);
+          const hasFacts=action==='reader_get_reading_stats'
+            ? records.readingSessions?.length
+            : records.position||records.readingSessions?.length||records.readingMilestones?.length;
+          if(!inspectProgress&&!hasFacts){
+            if(args.bookId)entries[index]={book:{...row,chapters:[],sections:[]},records:emptyRecords(row),archived};
+            continue;
+          }
+          const publicBook=publicBooks.get(row.bookId);
+          if(publicBook){entries[index]={book:publicBook,records,archived};continue;}
+          const snapshot=await chapterReads.manifest(user,row.bookId);
+          await chapterReads.assertCurrent(user,row.bookId,snapshot);
+          entries[index]={book:snapshot.book,records,archived};
+        }catch(error){
+          signal?.throwIfAborted();
+          missingBooks++;
+        }
+      }
+    }
+    await Promise.all(Array.from({length:Math.min(3,rows.length)},worker));
+    signal?.throwIfAborted();
+    return accountReadingResult(action,entries.filter(Boolean),args,{timeZone,now,missingBooks});
+  }
   // Selected saved records are resolved as the owner. The caller supplies keys and revisions only.
   const workspaceStateFile=user=>path.join(userDir(user),'notebook-workspace.json');
   async function workspaceRecords(user,noteKeys,{readSavedAnnotations}={}){
@@ -1075,5 +1116,5 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     await chapterReads.manifest(user,incoming.bookId);
     return {bookId:incoming.bookId,alreadyOwned:!claim.created};
   }
-  return {publicExcerpt:input=>publicExcerpt(publicBooks,input),accountShelf,setShelfPins,nativeCopy:nativeCopies.prepare,nativeCopyPart:nativeCopies.part,verifyNativeCopy:nativeCopies.verify,getCover,introductions,sourceEvidence,sourceReview,createSourceRevision,resolveSourceAnchor,bookTransfer:async(user,id,offset,snapshot)=>transferBook(await getBook(user,id),offset,snapshot),list,shelfState,reorderShelf,archiveBook,restoreBook,trash,getBook,draftAnchors,readingView,readingManifest,readingChapter,findDuplicate,importDocument,importExtracted,importArticle,originalInfo,getOriginal,originalDownload,originalParts,originalRange,records,notebookPage,workspaceRecords,workspaceStateFile,readingSummary,getReadingPreferences,saveReadingPreferences,getPreferenceMemory,changePreferenceMemory,addComment,editComment,addHighlight,addAgentHighlight,removeHighlight,saveProgress,saveReadingSession,recordReadingMilestone,setReadingGoal,readingActivity,arrival,translate,createGrant,createMcpGrant,createDailyGrant,createArticleGrant,authorize,authorizeDaily,authorizeArticleImport,isGrantActive,registerGrantRevocation:listener=>{grantRevocationListeners.add(listener);return()=>grantRevocationListeners.delete(listener);},registerSourceMutation:listener=>{sourceMutationListeners.add(listener);return()=>sourceMutationListeners.delete(listener);},grants,revokeGrant,exportLibrary,exportManifest,exportBookPart,exportBookEntry,restoreOriginal,validateRestore,previewRestoreBooks,restoreLibrary,receiveGift,translationUnit,translationAvailable:!!translator};
+  return {publicExcerpt:input=>publicExcerpt(publicBooks,input),accountShelf,setShelfPins,nativeCopy:nativeCopies.prepare,nativeCopyPart:nativeCopies.part,verifyNativeCopy:nativeCopies.verify,getCover,introductions,sourceEvidence,sourceReview,createSourceRevision,resolveSourceAnchor,bookTransfer:async(user,id,offset,snapshot)=>transferBook(await getBook(user,id),offset,snapshot),list,shelfState,reorderShelf,archiveBook,restoreBook,trash,getBook,draftAnchors,readingView,readingManifest,readingChapter,findDuplicate,importDocument,importExtracted,importArticle,originalInfo,getOriginal,originalDownload,originalParts,originalRange,records,notebookPage,workspaceRecords,workspaceStateFile,readingSummary,accountReading,getReadingPreferences,saveReadingPreferences,getPreferenceMemory,changePreferenceMemory,addComment,editComment,addHighlight,addAgentHighlight,removeHighlight,saveProgress,saveReadingSession,recordReadingMilestone,setReadingGoal,readingActivity,arrival,translate,createGrant,createMcpGrant,createDailyGrant,createArticleGrant,authorize,authorizeDaily,authorizeArticleImport,isGrantActive,registerGrantRevocation:listener=>{grantRevocationListeners.add(listener);return()=>grantRevocationListeners.delete(listener);},registerSourceMutation:listener=>{sourceMutationListeners.add(listener);return()=>sourceMutationListeners.delete(listener);},grants,revokeGrant,exportLibrary,exportManifest,exportBookPart,exportBookEntry,restoreOriginal,validateRestore,previewRestoreBooks,restoreLibrary,receiveGift,translationUnit,translationAvailable:!!translator};
 }

@@ -351,6 +351,7 @@ struct AccountPrivacyScreen: View {
     let ownerID: String
     @State private var snapshot: AccountPrivacy?
     @State private var grants = AccountPrivacy.Grants()
+    @State private var readingRecords = false
     @State private var working = false
     @State private var livePrivacy: LiveVoicePrivacy?
     @State private var liveWorking = false
@@ -369,6 +370,14 @@ struct AccountPrivacyScreen: View {
                 Text(L("使用前请分别选择。关闭后停止新的云端处理；本机阅读、已有记录与导出仍可使用。Leafhour 不用私人内容训练模型。"))
                 Toggle(L("阅读 AI"), isOn: $grants.readingAI)
                 Text(L("发送你提交的消息、引用、阅读前导的书目信息与开篇取样，或开启翻译时的有限段落，交由配置的模型服务（如 DeepSeek）处理。新书自动封面会将书名、作者发给豆包 Seedream；明确要求插图时会发送场景提示词，普通对话不会自动生成插图。需要识别 PDF 页面时，页面内容会交由配置的 PaddleOCR 服务处理。不会因此授权私人笔记。"))
+                if snapshot?.readingRecords != nil {
+                    Toggle(L("允许 AI 查阅我的阅读记录"), isOn: Binding(
+                        get: { grants.readingAI && readingRecords }, set: { readingRecords = $0 }
+                    ))
+                    .disabled(!grants.readingAI)
+                    .accessibilityIdentifier("account-privacy-reading-records")
+                    Text(L("配置的阅读模型会收到回答所需的阅读历史、计时统计或续读位置。"))
+                }
                 Toggle(L("云端朗读"), isOn: $grants.speech)
                 Text(L("将选中朗读的文字发送给配置的 ElevenLabs、MiniMax、Qwen 或 Google Gemini 等语音服务。系统本机朗读不需要此授权。"))
                 if snapshot?.speechDisclosure == AccountPrivacy.volcengineSpeechDisclosure {
@@ -404,11 +413,12 @@ struct AccountPrivacyScreen: View {
         .task(id: ownerID) { await load() }
     }
     private func load() async {
-        snapshot = nil; grants = .init(); livePrivacy = nil; message = nil
+        snapshot = nil; grants = .init(); readingRecords = false; livePrivacy = nil; message = nil
         do {
             let value = try await cloud.accountPrivacy(ownerID: ownerID)
             guard await cloud.activeAccount()?.id == ownerID else { return }
             snapshot = value; grants = value.revision == AccountPrivacy.currentRevision ? value.grants : .init()
+            readingRecords = value.permitsReadingAI && value.readingRecords == true
             let live = try await cloud.liveVoicePrivacy(ownerID: ownerID)
             guard await cloud.activeAccount()?.id == ownerID else { return }
             livePrivacy = live
@@ -418,11 +428,12 @@ struct AccountPrivacyScreen: View {
         working = true; message = nil
         guard let snapshot else { working = false; return }
         let choice = grants
+        let recordsChoice = snapshot.readingRecords == nil ? nil : (choice.readingAI && readingRecords)
         let disclosure = snapshot.speechDisclosure == AccountPrivacy.volcengineSpeechDisclosure ? snapshot.speechDisclosure : nil
         Task {
             defer { working = false }
             do {
-                _ = try await cloud.saveAccountPrivacy(choice, stateVersion: snapshot.stateVersion, ownerID: ownerID, speechDisclosure: disclosure)
+                _ = try await cloud.saveAccountPrivacy(choice, stateVersion: snapshot.stateVersion, ownerID: ownerID, speechDisclosure: disclosure, readingRecords: recordsChoice)
                 await refreshAfterMutation(L("选择已保存。"))
             } catch {
                 await showPrivacySaveError(error)

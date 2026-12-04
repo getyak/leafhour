@@ -25,7 +25,7 @@ export async function createExecutionGateway({store,socketPath,token,appendDispa
   if(method==='heartbeat')return queue.heartbeat(input.lease);
   if(method==='dispatch'){const {lease,...body}=input;return dispatch(lease,body);}
   if(method==='tool'||method==='tool-check'){
-   const definition=binding.tools?.definitions?.find(d=>d.name===input.name);if(!definition||!validToolArguments(input.args,definition.parameters))throw fail('tool_scope_denied',403);if(method==='tool-check')return {ok:true};if(input.webResult!==undefined&&input.name!=='reader_search_web')throw fail('tool_scope_denied',403);
+   const definition=binding.tools?.definitions?.find(d=>d.name===input.name);if(!definition||!validToolArguments(input.args,definition.parameters))throw fail('tool_scope_denied',403);if(method==='tool-check'){if(binding.tools.authorizeLocally?.(input.name)===false)throw fail('tool_scope_denied',403);return {ok:true};}if(input.webResult!==undefined&&input.name!=='reader_search_web')throw fail('tool_scope_denied',403);
    // The closure enforces account/book/source permissions and runtime schemas.
    const value=await withExecutionAuthority({...binding.authority,webResult:input.webResult},()=>binding.tools.execute(input.name,input.args,{signal:binding.signal,reserveRequest:request=>({maxTokens:request.maxTokens})}));await check(input.lease);
    return {value,sources:binding.tools.sources?.()||[],recommendations:binding.tools.recommendations?.()||[]};

@@ -176,3 +176,18 @@ test('cross-chapter evidence exposes only delivered ranges to the native citatio
  assert.equal((await tools.execute('reader_cite',{...args,quote:'freedom is described here.'})).passageId,p.id);
  assert.equal((await tools.execute('reader_cite',{...args,quote:'PRIVATE_TAIL '.repeat(20)})).error.code,'UNREAD_SOURCE');
 });
+
+test('book tools always bind the current book and selected passages never receive account records',async()=>{
+ const reads=[];
+ const library={accountReading:async(_user,tool,args)=>{reads.push([tool,args]);return {status:'ok'};}};
+ const user={id:'owner'}, options={library,user,bookId:'current',scope:'library',readingRecordAccess:true,authorizeReadingRecords:async()=>true,searchWeb:null};
+ const tools=createReadingAgentTools(options);
+ assert.ok(tools.definitions.some(tool=>tool.name==='reader_get_reading_stats'));
+ assert.ok(!tools.definitions.some(tool=>tool.name==='reader_list_reading_history'));
+ assert.equal((await tools.execute('reader_get_reading_stats',{bookId:'other'})).error.code,'SCOPE_DENIED');
+ assert.deepEqual(await tools.execute('reader_get_book_progress'),{status:'ok'});
+ assert.deepEqual(reads,[['reader_get_book_progress',{bookId:'current'}]]);
+ const scoped=createReadingAgentTools({...options,scope:'book',excerpt:{kind:'leafhour-reading-quote',schemaVersion:1,bookId:'current',contentVersion:'v1',chapterId:'chapter',parts:[{passageId:'p1',layer:'original',start:0,end:3,text:'abc'}]}});
+ assert.ok(!scoped.definitions.some(tool=>tool.name==='reader_get_book_progress'));
+ assert.equal((await scoped.execute('reader_get_book_progress')).error.code,'SCOPE_DENIED');
+});

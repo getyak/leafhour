@@ -49,3 +49,9 @@ MCP 继续支持现有 stdio 单书令牌和 OAuth Streamable HTTP。A2A 网关�
 ### 2026-12-03 本机验证
 
 Node 22 上串行通过 137 项测试。端到端测试使用隔离书籍授权，通过真实 stdio 和本机 HTTP 比对 MCP 与 A2A 的分章结果，并验证续读、错误游标、旧书 Unicode 边界及撤权后读回失败。服务端单测验证阿嬷只能登记它实际读到的片段。模块边界检查和构建通过。这些测试未调用生成模型。
+
+## Account reading records
+
+The hosted conversation can use `reader_list_reading_history`, `reader_get_reading_stats`, and `reader_get_book_progress` after the signed-in reader enables reading records in the account AI settings. A book conversation can read progress and statistics for that book. Selection and recap tasks, proactive companionship, device relay, MCP and A2A keep their existing permissions.
+
+The service resolves the owner from the session and checks the grant before returning data. Results cover records synced to that account. History distinguishes saved positions, reading time, and explicit reader marks. Statistics merge overlapping intervals and use the submitting device’s time zone, with UTC for clients that omit it. Reading records are projected to summary fields before model delivery. The account's reading calendar and resume links appear in the answer’s tool sources.
