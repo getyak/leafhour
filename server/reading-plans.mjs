@@ -24,6 +24,8 @@ const revision = value => Number.isSafeInteger(value) && value>=0;
 const titleOf = book => typeof book.title==='string'?book.title:book.title?.zh||book.title?.en||book.bookId;
 
 export const readingPlanUrl = planId => '/library?workspace=plans&plan='+encodeURIComponent(planId);
+export const requestsReadingPlanWrite = text => /(?:清单|计划|checklist|reading plan|study plan)/iu.test(text)&&
+  /(?:存回|保存|添加|创建|新建|save|add|create)/iu.test(text);
 
 function agendaItem(value,{refCount=0,defaultStatus='unread'}={}) {
   fields(value,['id','title','detail','minutes','status','sourceIndexes']);
@@ -117,7 +119,7 @@ export function createReadingPlans({dataStore,dataDir,library,clock=Date.now}){
   async function list(user){return (await panel(user)).plans;}
   async function get(user,id){return locate(await store.read(account(user),empty()),id).plan;}
 
-  async function create(user,input,{origin='user'}={}){
+  async function create(user,input,{origin='user',authorize}={}){
     const accountKey=account(user);
     fields(input,['id','title','summary','date','targetMinutes','items','references']);
     if(!key(input.id)||!Array.isArray(input.items)||input.items.length>80||
@@ -133,7 +135,8 @@ export function createReadingPlans({dataStore,dataDir,library,clock=Date.now}){
     if(existing){if(existing.creation!==creation)fail('这份计划编号已被使用',409);return existing.plan;}
     const references=await resolveReferences(user,input.references??[]);
     const now=new Date(clock()).toISOString();
-    return store.mutate(accountKey,empty(),state=>{
+    return store.mutate(accountKey,empty(),async state=>{
+      if(authorize&&await authorize()===false)fail('保存权限已结束，请重新发起请求',403);
       const current=state.plans.find(row=>row.plan.id===input.id);
       if(current){if(current.creation!==creation)fail('这份计划编号已被使用',409);return current.plan;}
       if(state.plans.length>=120)fail('阅读计划较多，请整理或导出',413);

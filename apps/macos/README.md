@@ -26,7 +26,9 @@ Use **Voice** in the listening bar to choose a Mac voice, a local model, or an o
 
 ## AI engines
 
-Open a book and press **⌘J** for the reading conversation. To add **Claude Code**, **Codex**, **Pi**, or **OpenCode**, find it in **Settings → AI Engines**, choose an executable and optional model, then select **Test and Connect**. This sends a short sample prompt to the configured provider. After a verified reply, the engine appears in the conversation footer. Changes to the executable or model require another connection test. Messages to a local engine include the current passage, question, and relevant turns from that engine. Usage depends on the CLI’s model provider.
+Open a book and press **⌘J** for the reading conversation. To add **Claude Code**, **Codex**, **Pi**, or **OpenCode**, find it in **Settings → Reading Engines**, choose an executable and optional model, then select **Test and Connect**. This sends a short sample prompt to the configured provider. After a verified reply, the engine appears in the conversation footer. Changes to the executable or model require another connection test. Messages to a local engine include the current passage, question, and relevant turns from that engine. Usage depends on the CLI’s model provider.
+
+In **My Library**, open **Reading Conversation** using the leaf button and choose Leafhour, Codex, Pi, or Claude Code from the composer. The library and book engine choices are saved separately. Local CLIs send the question and selected tool results to their configured providers. Enable reading records in account privacy settings to ask about past reading and questions. To save a rereading checklist, ask explicitly to save it. The saved card appears after the Mac reads the plan back from the account. Expand it to read the steps and minutes, or open it in Reading Plans.
 
 The conversation panel displays available cloud citations and suggested follow-up questions. Source links for the current edition return to the cited passage. The app keeps local drafts and records the original request before a potentially billable cloud submission so recovery can use the same request.
 

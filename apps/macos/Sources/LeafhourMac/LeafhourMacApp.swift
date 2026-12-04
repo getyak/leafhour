@@ -14,10 +14,19 @@ struct LeafhourMacApp: App {
     private static func makeLibrary() -> DesktopLibrary {
         #if DEBUG
         // Native UI smoke checks use a fresh local library and never open the login Keychain.
-        if let path = UserDefaults.standard.string(forKey: "LeafhourUITestRoot"), path.hasPrefix("/"),
-           let defaults = UserDefaults(suiteName: "org.leafhour.macos.ui-tests") {
-            return DesktopLibrary(root: URL(fileURLWithPath: path, isDirectory: true),
-                                  cloud: CloudLibraryClient(baseURL: URL(string: "http://127.0.0.1:9")!), defaults: defaults)
+        if let path = UserDefaults.standard.string(forKey: "LeafhourUITestRoot"), path.hasPrefix("/") {
+            let root = URL(fileURLWithPath: path, isDirectory: true)
+            if let address = UserDefaults.standard.string(forKey: "LeafhourUITestOrigin"),
+               let origin = URL(string: address), origin.scheme == "http", origin.host == "127.0.0.1",
+               origin.port != nil, origin.path.isEmpty, origin.user == nil, origin.password == nil,
+               origin.query == nil, origin.fragment == nil,
+               let defaults = UserDefaults(suiteName: "org.leafhour.macos.ui-tests." + root.lastPathComponent) {
+                return DesktopLibrary(root: root, cloud: CloudLibraryClient(baseURL: origin), defaults: defaults)
+            }
+            if let defaults = UserDefaults(suiteName: "org.leafhour.macos.ui-tests") {
+                return DesktopLibrary(root: root, cloud: CloudLibraryClient(baseURL: URL(string: "http://127.0.0.1:9")!),
+                                      defaults: defaults)
+            }
         }
         #endif
         return DesktopLibrary()

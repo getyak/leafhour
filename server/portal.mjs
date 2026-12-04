@@ -89,6 +89,7 @@ import {agentReadArgs,scopedAgentRead} from './scoped-agent-reading.mjs';
 import {annotationReadArgs} from './reader-annotation-tools.mjs';
 import {createDailyReadingService} from './daily-reading.mjs';
 import {createRemoteMcp} from './mcp-http.mjs';
+import {createMacLibraryHarness,macHarnessPath,macHarnessToolsPath,macHarnessFinishRoute} from './mac-library-harness.mjs';
 import {createMcpConnectors} from './mcp-connectors.mjs';
 import {portableExportContent,assertPortableContent} from '../app/library-portability.mjs';
 import {createBillingRuntime} from './billing-runtime.mjs';
@@ -216,6 +217,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
   const dailyReading=createDailyReadingService({library,dataDir:path.join(dataDir,'library','daily'),dataStore});
   const portability=createLibraryPortability({library,chat,store:ingestionStore,getBookAudio:()=>bookAudio});
   const connectors=createMcpConnectors({store:ingestionStore,dataDir:path.join(dataDir,'mcp-connectors'),env});
+  const macHarness=createMacLibraryHarness({library,readingPlans,privacy,auth});
   const remoteMcp=createRemoteMcp({origin:publicOrigin,dataDir:path.join(dataDir,'mcp'),dataStore,library,auth,annotations:chat.annotations,people,peopleGrants,generation:peopleGeneration,readArticle:articleReader});
   let legacyBook=null;
   const audioLibrary={getBook:(owner,id)=>owner?.id==='legacy-local'&&legacyBook?.bookId===id?Promise.resolve(legacyBook):library.getBook(owner,id)};
@@ -248,6 +250,10 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
       if(bytes.length<3*1024*1024){send(status,value);return;}
       await streamBytes(status,bytes,'application/json; charset=utf-8');
     };
+    if(url.pathname===macHarnessToolsPath){
+      await macHarness.handleTools({req,res,send,read:()=>jsonBody(req,131072)});
+      return true;
+    }
     if(await remoteMcp.handle({req,res,url,send}))return true;
     const presenceReceivedAt=url.pathname==='/api/library/daily-reading/presence'?Date.now():null;
     const entryPath=canonicalUiEntryPath(url.pathname),internalEntry=entryPath!==null&&entryPath!==url.pathname,p=entryPath||url.pathname,documentUrl=new URL(url);if(entryPath)documentUrl.pathname=entryPath;if(internalEntry)res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive');
@@ -517,6 +523,19 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
         }));
         if(!res.destroyed)send(200,result);
       }finally{res.removeListener('close',cancel);}
+      return true;
+    }
+    const macHarnessFinish=p.match(macHarnessFinishRoute);
+    if(p===macHarnessPath||macHarnessFinish){
+      res.setHeader('Cache-Control','private, no-store');
+      if(!macClient||req.method!=='POST')throw fail('找不到这个操作',404);
+      if(!user?.id||user.is_anonymous||!token)throw fail('请先进入自己的书房',401);
+      if(req.headers['x-reader-owner']!==user.id)throw fail('请重新核对当前书房账户',409);
+      const input=await jsonBody(req,12288);
+      if(macHarnessFinish){
+        if(Object.keys(input??{}).length!==1||typeof input.completed!=='boolean')throw fail('无效的对话状态');
+        send(200,await macHarness.finish(user,token,macHarnessFinish[1],input));
+      }else send(200,await macHarness.open(user,token,input));
       return true;
     }
     // Large original fallback is authenticated before accepting its JSON body.
