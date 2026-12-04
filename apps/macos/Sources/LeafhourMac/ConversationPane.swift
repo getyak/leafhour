@@ -11,6 +11,8 @@ struct ConversationPane: View {
     var openSource: (ReadingAnchor) -> Void
     var close: () -> Void
     var readerSidebarTab: Binding<DesktopReaderSidebarTab>?
+    var focusRequest: UUID?
+    var onRemoveAttachment: () -> Void = {}
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
@@ -62,6 +64,9 @@ struct ConversationPane: View {
         }
         .onChange(of: dictation.phase) { _, phase in
             if phase == .idle, isActive { focused = true }
+        }
+        .onChange(of: focusRequest, initial: true) { _, request in
+            if request != nil { focused = true }
         }
         .onChange(of: conversation.attachedSentence, initial: true) { _, sentence in
             if sentence != nil { focused = true }
@@ -252,8 +257,8 @@ struct ConversationPane: View {
         HStack(alignment: .top, spacing: 0) {
             Spacer(minLength: 22)
             VStack(alignment: .leading, spacing: 7) {
-                if let sentence = turn.sentence {
-                    quoteExcerpt(displayedQuote(sentence.text))
+                if let text = conversation.quotedText(for: turn) {
+                    quoteExcerpt(displayedQuote(text))
                 }
                 Text(turn.question)
                     .font(.system(size: 13, weight: .medium))
@@ -408,7 +413,10 @@ struct ConversationPane: View {
                     HStack(alignment: .top, spacing: 6) {
                         quoteExcerpt(displayedQuote(text))
                         Spacer(minLength: 0)
-                        iconButton("Remove Attached Passage", symbol: "xmark") { conversation.attachment = nil }
+                        iconButton("Remove Attached Passage", symbol: "xmark") {
+                            onRemoveAttachment()
+                            conversation.attachment = nil
+                        }
                     }
                     .padding(.leading, 5)
                 }

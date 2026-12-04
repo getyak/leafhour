@@ -88,6 +88,7 @@ struct DesktopTurn: Identifiable, Codable {
     var request: Data?
     var terminalCloudFailure: Bool?
     var sentence: DesktopSentenceQuote?
+    var quotedPassage: ReadingAnchor?
 
     var replyText: String { answer.isEmpty ? partialReply ?? "" : answer }
 }
@@ -200,6 +201,20 @@ final class DesktopConversation {
         return attachedSentence?.text ?? passage(for: attachment.passageID, chapterID: attachment.chapterID)?.passage.text
     }
 
+    func attachPassage(_ anchor: ReadingAnchor) {
+        guard session?.packageVerificationError == nil,
+              let reference = passage(for: anchor.passageID, chapterID: anchor.chapterID),
+              reference.passage.resourcePath == nil,
+              !reference.passage.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        attachment = anchor
+    }
+
+    func quotedText(for turn: DesktopTurn) -> String? {
+        if let sentence = turn.sentence { return sentence.text }
+        guard let anchor = turn.quotedPassage, anchor.passageID == turn.passageID else { return nil }
+        return passage(for: anchor.passageID, chapterID: anchor.chapterID)?.passage.text
+    }
+
     @discardableResult
     func attachSentence(_ anchor: ReadingAnchor, quote: String) -> Bool {
         guard let session, session.packageVerificationError == nil,
@@ -293,6 +308,7 @@ final class DesktopConversation {
                 guard Self.matchesQuote(value["quote"], sentence.payload(bookID: bookID, contentVersion: version)) else { return nil }
                 turn.sentence = sentence
             }
+            turn.quotedPassage = local[id]?.quotedPassage
             turn.sources = Self.sources(value)
             turn.readingSources = AccountReadingSource.receipts(value["activity"].array)
             turn.followUps = Self.followUps(value)
@@ -384,7 +400,8 @@ final class DesktopConversation {
             error = String(localized: "Open a passage with text first.")
             return
         }
-        let turn = DesktopTurn(engine: engine, question: question, passageID: passageID, createdAt: Date(), sentence: attachedSentence)
+        let turn = DesktopTurn(engine: engine, question: question, passageID: passageID, createdAt: Date(),
+                               sentence: attachedSentence, quotedPassage: attachment)
         turns.append(turn)
         draft = ""
         attachment = nil
@@ -416,7 +433,7 @@ final class DesktopConversation {
         guard activeID == nil, !stopping, canRetry(turn), let index = turns.firstIndex(where: { $0.id == turn.id }) else { return }
         if turn.terminalCloudFailure == true {
             let repeatTurn = DesktopTurn(engine: turn.engine, question: turn.question, passageID: turn.passageID,
-                                         createdAt: Date(), sentence: turn.sentence)
+                                         createdAt: Date(), sentence: turn.sentence, quotedPassage: turn.quotedPassage)
             turns.append(repeatTurn)
             start(repeatTurn)
         } else {
@@ -481,7 +498,7 @@ final class DesktopConversation {
                 try await runCloud(turn, reference: nil)
                 return
             }
-            guard let reference = passage(for: turn.passageID, chapterID: turn.sentence?.anchor.chapterID) else {
+            guard let reference = passage(for: turn.passageID, chapterID: turn.sentence?.anchor.chapterID ?? turn.quotedPassage?.chapterID) else {
                 throw HarnessFailure(message: "The original passage has changed. Send a new question from the page.")
             }
             if let sentence = turn.sentence,
