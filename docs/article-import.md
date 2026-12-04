@@ -1,8 +1,8 @@
 # Web articles in Leafhour
 
-Open **Bring something to read** in the Web library, paste a public HTTPS article link, and choose **Import and read**. The private shelf gets the extracted text and its source link, with the publisher's title, credited authors, publication date when available, and headings. The existing reader provides paragraph-level translation, source-linked questions, and personal notes. The saved original is the text snapshot as Markdown. Use the source link for rich media and the publisher's full layout.
+Open **Bring a book** in the Web library, paste a public HTTPS article link, and choose **Import and read**. The private shelf gets the extracted text and its source link, with the publisher's title, credited authors, publication date when available, and headings. The existing reader provides paragraph-level translation, source-linked questions, and personal notes. The saved original is the text snapshot as Markdown. Use the source link for rich media and the publisher's full layout.
 
-Leafhour uses the normalized publisher URL as the article identity. Reimporting a URL returns the first snapshot and preserves existing passage anchors and notes. An archived article stays in the trash until restored explicitly. A queued import does not start a model, generate audio or count as reading time.
+Leafhour uses the normalized publisher URL as the article identity. Reimporting a URL returns the first snapshot and preserves existing passage anchors and notes. An archived article stays in the trash until restored explicitly. The import saves the source text. Translation and listening are available when requested in the reader.
 
 ## Let an agent collect articles
 

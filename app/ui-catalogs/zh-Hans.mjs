@@ -1239,7 +1239,7 @@ export default Object.freeze({
   "portal.article.open": "导入并阅读",
   "portal.article.importing": "正在打开文章…",
   "portal.article.archived": "文章已在废纸篓，可从书房的废纸篓恢复。",
-  "portal.article.busy": "导入请求较多，请一分钟后重试。",
+  "portal.article.busy": "导入太频繁，请一分钟后再试。",
   "portal.article.error": "未能读取网页。请确认链接能直接打开一篇公开的 HTTPS 文章。",
   "portal.upload.intro": "文字整理完成后即可阅读。",
   "portal.upload.limits": "PDF 最多 256 MB · EPUB 最多 20 MB · TXT、Markdown 最多 64 MB",
