@@ -43,9 +43,11 @@ extension OfflineLibrary {
     }
 
     static func validateReaderPreferences(_ value: ReaderPreferences) throws {
+        // The Mac reader has a separate Warm Paper choice alongside Paper White.
+        let supportedPaper = ReaderPaper(rawValue: value.theme) != nil || value.theme == "warm"
         guard value.fontSize.isFinite, (16...36).contains(value.fontSize),
               value.lineSpacing.isFinite, (4...18).contains(value.lineSpacing),
-              ReaderPaper(rawValue: value.theme) != nil,
+              supportedPaper,
               value.parallelSourceScale.isFinite, (0.8...1.2).contains(value.parallelSourceScale),
               value.parallelSourceOpacity.isFinite, (0.7...1).contains(value.parallelSourceOpacity),
               value.parallelSpacing.isFinite, (8...40).contains(value.parallelSpacing),

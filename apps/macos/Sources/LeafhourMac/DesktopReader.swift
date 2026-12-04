@@ -9,6 +9,8 @@ struct DesktopReader: View {
     let session: ReaderSession
     let conversation: DesktopConversation
     var requestSignIn: (() -> Void)?
+    var listeningCompanion: DesktopListeningCompanion?
+    var toggleListeningWindow: (() -> Void)?
     @Environment(\.colorScheme) private var appearance
     @Environment(\.scenePhase) private var scenePhase
     @State private var sidebar: DesktopReaderSidebarTab?
@@ -24,6 +26,7 @@ struct DesktopReader: View {
     @State private var pdfMode: Bool?
     @State private var showListeningTranslation = true
     @State private var playbackScrollDeferred = false
+    @State private var listeningRestore: DesktopSourceLine.Request?
     @State private var translation = DesktopReadingTranslation()
     private var readPDF: Bool { pdfMode ?? (session.book.kind == .pdf) }
     private var originalPDF: Binding<Bool> {
@@ -73,24 +76,20 @@ struct DesktopReader: View {
                                 conversation: conversation, listening: library.listening, library: library,
                                 translation: translation, translationActive: windowActive, contentsVisible: showContents,
                                 contentsChapters: visibleContentsChapters, toolbarVisibility: toolbarVisibility,
-                                showListeningTranslation: showListeningTranslation, playbackScrollDeferred: $playbackScrollDeferred,
+                                showListeningTranslation: showListeningTranslation,
+                                playbackScrollDeferred: $playbackScrollDeferred, listeningRestore: listeningRestore,
                                 onAsk: attachPassage, onAskSentence: attachSentence,
                                 onListen: { anchor, offset in
                                     library.listening.play(session, passageID: anchor.passageID, sourceOffset: offset)
                                 }, onNote: openNote)
-                    .background {
-                        if library.atmosphere.showsBackdrop,
-                           let image = library.atmosphere.image(for: library.atmosphere.scene) {
-                            DesktopAtmosphereBackdrop(image: image, protectedWidth: ChapterPage.protectedWidth)
-                        }
-                    }
                 }
                 if listeningHere, library.listening.phase != .stopped {
                     ListeningBar(listening: library.listening, palette: palette, locate: locateListening, ask: {
                         if let anchor = library.listening.anchor, let sentence = library.listening.sentence {
                             attachSentence(anchor, sentence.quote)
                         }
-                    }, showTranslation: $showListeningTranslation, requestSignIn: requestSignIn)
+                    }, showTranslation: $showListeningTranslation, requestSignIn: requestSignIn,
+                       companion: listeningCompanion, toggleCompanion: toggleListeningWindow)
                 } else {
                     readerFooter
                 }
@@ -101,6 +100,12 @@ struct DesktopReader: View {
                 }
             }
             .frame(minWidth: sidebar == nil ? 420 : 385, maxWidth: .infinity, maxHeight: .infinity)
+            .background {
+                if !readPDF, library.atmosphere.showsBackdrop,
+                   let image = library.atmosphere.image(for: library.atmosphere.scene) {
+                    DesktopAtmosphereBackdrop(image: image, protectedWidth: ChapterPage.protectedWidth)
+                }
+            }
             .background(palette.paper)
             .layoutPriority(1)
 
@@ -161,7 +166,7 @@ struct DesktopReader: View {
             }
         }
         .task(id: library.listeningLocationRequest) {
-            if library.listeningLocationRequest != nil { locateListening() }
+            if let position = library.listeningLocationRequest { locateListening(at: position) }
         }
         .onChange(of: followedListeningChapter, initial: true) { _, chapter in
             guard let chapter, chapter != session.chapter.id, let anchor = library.listening.anchor else { return }
@@ -259,7 +264,8 @@ struct DesktopReader: View {
                     DesktopReadingSettings(session: session, selectMode: { mode in
                         showType = false
                         selectLanguageMode(mode)
-                    }, translationProblem: translation.problem)
+                    }, translationProblem: translation.problem,
+                       floatingPlayer: listeningCompanion.map { Bindable($0).automaticallyFloats })
                 }
             Button {
                 showFind = false
@@ -434,11 +440,17 @@ struct DesktopReader: View {
     }
 
     private func locateListening() {
-        guard listeningHere, let anchor = library.listening.anchor else { return }
+        if let position = library.listening.locationRequest() { locateListening(at: position) }
+    }
+
+    private func locateListening(at position: DesktopSourceLine.Request) {
+        guard listeningHere, let index = session.book.chapters.firstIndex(where: { $0.id == position.anchor.chapterID }) else { return }
         pdfMode = false
         playbackScrollDeferred = false
         library.listening.followAlong = true
-        if session.chapter.id != anchor.chapterID { openListeningChapter(at: anchor) }
+        navigate(to: index, anchor: position.anchor, userDriven: false)
+        listeningRestore = DesktopSourceLine.Request(navigationID: session.navigationID, anchor: position.anchor,
+                                                    translatedUTF16Offset: position.translatedUTF16Offset)
     }
 
     private func openNote(_ anchor: ReadingAnchor) {
@@ -499,6 +511,7 @@ private struct ChapterPage: View {
     let toolbarVisibility: DesktopReaderToolbarVisibility
     var showListeningTranslation: Bool
     @Binding var playbackScrollDeferred: Bool
+    var listeningRestore: DesktopSourceLine.Request?
     var onAsk: (ReadingAnchor) -> Void
     var onAskSentence: (ReadingAnchor, String) -> Void
     var onListen: (ReadingAnchor, Int?) -> Void
@@ -668,7 +681,10 @@ private struct ChapterPage: View {
                 } else { proxy.scrollTo("chapter-heading", anchor: .top) }
                 // Mount the target row before reading its exact layout so the
                 // paragraph jump cannot overwrite the last source-line restore.
-                if #available(macOS 15, *), !userScrolling, let anchor, anchor.chapterID == session.chapter.id,
+                if #available(macOS 15, *), !userScrolling, let listeningRestore,
+                   listeningRestore.navigationID == revision, listeningRestore.anchor.chapterID == session.chapter.id {
+                    sourceRestore = listeningRestore
+                } else if #available(macOS 15, *), !userScrolling, let anchor, anchor.chapterID == session.chapter.id,
                    anchor.characterOffset > 0, anchor.pageY == nil, anchor.resourceY == nil,
                    let passage = pagePassages.first(where: { $0.id == anchor.passageID }) {
                     let layers = ReadingLayers.segments(passage: passage, preferences: session.state.preferences,
@@ -844,7 +860,7 @@ private struct PassageRow: View {
         if revealsOriginal { visible.viewMode = .source }
         if listeningHere {
             visible.viewMode = showListeningTranslation ? .parallel : (spokenClip?.variant == nil ? .source : .translation)
-            visible.parallelOrder = .sourceFirst
+            if preferences.viewMode != .parallel { visible.parallelOrder = .sourceFirst }
             if let variant = spokenClip?.variant { visible.translationVariant = variant }
         }
         return ReadingLayers.segments(passage: passage, preferences: visible,
@@ -855,9 +871,9 @@ private struct PassageRow: View {
         let narration = DesktopNarrationText(segment.text, usesMarkdown: session.book.rendersMarkdown && !segment.isTranslation)
         let document = DesktopProseDocument(narration: narration, font: readingFont, lineSpacing: preferences.lineSpacing,
                                              color: NSColor(palette.ink))
-        let request = segment.isTranslation ? nil : sourceRestore
+        let request = sourceRestore.flatMap { ($0.translatedUTF16Offset != nil) == segment.isTranslation ? $0 : nil }
         let sourceOffset = request.map {
-            SourceTextOffsets(passage.text).utf16Offset(forScalarOffset: $0.anchor.characterOffset)
+            $0.translatedUTF16Offset ?? SourceTextOffsets(passage.text).utf16Offset(forScalarOffset: $0.anchor.characterOffset)
         }
         let displayOffset = sourceOffset.map { min(narration.displayOffset($0), max(0, document.text.length - 1)) }
         let variant = segment.isTranslation ? (spokenClip?.variant ?? preferences.translationVariant) : nil

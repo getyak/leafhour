@@ -6,7 +6,9 @@ import UniformTypeIdentifiers
 
 @main
 struct LeafhourMacApp: App {
+    @NSApplicationDelegateAdaptor(LeafhourMacDelegate.self) private var appDelegate
     @State private var library = makeLibrary()
+    @State private var listeningCompanion = DesktopListeningCompanion()
 
     private static func makeLibrary() -> DesktopLibrary {
         #if DEBUG
@@ -22,20 +24,18 @@ struct LeafhourMacApp: App {
 
     var body: some Scene {
         Window("Leafhour", id: "reading-room") {
-            DesktopRoom(library: library)
+            DesktopRoom(library: library, listeningCompanion: listeningCompanion)
                 .frame(minWidth: 760, minHeight: 590)
                 .task {
+                    appDelegate.monitorPlaybackKeys(listening: library.listening, companion: listeningCompanion)
                     library.listening.enableSystemControls()
                     await library.start()
                 }
-                .task {
-                    while !Task.isCancelled {
-                        do { try await Task.sleep(for: .seconds(12)) } catch { break }
-                        library.listening.checkpoint()
-                    }
-                }
         }
         .defaultSize(width: 1210, height: 790)
+        .commands {
+            ListeningWindowCommands(library: library, presentation: listeningCompanion)
+        }
 
         Settings {
             TabView {
@@ -48,8 +48,70 @@ struct LeafhourMacApp: App {
     }
 }
 
+@MainActor
+final class LeafhourMacDelegate: NSObject, NSApplicationDelegate {
+    weak var listening: DesktopListening?
+    private var playbackKeyMonitor: Any?
+
+    func monitorPlaybackKeys(listening: DesktopListening, companion: DesktopListeningCompanion) {
+        self.listening = listening
+        guard playbackKeyMonitor == nil else { return }
+        playbackKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak listening, weak companion] event in
+            let handled = MainActor.assumeIsolated {
+                guard let listening, listening.phase != .stopped, let window = event.window,
+                      window.identifier?.rawValue == "reading-room" ||
+                        (window === companion?.window && companion?.isOffering == false),
+                      window.attachedSheet == nil,
+                      Self.isPlaybackSpace(event, responder: window.firstResponder) else { return false }
+                if !event.isARepeat { listening.togglePlayback() }
+                return true
+            }
+            return handled ? nil : event
+        }
+    }
+
+    static func isPlaybackSpace(_ event: NSEvent, responder: NSResponder?) -> Bool {
+        guard event.charactersIgnoringModifiers == " ",
+              event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty else { return false }
+        if let text = responder as? NSTextView { return !text.isEditable }
+        return !(responder is NSControl)
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        if let playbackKeyMonitor { NSEvent.removeMonitor(playbackKeyMonitor) }
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        listening?.phase == nil || listening?.phase == .stopped
+    }
+}
+
+private struct ListeningWindowCommands: Commands {
+    let library: DesktopLibrary
+    let presentation: DesktopListeningCompanion
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some Commands {
+        CommandGroup(after: .windowArrangement) {
+            Button(presentation.isVisible && !presentation.isOffering ? "Hide Listening Window" : "Show Listening Window") {
+                presentation.toggle(library: library) { showReadingRoom(using: openWindow) }
+            }
+            .keyboardShortcut("l", modifiers: [.command, .option, .shift])
+            .disabled(!presentation.isVisible && library.listening.phase == .stopped)
+        }
+    }
+}
+
+@MainActor
+private func showReadingRoom(using openWindow: OpenWindowAction) {
+    openWindow(id: "reading-room")
+    NSApp.activate()
+}
+
 struct DesktopRoom: View {
     let library: DesktopLibrary
+    let listeningCompanion: DesktopListeningCompanion
+    @Environment(\.openWindow) private var openWindow
     @Environment(\.colorScheme) private var appearance
     @Environment(\.scenePhase) private var scenePhase
     @State private var signIn = false
@@ -58,6 +120,18 @@ struct DesktopRoom: View {
     @State private var split: NavigationSplitViewVisibility = .all
     @State private var showingShelfAgent = false
     @State private var returnToShelfAgent = false
+
+    private func toggleListeningWindow() {
+        listeningCompanion.toggle(library: library) { showReadingRoom(using: openWindow) }
+    }
+
+    private func leftReadingWindow() {
+        listeningCompanion.leftReader(library: library) { showReadingRoom(using: openWindow) }
+    }
+
+    private var showsListeningBook: Bool {
+        library.listening.phase != .stopped && library.reader === library.listening.reader
+    }
 
     private var isLibraryInForeground: Bool {
         scenePhase == .active && library.reader == nil && shelfPage != .classics
@@ -70,7 +144,9 @@ struct DesktopRoom: View {
     var body: some View {
         Group {
             if let session = library.reader, let conversation = library.conversation {
-                DesktopReader(library: library, session: session, conversation: conversation, requestSignIn: { signIn = true })
+                DesktopReader(library: library, session: session, conversation: conversation,
+                              requestSignIn: { signIn = true }, listeningCompanion: listeningCompanion,
+                              toggleListeningWindow: toggleListeningWindow)
                     .id(session.book.id + ":" + session.book.sourceVersion)
             } else {
                 NavigationSplitView(columnVisibility: $split) {
@@ -115,11 +191,28 @@ struct DesktopRoom: View {
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if (library.listening.reader !== library.reader && library.listening.phase != .stopped) || library.listening.error != nil {
+            if !showsListeningBook && (library.listening.phase != .stopped || library.listening.error != nil) {
                 let palette = ReadingPalette(theme: library.listening.reader?.state.preferences.theme ?? "", appearance: appearance)
                 ListeningBar(listening: library.listening, palette: palette, detached: true, locate: {
                     Task { await library.returnToListening() }
-                }, requestSignIn: { signIn = true })
+                }, requestSignIn: { signIn = true }, companion: listeningCompanion,
+                   toggleCompanion: toggleListeningWindow)
+            }
+        }
+        .onChange(of: showsListeningBook) { wasReading, isReading in
+            if isReading { listeningCompanion.returnedToReader() }
+            else if wasReading { leftReadingWindow() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
+            leftReadingWindow()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didMiniaturizeNotification)
+            .merge(with: NotificationCenter.default.publisher(for: NSWindow.willCloseNotification))) { event in
+            if (event.object as? NSWindow)?.identifier?.rawValue == "reading-room" { leftReadingWindow() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { event in
+            if showsListeningBook, (event.object as? NSWindow)?.identifier?.rawValue == "reading-room" {
+                listeningCompanion.returnedToReader()
             }
         }
         .onChange(of: isLibraryInForeground) { _, visible in

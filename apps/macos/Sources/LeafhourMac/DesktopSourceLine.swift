@@ -8,6 +8,7 @@ enum DesktopSourceLine {
     struct Request: Equatable, Sendable {
         let navigationID: UUID
         let anchor: ReadingAnchor
+        var translatedUTF16Offset: Int?
     }
 
     struct Position: Equatable, Sendable {

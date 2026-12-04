@@ -186,6 +186,9 @@ final class DesktopBookAudioTests: XCTestCase {
             await self.fulfillment(of: [fixture.nextPrepared], timeout: 5)
             XCTAssertEqual(listening.passageID, passages[0].id)
             XCTAssertNotNil(listening.spokenClip)
+            XCTAssertNil(listening.sentence)
+            XCTAssertEqual(listening.companionExcerpt.first?.text, "The ferry waited.")
+            XCTAssertEqual(listening.companionExcerpt.first?.isNarrated, true)
             for _ in 0..<100 where listening.passageID != passages[1].id {
                 try await Task.sleep(for: .milliseconds(25))
             }
@@ -211,6 +214,8 @@ final class DesktopBookAudioTests: XCTestCase {
             XCTAssertEqual(listening.passageID, target.id)
             XCTAssertEqual(listening.spokenClip?.sourceRange.location, offset)
             XCTAssertEqual(listening.preview, "Selected sentence.")
+            XCTAssertEqual(listening.companionExcerpt.first?.text, "Selected sentence.")
+            XCTAssertEqual(listening.companionExcerpt.first?.isNarrated, true)
         }
     }
 

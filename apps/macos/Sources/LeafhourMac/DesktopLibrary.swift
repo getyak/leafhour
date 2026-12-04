@@ -6,6 +6,11 @@ enum DesktopClassic: String, CaseIterable, Identifiable {
     case alice, meditations, walden
     var id: String { rawValue }
     var resourceName: String { "leafhour-classic-" + id }
+
+    static func matching(_ book: LocalBook?) -> DesktopClassic? {
+        guard let book, book.cloud == nil else { return nil }
+        return allCases.first { book.originalFilename == $0.resourceName + ".md" }
+    }
     func firstProse(in chapter: BookChapter) -> Passage? {
         // The prepared edition begins each body section with the navigation
         // heading and the publisher's original heading, followed by the prose.
@@ -33,7 +38,7 @@ struct ShelfEntry: Identifiable {
     let remote: CloudShelfBook?
     var classic: DesktopClassic? = nil
     var bundledClassic: DesktopClassic? {
-        classic ?? DesktopClassic.allCases.first { remote == nil && local?.originalFilename == $0.resourceName + ".md" }
+        classic ?? (remote == nil ? DesktopClassic.matching(local) : nil)
     }
     var title: String { bundledClassic?.title ?? remote?.title ?? local?.title ?? "" }
     var author: String { bundledClassic?.author ?? remote?.author ?? local?.author ?? "" }
@@ -47,7 +52,7 @@ final class DesktopLibrary {
     let cloud: CloudLibraryClient
     let listening: DesktopListening
     let atmosphere: DesktopAtmosphere
-    private(set) var listeningLocationRequest: UUID?
+    private(set) var listeningLocationRequest: DesktopSourceLine.Request?
     private(set) var account: CloudAccount?
     var reader: ReaderSession?
     private(set) var readerPositionConflict: CloudSyncMetadata?
@@ -515,10 +520,7 @@ final class DesktopLibrary {
         await open(current, currentEdition: true)
     }
 
-    var readerClassic: DesktopClassic? {
-        guard let book = reader?.book, book.cloud == nil else { return nil }
-        return DesktopClassic.allCases.first { book.originalFilename == $0.resourceName + ".md" }
-    }
+    var readerClassic: DesktopClassic? { DesktopClassic.matching(reader?.book) }
 
     private func bundledEdition(_ session: ReaderSession) -> DesktopClassicAudio? {
         guard reader === session, session.book.cloud == nil else { return nil }
@@ -717,8 +719,9 @@ final class DesktopLibrary {
         }
     }
 
-    func returnToListening() async {
-        guard let active = listening.reader, listening.anchor != nil, openingEntryID == nil, working == nil else { return }
+    func returnToListening(at position: DesktopSourceLine.Request? = nil) async {
+        guard let active = listening.reader, let destination = position ?? listening.locationRequest(),
+              openingEntryID == nil, working == nil else { return }
         if reader !== active {
             let scope = scopeID
             openingEntryID = active.book.id
@@ -728,7 +731,7 @@ final class DesktopLibrary {
             catch { self.error = error.localizedDescription; return }
         }
         guard reader === active, listening.reader === active else { return }
-        listeningLocationRequest = UUID()
+        listeningLocationRequest = destination
     }
 
     func refreshActivePosition(for session: ReaderSession) async {
