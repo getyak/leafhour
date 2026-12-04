@@ -1,4 +1,5 @@
 import AppKit
+import AVFoundation
 import LeafhourCore
 import SwiftUI
 import UniformTypeIdentifiers
@@ -62,6 +63,10 @@ struct DesktopRoom: View {
         scenePhase == .active && library.reader == nil && shelfPage != .classics
     }
 
+    private var isNarrating: Bool {
+        library.listening.phase == .playing || library.conversation?.listeningAnswerID != nil
+    }
+
     var body: some View {
         Group {
             if let session = library.reader, let conversation = library.conversation {
@@ -121,10 +126,18 @@ struct DesktopRoom: View {
             if visible { Task { await library.refresh() } }
         }
         .onChange(of: library.reader == nil) { _, onShelf in
+            if onShelf { library.atmosphere.stop() }
             if onShelf && returnToShelfAgent {
                 returnToShelfAgent = false
                 showingShelfAgent = true
             }
+        }
+        .onDisappear { library.atmosphere.stop() }
+        .onChange(of: isNarrating, initial: true) { _, narrating in
+            library.atmosphere.setNarrating(narrating)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .AVAudioEngineConfigurationChange)) { event in
+            library.atmosphere.audioConfigurationChanged(event.object)
         }
         .onChange(of: library.account?.id) { _, _ in
             showingShelfAgent = false

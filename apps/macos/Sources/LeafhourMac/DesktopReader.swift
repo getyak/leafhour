@@ -14,6 +14,7 @@ struct DesktopReader: View {
     @State private var drawer: Drawer?
     @State private var showContents = false
     @State private var showType = false
+    @State private var showAtmosphere = false
     @State private var showFind = false
     @State private var showReadingTime = false
     @State private var findQuery = ""
@@ -36,7 +37,7 @@ struct DesktopReader: View {
     private var listeningHere: Bool { library.listening.reader === session }
     private var readingActive: Bool {
         windowActive && library.listening.phase != .playing
-            && drawer == nil && !showType && !showFind && !showReadingTime && notes == nil
+            && drawer == nil && !showType && !showAtmosphere && !showFind && !showReadingTime && notes == nil
     }
 
     var body: some View {
@@ -47,7 +48,7 @@ struct DesktopReader: View {
             VStack(spacing: 0) {
                 openingPositionNotice
                 if readPDF {
-                    NativePDF(session: session)
+                    NativePDF(session: session, surround: palette.paper)
                 } else {
                     ChapterPage(session: session, palette: palette, title: title, author: author, classic: library.readerClassic,
                                 conversation: conversation, listening: library.listening,
@@ -56,6 +57,12 @@ struct DesktopReader: View {
                                 onListen: { anchor, offset in
                                     library.listening.play(session, passageID: anchor.passageID, sourceOffset: offset)
                                 }, onNote: openNote)
+                    .background {
+                        if library.atmosphere.showsBackdrop,
+                           let image = library.atmosphere.image(for: library.atmosphere.scene) {
+                            DesktopAtmosphereBackdrop(image: image, protectedWidth: ChapterPage.protectedWidth)
+                        }
+                    }
                 }
                 if listeningHere, library.listening.phase != .stopped {
                     ListeningBar(listening: library.listening, palette: palette, locate: locateListening, ask: {
@@ -84,18 +91,6 @@ struct DesktopReader: View {
                 }, close: { drawer = nil })
                 .frame(minWidth: 305, idealWidth: 360, maxWidth: 520)
                 .background(palette.panel)
-            }
-        }
-        .overlay(alignment: .topTrailing) {
-            if showType {
-                ZStack(alignment: .topTrailing) {
-                    Color.clear.contentShape(Rectangle())
-                        .onTapGesture { showType = false }
-                        .accessibilityHidden(true)
-                    DesktopReadingSettings(session: session) { showType = false }
-                        .padding(.top, 12)
-                        .padding(.trailing, 18)
-                }
             }
         }
         .navigationTitle(title)
@@ -171,6 +166,7 @@ struct DesktopReader: View {
             }
             Button {
                 showType = false
+                showAtmosphere = false
                 showFind = true
             } label: { Label("Find in Book", systemImage: "magnifyingglass") }
                 .keyboardShortcut("f", modifiers: .command)
@@ -182,8 +178,28 @@ struct DesktopReader: View {
                         else { conversation.openSourceInReader(anchor) }
                     }
                 }
-            Button { showFind = false; showType.toggle() } label: { Label("Reading Appearance", systemImage: "textformat.size") }
+            Button {
+                showFind = false
+                showAtmosphere = false
+                showType.toggle()
+            } label: { Label("Reading Appearance", systemImage: "textformat.size") }
                 .help("Typography, themes and translation")
+                .accessibilityIdentifier("mac-reading-appearance")
+                .popover(isPresented: $showType, arrowEdge: .bottom) {
+                    DesktopReadingSettings(session: session)
+                }
+            Button {
+                showFind = false
+                showType = false
+                showAtmosphere.toggle()
+            } label: {
+                Label("Reading Atmosphere", systemImage: library.atmosphere.wantsPlayback ? "waveform.circle.fill" : "waveform.circle")
+            }
+            .help("Reading Atmosphere")
+            .accessibilityIdentifier("mac-reading-atmosphere")
+            .popover(isPresented: $showAtmosphere, arrowEdge: .bottom) {
+                DesktopAtmospherePanel(atmosphere: library.atmosphere, palette: palette)
+            }
             if session.book.cloud != nil {
                 Menu {
                     Button(action: toggleListening) { listeningLabel }
@@ -408,6 +424,10 @@ struct DesktopReader: View {
 }
 
 private struct ChapterPage: View {
+    private static let textWidth: CGFloat = 665
+    private static let pageInset: CGFloat = 34
+    static let protectedWidth = textWidth + 2 * pageInset
+
     let session: ReaderSession
     var palette: ReadingPalette
     var title: String
@@ -497,8 +517,8 @@ private struct ChapterPage: View {
                     }
                     Spacer().frame(height: 150)
                 }
-                .frame(maxWidth: 665)
-                .padding(.horizontal, 34).padding(.top, 43)
+                .frame(maxWidth: Self.textWidth)
+                .padding(.horizontal, Self.pageInset).padding(.top, 43)
                 .frame(maxWidth: .infinity)
                 .coordinateSpace(name: DesktopSourceLine.contentSpace)
             })

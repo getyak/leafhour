@@ -25,6 +25,9 @@ targets:
         buildPhase: resources
       - path: ../../app/brand-assets/reading-window.webp
         buildPhase: resources
+      - path: ../../app/assets/atmospheres
+        type: folder
+        buildPhase: resources
       - path: ../../app/book-covers/alice-320.webp
         buildPhase: resources
       - path: ../../catalog/alice.txt
