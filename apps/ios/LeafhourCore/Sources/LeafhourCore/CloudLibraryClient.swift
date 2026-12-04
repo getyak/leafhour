@@ -622,6 +622,9 @@ public actor CloudLibraryClient {
 
     private static func identifyNativeClient(_ request: inout URLRequest) {
         request.setValue("ios", forHTTPHeaderField: "X-Leafhour-Client-Platform")
+        if request.httpMethod == "POST", request.url?.path.hasSuffix("/chat") == true {
+            request.setValue(TimeZone.current.identifier, forHTTPHeaderField: "X-Leafhour-Time-Zone")
+        }
         #if os(macOS)
         request.setValue("macos", forHTTPHeaderField: "X-Leafhour-Native-Platform")
         #endif

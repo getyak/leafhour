@@ -215,6 +215,19 @@ struct ConversationPane: View {
                         .buttonStyle(.link).font(.callout).disabled(conversation.activeID != nil)
                 }
             }
+            if !turn.answer.isEmpty {
+                ForEach(turn.readingSources ?? []) { source in
+                    if let url = source.url(relativeTo: conversation.accountSourceBaseURL) {
+                        Link(destination: url) {
+                            Label(readingSourceTitle(source.kind), systemImage: "book.closed").font(.caption)
+                        }
+                        .accessibilityHint(source.dateRange)
+                        if !source.dateRange.isEmpty {
+                            Text(source.dateRange).font(.caption2).foregroundStyle(palette.muted)
+                        }
+                    }
+                }
+            }
             replyFooter(turn)
             if !turn.answer.isEmpty, !turn.sources.isEmpty, expandedSourceTurns.contains(turn.id) {
                 answerSources(turn.sources)
@@ -344,6 +357,14 @@ struct ConversationPane: View {
                 .padding(14)
                 .frame(width: 270, alignment: .leading)
             }
+    }
+
+    private func readingSourceTitle(_ kind: AccountReadingSource.Kind) -> String {
+        switch kind {
+        case .history: return String(localized: "Reading history")
+        case .stats: return String(localized: "Reading calendar")
+        case .progress: return String(localized: "Saved reading position")
+        }
     }
 
     private func answerSources(_ sources: [DesktopSource]) -> some View {

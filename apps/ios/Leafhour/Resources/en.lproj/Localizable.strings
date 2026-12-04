@@ -1661,3 +1661,8 @@
 "请使用 Leafhour 登录二维码。" = "Scan a Leafhour sign-in QR code.";
 "对准电脑上的 Leafhour 登录二维码。" = "Point at the Leafhour sign-in QR code on your computer.";
 "只扫描你自己电脑上的二维码。" = "Only scan a QR code on your own computer.";
+
+"允许 AI 查阅我的阅读记录" = "Let AI read my reading records";
+"配置的阅读模型会收到回答所需的阅读历史、计时统计或续读位置。" = "The configured reading model receives the reading history, recorded time, or progress needed to answer.";
+"阅读历史" = "Reading history";
+"续读位置" = "Saved reading position";

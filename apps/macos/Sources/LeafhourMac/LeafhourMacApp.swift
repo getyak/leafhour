@@ -115,6 +115,7 @@ struct DesktopRoom: View {
     @Environment(\.colorScheme) private var appearance
     @Environment(\.scenePhase) private var scenePhase
     @State private var signIn = false
+    @State private var readingRecordPrivacy = false
     @State private var importer = false
     @State private var shelfPage: ShelfPage? = .library
     @State private var split: NavigationSplitViewVisibility = .all
@@ -221,6 +222,12 @@ struct DesktopRoom: View {
         .onChange(of: library.account?.id) { _, _ in
             showingShelfAgent = false
             returnToShelfAgent = false
+            readingRecordPrivacy = false
+        }
+        .sheet(isPresented: $readingRecordPrivacy) {
+            if let account = library.account {
+                DesktopReadingRecordPrivacy(cloud: library.cloud, ownerID: account.id).id(account.id)
+            }
         }
         .sheet(isPresented: $signIn) { DesktopSignIn(library: library) }
         .fileImporter(isPresented: $importer, allowedContentTypes: [.epub, .pdf, .plainText, UTType(filenameExtension: "md") ?? .plainText]) { result in
@@ -287,6 +294,7 @@ struct DesktopRoom: View {
                 Menu {
                     Button("Refresh Library") { Task { await library.refresh() } }
                     Button("Devices") { shelfPage = .devices }
+                    Button("AI Reading Records…") { readingRecordPrivacy = true }
                     Button("Sign Out") {
                         Task {
                             do { try await library.signOut() }
@@ -311,6 +319,73 @@ struct DesktopRoom: View {
         .font(.system(size: 12, weight: .medium))
         .frame(minHeight: 30, alignment: .leading)
         .disabled(library.working != nil)
+    }
+}
+
+private struct DesktopReadingRecordPrivacy: View {
+    let cloud: CloudLibraryClient
+    let ownerID: String
+    @Environment(\.dismiss) private var dismiss
+    @State private var privacy: AccountPrivacy?
+    @State private var working = false
+    @State private var error: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("AI Reading Records").font(.headline)
+            Text("The configured reading model receives the reading history, recorded time, or progress needed to answer.")
+                .foregroundStyle(.secondary)
+            if let privacy, privacy.readingRecords != nil {
+                Toggle("Let AI read my reading records", isOn: Binding(
+                    get: { privacy.permitsReadingAI && privacy.readingRecords == true }, set: setAllowed
+                ))
+                .disabled(working || !privacy.permitsReadingAI)
+                if !privacy.permitsReadingAI {
+                    Text("Enable Reading AI from a Leafhour conversation first.").font(.caption)
+                }
+            } else if privacy != nil {
+                Text("Reading records access is unavailable on this server.").font(.caption)
+            }
+            if let error { Text(error).font(.caption).textSelection(.enabled) }
+            HStack {
+                if working { ProgressView().controlSize(.small) }
+                Spacer()
+                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(20)
+        .frame(width: 380)
+        .task(id: ownerID) { await refresh() }
+    }
+
+    private func refresh() async {
+        do {
+            let value = try await cloud.accountPrivacy(ownerID: ownerID)
+            guard await cloud.activeAccount()?.id == ownerID else { return }
+            privacy = value
+        } catch {
+            guard await cloud.activeAccount()?.id == ownerID else { return }
+            self.error = error.localizedDescription
+        }
+    }
+
+    private func setAllowed(_ allowed: Bool) {
+        guard !working, let privacy, privacy.permitsReadingAI else { return }
+        working = true
+        error = nil
+        Task {
+            defer { working = false }
+            do {
+                let value = try await cloud.saveAccountPrivacy(privacy.grants, stateVersion: privacy.stateVersion, ownerID: ownerID,
+                                                                speechDisclosure: privacy.speechDisclosure, readingRecords: allowed)
+                guard await cloud.activeAccount()?.id == ownerID else { return }
+                self.privacy = value
+            } catch {
+                guard await cloud.activeAccount()?.id == ownerID else { return }
+                self.error = error.localizedDescription
+                await refresh()
+            }
+        }
     }
 }
 

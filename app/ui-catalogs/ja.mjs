@@ -80,6 +80,9 @@ export default Object.freeze({
 
   "chat.activity.running": "処理中",
   "chat.activity.other": "読書ツール",
+  "chat.activity.readingHistory": "読書履歴",
+  "chat.activity.readingStats": "読書カレンダー",
+  "chat.activity.bookProgress": "読書位置",
   "chat.activity.preferences": "読書設定",
   "chat.activity.cite": "引用の確認",
   "chat.activity.web": "ウェブ検索",

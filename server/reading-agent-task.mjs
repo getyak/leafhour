@@ -41,12 +41,15 @@ export function readingAgentTask({book, selectionOnly, quote} = {}) {
  return book === null ? tasks.shelf : tasks.book;
 }
 
-export function readingTaskPrompt(task, definitions = []) {
+export function readingTaskPrompt(task, definitions = [], {readingRecordAccess=false}={}) {
  const image = definitions.some(tool => tool.name === 'reader_generate_image')
   ? '用户明确要求生图时，用本轮问题和已读场景组织完整描述，再调用 reader_generate_image。图片清楚标为 AI 插画。生成失败后等待用户决定是否重试。'
   : '';
  const compare = definitions.some(tool => tool.name === 'reader_get_evidence')
   ? '当用户明确比较几章，先取得章节 ID，再用 reader_get_evidence 分别找原文。需要时按章续读。如果一侧证据不足，只回答有依据的部分并指出缺口；原文引语逐条登记。'
   : '';
- return [`Leafhour ${task.id} v${task.version}`, voice, sourceRules, task.instructions, compare, image].filter(Boolean).join('\n\n');
+ const records = definitions.some(tool=>tool.name==='reader_get_reading_stats')
+  ? '用户问自己的阅读记录、统计或完成进度，先调用对应的阅读记录工具。阅读记录只覆盖已同步数据。书目、目录和偏好无法证明读过。区分只有续读位置、有计时和本人标记读完。统计为空、部分可用或失败要分别说明。以工具返回的时区、日期与汇总值作答。多本书或多个计时来源可能重叠，直接使用总时长，按需说明前台估计及补记口径。只在用户的问题需要时查阅。'
+  : readingRecordAccess ? '如果用户问自己的阅读记录而当前工具未开放，说明可在账户隐私设置中允许 AI 查阅阅读记录。' : '';
+ return [`Leafhour ${task.id} v${task.version}`, voice, sourceRules, task.instructions, compare, records, image].filter(Boolean).join('\n\n');
 }
