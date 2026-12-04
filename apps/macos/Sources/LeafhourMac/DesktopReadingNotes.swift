@@ -72,6 +72,7 @@ struct DesktopReadingNotes: View {
             Button("Add Note at Current Passage", systemImage: "plus") {
                 if let currentQuote { edit(currentQuote) }
             }
+            .buttonStyle(DesktopActionStyle(palette: palette, prominent: false))
             .disabled(currentQuote == nil)
             .accessibilityIdentifier("mac-reader-add-note")
             if accountUnavailable || accountNotesAreCached {
@@ -86,9 +87,13 @@ struct DesktopReadingNotes: View {
                     if loadingAccount {
                         ProgressView("Loading account notes…")
                     } else if !accountUnavailable {
-                        ContentUnavailableView("No Reading Notes", systemImage: "note.text")
+                        Text("No Reading Notes")
+                            .font(bookFont(17))
+                            .foregroundStyle(palette.muted)
                     }
-                }.frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .padding(.top, 5)
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 14) {
