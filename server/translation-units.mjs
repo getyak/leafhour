@@ -30,6 +30,8 @@ export function translatedChapterMetadata(book,overlay={}){
    const pair=translationPair(unit,language),text=pair.interpretive?.text||pair.literal?.text;
    if(typeof text==='string'&&text.trim())titles[language]=text;
   }
-  return {...chapter,titleOriginal:original,...(Object.keys(titles).length?{titleTranslations:titles}:{})};
+  const hasTitles=Object.keys(titles).length>0;
+  if(!hasTitles&&!(typeof chapter.title?.zh==='string'&&chapter.title.zh!==original))return chapter;
+  return {...chapter,titleOriginal:original,...(hasTitles?{titleTranslations:titles}:{})};
  });
 }

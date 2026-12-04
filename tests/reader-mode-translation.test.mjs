@@ -40,7 +40,7 @@ test('an explicit translated view finishes its current window before preparing f
   const document = Object.assign(new EventTarget(), {body: {dataset: {}}, hidden: false});
   const window = Object.assign(new EventTarget(), {crypto: globalThis.crypto});
   const chapters = [{id:'ch01', titleOriginal:'Chapter One', titleTranslations:{zh:'第一章'}},
-    {id:'ch02', titleOriginal:'Chapter Two'}];
+    {id:'ch02', title:{en:'Chapter Two',zh:''}}];
   const book = {bookId:'book', contentVersion:'edition', sourceLanguage:'en', chapters};
   const state = {mode:'parallel', variant:'literal', translationTarget:'zh'};
   const passages = new Map(['a', 'b', 'c', 'd'].map(id => [id, {id, original:'Source '+id}]));

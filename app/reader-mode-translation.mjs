@@ -121,9 +121,9 @@ function translationPaint(document, getReader) {
     const layout = reader.translationLayout(), book = reader.getBook();
     if (chapterId) {
       const chapter = book.chapters.find(item => item.id === chapterId);
-      if (chapter?.titleOriginal !== result.original) return;
+      if (originalChapterTitle(chapter) !== result.original) return;
       const place = layout.reflow();
-      chapter.titleTranslations = {...chapter.titleTranslations, [language]: result.translations.literal.text};
+      chapter.titleTranslations = {...chapter.titleTranslations, [language]: result.translations.interpretive.text};
       layout.refreshTranslatedTitles();
       layout.restore(place);
       return;
@@ -157,9 +157,14 @@ function passageTasks(snapshot, ids, lookup) {
   });
 }
 
+function originalChapterTitle(chapter) {
+  const title = chapter?.title;
+  return chapter?.titleOriginal || (typeof title === 'string' ? title : title?.en || title?.zh);
+}
+
 function titleTasks(snapshot) {
   return snapshot.book.chapters.flatMap(chapter => {
-    const title = chapter.titleOriginal;
+    const title = originalChapterTitle(chapter);
     return title && !knownTitle(chapter, snapshot.target)
       ? [{id: 'chapter-title:' + chapter.id, original: title, chapterId: chapter.id}]
       : [];

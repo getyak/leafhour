@@ -85,16 +85,18 @@ import LeafhourCore
         for _ in 0..<200 where TranslationFollowingProtocol.translationRequests < 2 { try await Task.sleep(for: .milliseconds(10)) }
         XCTAssertEqual(TranslationFollowingProtocol.pendingIDs, ["p1", "p2"])
         TranslationFollowingProtocol.releaseTranslation("p2")
-        for _ in 0..<200 where session.translations["p2"] == nil { try await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<200 where session.translations["p2"]?.literal == nil { try await Task.sleep(for: .milliseconds(10)) }
         XCTAssertEqual(session.translations["p2"]?.literal, "Literal English.")
-        XCTAssertNil(session.translations["p1"])
+        XCTAssertNil(session.translations["p1"]?.literal)
         XCTAssertEqual(TranslationFollowingProtocol.translationRequests, 2)
         TranslationFollowingProtocol.releaseTranslation("p1")
         for _ in 0..<200 where TranslationFollowingProtocol.translationRequests < 3 { try await Task.sleep(for: .milliseconds(10)) }
         XCTAssertEqual(TranslationFollowingProtocol.pendingIDs, ["p3"])
         TranslationFollowingProtocol.releaseTranslation("p3")
-        for _ in 0..<200 where session.translations["p3"] == nil { try await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<200 where session.translations["p3"]?.literal == nil { try await Task.sleep(for: .milliseconds(10)) }
         XCTAssertEqual(session.translations["p3"]?.literal, "Literal English.")
+        let cached = try await library.readingTranslations(bookID: session.book.id, targetLanguage: .en)
+        XCTAssertEqual(Set(cached.compactMap { $0.value.literal == "Literal English." ? $0.key : nil }), ["p1", "p2", "p3"])
         XCTAssertEqual(TranslationFollowingProtocol.translationRequests, 3)
         reading.cancelAutomatic(disarm: true)
     }
@@ -114,7 +116,7 @@ import LeafhourCore
         XCTAssertTrue(TranslationFollowingProtocol.cancelled)
         XCTAssertTrue(reading.automaticPending.isEmpty)
         XCTAssertEqual(TranslationFollowingProtocol.translationRequests, 1)
-        XCTAssertNil(session.translations["p1"])
+        XCTAssertNil(session.translations["p1"]?.literal)
     }
 
     func testExplicitStartDuringRealRefreshWaitsAndReusesCachedTranslation() async throws {
