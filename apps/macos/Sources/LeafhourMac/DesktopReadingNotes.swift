@@ -2,7 +2,7 @@ import LeafhourCore
 import SwiftUI
 
 struct DesktopNotesRequest: Identifiable {
-    let quote: SelectedQuote?
+    let quote: SelectedQuote
     let id = UUID()
 }
 
@@ -10,20 +10,12 @@ struct DesktopReadingNotes: View {
     let session: ReaderSession
     let loadAccountNotes: () async throws -> ReadingNotesPreview?
     let onJump: (ReaderNote) -> Void
-    @Environment(\.dismiss) private var dismiss
-    @State private var editing: SelectedQuote?
+    let palette: ReadingPalette
+    @Binding var request: DesktopNotesRequest?
     @State private var accountNotes: ReadingNotesPreview?
     @State private var loadingAccount = false
     @State private var accountUnavailable = false
     @State private var refreshID = UUID()
-
-    init(session: ReaderSession, initialQuote: SelectedQuote?, loadAccountNotes: @escaping () async throws -> ReadingNotesPreview?,
-         onJump: @escaping (ReaderNote) -> Void) {
-        self.session = session
-        self.loadAccountNotes = loadAccountNotes
-        self.onJump = onJump
-        _editing = State(initialValue: initialQuote)
-    }
 
     static func originalQuote(in session: ReaderSession, at anchor: ReadingAnchor) -> SelectedQuote? {
         guard let chapter = session.book.chapters.first(where: { $0.id == anchor.chapterID }),
@@ -60,35 +52,32 @@ struct DesktopReadingNotes: View {
 
     var body: some View {
         Group {
-            if let editing {
-                DesktopNoteEditor(quote: editing, session: session) {
+            if let request {
+                DesktopNoteEditor(quote: request.quote, session: session, submissionID: request.id) {
+                    guard self.request?.id == request.id else { return }
                     accountNotes = nil
-                    self.editing = nil
+                    self.request = nil
                 }
-                    .id(editing.id)
+                .id(request.id)
             } else {
                 records.task(id: refreshID) { await refreshAccountNotes() }
             }
         }
-        .frame(width: 520, height: 465)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .foregroundStyle(palette.ink)
     }
 
     private var records: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text("Reading Notes").font(.title2.weight(.semibold))
-                Spacer()
-                Button("Add Note at Current Passage") {
-                    if let currentQuote {
-                        session.protectOpeningPosition()
-                        editing = currentQuote
-                    }
-                }.disabled(currentQuote == nil)
+            Button("Add Note at Current Passage", systemImage: "plus") {
+                if let currentQuote { edit(currentQuote) }
             }
+            .disabled(currentQuote == nil)
+            .accessibilityIdentifier("mac-reader-add-note")
             if accountUnavailable || accountNotesAreCached {
                 HStack {
                     Text(accountNotesAreCached ? "Showing previously synced account notes." : "Account notes are temporarily unavailable.")
-                        .font(.callout).foregroundStyle(.secondary)
+                        .font(.callout).foregroundStyle(palette.muted)
                     Button("Retry") { refreshID = UUID() }.disabled(loadingAccount)
                 }
             }
@@ -108,10 +97,7 @@ struct DesktopReadingNotes: View {
                             ForEach(drafts, id: \.id) { draft in
                                 VStack(alignment: .leading, spacing: 5) {
                                     Text(draft.body).lineLimit(2)
-                                    Button("Continue Draft") {
-                                        session.protectOpeningPosition()
-                                        editing = Self.quote(from: draft)
-                                    }
+                                    Button("Continue Draft") { edit(Self.quote(from: draft)) }
                                 }
                             }
                         }
@@ -137,7 +123,6 @@ struct DesktopReadingNotes: View {
                                     if let location = location(note.anchor) {
                                         Button {
                                             onJump(note)
-                                            dismiss()
                                         } label: { Label(location, systemImage: "arrow.turn.down.right") }
                                         .buttonStyle(.borderless)
                                         .accessibilityHint("Return to passage")
@@ -148,11 +133,12 @@ struct DesktopReadingNotes: View {
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            HStack {
-                Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
-            }
-        }.padding(24)
+        }.padding(18)
+    }
+
+    private func edit(_ quote: SelectedQuote) {
+        session.protectOpeningPosition()
+        request = DesktopNotesRequest(quote: quote)
     }
 
     private func sectionTitle(_ title: LocalizedStringKey) -> some View {
@@ -191,9 +177,9 @@ struct DesktopReadingNotes: View {
 private struct DesktopNoteEditor: View {
     let quote: SelectedQuote
     let session: ReaderSession
+    let submissionID: UUID
     let finished: () -> Void
     @State private var text = ""
-    @State private var submissionID = UUID()
     @State private var pending = false
     @FocusState private var focused: Bool
 
@@ -201,7 +187,7 @@ private struct DesktopNoteEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Reading Note").font(.title2.weight(.semibold))
+            Text("Reading Note").font(.headline).accessibilityAddTraits(.isHeader)
             Text(quote.origin == "translation" ? "Quoted Translation" : "Original Passage")
                 .font(.caption).foregroundStyle(.secondary)
             ViewThatFits(in: .vertical) {
@@ -239,8 +225,7 @@ private struct DesktopNoteEditor: View {
                     .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }.disabled(pending)
         }
-        .padding(24)
-        .interactiveDismissDisabled(true)
+        .padding(18)
         .onAppear {
             session.noteEditorID = submissionID
             text = session.state.drafts[quote.id]?.body ?? ""

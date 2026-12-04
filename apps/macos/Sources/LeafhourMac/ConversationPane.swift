@@ -10,6 +10,7 @@ struct ConversationPane: View {
     var librarySourceAction: ((DesktopSource) -> (() -> Void)?)? = nil
     var openSource: (ReadingAnchor) -> Void
     var close: () -> Void
+    var readerSidebarTab: Binding<DesktopReaderSidebarTab>?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
@@ -28,8 +29,13 @@ struct ConversationPane: View {
     var body: some View {
         ScrollViewReader { proxy in
             VStack(spacing: 0) {
-                header { jumpToLatest() }
-                Rectangle().fill(palette.line).frame(height: 1)
+                if let readerSidebarTab {
+                    DesktopReaderSidebarHeader(tab: readerSidebarTab, palette: palette,
+                                               jumpToLatest: canJumpToLatest ? jumpToLatest : nil, close: close)
+                } else {
+                    header { jumpToLatest() }
+                    Rectangle().fill(palette.line).frame(height: 1)
+                }
                 transcript(proxy: proxy)
                 composer
             }
@@ -79,7 +85,7 @@ struct ConversationPane: View {
                 .font(.system(size: 13, weight: .semibold))
                 .accessibilityAddTraits(.isHeader)
             Spacer()
-            if !followsLatest, !conversation.turns.isEmpty {
+            if canJumpToLatest {
                 iconButton("Jump to Latest Reply", symbol: "arrow.down", action: jump)
             }
             iconButton("Close Conversation", symbol: "xmark", action: close)
@@ -88,6 +94,8 @@ struct ConversationPane: View {
         .padding(.trailing, 12)
         .padding(.vertical, 6)
     }
+
+    private var canJumpToLatest: Bool { !followsLatest && !conversation.turns.isEmpty }
 
     private func transcript(proxy: ScrollViewProxy) -> some View {
         anchoredTranscript(ScrollView {

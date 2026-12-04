@@ -6,8 +6,9 @@ import SwiftUI
 struct NativePDF: NSViewRepresentable {
     let session: ReaderSession
     var surround: Color = Color(nsColor: .windowBackgroundColor)
+    var onUserScroll: ((CGFloat) -> Void)?
 
-    func makeCoordinator() -> Coordinator { Coordinator(session: session) }
+    func makeCoordinator() -> Coordinator { Coordinator(session: session, onUserScroll: onUserScroll) }
 
     func makeNSView(context: Context) -> PDFView {
         let view = PDFView()
@@ -48,8 +49,12 @@ struct NativePDF: NSViewRepresentable {
         private var scrollObservers: [NSObjectProtocol] = []
         private var pendingRestore: UUID?
         private var pendingScrollSave: Task<Void, Never>?
+        private let onUserScroll: ((CGFloat) -> Void)?
 
-        init(session: ReaderSession) { self.session = session }
+        init(session: ReaderSession, onUserScroll: ((CGFloat) -> Void)? = nil) {
+            self.session = session
+            self.onUserScroll = onUserScroll
+        }
 
         func observe(_ view: PDFView) {
             observer = NotificationCenter.default.addObserver(forName: .PDFViewPageChanged, object: view, queue: .main) { [weak self, weak view] _ in
@@ -68,6 +73,7 @@ struct NativePDF: NSViewRepresentable {
                     Task { @MainActor in
                         guard let self, !self.scrollObservers.isEmpty, let view, let scroll = event.object as? NSScrollView,
                               scroll === view.documentView?.enclosingScrollView, self.revision == self.session.navigationID else { return }
+                        self.onUserScroll?(scroll.contentView.bounds.minY)
                         self.pendingRestore = nil
                         self.pendingScrollSave?.cancel()
                         if name == NSScrollView.didEndLiveScrollNotification {
