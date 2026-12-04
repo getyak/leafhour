@@ -81,9 +81,9 @@ removing the credentials at the next configuration deployment.
 
 For hosted accounts only, `LEAFHOUR_LANGFUSE_CONTENT_ENABLED=true` exposes
 a separate, default-off switch in Web **Settings → Data**. Current reading
-AI consent is a prerequisite. Enabling the switch allows future successful
-conversations to export bounded excerpts of the submitted question, model
-answer, and original passages actually returned by the context and chapter
+AI consent is a prerequisite. Enabling the switch allows future conversations
+with a validated, saved answer to export bounded excerpts of the submitted
+question, saved answer, and original passages returned by the context and chapter
 tools. Full tool payloads, entire books, historic conversation context, and
 tool results from account history, preferences, and web search are outside
 this scope. The server checks consent again immediately before export. Native

@@ -4,6 +4,7 @@ import {mkdtemp,readdir,rm,readFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createChatBudget,createChatBridge,createChatGenerator} from '../harness/chat-generator.mjs';
+import {agentTraceDelivery} from '../server/agent-tracing.mjs';
 import {apply} from '../harness/chat-plugin.mjs';
 const pricing={validUntil:'2099-01-01',inputMissPerMillion:2,outputPerMillion:8,searchPerThousand:5,fetchPerThousand:5,toolFeeBasis:'standalone-upper-bound',source:'fixture',checkedAt:'2026-10-16'};
 const tools={definitions:[{name:'reader_get_context',description:'context',parameters:{type:'object'}}],async execute(name,args,{reserveRequest}){if(args.search)reserveRequest({inputBytes:10,maxTokens:1024,kind:'web'});return {name};},sources:()=>[],recommendations:()=>[]};
@@ -238,7 +239,7 @@ test('a task-specific generator does not inherit broad bookshelf instructions on
 });
 
 test('Agent exports one Cloud trace with actual model attempts and tool outcomes',async t=>{
- const outgoing=[];
+ const outgoing=[],scheduled=[];
  let bridgeOptions;
  const original=good.events[0];
  const event={...original,seq:10,time:Date.now(),data:{...original.data,usage:{inputTokens:6,cacheReadTokens:4,outputTokens:3}}};
@@ -246,6 +247,7 @@ test('Agent exports one Cloud trace with actual model attempts and tool outcomes
  const f=await fixture(t,good,null,{
   env,
   traceFetcher:async(url,opts)=>{outgoing.push({url,headers:opts.headers,body:JSON.parse(opts.body)});return Response.json({});},
+  traceSchedule:work=>scheduled.push(work),
   createBridge:options=>{bridgeOptions=options;return createChatBridge(options);},
   createHarness:()=>({
    async start(){},
@@ -264,6 +266,7 @@ test('Agent exports one Cloud trace with actual model attempts and tool outcomes
  });
  const operationId='d87e36a5-fa9f-40d5-a3c5-8bbb06df04aa';
  assert.equal((await f.generate({...job(),operationId,text:'PRIVATE-QUESTION',tools:{...tools,execute:async()=>({error:{message:'PRIVATE-ERROR'},passages:[{original:'PRIVATE-BOOK'}]})}})).summary,good.finalResponse);
+ await Promise.all(scheduled);
  assert.equal(outgoing.length,1);
  const [{url,headers,body}]=outgoing;
  assert.equal(url,'https://cloud.langfuse.com/api/public/otel/v1/traces');
@@ -281,4 +284,24 @@ test('Agent exports one Cloud trace with actual model attempts and tool outcomes
  assert.deepEqual(JSON.parse(attrs(model)['langfuse.observation.usage_details']),{input:10,cache_read_input_tokens:4,output:3});
  const tool=children.find(s=>s.name==='reader_get_context');
  assert.equal(tool.status.code,2);
+});
+
+test('a stalled trace consent lookup cannot delay the chat or send its content', {timeout:2000}, async t=>{
+ const consent=Promise.withResolvers(),delivery=Promise.withResolvers(),outgoing=[],scheduled=[];
+ const f=await fixture(t,good,null,{
+  env:{DEEPSEEK_API_KEY:'fixture',LANGFUSE_PUBLIC_KEY:'pk-lf-fixture',LANGFUSE_SECRET_KEY:'sk-lf-fixture'},
+  resolveTraceContent:()=>consent.promise,
+  traceFetcher:async(_url,opts)=>{outgoing.push(opts.body);return Response.json({});},
+  traceSchedule:work=>scheduled.push(work)
+ });
+ const question={...job(),kind:'conversation',text:'PRIVATE-QUESTION'};
+ Object.defineProperty(question,agentTraceDelivery,{value:delivery.promise});
+ assert.equal((await f.generate(question)).summary,good.finalResponse);
+ assert.equal(scheduled.length,1);
+ assert.equal(outgoing.length,0);
+ delivery.resolve({status:'completed',output:'PRIVATE-ANSWER'});
+ await Promise.all(scheduled);
+ consent.resolve({actor:'f'.repeat(64),permit:async()=>true});
+ assert.equal(outgoing.length,1);
+ assert.doesNotMatch(outgoing[0],/PRIVATE-/);
 });

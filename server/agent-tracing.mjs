@@ -7,6 +7,8 @@ const toolName = /^[a-z][a-z0-9_]{0,63}$/;
 const spansPerTrace = 40;
 let pending = 0;
 
+export const agentTraceDelivery = Symbol('agentTraceDelivery');
+
 export function langfuseConfig(env) {
   const host = env.LANGFUSE_BASE_URL || 'https://cloud.langfuse.com';
   if (!hosts.has(host) || !/^pk-lf-[a-z0-9-]+$/i.test(env.LANGFUSE_PUBLIC_KEY || '') ||
@@ -95,21 +97,25 @@ export function createAgentTraceExporter({env, fetcher = globalThis.fetch, sched
         }});
       },
       tool({name, startedAt: start, status, result}) {
-        if (toolName.test(name)) add({type:'tool',name,status,start,end:Date.now(),output:content&&status==='completed'?toolContent(name,result):undefined});
+        if (toolName.test(name)) add({type:'tool',name,status,start,end:Date.now(),output:content?.()&&status==='completed'?toolContent(name,result):undefined});
       },
-      finish(status,{input,output}={}) {
+      finish(status,{input,delivery}={}) {
         if (closed) return;
         closed = true;
         if (pending >= 6) return;
         pending++;
-        const doneAt = Date.now();
+        const consent = content?.();
+        const capturedInput = consent ? boundedText(input) : undefined;
         const work = Promise.resolve().then(async () => {
+          const delivered = status==='completed'&&delivery ? await delivery : undefined;
+          const outcome = delivered?.status ?? status;
+          const doneAt = Date.now();
           let actor;
           try {
-            if(status==='completed'&&/^[a-f0-9]{64}$/.test(content?.actor||'')&&await content.permit()===true)actor=content.actor;
+            if(delivered?.status==='completed'&&/^[a-f0-9]{64}$/.test(consent?.actor||'')&&await consent.permit()===true)actor=consent.actor;
           } catch {}
-          const root = span({id:rootId,type:'agent',name,status,start:startedAt,end:doneAt,output:actor?boundedText(output):undefined,details:{
-            'langfuse.observation.input': actor ? boundedText(input) : undefined,
+          const root = span({id:rootId,type:'agent',name,status:outcome,start:startedAt,end:doneAt,output:actor?boundedText(delivered.output):undefined,details:{
+            'langfuse.observation.input': actor ? capturedInput : undefined,
             'langfuse.observation.metadata.dropped_children': dropped ? String(dropped) : undefined
           }},actor);
           const entries = children.map(child => span({...child,id:randomBytes(8).toString('hex'),parent:rootId},actor));

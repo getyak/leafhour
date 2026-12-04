@@ -5,7 +5,7 @@ import {DEFAULT_MODELS} from '../server/model-config.mjs';
 import {providerMeterContext,withProviderMeter,createDshMeter,recordProviderDispatch} from '../server/provider-metering.mjs';
 import {assertPricingWindow} from '../server/pricing-reference.mjs';
 import {createProviderBudget} from '../server/provider-pricing.mjs';
-import {createAgentTraceExporter} from '../server/agent-tracing.mjs';
+import {agentTraceDelivery,createAgentTraceExporter} from '../server/agent-tracing.mjs';
 import {createServer} from 'node:http';
 import {randomBytes,randomUUID,timingSafeEqual} from 'node:crypto';
 import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
@@ -167,11 +167,14 @@ export function createChatGenerator({runRoot=path.join(tmpdir(),'marginalia-read
   const meter=providerMeterContext(),paid=meter&&(meter.maxCostUsd!==undefined||['credits','purchased','trial'].includes(meter.funding));
   const pricing=conversationAccounting||paid||meter?.funding==='beta'&&!enforceBudgetInBeta?undefined:JSON.parse(await readFile(path.join(project,'harness/pricing.json'),'utf8')),budget=conversationAccounting?createConversationMeter({model}):createChatBudget({pricing,maxCostCny,maxRequests,maxToolCalls,enforceBudgetInBeta});
   await mkdir(runRoot,{recursive:true,mode:0o700});const dir=await mkdtemp(path.join(runRoot,'chat-')),controller=new AbortController(),expiresAt=Date.now()+timeoutMs;
-  let content;
-  if(startTrace&&job.kind==='conversation'&&conversational&&resolveTraceContent&&!job.signal?.aborted){
-   try{content=await resolveTraceContent();}catch{}
+  const delivery=job[agentTraceDelivery];
+  const captureContent=startTrace&&delivery&&job.kind==='conversation'&&conversational&&resolveTraceContent&&!job.signal?.aborted;
+  let consent;
+  if(captureContent){
+   // Slow or unavailable diagnostics storage must not delay the reader.
+   Promise.resolve().then(resolveTraceContent).then(value=>{consent=value;}).catch(()=>{});
   }
-  const trace=startTrace?.({operationId:job.operationId,model,content});
+  const trace=startTrace?.({operationId:job.operationId,model,content:()=>consent});
   const sessionId=randomUUID(),providerMeter=createDshMeter({model,idPrefix:sessionId,onCall:facts=>trace?.model(facts)});
   let bridge,harness,stopPromise,timer,abortReject,outcome,primary,stage='preparation';
   const interrupted=new Promise((_,reject)=>{abortReject=reject;});interrupted.catch(()=>{});
@@ -224,7 +227,8 @@ export function createChatGenerator({runRoot=path.join(tmpdir(),'marginalia-read
    for(const cleanup of [()=>stop(),()=>bridge?.close(),()=>providerMeter.flush({attempts:budget.providerAttempts()}),()=>onReceipt(budget.snapshot()),()=>rm(dir,{recursive:true,force:true})]){
     try{await cleanup();}catch(error){failures.push(stageFailure(error,'cleanup'));}
    }
-   trace?.finish(failures.length?(job.signal?.aborted?'cancelled':'failed'):'completed',content?{input:job.text,output:outcome?.summary}:undefined);
+   const status=failures.length?(job.signal?.aborted?'cancelled':'failed'):'completed';
+   trace?.finish(status,{input:status==='completed'&&consent?job.text:undefined,delivery});
    if(failures.length===1)throw failures[0];
    if(failures.length)throw Object.assign(new AggregateError(failures,'Reading runtime and cleanup failed'),{readerStage:primary?.readerStage||'cleanup'});
   }
