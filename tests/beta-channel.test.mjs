@@ -54,7 +54,7 @@ test('all download platforms are named and available on the first render',async(
   assert.ok(downloads.includes(`href="/${slug}/mcp"`));
   assert.match(downloads,/href="https:\/\/github\.com\/getyak\/leafhour#running-locally"/);
   assert.match(downloads,/href="https:\/\/apps\.apple\.com\/app\/leafhour\/id6828101923"/);
-  assert.match(downloads,/href="https:\/\/github\.com\/getyak\/leafhour\/releases\/download\/macos-v0\.2\.0\/Leafhour\.dmg"/);
+  assert.match(downloads,/href="https:\/\/github\.com\/getyak\/leafhour\/releases\/download\/macos-v0\.3\.0\/Leafhour\.dmg"/);
   assert.deepEqual([...downloads.matchAll(/<h2 lang="en">([^<]+)<\/h2>/g)].map(match=>match[1]),['macOS','iOS / iPadOS','Web']);
   assert.doesNotMatch(downloads,/TestFlight|\bundefined\b/);
  }
