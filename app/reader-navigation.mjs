@@ -11,11 +11,11 @@ function sourceLink(value){
 }
 // One naming for "where am I" shared by the bookplate and the top chapter chooser.
 // Explicit chapters read 第 N 章; automatic reading fragments and front matter stay honest.
-export function currentChapterLabel(book,chapter,format=legacyLabel,locale=format===legacyLabel?'zh-Hans':getUiLocale()){
+export function currentChapterLabel(book,chapter,format=legacyLabel,locale=format===legacyLabel?'zh-Hans':getUiLocale(),displayTitle=chapterDisplayTitle){
   if(!book||!chapter)return '';
   const grouped=book.source?.structure==='automatic_groups';
   const label=grouped?format('navigation.fragment',{number:chapter.number},'阅读片段 '+chapter.number):chapter.kind&&chapter.kind!=='body'?'':format('navigation.chapter',{number:chapter.number},'第 '+chapter.number+' 章');
-  const title=chapterDisplayTitle(book,chapter,locale);
+  const title=displayTitle(book,chapter,locale);
   return [label,title===label?'':title].filter(Boolean).join(' · ');
 }
 export function bookIntroduction(book,chapter,format=legacyLabel,locale=format===legacyLabel?'zh-Hans':getUiLocale()){
@@ -25,7 +25,7 @@ export function bookIntroduction(book,chapter,format=legacyLabel,locale=format==
   return {...presentation,title:presentation.title||format('reader.b1.untitled',{},'未命名书籍'),description:presentation.description||format('reader.b1.noIntroduction',{},'这本书还没有简介。'),extent:format(grouped?'reader.b1.fragmentCount':'reader.b1.chapterCount',{count},count+(grouped?' 个阅读片段':' 章')),current:currentChapterLabel(book,chapter,format,locale),sourceUrl:sourceLink(book.source?.url),sample:chineseSampleNotice(book),cover:book.cover||'private'};
 }
 
-export function renderBookContents({list,book,chapterId,onNavigate,document=list.ownerDocument,labels=null,locale=labels?getUiLocale():'zh-Hans',presentationLabels=null}){
+export function renderBookContents({list,book,chapterId,onNavigate,document=list.ownerDocument,labels=null,locale=labels?getUiLocale():'zh-Hans',presentationLabels=null,displayTitle=chapterDisplayTitle}){
   const make=(tag,cls,text)=>{const node=document.createElement(tag);node.className=cls;if(text!==undefined)node.textContent=text;return node;};
   const fixed=(tag,cls,id,params,fallback)=>{const node=make(tag,cls);if(labels)labels.text(node,id,params);else node.textContent=fallback;return node;};
   list.replaceChildren();
@@ -33,9 +33,10 @@ export function renderBookContents({list,book,chapterId,onNavigate,document=list
     const current=chapter.id===chapterId,row=make('div','toc-entry'),start=make('button','toc-chapter');start.type='button';
     if(current)start.setAttribute('aria-current','location');
     const number=chapter.kind==='frontmatter'?fixed('span','toc-number','navigation.front',null,'序'):chapter.kind==='appendix'?fixed('span','toc-number','navigation.back',null,'附'):make('span','toc-number',String(chapter.number).padStart(2,'0'));
-    const title=make('span','toc-title'),main=make('span','toc-title-main',chapterDisplayTitle(book,chapter,locale));title.append(main);
-    presentationLabels?.push({node:main,render:()=>chapterDisplayTitle(book,chapter,getUiLocale())});
-    if(chapter.title.en&&chapter.title.en!==chapter.title.zh){const original=make('span','toc-title-original',chapter.title.en),visible=()=>chapter.title.en!==chapterDisplayTitle(book,chapter,getUiLocale());original.hidden=chapter.title.en===chapterDisplayTitle(book,chapter,locale);title.append(original);presentationLabels?.push({node:original,render:()=>chapter.title.en,visible});}
+    const title=make('span','toc-title'),main=make('span','toc-title-main',displayTitle(book,chapter,locale));title.append(main);
+    presentationLabels?.push({node:main,render:()=>displayTitle(book,chapter,getUiLocale())});
+    const source=chapter.titleOriginal||chapter.title.en;
+    if(source){const original=make('span','toc-title-original',source),visible=()=>source!==displayTitle(book,chapter,getUiLocale());original.hidden=source===displayTitle(book,chapter,locale);title.append(original);presentationLabels?.push({node:original,render:()=>source,visible});}
     start.append(number,title,current?fixed('span','toc-current','navigation.reading',null,'在读'):make('span','toc-current',''));
     start.addEventListener('click',()=>onNavigate(chapter.id));row.append(start);
     const sections=book.sections.filter(section=>section.chapterId===chapter.id&&section.paragraphs.length);
@@ -104,17 +105,17 @@ export function mountBookIntroduction({document,getBook,getChapter,onOpen=()=>{}
 
 // The top current-chapter entry is a real chooser: it opens the shared contents dialog
 // and stays disabled until the book and its chapters are actually available.
-export function mountChapterEntry({document,getBook,getChapter,onOpen}){
+export function mountChapterEntry({document,getBook,getChapter,onOpen,displayTitle=chapterDisplayTitle}){
   const $=id=>document.getElementById(id),trigger=$('open-chapter'),label=$('running-chapter');
   if(!trigger)return {refresh:()=>{},unmount(){}};
   let cached=null,disposed=false;
-  const updateLabels=()=>{if(!disposed&&label)label.textContent=cached?currentChapterLabel(cached.book,cached.chapter,t):t('navigation.choose');};
+  const updateLabels=()=>{if(!disposed&&label)label.textContent=cached?currentChapterLabel(cached.book,cached.chapter,t,getUiLocale(),displayTitle):t('navigation.choose');};
   const offLocale=onUiLocaleChange(updateLabels);
   function refresh(){
     if(disposed)return;
     const book=getBook(),chapter=getChapter?.(),ready=!!(book&&chapter&&book.chapters?.some(c=>c.id===chapter.id));
     trigger.disabled=!ready;
-    cached=ready?{book,chapter:{number:chapter.number,kind:chapter.kind,titleAttribution:chapter.titleAttribution,title:{...chapter.title}}}:null;updateLabels();
+    cached=ready?{book,chapter}:null;updateLabels();
   }
   const open=()=>{if(!disposed&&!trigger.disabled)onOpen(trigger);};trigger.addEventListener('click',open);
   for(const event of ['reader:ready','reader:chapter'])document.addEventListener(event,refresh);
@@ -126,14 +127,16 @@ export function mountChapterEntry({document,getBook,getChapter,onOpen}){
 // chapter chooser. The dialog never owns a second contents model, and closing it
 // (Escape included) returns focus to the control that actually opened it.
 const contentsOwners=new WeakMap();
-export function mountContentsDialog({document,getBook,getChapterId,onNavigate,onBeforeOpen=()=>{}}){
+export function mountContentsDialog({document,getBook,getChapterId,onNavigate,onBeforeOpen=()=>{},displayTitle=chapterDisplayTitle}){
   const $=id=>document.getElementById(id),dialog=$('toc-dialog');
-  let opener=null,disposed=false,ownedOpen=false,restoreOpener=true;const token={},presentationLabels=[];const labels=createUiLabels(),offLocale=onUiLocaleChange(()=>{if(!disposed){labels.refresh();for(const {node,render,visible}of presentationLabels){const value=render();if(node.textContent!==value)node.textContent=value;if(visible)node.hidden=!visible();}}});
+  let opener=null,disposed=false,ownedOpen=false,restoreOpener=true;const token={},presentationLabels=[];const labels=createUiLabels();
+  const refreshLabels=()=>{if(!disposed){labels.refresh();for(const {node,render,visible}of presentationLabels){const value=render();if(node.textContent!==value)node.textContent=value;if(visible)node.hidden=!visible();}}};
+  const offLocale=onUiLocaleChange(refreshLabels);
   const triggers=()=>[$('open-toc'),$('open-chapter')].filter(Boolean);
   function render(){
     if(disposed)return false;
     const book=getBook();if(!book)return false;
-    labels.clear();presentationLabels.length=0;renderBookContents({list:$('toc-list'),book,chapterId:getChapterId(),onNavigate:(...args)=>{if(!disposed)onNavigate(...args);},document,labels,presentationLabels});
+    labels.clear();presentationLabels.length=0;renderBookContents({list:$('toc-list'),book,chapterId:getChapterId(),onNavigate:(...args)=>{if(!disposed)onNavigate(...args);},document,labels,presentationLabels,displayTitle});
     return true;
   }
   function open(trigger){
@@ -159,7 +162,7 @@ export function mountContentsDialog({document,getBook,getChapterId,onNavigate,on
   const dismiss=event=>{const close=outsidePointer&&outside(event);outsidePointer=false;if(!close||!dialog.open)return;event.preventDefault();event.stopPropagation();dialog.close();};
   const cancelPointer=()=>{outsidePointer=false;};
   dialog.addEventListener('pointerdown',pointer);dialog.addEventListener('click',dismiss);dialog.addEventListener('pointercancel',cancelPointer);
-  return {open,close:({restoreFocus=true}={})=>{if(!disposed&&ownedOpen&&contentsOwners.get(dialog)===token&&dialog.open){restoreOpener=restoreFocus;dialog.close();}},render,getOpener:()=>opener,unmount(){if(disposed)return;disposed=true;offLocale();labels.clear();presentationLabels.length=0;dialog.removeEventListener('close',closed);dialog.removeEventListener('pointerdown',pointer);dialog.removeEventListener('click',dismiss);dialog.removeEventListener('pointercancel',cancelPointer);if(contentsOwners.get(dialog)===token){contentsOwners.delete(dialog);ownedOpen=false;for(const node of triggers())node.setAttribute('aria-expanded','false');if(dialog.open)dialog.close();}opener=null;}};
+  return {open,close:({restoreFocus=true}={})=>{if(!disposed&&ownedOpen&&contentsOwners.get(dialog)===token&&dialog.open){restoreOpener=restoreFocus;dialog.close();}},render,refreshLabels,getOpener:()=>opener,unmount(){if(disposed)return;disposed=true;offLocale();labels.clear();presentationLabels.length=0;dialog.removeEventListener('close',closed);dialog.removeEventListener('pointerdown',pointer);dialog.removeEventListener('click',dismiss);dialog.removeEventListener('pointercancel',cancelPointer);if(contentsOwners.get(dialog)===token){contentsOwners.delete(dialog);ownedOpen=false;for(const node of triggers())node.setAttribute('aria-expanded','false');if(dialog.open)dialog.close();}opener=null;}};
 }
 
 // The single listen entry in the side reading-tools panel. It only reacts to an

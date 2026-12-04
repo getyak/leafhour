@@ -1,6 +1,22 @@
 import Foundation
 
 public extension CloudLibraryClient {
+    /// A mode change authorizes a translation request without a payment receipt.
+    /// The server still checks ownership, the Reading AI grant and billing.
+    func translateReadingUnit(bookID: String, contentVersion: String, passageID: String,
+                              targetLanguage: ReadingLanguage, ownerID: String, requestID: String) async throws -> CloudJSON {
+        let body = try CloudJSON.encode([
+            "id": .string(requestID), "passageId": .string(passageID), "contentVersion": .string(contentVersion),
+            "targetLanguage": .string(targetLanguage.rawValue), "fillMissing": .bool(true)
+        ])
+        let path = "/api/library/books/" + CloudJSON.component(bookID) + "/translate"
+        let row = try CloudJSON.decode(await data(path: path, method: "POST", body: body, ownerID: ownerID, timeout: 50))
+        guard row["id"].string == passageID, row["original"].string != nil else {
+            throw CloudRequestError(status: 409, message: "The translation did not match the requested text.")
+        }
+        return row
+    }
+
     /// Prepare only the chapter needed for first paint. The shelf's resume point
     /// supplies stable IDs without a second metadata request on the opening path.
     func openingReadingCopy(_ remote: CloudShelfBook, ownerID: String,
@@ -33,7 +49,9 @@ public extension CloudLibraryClient {
         let outline = try chapters.compactMap { chapter -> BookChapter? in
             guard let id = chapter["id"].string, !id.isEmpty else { throw CloudChapterReading.invalidChapter }
             guard manifest["reading"]["chapterOnly"].boolean == true || withText.isEmpty || withText.contains(id) else { return nil }
-            return BookChapter(id: id, title: CloudShelfBook.title(chapter["title"]), sourcePath: id, passages: [])
+            return BookChapter(id: id, title: CloudShelfBook.title(chapter["title"]), sourcePath: id, passages: [],
+                               translationSourceTitle: chapter["titleOriginal"].string,
+                               titleTranslations: chapter["titleTranslations"].object.compactMapValues(\.string))
         }
         guard let first = outline.first, Set(outline.map(\.id)).count == outline.count else {
             throw CloudChapterReading.invalidChapter

@@ -1340,6 +1340,7 @@
 "阅读概况" = "Reading overview";
 "阅读点价格已变化，请重新打开书房后再试。" = "Credit pricing changed. Reopen the library and retry.";
 "阅读点服务暂时无法核对。" = "Unable to verify the credit service.";
+"此账号需要确认翻译所用的阅读点。" = "Confirm the reading points before translating on this account.";
 "阅读翻译" = "Reading translation";
 "阅读计时" = "Reading timer";
 "阅读记录" = "Reading records";

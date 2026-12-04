@@ -90,6 +90,26 @@ final class ReaderVisiblePageTests: XCTestCase {
         XCTAssertEqual(Set(page.passageIDs).count, page.passageIDs.count)
     }
 
+    func testLookaheadUsesTheNextFiveActualPageOrigins() async throws {
+        let session = try await session()
+        session.state.preferences.viewMode = .parallel
+        session.state.preferences.navigationMode = .paged
+        session.state.preferences.pageAnimation = .none
+        let reading = TextReadingView(session: session, pageInsets: UIEdgeInsets(top: 40, left: 20, bottom: 50, right: 20),
+                                      onNote: { _ in }, onSource: { _ in }, onWake: { _ in }, onReadingScroll: {},
+                                      preparesFollowingTranslations: true)
+        let coordinator = reading.makeCoordinator(), text = ReflowTextView()
+        coordinator.view = text; host(text); coordinator.updateContent(text); await settle()
+        defer { coordinator.invalidate() }
+        let initial = try XCTUnwrap(coordinator.visiblePage())
+        XCTAssertEqual(initial.followingPages.count, 5)
+        for page in initial.followingPages {
+            XCTAssertTrue(coordinator.turnPage(.next))
+            await settle()
+            XCTAssertEqual(try XCTUnwrap(coordinator.visiblePage()).passageIDs, page)
+        }
+    }
+
     func testPDFSnapshotUsesOnlyCurrentOriginalPageAndImageOnlyIsUnavailable() async throws {
         let session = try await session(filename: "pages.pdf") { url in
             try UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 300, height: 500)).writePDF(to: url) { context in

@@ -21,6 +21,9 @@ struct ReaderVisiblePage: Equatable {
     let chapterID: String
     let preferences: ReaderPreferences
     let passageIDs: [String]
+    let followingPages: [[String]]
+    let nextUnloadedChapter: Int?
+    let measuredLookahead: Bool
     let layoutRevision: UUID
     private let sessionOwner: ObjectIdentifier
     private let sourceVersion: String
@@ -30,7 +33,8 @@ struct ReaderVisiblePage: Equatable {
     private let contentRevision: Int
     private let layout: ReaderVisiblePageLayout
 
-    init?(session: ReaderSession, chapterID: String, passageIDs: [String], layout: ReaderVisiblePageLayout) {
+    init?(session: ReaderSession, chapterID: String, passageIDs: [String], followingPages: [[String]] = [],
+          nextUnloadedChapter: Int? = nil, measuredLookahead: Bool = true, layout: ReaderVisiblePageLayout) {
         guard chapterID == session.chapter.id, !passageIDs.isEmpty,
               Set(passageIDs).count == passageIDs.count else { return nil }
         let selected = Set(passageIDs)
@@ -40,6 +44,9 @@ struct ReaderVisiblePage: Equatable {
         sessionID = session.id; sessionOwner = ObjectIdentifier(session)
         navigationID = session.navigationID; self.chapterID = chapterID
         preferences = session.state.preferences; self.passageIDs = passageIDs
+        self.followingPages = Array(followingPages.prefix(5))
+        self.nextUnloadedChapter = nextUnloadedChapter
+        self.measuredLookahead = measuredLookahead
         sourceVersion = session.book.sourceVersion; identity = session.book.cloud
         original = session.original; languages = session.translationSettings
         contentRevision = session.contentRevision
@@ -58,7 +65,9 @@ struct ReaderVisiblePage: Equatable {
     nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.sessionOwner == rhs.sessionOwner && lhs.navigationID == rhs.navigationID
             && lhs.chapterID == rhs.chapterID && lhs.preferences == rhs.preferences
-            && lhs.passageIDs == rhs.passageIDs && lhs.layoutRevision == rhs.layoutRevision
+            && lhs.passageIDs == rhs.passageIDs && lhs.followingPages == rhs.followingPages
+            && lhs.nextUnloadedChapter == rhs.nextUnloadedChapter && lhs.measuredLookahead == rhs.measuredLookahead
+            && lhs.layoutRevision == rhs.layoutRevision
             && lhs.sourceVersion == rhs.sourceVersion && lhs.identity == rhs.identity
             && lhs.original == rhs.original && lhs.languages == rhs.languages
             && lhs.contentRevision == rhs.contentRevision && lhs.layout === rhs.layout

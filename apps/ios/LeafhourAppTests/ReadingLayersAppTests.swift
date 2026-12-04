@@ -79,8 +79,8 @@ final class ReadingLayersAppTests: XCTestCase {
         try await Task.sleep(for:.milliseconds(40));host.view.layoutIfNeeded()
         XCTAssertTrue(containsPDF(host.view));_ = await session.flush()
     }
-    private func renderer(_ session: ReaderSession, onTranslatePage: (() -> Void)? = nil) -> (UITextView, TextReadingView.Coordinator) {
-        let reader = TextReadingView(session: session, onNote: { _ in }, onSource: { _ in }, onWake: { _ in }, onReadingScroll: {}, onTranslatePage: onTranslatePage)
+    private func renderer(_ session: ReaderSession) -> (UITextView, TextReadingView.Coordinator) {
+        let reader = TextReadingView(session: session, onNote: { _ in }, onSource: { _ in }, onWake: { _ in }, onReadingScroll: {})
         let coordinator = reader.makeCoordinator()
         let view = UITextView(frame: CGRect(x: 0, y: 0, width: 375, height: 700))
         coordinator.view = view; coordinator.updateContent(view)
@@ -128,7 +128,7 @@ final class ReadingLayersAppTests: XCTestCase {
         XCTAssertTrue(view.text.contains("A heading")); XCTAssertFalse(view.text.contains("收起"))
     }
 
-    func testMissingTranslationShowsSelectableOriginalAndPageTranslationLink() async throws {
+    func testMissingTranslationShowsSelectableOriginalWithoutAnInlineAction() async throws {
         let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
         defer {
             if let previousLanguage { UserDefaults.standard.set(previousLanguage, forKey: InterfaceLanguage.preferenceKey) }
@@ -138,25 +138,19 @@ final class ReadingLayersAppTests: XCTestCase {
         let session = try await fixture(), passage = try XCTUnwrap(session.chapter.passages.first)
         var preferences = session.state.preferences; preferences.viewMode = .translation
         session.changePreferences(preferences)
-        var pageActionCount = 0
-        let (view, coordinator) = renderer(session, onTranslatePage: { pageActionCount += 1 })
+        let (view, coordinator) = renderer(session)
         defer { coordinator.invalidate() }
         let sourceRange = (view.text as NSString).range(of: passage.text)
         XCTAssertNotEqual(sourceRange.location, NSNotFound)
         let quote = try XCTUnwrap(coordinator.selectedQuote(in: view, range: sourceRange))
         XCTAssertNil(quote.origin)
         XCTAssertEqual(quote.sourceText, passage.text)
-        let action = (view.text as NSString).range(of: "当前页翻译")
-        XCTAssertNotEqual(action.location, NSNotFound)
-        let link = try XCTUnwrap(view.attributedText.attribute(.link, at: action.location, effectiveRange: nil) as? URL)
-        XCTAssertEqual(link.host, "translate-page")
-        XCTAssertNil(coordinator.selectedQuote(in: view, range: action))
-        XCTAssertFalse(coordinator.textView(view, shouldInteractWith: link, in: action, interaction: .invokeDefaultAction))
-        XCTAssertEqual(pageActionCount, 1)
+        XCTAssertFalse(view.text.contains("当前页翻译"))
+        XCTAssertFalse(view.text.contains("译文未准备"))
 
         session.setFollowingTranslationEnabled(true)
         coordinator.updateContent(view)
-        XCTAssertTrue(view.text.contains("译文未准备"))
+        XCTAssertFalse(view.text.contains("译文未准备"))
         XCTAssertFalse(view.text.contains("当前页翻译"))
         let remainingSource = (view.text as NSString).range(of: passage.text)
         XCTAssertEqual(coordinator.selectedQuote(in: view, range: remainingSource)?.sourceText, passage.text)

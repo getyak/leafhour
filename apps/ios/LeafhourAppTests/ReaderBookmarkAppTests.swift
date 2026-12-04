@@ -177,7 +177,7 @@ import LeafhourCore
         XCTAssertTrue(session.message?.contains("待核对") == true)
     }
 
-    func testMissingMarkdownTranslationKeepsOneStatusOutsideSourceQuoteMapping() async throws {
+    func testMissingMarkdownTranslationKeepsSelectableSourceWithoutStatusText() async throws {
         // Keep this behavior regression's Chinese UI oracle independent of the host locale.
         let previousLanguage = UserDefaults.standard.object(forKey: InterfaceLanguage.preferenceKey)
         defer {
@@ -194,10 +194,9 @@ import LeafhourCore
         text.isSelectable = true; text.isEditable = false
         coordinator.view = text; host(text); coordinator.updateContent(text); await settle()
         defer { coordinator.invalidate() }
-        let rendered = try XCTUnwrap(text.text), status = "译文未准备 · 当前页翻译\n"
-        XCTAssertEqual(rendered.components(separatedBy: status).count - 1, 1)
-        let statusRange = NSRange(try XCTUnwrap(rendered.range(of: status)), in: rendered)
-        XCTAssertNil(coordinator.selectedQuote(in: text, range: statusRange), "Status must not become an author-source quote")
+        let rendered = try XCTUnwrap(text.text)
+        XCTAssertFalse(rendered.contains("译文未准备"))
+        XCTAssertFalse(rendered.contains("当前页翻译"))
         for source in ["A **bold** source 😀 remains selectable.", "Another source paragraph."] {
             let sourceRange = NSRange(try XCTUnwrap(rendered.range(of: source)), in: rendered)
             let sourceQuote = try XCTUnwrap(coordinator.selectedQuote(in: text, range: sourceRange))

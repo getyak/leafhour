@@ -184,18 +184,21 @@ export function createHostedStore({env=process.env,fetcher=fetch}={}){
     await request('/storage/v1/object/reader-originals',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefixes:[data.key]})}).catch(()=>{});
     return book;
   }
-  async function reserveTranslation(user,bookId,passageId){
+  async function reserveTranslation(user,bookId,passageId,{parallel=false}={}){
     const id=randomUUID(),key=digest(user.id+'|'+bookId+'|'+passageId),owner=digest(user.id),book=digest(user.id+'|'+bookId),now=Date.now();
     await mutate('limits/translation',{requests:[],active:{}},data=>{
       data.requests=data.requests.filter(r=>now-r.time<86400000);for(const [key,row]of Object.entries(data.active))if(row.expiresAt<=now)delete data.active[key];
-      if(Object.values(data.active).some(row=>row.book===book))throw fail('这本书正在保存另一段译文，请稍后再试；当前段落尚未提交翻译。',409);
-      if(data.active[key])throw fail('这一段正在翻译，请稍后查看',409);
+      const busy=message=>Object.assign(fail(message,409),{code:'translation_busy'});
+      if(data.active[key])throw busy('这一段正在翻译，请稍后查看');
+      if(Object.values(data.active).some(row=>row.book===book&&(!parallel||row.parallel!==true))){
+        throw busy('这本书正在保存另一段译文，请稍后再试；当前段落尚未提交翻译。');
+      }
       if(Object.keys(data.active).length>=2)throw fail('翻译服务正在处理其他段落，请稍后再试',429);
       // Explicit following windows are bounded by source scope, cancellation and
       // the unchanged platform capacity; a personal ten-request cap would stop
       // even one valid twelve-passage window before it could finish.
       const hour=data.requests.filter(r=>now-r.time<3600000);if(hour.length>=100||data.requests.length>=500)throw fail('翻译服务的可用容量暂时用完，请稍后重试；原文和已保存译文仍可阅读',429);
-      data.requests.push({owner,time:now});data.active[key]={id,book,expiresAt:now+180000};
+      data.requests.push({owner,time:now});data.active[key]={id,book,expiresAt:now+180000,...(parallel?{parallel:true}:{})};
     });return {key,id};
   }
   async function releaseTranslation(ticket){await mutate('limits/translation',{requests:[],active:{}},data=>{if(data.active[ticket.key]?.id===ticket.id)delete data.active[ticket.key];});}

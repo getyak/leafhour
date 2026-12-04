@@ -18,13 +18,18 @@ export async function confirmTranslationFirstUse({scope,signal,isCurrent=()=>tru
   return true;
 }
 
+export function ensureTranslationStyles(doc){
+  if(doc.getElementById('translation-first-use-style'))return;
+  const style=doc.createElement('link');style.id='translation-first-use-style';style.rel='stylesheet';style.href='/translation-first-use.css';(doc.head||doc.body).append(style);
+}
+
 export function showTranslationFirstUse({document:doc,signal,isCurrent=()=>true,opener,labels,
   onLocaleChange=()=>()=>{},prepareOverlay=()=>null,getOverlayRevision=()=>null,
   canFocus=node=>!!node?.isConnected&&!node.hidden,privacyHref=()=>'/privacy'}={}){
   if(!doc?.body||signal?.aborted||!isCurrent())return Promise.resolve(false);
   const trigger=prepareOverlay()||opener,revision=getOverlayRevision();
   if(signal?.aborted||!isCurrent())return Promise.resolve(false);
-  if(!doc.getElementById('translation-first-use-style')){const style=doc.createElement('link');style.id='translation-first-use-style';style.rel='stylesheet';style.href='/translation-first-use.css';(doc.head||doc.body).append(style);}
+  ensureTranslationStyles(doc);
   const dialog=doc.createElement('dialog');dialog.id='translation-first-use';dialog.className='translation-first-use';
   const title=doc.createElement('h2'),body=doc.createElement('p'),privacy=doc.createElement('a'),actions=doc.createElement('div');
   const cancel=doc.createElement('button'),accept=doc.createElement('button');cancel.type=accept.type='button';
@@ -80,9 +85,9 @@ export function translationIntent({owner,bookId,contentVersion,passageId,targetL
 }
 export const knownTerminal=result=>/^credit-[a-f0-9]{64}$/.test(result?.billingOperation?.id||'')&&['released','cancelled','reversed','not_started'].includes(result.billingOperation.status);
 
-export function acknowledgeTranslation({scope,storage,signal,isCurrent,document,opener,t,onLocaleChange,privacyHref,readerTools,focusableTrigger,overlayOpen,confirmDisclosure}={}){
+export function acknowledgeTranslation({scope,storage,signal,isCurrent,document,opener,t,onLocaleChange,privacyHref,readerTools,focusableTrigger,overlayOpen,confirmDisclosure,copy='translation.firstUse'}={}){
   return confirmTranslationFirstUse({scope,storage,signal,isCurrent,
     confirm:options=>(confirmDisclosure||showTranslationFirstUse)({...options,document,opener,onLocaleChange,
       prepareOverlay:()=>readerTools()?.prepareOverlay('translation-first-use'),getOverlayRevision:()=>readerTools()?.getOverlayRevision(),canFocus:node=>focusableTrigger(node)&&!overlayOpen(document),privacyHref,
-      labels:()=>({title:t('translation.firstUse.title'),body:t('translation.firstUse.body'),accept:t('translation.firstUse.accept'),cancel:t('translation.firstUse.cancel'),privacy:t('translation.firstUse.privacy')})})});
+      labels:()=>({title:t(copy+'.title'),body:t(copy+'.body'),accept:t(copy+'.accept'),cancel:t('translation.firstUse.cancel'),privacy:t('translation.firstUse.privacy')})})});
 }

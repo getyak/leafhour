@@ -47,6 +47,25 @@ public final class ReaderSession: Identifiable {
             chapterIDs: book.chapters.map(\.id), language: language)
     }
 
+    private var generatedChapterTitles: [ReadingLanguage: [String: String]] = [:]
+
+    public func translatedChapterTitle(_ chapter: BookChapter, targetLanguage: ReadingLanguage) -> String? {
+        generatedChapterTitles[targetLanguage]?[chapter.id] ?? chapter.titleTranslations?[targetLanguage.rawValue]
+    }
+
+    public func applyChapterTitle(_ row: CloudJSON, targetLanguage: ReadingLanguage) {
+        guard packageVerificationError == nil, let identity = book.cloud,
+              let id = row["id"].string,
+              let chapter = book.chapters.first(where: { "chapter-title:" + $0.id == id }),
+              row["original"].string == (chapter.translationSourceTitle ?? chapter.title),
+              let text = [row["translations"]["interpretive"], row["translations"]["literal"]].first(where: {
+                  $0["sourceVersion"].string == identity.contentVersion
+                      && $0["targetLanguage"].string == targetLanguage.rawValue
+                      && $0["text"].string?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+              })?["text"].string else { return }
+        generatedChapterTitles[targetLanguage, default: [:]][chapter.id] = text
+    }
+
     public func readingPositionLocation(_ anchor: ReadingAnchor) -> (chapterTitle: String, paragraphNumber: Int?)? {
         guard let chapter = book.chapters.first(where: { $0.id == anchor.chapterID }),
               let index = chapter.passages.firstIndex(where: { $0.id == anchor.passageID }) else { return nil }

@@ -41,11 +41,11 @@ export async function readerFetch(url,options={}){
     const guard=()=>{if(!isCurrent())throw options.signal?.aborted?(options.signal.reason||new DOMException('Request aborted','AbortError')):Error('账户已切换，请重新进入书房。');};
     guard();let data;try{data=JSON.parse(options.body);}catch{throw Error('阅读点数请求格式不正确。');}
     const {prepareCreditRequest}=await import('./credit-client.mjs');
-    const prepared=await prepareCreditRequest({url:target,data,session:readerSession,owner:readerOwner,isCurrent,fetcher:checkedFetch,locale:getUiLocale()});
+    const prepared=await prepareCreditRequest({url:target,data,session:readerSession,owner:readerOwner,isCurrent,fetcher:checkedFetch,locale:getUiLocale(),confirm:options.creditConfirm});
     guard();options={...options,body:JSON.stringify(prepared)};
   }
   if(options.signal?.aborted)throw options.signal.reason||new DOMException('Request aborted','AbortError');
-  const {onDispatch,...fetchOptions}=options;onDispatch?.();
+  const {onDispatch,creditConfirm,...fetchOptions}=options;onDispatch?.();
   const response=await (offlineTransport&&!target.startsWith('/api/auth/')?offlineTransport.fetch:checkedFetch)(target,{...fetchOptions,headers:{...(options.headers||{}),...(String(options.method||'GET').toUpperCase()==='GET'?{'X-Reader-Compression':'gzip'}:{}),'X-Leafhour-Client-Platform':'web','X-Leafhour-Operation':readerObservability.operationId,...(url==='/api/book'?{'X-Reader-Book-Transfer':'1'}:{}),...(selectedBookId?{'X-Reader-Owner':readerOwner||'guest'}:{})}});
   if(response.ok&&response.headers.get('X-Reader-Book-Transfer')==='parts'){const manifest=await response.json(),book=await assembleBookTransfer(manifest,async(offset,snapshot)=>{const partUrl=new URL(url,location.origin);partUrl.searchParams.set('offset',offset);partUrl.searchParams.set('snapshot',snapshot);const r=await readerFetch(url==='/api/book'?'/api/content-part?offset='+offset+'&snapshot='+snapshot:partUrl.pathname+partUrl.search,{signal:options.signal});if(!r.ok)throw Error('正文已更新或传输中断，请重新载入。');return r.json();});return new Response(JSON.stringify(book),{headers:{'Content-Type':'application/json'}});}return response;
 }

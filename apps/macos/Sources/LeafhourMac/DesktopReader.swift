@@ -13,6 +13,7 @@ struct DesktopReader: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var drawer: Drawer?
     @State private var showContents = false
+    @State private var visibleContentsChapters = Set<String>()
     @State private var showType = false
     @State private var showFind = false
     @State private var showReadingTime = false
@@ -21,6 +22,7 @@ struct DesktopReader: View {
     @State private var pdfMode: Bool?
     @State private var showListeningTranslation = true
     @State private var listeningLocateRevision: UUID?
+    @State private var translation = DesktopReadingTranslation()
     private var readPDF: Bool { pdfMode ?? (session.book.kind == .pdf) }
     private var originalPDF: Binding<Bool> {
         Binding(get: { readPDF }, set: { pdfMode = $0 })
@@ -50,7 +52,9 @@ struct DesktopReader: View {
                     NativePDF(session: session)
                 } else {
                     ChapterPage(session: session, palette: palette, title: title, author: author, classic: library.readerClassic,
-                                conversation: conversation, listening: library.listening,
+                                conversation: conversation, listening: library.listening, library: library,
+                                translation: translation, translationActive: windowActive, contentsVisible: showContents,
+                                contentsChapters: visibleContentsChapters,
                                 showListeningTranslation: showListeningTranslation, listeningLocateRevision: listeningLocateRevision,
                                 onAsk: attachPassage, onAskSentence: attachSentence,
                                 onListen: { anchor, offset in
@@ -92,7 +96,8 @@ struct DesktopReader: View {
                     Color.clear.contentShape(Rectangle())
                         .onTapGesture { showType = false }
                         .accessibilityHidden(true)
-                    DesktopReadingSettings(session: session) { showType = false }
+                    DesktopReadingSettings(session: session, selectMode: selectLanguageMode,
+                                           translationProblem: translation.problem) { showType = false }
                         .padding(.top, 12)
                         .padding(.trailing, 18)
                 }
@@ -114,7 +119,7 @@ struct DesktopReader: View {
             session.setReadingVisible(readingActive)
             session.startAutomaticReadingTimeIfNeeded()
         }
-        .onDisappear { session.setReadingVisible(false) }
+        .onDisappear { session.setReadingVisible(false); translation.cancel() }
         .onChange(of: readingActive) { _, active in
             session.setReadingVisible(active)
             if active { session.startAutomaticReadingTimeIfNeeded() }
@@ -126,6 +131,12 @@ struct DesktopReader: View {
         }
         .onChange(of: session.translationSettings.targetLanguage) { _, _ in
             library.listening.readingLayerChanged(in: session)
+        }
+        .onChange(of: session.state.preferences.viewMode) { _, mode in
+            if mode == .source { translation.cancel() }
+        }
+        .task(id: session.translationSettings.targetLanguage) {
+            await translation.readCache(for: session, library: library)
         }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { event in
             keyWindow = (event.object as? NSWindow)?.identifier?.rawValue == "reading-room"
@@ -155,6 +166,20 @@ struct DesktopReader: View {
             guard listeningHere, !readPDF, library.listening.followAlong, let anchor,
                   session.chapter.id != anchor.chapterID else { return }
             move(to: anchor, listening: true)
+        }
+    }
+
+    private func selectLanguageMode(_ mode: ReaderViewMode) {
+        var preferences = session.state.preferences
+        preferences.viewMode = mode
+        session.changePreferences(preferences)
+        if mode == .source {
+            translation.cancel()
+        } else {
+            let language = session.translationSettings.forReading(detected: session.detectedSourceLanguage)
+            session.changeTranslationSettings(language)
+            if readPDF { pdfMode = false }
+            translation.activate()
         }
     }
 
@@ -254,7 +279,7 @@ struct DesktopReader: View {
                         Button {
                             navigate(to: index)
                         } label: {
-                            Text(session.displayChapterTitle(chapter))
+                            Text(translation.title(chapter, in: session, library: library))
                                 .font(.system(size: 12, weight: index == session.chapterIndex ? .semibold : .regular))
                                 .foregroundStyle(index == session.chapterIndex ? palette.accent : palette.ink)
                                 .lineLimit(3).multilineTextAlignment(.leading)
@@ -262,6 +287,8 @@ struct DesktopReader: View {
                         }
                         .buttonStyle(.plain)
                         .padding(.vertical, 5)
+                        .onAppear { visibleContentsChapters.insert(chapter.id) }
+                        .onDisappear { visibleContentsChapters.remove(chapter.id) }
                     }
                 }
                 .listStyle(.sidebar)
@@ -415,6 +442,11 @@ private struct ChapterPage: View {
     var classic: DesktopClassic?
     let conversation: DesktopConversation
     let listening: DesktopListening
+    let library: DesktopLibrary
+    let translation: DesktopReadingTranslation
+    var translationActive: Bool
+    var contentsVisible: Bool
+    var contentsChapters: Set<String>
     var showListeningTranslation: Bool
     var listeningLocateRevision: UUID?
     var onAsk: (ReadingAnchor) -> Void
@@ -427,7 +459,12 @@ private struct ChapterPage: View {
     @State private var userScrolling = false
     @State private var passageFrames: [String: CGRect] = [:]
     @State private var viewportHeight: CGFloat = 0
+    @State private var proseWidth: CGFloat = 0
     @State private var sourceRestore: DesktopSourceLine.Request?
+    @State private var translationReflow: DesktopSourceLine.Reflow?
+    @State private var contentRevision = 0
+    @State private var priorChapterTitle = ""
+    @State private var priorViewMode = ReaderViewMode.source
     static let coordinateSpace = "LeafhourPage"
     private var revealedOriginal: ReadingAnchor? { conversation.revealedOriginal }
     private var spokenAnchor: ReadingAnchor? { listening.reader === session ? listening.anchor : nil }
@@ -463,7 +500,7 @@ private struct ChapterPage: View {
                 LazyVStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 15) {
                         Text(title).font(bookFont(16)).italic().foregroundStyle(palette.muted)
-                        Text(session.displayChapterTitle(session.chapter))
+                        Text(translation.title(session.chapter, in: session, library: library))
                             .font(bookFont(39, weight: .medium)).accessibilityAddTraits(.isHeader)
                         if !author.isEmpty { Text(author).font(.system(size: 12)).foregroundStyle(palette.muted) }
                         Rectangle().fill(palette.accent.opacity(0.38)).frame(width: 33, height: 1)
@@ -480,6 +517,8 @@ private struct ChapterPage: View {
                                    listeningHere: spokenAnchor?.passageID == passage.id,
                                    speaking: listening.phase == .playing,
                                    showListeningTranslation: showListeningTranslation,
+                                   translating: translation.pending.contains(passage.id),
+                                   revealTranslation: translation.revealed.contains(passage.id),
                                    onSelect: {
                                        if listening.reader === session { listening.followAlong = false }
                                    },
@@ -498,12 +537,37 @@ private struct ChapterPage: View {
                     Spacer().frame(height: 150)
                 }
                 .frame(maxWidth: 665)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+                    proseWidth = width
+                    if translation.needsWindow { requestTranslation() }
+                }
                 .padding(.horizontal, 34).padding(.top, 43)
                 .frame(maxWidth: .infinity)
                 .coordinateSpace(name: DesktopSourceLine.contentSpace)
             })
             .coordinateSpace(name: Self.coordinateSpace)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                viewportHeight = height
+                if translation.needsWindow { requestTranslation() }
+            }
+            .onChange(of: translation.activation) { _, _ in requestTranslation() }
+            .onChange(of: translationActive) { _, active in
+                if active { requestTranslation() } else { translation.invalidateWindow() }
+            }
+            .onChange(of: session.loadingChapter) { _, loading in
+                if loading { translation.invalidateWindow() }
+            }
+            .onChange(of: contentsVisible) { _, visible in
+                if visible, translation.activation != nil {
+                    translation.invalidateWindow()
+                    requestTranslation()
+                }
+            }
+            .onChange(of: contentsChapters) { _, chapters in
+                guard contentsVisible, translation.activation != nil, session.book.chapters.count > 32, !chapters.isEmpty else { return }
+                translation.invalidateWindow()
+                requestTranslation()
+            }
             .onChange(of: spokenPosition) { _, position in
                 guard !userScrolling, pendingRestore == nil, listening.followAlong, let position,
                       position.anchor.chapterID == session.chapter.id else { return }
@@ -518,9 +582,15 @@ private struct ChapterPage: View {
                 }
             }
             .onPreferenceChange(PassageBounds.self) { frames in
+                preserveTranslationAnchor(frames)
                 passageFrames = frames
+                if #available(macOS 15, *) {
+                    if !userScrolling, translation.needsWindow { requestTranslation() }
+                } else if translation.needsWindow || topPassage(in: frames)?.key != lastTracked {
+                    requestTranslation()
+                }
                 guard laidOut, pendingRestore == nil,
-                      let visible = frames.filter({ $0.value.maxY > 20 }).min(by: { $0.value.minY < $1.value.minY }),
+                      let visible = topPassage(in: frames),
                       visible.key != lastTracked else { return }
                 // Geometry callbacks also report reflows. With scroll phases,
                 // only a gesture or its momentum owns checkpoints.
@@ -532,6 +602,7 @@ private struct ChapterPage: View {
             }
             .task(id: session.navigationID) {
                 let revision = session.navigationID
+                translation.invalidateWindow()
                 pendingRestore = revision
                 let anchor = session.state.anchor
                 sourceRestore = nil
@@ -564,25 +635,56 @@ private struct ChapterPage: View {
                     }
                 }
                 do { try await Task.sleep(for: .milliseconds(140)) } catch { return }
-                if pendingRestore == revision { pendingRestore = nil; laidOut = true }
+                if pendingRestore == revision {
+                    pendingRestore = nil
+                    laidOut = true
+                    requestTranslation()
+                }
             }
         }
         .foregroundStyle(palette.ink)
     }
 
+    private func requestTranslation() {
+        guard laidOut, pendingRestore == nil, translationActive else { return }
+        translation.request(.init(height: viewportHeight, width: proseWidth, frames: passageFrames),
+                            session: session, library: library, contentsVisible: contentsVisible, contentsChapters: contentsChapters)
+    }
+
+    private func topPassage(in frames: [String: CGRect]) -> (key: String, value: CGRect)? {
+        frames.filter { $0.value.maxY > 20 && $0.value.minY < viewportHeight }
+            .min { $0.value.minY < $1.value.minY }
+    }
+
+    private func preserveTranslationAnchor(_ frames: [String: CGRect]) {
+        let currentTitle = translation.title(session.chapter, in: session, library: library)
+        let currentMode = session.state.preferences.viewMode
+        guard contentRevision != session.contentRevision || priorChapterTitle != currentTitle || priorViewMode != currentMode else { return }
+        contentRevision = session.contentRevision
+        priorChapterTitle = currentTitle
+        priorViewMode = currentMode
+        guard laidOut, !userScrolling, pendingRestore == nil, sourceRestore == nil,
+              let top = topPassage(in: passageFrames), let updated = frames[top.key] else { return }
+        let retainedY = max(top.value.minY, -max(0, updated.height - 22))
+        let delta = updated.minY - retainedY
+        if abs(delta) > 0.5 { translationReflow = DesktopSourceLine.Reflow(delta: delta) }
+    }
+
     @ViewBuilder private func trackingUserScroll<Content: View>(_ view: Content) -> some View {
         if #available(macOS 15, *) {
-            view.modifier(DesktopSourceLineScroller(request: sourceRestore) { request in
+            view.modifier(DesktopSourceLineScroller(request: sourceRestore, reflow: translationReflow) { request in
                 if sourceRestore == request { sourceRestore = nil }
             })
             .onScrollPhaseChange { _, phase in
                 userScrolling = phase == .interacting || (phase == .decelerating && userScrolling)
                 if phase == .interacting {
+                    translation.invalidateWindow()
                     if listening.reader === session { listening.followAlong = false }
                     sourceRestore = nil
                     session.protectOpeningPosition()
                     session.recordReadingInteraction()
                 }
+                if phase == .idle { requestTranslation() }
             }
         } else {
             view
@@ -608,6 +710,8 @@ private struct PassageRow: View {
     var listeningHere: Bool
     var speaking: Bool
     var showListeningTranslation: Bool
+    var translating: Bool
+    var revealTranslation: Bool
     var onSelect: () -> Void
     var ask: () -> Void
     var askSentence: (DesktopSpokenSentence) -> Void
@@ -627,12 +731,13 @@ private struct PassageRow: View {
                 let segments = layers
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(segments, id: \.isTranslation) { segment in
-                        if revealsOriginal || segment.translationMissing || segment.isTranslation || segments.count > 1 {
+                        if revealsOriginal || segment.isTranslation || segments.count > 1 {
                             Text(layerLabel(segment))
                                 .font(.system(size: 11, weight: .medium))
                                 .foregroundStyle(palette.muted)
                         }
                         prose(segment)
+                            .modifier(DesktopTranslationReveal(animate: segment.isTranslation && revealTranslation))
                     }
                     if preferences.viewMode == .translation, segments.first?.isTranslation == true, !listeningHere {
                         Button(sourceExpanded ? String(localized: "Hide Original") : String(localized: "Show Original")) { sourceExpanded.toggle() }
@@ -642,6 +747,16 @@ private struct PassageRow: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .leading) {
+            if translating {
+                DesktopTranslationGutter(tint: palette.accent)
+                    .offset(x: -15)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+        .accessibilityValue(translating ? Text("Translating passage")
+                            : layers.contains(where: \.translationMissing) ? Text("Original · translation unavailable") : Text(""))
         .contextMenu {
             if !passage.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Button("Listen from Here", systemImage: "headphones") { listen(nil) }
@@ -694,7 +809,6 @@ private struct PassageRow: View {
     }
 
     private func layerLabel(_ segment: ReadingLayerSegment) -> String {
-        if segment.translationMissing { return String(localized: "Original · translation unavailable") }
         if !segment.isTranslation { return String(localized: "Original") }
         let variant = (spokenClip?.variant ?? preferences.translationVariant) == .literal ? String(localized: "Literal translation") : String(localized: "Interpretive translation")
         return segment.status == "draft" ? String(localized: "\(variant) · draft") : variant

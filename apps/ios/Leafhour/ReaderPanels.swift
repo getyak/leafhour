@@ -335,11 +335,11 @@ struct ReaderContentControls: View {
     var reading: ReaderReadingContent?
     var body: some View {
         let _ = interfaceLocale
-        TranslationDisplayChoices(session: session)
-            .onChange(of: session.state.preferences.viewMode) { _, mode in reading?.offerFirstPassage = mode != .source }
+        TranslationDisplayChoices(session: session) { mode in
+            reading?.chooseAutomaticMode(mode, session: session)
+        }
         if session.state.preferences.viewMode != .source {
             ReaderBookLanguageChoices(session: session).disabled(reading?.running == true)
-            if let reading { ReaderTranslationPreparation(session: session, reading: reading) }
         }
     }
 }

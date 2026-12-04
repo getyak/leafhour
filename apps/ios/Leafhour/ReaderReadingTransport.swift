@@ -24,7 +24,7 @@ struct ReaderReadingTransport: View {
                         .foregroundStyle(translationFollowing ? Color.leafInk : Color.primary)
                         .symbolEffect(.pulse, options: .repeating, isActive: translationPreparing && !reduceMotion)
                     if !dynamicTypeSize.isAccessibilitySize {
-                        Text(translationStatus ?? L("阅读翻译")).font(.caption2)
+                        Text(L("阅读翻译")).font(.caption2)
                             .lineLimit(1).minimumScaleFactor(0.8)
                     }
                 }

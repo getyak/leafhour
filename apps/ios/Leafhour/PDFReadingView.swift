@@ -38,6 +38,7 @@ struct PDFReadingView: UIViewRepresentable {
     let onReadingScroll: () -> Void
     var onPageChange: ((ReaderPagePosition) -> Void)? = nil
     var onVisiblePage: ((ReaderVisiblePage?) -> Void)? = nil
+    var preparesFollowingTranslations = false
     var speechHighlight: ReaderSpeechHighlight? = nil
     var followsSpeech = false
     var onReadingPosition: ((ReaderSpeechLocation) -> Void)? = nil
@@ -831,7 +832,12 @@ struct PDFReadingView: UIViewRepresentable {
             guard !ids.isEmpty else { return nil }
             if visiblePageGeometry != geometry { visiblePageLayout.invalidate(); visiblePageGeometry = geometry }
             visiblePageLayout.bind { [weak self] in self?.currentVisiblePageGeometry() == geometry }
-            return ReaderVisiblePage(session: parent.session, chapterID: parent.session.chapter.id, passageIDs: ids, layout: visiblePageLayout)
+            let session = parent.session
+            let following = parent.preparesFollowingTranslations ? session.book.chapters.dropFirst(session.chapterIndex + 1).prefix(5)
+                .map { chapter in chapter.passages.filter { ReadingTranslationPlan.isPageText($0, in: session.book) }.map(\.id) } : []
+            return ReaderVisiblePage(session: session, chapterID: session.chapter.id, passageIDs: ids,
+                                     followingPages: following, measuredLookahead: parent.preparesFollowingTranslations,
+                                     layout: visiblePageLayout)
         }
         private func invalidateVisiblePage() {
             visiblePageLayout.invalidate(); visiblePageGeometry = nil

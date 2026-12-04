@@ -193,7 +193,11 @@ public extension CloudLibraryClient {
                     passages.append(Passage(id: id, text: text, heading: row["source"]["type"].string == "heading"))
                 }
             }
-            if !passages.isEmpty { chapters.append(BookChapter(id: chapterID, title: CloudShelfBook.title(chapter["title"]), sourcePath: chapterID, passages: passages)) }
+            if !passages.isEmpty {
+                chapters.append(BookChapter(id: chapterID, title: CloudShelfBook.title(chapter["title"]), sourcePath: chapterID,
+                                            passages: passages, translationSourceTitle: chapter["titleOriginal"].string,
+                                            titleTranslations: chapter["titleTranslations"].object.compactMapValues(\.string)))
+            }
             await progress?(CloudDownloadProgress(completedChapters: chapterIDs.count, totalChapters: totalChapters))
             try Task.checkCancellation()
         }

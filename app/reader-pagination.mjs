@@ -90,6 +90,7 @@ export function mountReaderPagination({document,isBlocked=()=>false,onTurn=()=>{
   for(const event of ['reader:jump','reader:chapter','reader:ready','reader:session-changed','reader:page'])listen(document,event,cancelResize);
   return {
     get active(){return active;},anchor,restore,sync,visibleRect,revealRect,
+    translationGeometry(){return active?{...geometry(), page, bounds:viewport.getBoundingClientRect()}:null;},
     captureLayer(position,mode){
       const current=Math.abs(viewport.scrollLeft-acceptedScrollLeft)>.5?visibleAnchor()||position:position;
       return capturePagedReadingLayerAnchor(text,viewport,current,mode);

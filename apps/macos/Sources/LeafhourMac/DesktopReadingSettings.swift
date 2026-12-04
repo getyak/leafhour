@@ -16,6 +16,8 @@ struct DesktopReadingSettings: View {
     }
 
     let session: ReaderSession
+    var selectMode: (ReaderViewMode) -> Void
+    var translationProblem: String?
     var close: () -> Void
     @Environment(\.colorScheme) private var systemAppearance
     @State private var tab = Tab.typography
@@ -160,10 +162,23 @@ struct DesktopReadingSettings: View {
 
     private var reading: some View {
         VStack(alignment: .leading, spacing: 15) {
-            choices("Language View", selection: field(\.viewMode)) {
-                Label("Original", systemImage: "text.alignleft").tag(ReaderViewMode.source)
-                Label("Translation", systemImage: "character.book.closed").tag(ReaderViewMode.translation)
-                Label("Parallel", systemImage: "rectangle.split.1x2").tag(ReaderViewMode.parallel)
+            VStack(alignment: .leading, spacing: 7) {
+                HStack {
+                    Text("Language View").font(.system(size: 12, weight: .medium))
+                    if let translationProblem {
+                        Image(systemName: "exclamationmark.circle")
+                            .foregroundStyle(palette.muted)
+                            .help(translationProblem)
+                            .accessibilityLabel(translationProblem)
+                    }
+                }
+                HStack(spacing: 2) {
+                    languageMode(.source, title: "Original", icon: "text.alignleft")
+                    languageMode(.parallel, title: "Parallel", icon: "rectangle.split.1x2")
+                    languageMode(.translation, title: "Translation", icon: "character.book.closed")
+                }
+                .padding(2)
+                .background(palette.ink.opacity(0.05), in: RoundedRectangle(cornerRadius: 7))
             }
             if preferences.viewMode != .source {
                 choices("Translation Style", selection: field(\.translationVariant)) {
@@ -178,6 +193,21 @@ struct DesktopReadingSettings: View {
                 }
             }
         }
+    }
+
+    private func languageMode(_ mode: ReaderViewMode, title: LocalizedStringKey, icon: String) -> some View {
+        let selected = preferences.viewMode == mode
+        return Button { selectMode(mode) } label: {
+            Label(title, systemImage: icon)
+                .font(.system(size: 12, weight: selected ? .semibold : .medium))
+                .foregroundStyle(selected ? palette.accent : palette.ink)
+                .frame(maxWidth: .infinity, minHeight: 27)
+                .background(selected ? palette.panel : .clear, in: RoundedRectangle(cornerRadius: 5))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("mac-reading-language-" + mode.rawValue)
     }
 
     private func slider(_ title: LocalizedStringKey, value: Binding<Double>, range: ClosedRange<Double>,

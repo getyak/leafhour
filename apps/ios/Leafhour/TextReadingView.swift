@@ -18,7 +18,6 @@ struct TextReadingView: UIViewRepresentable {
     let onWake: (ReaderChrome) -> Void
     let onReadingScroll: () -> Void
     var onTranslate: ((SelectedQuote) -> Void)? = nil
-    var onTranslatePage: (() -> Void)? = nil
     var onDiscuss: ((SelectedQuote) -> Void)? = nil
     var onShare: ((SelectedQuote) -> Void)? = nil
     var onSelectionChange: ((SelectedQuote?, Bool) -> Void)? = nil
@@ -27,6 +26,9 @@ struct TextReadingView: UIViewRepresentable {
     var onToggleParagraph: ((SelectedQuote, SelectedQuote?) -> Void)? = nil
     var onPageChange: ((ReaderPagePosition) -> Void)? = nil
     var onVisiblePage: ((ReaderVisiblePage?) -> Void)? = nil
+    var preparesFollowingTranslations = false
+    var translatingPassageIDs: Set<String> = []
+    var revealedTranslationIDs: Set<String> = []
     var speechHighlight: ReaderSpeechHighlight? = nil
     var followsSpeech = false
     var onReadingPosition: ((ReaderSpeechLocation) -> Void)? = nil
@@ -114,6 +116,7 @@ struct TextReadingView: UIViewRepresentable {
         coordinator.updateSpeech(view)
         coordinator.consumePageRequest()
         coordinator.updateTranslationMarkers()
+        coordinator.updateTranslationFeedback()
         coordinator.updateParagraphHighlights(in: view)
     }
     static func dismantleUIView(_ view: UITextView, coordinator: Coordinator) {
@@ -136,6 +139,8 @@ struct TextReadingView: UIViewRepresentable {
         private var revealedSources = Set<String>()
         private var viewedTranslations = Set<String>()
         private var translationMarkers: [String: UIButton] = [:]
+        private var translationRails: [String: UIView] = [:]
+        private var animatedTranslations = Set<String>()
         private var displayOwner: ObjectIdentifier?
         private var displayLanguage: ReadingLanguage?
         func updateContent(_ view: UITextView) {
@@ -145,6 +150,8 @@ struct TextReadingView: UIViewRepresentable {
             if displayOwner != ObjectIdentifier(session) || displayLanguage != session.translationSettings.targetLanguage {
                 revealedSources = []; viewedTranslations = []
                 translationMarkers.values.forEach { $0.removeFromSuperview() }; translationMarkers = [:]
+                translationRails.values.forEach { $0.removeFromSuperview() }; translationRails = [:]
+                animatedTranslations = parent.revealedTranslationIDs
                 displayOwner = ObjectIdentifier(session); displayLanguage = session.translationSettings.targetLanguage
             }
             viewedTranslations.formUnion(parent.translatedPassageIDs)
@@ -258,7 +265,6 @@ struct TextReadingView: UIViewRepresentable {
                     }
                 } else {
                 coordinator.markdown = nil; coordinator.markdownChapterID = nil
-                var showingMissingRun = false
                 for (passageIndex, passage) in displayedChapter.passages.enumerated() {
                     let slice = window.slices[passageIndex]
                     let start = result.length
@@ -291,7 +297,6 @@ struct TextReadingView: UIViewRepresentable {
                         let sourceStart = wholeLayer ? 0 : slice.sourceRange.location
                         let sourceEnd = wholeLayer ? slice.offsets.utf16Count : NSMaxRange(slice.sourceRange)
                         let layers = ReadingLayers.segments(passage: layerPassage, preferences: preferences, translation: saved, showingSource: revealedSources.contains(passage.id))
-                        let missing = layers.contains(where: \.translationMissing)
                         for (layerIndex, layer) in layers.enumerated() {
                             let revealedSource = preferences.viewMode == .translation && !layer.isTranslation && !layer.translationMissing && !passage.heading && revealedSources.contains(passage.id)
                             if revealedSource {
@@ -316,20 +321,6 @@ struct TextReadingView: UIViewRepresentable {
                             let presentation = layer.isTranslation ? ReaderBookmarkPresentation(layer: preferences.translationVariant, targetLanguage: session.translationSettings.targetLanguage, text: layer.text, utf16Offset: 0, viewMode: preferences.viewMode) : nil
                             coordinator.spans.append(Span(passage: slice.original, range: NSRange(location: layerStart, length: result.length - layerStart), sourceOffsets: sourceOffsets(for: passage, at: passageIndex), isTranslation: layer.isTranslation, sourceUTF16Start: sourceStart + prefix, sourceUTF16End: sourceEnd, bookmarkPresentation: presentation, presentationTextLength: layer.isTranslation ? layer.text.utf16.count : nil))
                         }
-                        if missing && !showingMissingRun {
-                            let caption = UIFontMetrics(forTextStyle: .caption1).scaledFont(for: .systemFont(ofSize: 14), compatibleWith: view.traitCollection)
-                            let offersTranslation = !session.followingTranslationEnabled
-                            let label = L("译文未准备") + (offersTranslation ? " · " : "")
-                            let action = offersTranslation ? L("当前页翻译") : ""
-                            let status = NSMutableAttributedString(string: label + action + "\n",
-                                attributes: [.font: caption, .foregroundColor: UIColor.secondaryLabel, .paragraphStyle: style])
-                            if offersTranslation, let url = readerURL("translate-page", passageID: passage.id) {
-                                status.addAttribute(.link, value: url, range: NSRange(location: label.utf16.count, length: action.utf16.count))
-                            }
-                            // UI status has no source span, keeping quotes and bookmarks on the real text.
-                            result.append(status)
-                        }
-                        showingMissingRun = missing
                     }
                     if passage.resourcePath != nil {
                         coordinator.spans.append(Span(passage: passage, range: NSRange(location: start, length: result.length - start), sourceOffsets: sourceOffsets(for: passage, at: passageIndex)))
@@ -580,28 +571,100 @@ struct TextReadingView: UIViewRepresentable {
             guard let geometry = currentVisiblePageGeometry(), let view else { return nil }
             view.layoutManager.ensureLayout(for: view.textContainer)
             let viewport = (view as? ReflowTextView)?.visibleReadingRect ?? view.bounds.inset(by: parent.pageInsets)
-            let reading = viewport.offsetBy(dx: -view.textContainerInset.left, dy: -view.textContainerInset.top)
-            guard reading.width > 0, reading.height > 0 else { return nil }
+            guard viewport.width > 0, viewport.height > 0,
+                  let ids = passageIDs(in: [viewport], textView: view).first, !ids.isEmpty else { return nil }
+            let (following, unloaded) = parent.preparesFollowingTranslations
+                ? followingTranslationPages(in: view, viewport: viewport) : ([], nil)
+            if visiblePageGeometry != geometry { visiblePageLayout.invalidate(); visiblePageGeometry = geometry }
+            visiblePageLayout.bind { [weak self] in self?.currentVisiblePageGeometry() == geometry }
+            return ReaderVisiblePage(session: parent.session, chapterID: parent.session.chapter.id, passageIDs: ids,
+                                     followingPages: following, nextUnloadedChapter: unloaded,
+                                     measuredLookahead: parent.preparesFollowingTranslations, layout: visiblePageLayout)
+        }
+        private func passageIDs(in viewports: [CGRect], textView view: UITextView) -> [[String]] {
+            let rects = viewports.map { $0.offsetBy(dx: -view.textContainerInset.left, dy: -view.textContainerInset.top) }
             let displayed = view.attributedText.string as NSString
-            var ids = Set<String>()
+            var ids = rects.map { _ in Set<String>() }
             for span in spans where ReadingTranslationPlan.isPageText(span.passage, in: parent.session.book) && span.range.length > 0 {
-                guard span.range.location >= 0, NSMaxRange(span.range) <= displayed.length else { return nil }
+                guard span.range.location >= 0, NSMaxRange(span.range) <= displayed.length else { continue }
                 var range = span.range
                 while range.length > 0, let scalar = UnicodeScalar(displayed.character(at: NSMaxRange(range) - 1)), CharacterSet.whitespacesAndNewlines.contains(scalar) { range.length -= 1 }
                 guard range.length > 0 else { continue }
                 let glyphs = view.layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
-                var intersects = false
                 view.layoutManager.enumerateEnclosingRects(forGlyphRange: glyphs, withinSelectedGlyphRange: NSRange(location: NSNotFound, length: 0), in: view.textContainer) { rect, _ in
-                    let intersection = rect.intersection(reading)
-                    if !intersection.isNull, intersection.width > 0, intersection.height > 0 { intersects = true }
+                    for index in rects.indices {
+                        let overlap = rect.intersection(rects[index])
+                        if !overlap.isNull, overlap.width > 0, overlap.height > 0 { ids[index].insert(span.passage.id) }
+                    }
                 }
-                if intersects { ids.insert(span.passage.id) }
             }
-            guard !ids.isEmpty else { return nil }
-            if visiblePageGeometry != geometry { visiblePageLayout.invalidate(); visiblePageGeometry = geometry }
-            visiblePageLayout.bind { [weak self] in self?.currentVisiblePageGeometry() == geometry }
-            return ReaderVisiblePage(session: parent.session, chapterID: parent.session.chapter.id,
-                passageIDs: parent.session.chapter.passages.filter { ids.contains($0.id) }.map(\.id), layout: visiblePageLayout)
+            return ids.map { page in
+                parent.session.chapter.passages.compactMap { page.contains($0.id) ? $0.id : nil }
+            }
+        }
+        private func followingTranslationPages(in view: UITextView, viewport: CGRect) -> ([[String]], Int?) {
+            var result = measuredTranslationPages(in: view, viewport: viewport, skippingCurrent: true, limit: 5)
+            let session = parent.session
+            var index = session.chapterIndex
+            var next = textWindow?.nextAnchor
+            var previewed = 0
+            while result.count < 5, previewed < 6 {
+                previewed += 1
+                if next == nil { index += 1 }
+                guard session.book.chapters.indices.contains(index) else { break }
+                let chapter = session.book.chapters[index]
+                guard !chapter.passages.isEmpty else { return (result, index) }
+                let start = next
+                let (preview, renderer) = pageMeasurementView(like: view, chapterIndex: index, anchor: start)
+                let previewViewport = (preview as? ReflowTextView)?.visibleReadingRect ?? preview.bounds.inset(by: parent.pageInsets)
+                result += renderer.measuredTranslationPages(in: preview, viewport: previewViewport, skippingCurrent: false, limit: 5 - result.count)
+                next = renderer.textWindow?.nextAnchor
+                renderer.invalidate()
+                if next != nil, next == start { break }
+            }
+            return (result, nil)
+        }
+        private func measuredTranslationPages(in view: UITextView, viewport: CGRect, skippingCurrent: Bool, limit: Int) -> [[String]] {
+            guard viewport.width > 0, viewport.height > 0, limit > 0 else { return [] }
+            if parent.session.state.preferences.navigationMode == .paged {
+                refreshPagination()
+                guard let pagination else { return [] }
+                let index = pagination.index(at: view.contentOffset.y)
+                let pages = pagination.origins.indices.dropFirst(index + (skippingCurrent ? 1 : 0)).prefix(limit)
+                let height = max(0, view.bounds.height - parent.pageInsets.top - parent.pageInsets.bottom)
+                let rects = pages.map { page in
+                    let top = pagination.origins[page] + parent.pageInsets.top
+                    let room = pagination.origins.indices.contains(page + 1)
+                        ? min(height, pagination.origins[page + 1] + parent.pageInsets.top - top) : height
+                    return CGRect(x: viewport.minX, y: top, width: viewport.width, height: room)
+                }
+                return passageIDs(in: rects, textView: view)
+            }
+            let lastText = view.layoutManager.usedRect(for: view.textContainer).maxY + view.textContainerInset.top
+            let start = skippingCurrent ? 1 : 0
+            let rects = (start..<(start + limit)).map { viewport.offsetBy(dx: 0, dy: CGFloat($0) * viewport.height) }
+                .prefix { $0.minY < lastText }
+            return passageIDs(in: Array(rects), textView: view)
+        }
+        private func pageMeasurementView(like view: UITextView, chapterIndex: Int, anchor: ReadingAnchor?) -> (UITextView, Coordinator) {
+            let session = parent.session
+            var state = session.state
+            state.anchor = anchor ?? session.book.chapters[chapterIndex].passages.first.map {
+                ReadingAnchor(chapterID: session.book.chapters[chapterIndex].id, passageID: $0.id)
+            }
+            let local = ReaderSession(book: session.book, state: state, original: session.original, directory: session.directory, library: ReaderPagePreviewStore())
+            local.updateTranslations(session.translations)
+            let preview = ReflowTextView()
+            preview.frame = CGRect(origin: .zero, size: view.bounds.size)
+            preview.isEditable = false; preview.isSelectable = false
+            preview.contentInsetAdjustmentBehavior = .never
+            preview.textContainer.lineFragmentPadding = view.textContainer.lineFragmentPadding
+            preview.traitOverrides.preferredContentSizeCategory = view.traitCollection.preferredContentSizeCategory
+            let parent = TextReadingView(session: local, pageInsets: parent.pageInsets, onNote: { _ in }, onSource: { _ in }, onWake: { _ in }, onReadingScroll: {})
+            let renderer = parent.makeCoordinator(); renderer.view = preview
+            renderer.updateContent(preview)
+            renderer.restore(state.anchor, immediately: true)
+            return (preview, renderer)
         }
         private func invalidateVisiblePage() {
             visiblePageLayout.invalidate(); visiblePageGeometry = nil
@@ -1172,7 +1235,6 @@ struct TextReadingView: UIViewRepresentable {
                   let passage = parent.session.chapter.passages.first(where: { $0.id == String(url.path.dropFirst()) }) else { return false }
             if url.host == "source" { toggleSource(passageID: passage.id) }
             else if url.host == "translation" { openTranslation(for: passage) }
-            else if url.host == "translate-page" { clearSelection(); parent.onTranslatePage?() }
             return false
         }
         func updateTranslationMarkers() {
@@ -1199,6 +1261,64 @@ struct TextReadingView: UIViewRepresentable {
                 }
             }
             for id in Array(translationMarkers.keys) where !visible.contains(id) { translationMarkers.removeValue(forKey: id)?.removeFromSuperview() }
+        }
+        func updateTranslationFeedback() {
+            guard !isInvalidated, let view else { return }
+            let body = (view as? ReflowTextView)?.visibleReadingRect ?? view.bounds.inset(by: parent.pageInsets)
+            let targets = !restoring && parent.session.state.preferences.viewMode != .source ? parent.translatingPassageIDs : []
+            var shown = Set<String>()
+            if !targets.isEmpty {
+                for span in spans where targets.contains(span.passage.id) && !span.isTranslation && span.range.length > 0 {
+                    guard let rect = feedbackRect(span, view: view, body: body) else { continue }
+                    shown.insert(span.passage.id)
+                    let rail = translationRails[span.passage.id] ?? makeTranslationRail(in: view)
+                    rail.frame = CGRect(x: view.textContainerInset.left - 9, y: rect.minY + 2, width: 2, height: max(1, rect.height - 4))
+                    updateTranslationRailMotion(rail)
+                    translationRails[span.passage.id] = rail
+                }
+            }
+            for id in Array(translationRails.keys) where !shown.contains(id) {
+                translationRails.removeValue(forKey: id)?.removeFromSuperview()
+            }
+            guard !restoring else { return }
+            animatedTranslations.formIntersection(parent.revealedTranslationIDs)
+            let arriving = parent.revealedTranslationIDs.subtracting(animatedTranslations)
+            guard !arriving.isEmpty else { return }
+            animatedTranslations.formUnion(arriving)
+            guard !UIAccessibility.isReduceMotionEnabled, view.selectedRange.length == 0 else { return }
+            for span in spans where span.isTranslation && arriving.contains(span.passage.id) && span.range.length > 0 {
+                guard let rect = feedbackRect(span, view: view, body: body) else { continue }
+                let veil = UIView(frame: rect)
+                veil.backgroundColor = pagePaper; veil.alpha = 0.86
+                veil.isUserInteractionEnabled = false; veil.accessibilityElementsHidden = true
+                view.addSubview(veil)
+                UIView.animate(withDuration: 0.22, animations: { veil.alpha = 0 }) { _ in veil.removeFromSuperview() }
+            }
+        }
+        private func feedbackRect(_ span: Span, view: UITextView, body: CGRect) -> CGRect? {
+            guard NSMaxRange(span.range) <= view.attributedText.length else { return nil }
+            let glyphs = view.layoutManager.glyphRange(forCharacterRange: span.range, actualCharacterRange: nil)
+            let rect = view.layoutManager.boundingRect(forGlyphRange: glyphs, in: view.textContainer)
+                .offsetBy(dx: view.textContainerInset.left, dy: view.textContainerInset.top).intersection(body)
+            return rect.isNull || rect.isEmpty ? nil : rect
+        }
+        private func makeTranslationRail(in view: UITextView) -> UIView {
+            let rail = UIView()
+            rail.backgroundColor = UIColor(Color.leafInk); rail.alpha = 0.58; rail.layer.cornerRadius = 1
+            rail.isUserInteractionEnabled = false; rail.accessibilityElementsHidden = true
+            view.addSubview(rail)
+            return rail
+        }
+        private func updateTranslationRailMotion(_ rail: UIView) {
+            let key = "reader-translation-pending"
+            if UIAccessibility.isReduceMotionEnabled {
+                rail.layer.removeAnimation(forKey: key)
+            } else if rail.layer.animation(forKey: key) == nil {
+                let pulse = CABasicAnimation(keyPath: "opacity")
+                pulse.fromValue = 0.28; pulse.toValue = 0.8; pulse.duration = 0.68
+                pulse.autoreverses = true; pulse.repeatCount = .infinity
+                rail.layer.add(pulse, forKey: key)
+            }
         }
         func touchActivity(_ active: Bool) {
             edgeTap?.touchActivity(active)
@@ -1430,6 +1550,7 @@ struct TextReadingView: UIViewRepresentable {
                 if self.restorationCover {
                     self.restorationCover = false; self.pageCurl.cancel()
                 }
+                self.updateTranslationFeedback()
                 self.configureNavigation(view)
                 self.updateSpeech(view)
                 self.reportReadingPosition(in: view)

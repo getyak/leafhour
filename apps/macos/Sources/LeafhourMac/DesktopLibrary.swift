@@ -65,6 +65,8 @@ final class DesktopLibrary {
     let offlineSaves = OfflineBookSaves()
     let agentSettings: AgentSettings
     let covers: CloudCoverCache
+    private let desktopTranslationCache: DesktopEditionTranslationCache
+    @ObservationIgnored private var classicTranslationIndex: DesktopClassicAudio?
     @ObservationIgnored private let resources: Bundle
     @ObservationIgnored private let root: URL
     @ObservationIgnored private let persist: Bool
@@ -84,6 +86,7 @@ final class DesktopLibrary {
         self.resources = resources
         self.agentSettings = AgentSettings(defaults: defaults)
         self.covers = CloudCoverCache(directory: root.appendingPathComponent("Covers", isDirectory: true))
+        self.desktopTranslationCache = DesktopEditionTranslationCache(directory: root.appendingPathComponent("ReadingTranslations", isDirectory: true))
         self.persist = cloud == nil
         var credential: CloudCredential?
         if cloud == nil {
@@ -512,6 +515,42 @@ final class DesktopLibrary {
     var readerClassic: DesktopClassic? {
         guard let book = reader?.book, book.cloud == nil else { return nil }
         return DesktopClassic.allCases.first { book.originalFilename == $0.resourceName + ".md" }
+    }
+
+    private func bundledEdition(_ session: ReaderSession) -> DesktopClassicAudio? {
+        guard reader === session, session.book.cloud == nil else { return nil }
+        if classicTranslationIndex?.localSourceVersion == session.book.sourceVersion { return classicTranslationIndex }
+        classicTranslationIndex = DesktopClassicAudio.bundled(for: session.book, in: resources)
+        return classicTranslationIndex
+    }
+
+    func bundledTranslationTitle(_ chapter: BookChapter, in session: ReaderSession, language: ReadingLanguage) -> String? {
+        bundledEdition(session)?.chapter(matching: chapter)?.titleTranslations?[language.rawValue]
+    }
+
+    func desktopTranslationAccess(for session: ReaderSession) -> DesktopReadingTranslation.Access? {
+        guard reader === session, let owner = account?.id, let library else { return nil }
+        let classic = bundledEdition(session)
+        guard let identity = session.book.cloud ?? classic?.identity(ownerID: owner), identity.ownerID == owner else { return nil }
+        return .init(identity: identity, cloud: cloud, classic: classic, storage: library, cache: desktopTranslationCache)
+    }
+
+    func readSavedDesktopTranslations(for session: ReaderSession, language: ReadingLanguage) async -> DesktopEditionTranslationCache.Rows {
+        guard reader === session else { return .init() }
+        let book = session.book
+        let classic = bundledEdition(session)
+        var result = DesktopEditionTranslationCache.Rows(passages: classic?.publishedTranslations(for: book, target: language) ?? [:])
+        guard let access = desktopTranslationAccess(for: session) else { return result }
+        let stored = await access.cache.read(identity: access.identity, language: language)
+        if classic != nil {
+            result.passages.merge(stored.passages) { first, saved in
+                first.literalStatus == "reviewed" || first.interpretiveStatus == "reviewed" ? first : saved
+            }
+        } else {
+            result.passages = (try? await access.storage.readingTranslations(bookID: book.id, targetLanguage: language)) ?? [:]
+        }
+        result.titles = stored.titles
+        return result
     }
 
     private func openLocal(_ book: LocalBook, classic: DesktopClassic? = nil, source: DesktopSource? = nil) async throws {

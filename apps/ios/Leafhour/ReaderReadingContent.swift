@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 import Observation
 import LeafhourCore
 
@@ -47,6 +48,248 @@ final class ReaderReadingContent {
     private var activeChapterIDs: [String] = []
     private var foreground = true
     private var proposedPage: ReaderVisiblePage?
+    private(set) var automaticEnabled = false
+    private(set) var automaticPending = Set<String>()
+    private(set) var automaticArrivals = Set<String>()
+    @ObservationIgnored private var automaticTask: Task<Void, Never>?
+    @ObservationIgnored private var automaticGeneration = UUID()
+    @ObservationIgnored private var automaticNavigation: UUID?
+    @ObservationIgnored private var automaticAwaitingChapter: Int?
+    @ObservationIgnored private var automaticDeferredPage: ReaderVisiblePage?
+    @ObservationIgnored private var automaticTitles: [String] = []
+    @ObservationIgnored private var automaticAttempted = Set<String>()
+
+    func chooseAutomaticMode(_ mode: ReaderViewMode, session: ReaderSession) {
+        stopFollowing(session)
+        cancelAutomatic(disarm: true)
+        guard mode != .source else { return }
+        session.changeTranslationSettings(session.translationSettings.forReading(detected: session.detectedSourceLanguage))
+        automaticEnabled = session.book.cloud != nil
+        error = nil
+        offerFirstPassage = false
+    }
+
+    func needsAutomaticPagePreview(_ session: ReaderSession, navigation: UUID) -> Bool {
+        guard automaticEnabled, foreground else { return false }
+        if automaticNavigation != navigation { return true }
+        return automaticAwaitingChapter.map {
+            session.book.chapters.indices.contains($0) && !session.book.chapters[$0].passages.isEmpty
+        } ?? false
+    }
+
+    func cancelAutomatic(disarm: Bool = false) {
+        automaticGeneration = UUID()
+        automaticTask?.cancel()
+        automaticTask = nil
+        automaticNavigation = nil
+        automaticAwaitingChapter = nil
+        automaticDeferredPage = nil
+        automaticPending = []
+        automaticTitles = []
+        if disarm { automaticEnabled = false; automaticArrivals = []; automaticAttempted = [] }
+    }
+
+    func followAutomatically(_ page: ReaderVisiblePage, navigation: UUID, session: ReaderSession,
+                             cloud: CloudLibraryClient?, library: OfflineLibrary?) {
+        guard automaticEnabled, foreground, page.measuredLookahead, page.isCurrent(session), session.state.preferences.viewMode != .source,
+              let cloud, let library, let identity = session.book.cloud,
+              session.translationSettings.isValid(detected: session.detectedSourceLanguage),
+              !session.packageVerificationPending, session.packageVerificationError == nil else { return }
+        if navigation == automaticNavigation {
+            guard let index = automaticAwaitingChapter,
+                  session.book.chapters.indices.contains(index), !session.book.chapters[index].passages.isEmpty else { return }
+            if automaticTask != nil { automaticDeferredPage = page; return }
+        } else {
+            cancelAutomatic()
+            automaticAttempted = []
+        }
+        automaticNavigation = navigation
+        automaticAwaitingChapter = page.nextUnloadedChapter
+        let marker = automaticGeneration, language = session.translationSettings.targetLanguage
+        automaticPending = Set(page.passageIDs.filter { session.translations[$0]?.text(session.state.preferences.translationVariant) == nil })
+        automaticTask = Task { [weak self] in
+            guard let self else { return }
+            defer {
+                if automaticGeneration == marker {
+                    automaticPending = []
+                    automaticTask = nil
+                    if let deferred = automaticDeferredPage, deferred.isCurrent(session) {
+                        automaticDeferredPage = nil
+                        followAutomatically(deferred, navigation: navigation, session: session, cloud: cloud, library: library)
+                    } else {
+                        startAutomaticTitles(session: session, cloud: cloud)
+                    }
+                }
+            }
+            do {
+                // Let a page-turn gesture finish before submitting its snapshot.
+                try await Task.sleep(for: .milliseconds(110))
+                guard page.isCurrent(session) else { throw CancellationError() }
+                let cached = try await library.readingTranslations(bookID: session.book.id, targetLanguage: language)
+                try validateAutomatic(marker, session, identity, language)
+                session.updateTranslations(cached)
+                let requested = Set(page.passageIDs + page.followingPages.flatMap { $0 })
+                var originals: [String: String] = [:]
+                for chapter in session.book.chapters {
+                    for passage in chapter.passages where requested.contains(passage.id) { originals[passage.id] = passage.text }
+                    if originals.count == requested.count { break }
+                }
+                let foregroundIDs = missingAutomatic(page.passageIDs, session: session, originals: originals)
+                let backgroundIDs = missingAutomatic(page.followingPages.flatMap { $0 }, session: session, originals: originals)
+                automaticPending.formIntersection(foregroundIDs)
+                guard !foregroundIDs.isEmpty || !backgroundIDs.isEmpty || page.nextUnloadedChapter != nil else { return }
+                try await authorizeAutomatic(cloud, owner: identity.ownerID)
+                try validateAutomatic(marker, session, identity, language)
+                guard await self.translateAutomatic(foregroundIDs, originals: originals, marker: marker, identity: identity,
+                                                    language: language, session: session, cloud: cloud, library: library) else { return }
+                try validateAutomatic(marker, session, identity, language)
+                if let index = page.nextUnloadedChapter {
+                    _ = await session.loadChapterForListening(index)
+                    try validateAutomatic(marker, session, identity, language)
+                }
+                await self.translateAutomatic(backgroundIDs, originals: originals, marker: marker, identity: identity,
+                                              language: language, session: session, cloud: cloud, library: library)
+            } catch is CancellationError {
+                if automaticGeneration == marker && !Task.isCancelled && !page.isCurrent(session) && automaticAwaitingChapter == page.nextUnloadedChapter {
+                    automaticNavigation = nil
+                    followingContinuation = UUID()
+                }
+            } catch {
+                if automaticGeneration == marker && !Task.isCancelled { self.error = error.localizedDescription }
+            }
+        }
+    }
+
+    func requestAutomaticTitle(_ chapter: BookChapter, session: ReaderSession, cloud: CloudLibraryClient?) {
+        guard automaticEnabled, foreground, session.state.preferences.viewMode != .source,
+              !session.packageVerificationPending, session.packageVerificationError == nil,
+              let cloud, session.book.cloud != nil,
+              !(chapter.translationSourceTitle ?? chapter.title).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              session.translatedChapterTitle(chapter, targetLanguage: session.translationSettings.targetLanguage) == nil else { return }
+        let id = "chapter-title:" + chapter.id
+        if !automaticAttempted.contains(id), !automaticTitles.contains(id) { automaticTitles.append(id) }
+        startAutomaticTitles(session: session, cloud: cloud)
+    }
+
+    private func startAutomaticTitles(session: ReaderSession, cloud: CloudLibraryClient) {
+        guard automaticTask == nil, !automaticTitles.isEmpty, let identity = session.book.cloud else { return }
+        let marker = automaticGeneration, language = session.translationSettings.targetLanguage
+        automaticTask = Task { [weak self] in
+            guard let self else { return }
+            defer { if automaticGeneration == marker { automaticTask = nil } }
+            do {
+                try await authorizeAutomatic(cloud, owner: identity.ownerID)
+                while !automaticTitles.isEmpty {
+                    try validateAutomatic(marker, session, identity, language)
+                    let titles = Array(automaticTitles.prefix(2))
+                    automaticTitles.removeFirst(titles.count)
+                    await translateAutomatic(titles, originals: [:], marker: marker, identity: identity, language: language,
+                                             session: session, cloud: cloud, library: nil)
+                }
+            } catch is CancellationError { }
+            catch {
+                if automaticGeneration == marker && !Task.isCancelled { automaticTitles = []; self.error = error.localizedDescription }
+            }
+        }
+    }
+
+    private func missingAutomatic(_ ids: [String], session: ReaderSession, originals: [String: String]) -> [String] {
+        var unique = Set<String>()
+        return ids.filter { id in
+            originals[id] != nil && unique.insert(id).inserted && !automaticAttempted.contains(id)
+                && session.translations[id]?.text(session.state.preferences.translationVariant) == nil
+        }
+    }
+
+    private func authorizeAutomatic(_ cloud: CloudLibraryClient, owner: String) async throws {
+        let auth = try CloudJSON.decode(await cloud.data(path: "/api/auth/session", ownerID: owner))
+        guard auth["user"]["id"].string == owner else { throw LibraryError.invalid(L("账号已变化，请重新打开自己的书房。")) }
+        guard auth["billing"]["enabled"] != .bool(true) || auth["billing"]["usagePolicy"].string == "beta" else {
+            throw LibraryError.invalid(L("此账号需要确认翻译所用的阅读点。"))
+        }
+        guard try await cloud.accountPrivacy(ownerID: owner).permitsReadingAI else {
+            throw CloudRequestError(status: 428, message: "")
+        }
+    }
+
+    private func validateAutomatic(_ marker: UUID, _ session: ReaderSession, _ identity: CloudBookIdentity,
+                                   _ language: ReadingLanguage) throws {
+        try Task.checkCancellation()
+        guard marker == automaticGeneration, foreground, automaticEnabled, session.book.cloud == identity,
+              session.translationSettings.targetLanguage == language, session.state.preferences.viewMode != .source else { throw CancellationError() }
+    }
+
+    private enum AutomaticOutcome: Sendable {
+        case result(String, CloudJSON)
+        case failure(String, String, blocked: Bool)
+    }
+
+    @discardableResult
+    private func translateAutomatic(_ ids: [String], originals: [String: String], marker: UUID, identity: CloudBookIdentity,
+                                    language: ReadingLanguage, session: ReaderSession, cloud: CloudLibraryClient, library: OfflineLibrary?) async -> Bool {
+        // Keep both slots available to this page as each result is returned.
+        // A second window cannot use them until this one has drained.
+        let remaining = ids.filter { automaticAttempted.insert($0).inserted }
+        var iterator = remaining.makeIterator()
+        return await withTaskGroup(of: AutomaticOutcome.self, returning: Bool.self) { tasks in
+            let pending = library != nil
+            @MainActor func enqueue() {
+                guard let id = iterator.next() else { return }
+                if pending { automaticPending.insert(id) }
+                tasks.addTask { await Self.requestAutomatic(id, identity: identity, language: language, cloud: cloud) }
+            }
+            enqueue(); enqueue()
+            for await outcome in tasks {
+                guard (try? validateAutomatic(marker, session, identity, language)) != nil else { tasks.cancelAll(); return false }
+                switch outcome {
+                case .result(let id, let row):
+                    automaticPending.remove(id)
+                    enqueue()
+                    if let source = originals[id], row["original"].string == source,
+                       let translation = ReadingTranslation(row, targetLanguage: language),
+                       translation.text(session.state.preferences.translationVariant) != nil {
+                        session.updateTranslations([id: translation])
+                        automaticArrivals.insert(id)
+                        if let library { try? await library.cacheCloudPassages([row], bookID: session.book.id, targetLanguage: language) }
+                    } else if library == nil {
+                        session.applyChapterTitle(row, targetLanguage: language)
+                    }
+                case .failure(let id, let message, let blocked):
+                    automaticPending.remove(id)
+                    if pending || blocked { self.error = message }
+                    if blocked {
+                        automaticPending.subtract(remaining)
+                        tasks.cancelAll()
+                        return false
+                    }
+                    enqueue()
+                }
+            }
+            return true
+        }
+    }
+
+    private nonisolated static func requestAutomatic(_ id: String, identity: CloudBookIdentity, language: ReadingLanguage,
+                                                     cloud: CloudLibraryClient) async -> AutomaticOutcome {
+        // The same scoped identifier survives transient admission failures and
+        // page turns, so an uncertain network response never needs a new intent.
+        let key = [identity.ownerID, identity.bookID, identity.contentVersion, language.rawValue, id].joined(separator: "\u{0}")
+        let requestID = SHA256.hash(data: Data(key.utf8)).map { String(format: "%02x", $0) }.joined()
+        do {
+            let response: CloudJSON
+            do {
+                response = try await cloud.translateReadingUnit(bookID: identity.bookID, contentVersion: identity.contentVersion,
+                    passageID: id, targetLanguage: language, ownerID: identity.ownerID, requestID: requestID)
+            } catch let issue as CloudRequestError where issue.status == 429 || issue.status == 409 && issue.messageID == "translation_busy" {
+                try await Task.sleep(for: .seconds(min(5, max(1, issue.retryAfter ?? 1))))
+                response = try await cloud.translateReadingUnit(bookID: identity.bookID, contentVersion: identity.contentVersion,
+                    passageID: id, targetLanguage: language, ownerID: identity.ownerID, requestID: requestID)
+            }
+            return .result(id, response)
+        } catch {
+            return .failure(id, error.localizedDescription, blocked: [401, 402, 403, 428].contains((error as? CloudRequestError)?.status ?? 0))
+        }
+    }
 
     func refresh(_ session: ReaderSession, cloud: CloudLibraryClient?, library: OfflineLibrary?) async {
         guard !session.packageVerificationPending, session.packageVerificationError == nil else { return }
@@ -376,6 +619,7 @@ final class ReaderReadingContent {
 
     /// The language selection is explicit even if the settings sheet is covering the page.
     func armFollowing(_ session: ReaderSession, retry: Bool = false) {
+        cancelAutomatic(disarm: true)
         stop()
         guard session.book.cloud != nil, session.state.preferences.viewMode != .source,
               session.translationSettings.isValid(detected: session.detectedSourceLanguage) else { return }
@@ -477,6 +721,9 @@ final class ReaderReadingContent {
         // following. This notification must only revoke old-language work.
         if isFollowing, followLanguages == session.translationSettings { return }
         stop()
+        cancelAutomatic()
+        automaticArrivals = []
+        automaticAttempted = []
     }
 
     func stopFollowing(_ session: ReaderSession) {
@@ -490,11 +737,12 @@ final class ReaderReadingContent {
         if loading { loading = false }
         if running { status = L("已停止后续翻译，当前请求的停止结果待核对。") }
     }
-    func setForeground(_ active: Bool) { foreground = active; if !active { stop() } }
+    func setForeground(_ active: Bool) { foreground = active; if !active { stop(); cancelAutomatic() } }
 
     /// The user's drag/turn invalidates the old window immediately, before a
     /// settled replacement page exists. Keep only the explicit switch/identity.
     func suspendForUserNavigation() {
+        cancelAutomatic()
         guard isFollowing else { if running { stop() }; return }
         generation = UUID(); revokedNavigationID = followNavigationID ?? revokedNavigationID; followNavigationID = nil
         task?.cancel(); visibleCheckTask?.cancel(); proposed = nil; proposedPage = nil; loading = false; visibleTranslationNeedsCheck = false
