@@ -564,8 +564,13 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
       }
       return true;
     }
-    const authorizeReadingRecords=async()=>!!user?.id&&!user.is_anonymous&&(await auth.userFor(token))?.id===user.id&&
-      await privacy.view(user).then(state=>state.readingRecords===true&&!state.deletion);
+    const authorizeReadingRecords=async()=>{
+      if(!user?.id||user.is_anonymous)return false;
+      try{
+        const state=await privacy.view(user);
+        return state.readingRecords===true&&!state.deletion&&(await auth.userFor(token))?.id===user.id;
+      }catch{return false;}
+    };
     for(const scope of aiRequestScopes(req.method,p,body))await privacy.assert(user,scope);
     if(p==='/api/billing/account'&&user)await creditGate.recover(user);
     if(await billingRoutes.handle({req,res,url,user,body,send}))return true;
