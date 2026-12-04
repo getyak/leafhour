@@ -217,6 +217,7 @@ const strings=[
   ['搜索书籍','Search books','搜尋書籍','本を検索'],
   ['搜索与命令','Search and commands','搜尋與命令','検索とコマンド'],
   ['我上传的','My uploads','我上傳的','自分のアップロード'],
+  ['阅读计划','Reading plans','閱讀計畫','読書計画'],
   ['阅读日历','Reading calendar','閱讀日曆','読書カレンダー'],
   ['阅读对话','Reading chat','閱讀對話','読書の対話'],
   ['带来一本书','Bring a book','帶來一本書','本を持ち込む'],

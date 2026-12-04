@@ -290,6 +290,11 @@ function renderAccountReadingSources({parent,turn,node,ui}){
 
 function renderChatEvidence(options){
  const {parent,turn,node,ui,bookId,sourceVersion,navigateSource,live}=options;
+ for(const saved of turn.answer?.readingPlans??[]){
+  if(typeof saved.title!=='string'||!/^\/library\?workspace=plans&plan=[A-Za-z0-9_-]{1,128}$/.test(saved.url||''))continue;
+  const link=node('a','library-chat-source-link',saved.title);
+  link.href=saved.url;parent.append(link);
+ }
  renderAccountReadingSources(options);
  const direct=sourceVersion?selectedOriginalAction(turn,bookId,sourceVersion):null;
  if(direct){

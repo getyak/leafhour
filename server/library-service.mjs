@@ -603,10 +603,11 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   async function assertRecordSource(user,id,source){if(source.snapshot)await chapterReads.assertCurrent(user,id,source.snapshot);}
   async function records(user,id){const source=await recordSource(user,id),value=await recordsForBook(user,source.book);await assertRecordSource(user,id,source);return value;}
   // This read projection never loads source books, translation overlays or introductions.
-  async function notebookPage(user,{cursor=null,limit=12,readSavedAnnotations}={}){
+  async function notebookPage(user,{cursor=null,limit=12,readSavedAnnotations,bookIds}={}){
     requireUser(user);if(!Number.isInteger(limit)||limit<1||limit>12)throw fail('Invalid notebook page size',400);
     const [available,shelf]=await Promise.all([allShelfRows(user),read(shelfFile(user),emptyShelf())]);
-    const books=[...new Map(available.map(({bookId,contentVersion,title,author})=>[bookId,{bookId,contentVersion,title,author}])).values()].sort((a,b)=>a.bookId.localeCompare(b.bookId));
+    const chosen=bookIds?new Set(bookIds):null;
+    const books=[...new Map(available.filter(row=>!chosen||chosen.has(row.bookId)).map(({bookId,contentVersion,title,author})=>[bookId,{bookId,contentVersion,title,author}])).values()].sort((a,b)=>a.bookId.localeCompare(b.bookId));
     const scope=digest(JSON.stringify([user.id,books,shelf.revision,shelf.archived]));let offset=0;
     if(cursor!==null){
       if(typeof cursor!=='string'||cursor.length>256||! /^[A-Za-z0-9_-]+$/.test(cursor))throw fail('Invalid notebook cursor',400);
