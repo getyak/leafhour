@@ -314,6 +314,7 @@ struct DesktopReader: View {
                        selectTarget: selectTranslationTarget, selectLayout: selectLayout, columnsFit: usesColumns,
                        translationProblem: translation.problem,
                        floatingPlayer: listeningCompanion.map { Bindable($0).automaticallyFloats })
+                        .transaction { $0.disablesAnimations = true }
                 }
             Button {
                 showFind = false
