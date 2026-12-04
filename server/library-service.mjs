@@ -461,7 +461,9 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
       await saveOriginalBytes(user,hash,bytes);
       // One identity per publisher URL. Concurrent imports and future
       // source edits keep the first snapshot and its passage anchors.
-      book=await mutate(file,{},data=>{
+      // This is insert-only, so a duplicate cannot invalidate a reader
+      // snapshot while the first import is publishing it.
+      book=await rawMutate(file,{},data=>{
         if(!data.bookId)Object.assign(data,candidate);
         return structuredClone(data);
       },{beforeCommit:authorize});
