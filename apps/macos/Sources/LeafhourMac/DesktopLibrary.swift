@@ -46,6 +46,7 @@ struct ShelfEntry: Identifiable {
 final class DesktopLibrary {
     let cloud: CloudLibraryClient
     let listening: DesktopListening
+    let atmosphere: DesktopAtmosphere
     private(set) var listeningLocationRequest: UUID?
     private(set) var account: CloudAccount?
     var reader: ReaderSession?
@@ -85,6 +86,7 @@ final class DesktopLibrary {
         self.root = root
         self.resources = resources
         self.agentSettings = AgentSettings(defaults: defaults)
+        self.atmosphere = DesktopAtmosphere(defaults: defaults, resources: resources)
         self.covers = CloudCoverCache(directory: root.appendingPathComponent("Covers", isDirectory: true))
         self.desktopTranslationCache = DesktopEditionTranslationCache(directory: root.appendingPathComponent("ReadingTranslations", isDirectory: true))
         self.persist = cloud == nil

@@ -4,7 +4,7 @@ import SwiftUI
 
 struct DesktopReadingSettings: View {
     private enum Tab: CaseIterable {
-        case typography, paper, reading
+        case paper, typography, reading
 
         var title: LocalizedStringKey {
             switch self {
@@ -18,9 +18,8 @@ struct DesktopReadingSettings: View {
     let session: ReaderSession
     var selectMode: (ReaderViewMode) -> Void
     var translationProblem: String?
-    var close: () -> Void
     @Environment(\.colorScheme) private var systemAppearance
-    @State private var tab = Tab.typography
+    @State private var tab = Tab.paper
     private var preferences: ReaderPreferences { session.state.preferences }
     private var paper: DesktopPaper { DesktopPaper(theme: preferences.theme) }
     private var palette: ReadingPalette { ReadingPalette(theme: preferences.theme, appearance: systemAppearance) }
@@ -29,25 +28,16 @@ struct DesktopReadingSettings: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Text("Reading Appearance").font(bookFont(22, weight: .medium))
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                Button(action: close) {
-                    Image(systemName: "xmark").font(.system(size: 11, weight: .semibold))
-                        .frame(width: 28, height: 28)
-                        .background(palette.ink.opacity(0.06), in: Circle())
+        VStack(alignment: .leading, spacing: 15) {
+            Text("Reading Appearance").font(bookFont(22, weight: .medium))
+                .accessibilityAddTraits(.isHeader)
+            Picker("Reading Appearance", selection: $tab) {
+                ForEach(Tab.allCases, id: \.self) { option in
+                    Text(option.title).tag(option)
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(palette.muted)
-                .accessibilityLabel("Close Reading Settings")
-                .keyboardShortcut(.cancelAction)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
-            .padding(.bottom, 9)
-            tabs
+            .labelsHidden()
+            .pickerStyle(.segmented)
             Group {
                 switch tab {
                 case .typography: typography
@@ -55,39 +45,11 @@ struct DesktopReadingSettings: View {
                 case .reading: reading
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 16)
             .frame(minHeight: 218, alignment: .topLeading)
         }
-        .frame(width: 360)
-        .foregroundStyle(palette.ink)
+        .padding(18)
+        .frame(width: 350)
         .tint(palette.accent)
-        .environment(\.colorScheme, paper.colorScheme(following: systemAppearance))
-        .background(palette.panel, in: RoundedRectangle(cornerRadius: 16))
-        .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(palette.line).allowsHitTesting(false) }
-        .shadow(color: .black.opacity(0.20), radius: 16, y: 6)
-    }
-
-    private var tabs: some View {
-        HStack(spacing: 0) {
-            ForEach(Tab.allCases, id: \.self) { option in
-                let selected = tab == option
-                Button { tab = option } label: {
-                    Text(option.title)
-                        .font(.system(size: 13, weight: selected ? .semibold : .regular))
-                        .foregroundStyle(selected ? palette.accent : palette.muted)
-                        .frame(maxWidth: .infinity, minHeight: 32)
-                        .contentShape(Rectangle())
-                        .overlay(alignment: .bottom) {
-                            if selected { Rectangle().fill(palette.accent).frame(height: 2) }
-                        }
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selected ? .isSelected : [])
-            }
-        }
-        .padding(.horizontal, 20)
-        .background(alignment: .bottom) { Rectangle().fill(palette.line).frame(height: 1) }
     }
 
     private var typography: some View {
@@ -109,7 +71,7 @@ struct DesktopReadingSettings: View {
                         }
                         .overlay {
                             RoundedRectangle(cornerRadius: 9)
-                                .strokeBorder(selected ? palette.accent : palette.line, lineWidth: selected ? 1.5 : 1)
+                                .strokeBorder(selected ? palette.accent : Color.primary.opacity(0.12), lineWidth: selected ? 1.5 : 1)
                         }
                     }
                     .buttonStyle(.plain)
@@ -126,32 +88,32 @@ struct DesktopReadingSettings: View {
 
     private var papers: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
-            ForEach(DesktopPaper.allCases, id: \.self) { choice in
+            ForEach([DesktopPaper.system, .paper, .warm, .sage, .mist, .sand, .rose, .dusk, .night], id: \.self) { choice in
                 let selected = choice == paper
                 let sample = ReadingPalette(theme: choice.rawValue, appearance: systemPaperAppearance)
                 Button { update(\.theme, to: choice.rawValue) } label: {
-                    VStack(alignment: .leading, spacing: 5) {
-                        HStack {
-                            if choice == .system {
-                                Image(systemName: "circle.lefthalf.filled").font(.system(size: 15))
-                            } else {
-                                Text(verbatim: "Aa").font(bookFont(17))
-                            }
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 5) {
+                            Text(verbatim: "Aa").font(Font(desktopReadingFont(preferences.fontStyle, size: 23)))
                             Spacer(minLength: 0)
-                            if selected { Image(systemName: "checkmark").font(.system(size: 10, weight: .semibold)) }
+                            Image(systemName: selected ? "checkmark.circle.fill" : "circle.lefthalf.filled")
+                                .font(.system(size: 11))
+                                .foregroundStyle(sample.accent)
+                                .opacity(selected || choice == .system ? 1 : 0)
                         }
-                        .frame(height: 19)
+                        .frame(height: 25)
                         .accessibilityHidden(true)
-                        Text(choice.title).font(.caption)
+                        Text(choice.title).font(.system(size: 11, weight: selected ? .semibold : .regular))
                     }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 8)
+                    .padding(9)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .foregroundStyle(sample.ink)
-                    .background(sample.paper, in: RoundedRectangle(cornerRadius: 9))
+                    .background(sample.paper, in: .rect(cornerRadius: 8))
                     .overlay {
-                        RoundedRectangle(cornerRadius: 9)
+                        RoundedRectangle(cornerRadius: 8)
                             .strokeBorder(selected ? sample.accent : sample.line, lineWidth: selected ? 1.5 : 1)
                     }
+                    .contentShape(.rect(cornerRadius: 8))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected ? .isSelected : [])

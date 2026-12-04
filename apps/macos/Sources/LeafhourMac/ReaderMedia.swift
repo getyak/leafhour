@@ -5,6 +5,7 @@ import SwiftUI
 
 struct NativePDF: NSViewRepresentable {
     let session: ReaderSession
+    var surround: Color = Color(nsColor: .windowBackgroundColor)
 
     func makeCoordinator() -> Coordinator { Coordinator(session: session) }
 
@@ -19,6 +20,7 @@ struct NativePDF: NSViewRepresentable {
     }
 
     func updateNSView(_ view: PDFView, context: Context) {
+        view.backgroundColor = NSColor(surround)
         let revision = session.navigationID
         guard context.coordinator.revision != revision else { return }
         context.coordinator.revision = revision
