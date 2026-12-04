@@ -81,6 +81,9 @@ export default Object.freeze({
 
   "chat.activity.running": "In progress",
   "chat.activity.other": "Reading tool",
+  "chat.activity.readingHistory": "Reading history",
+  "chat.activity.readingStats": "Reading calendar",
+  "chat.activity.bookProgress": "Saved reading position",
   "chat.activity.preferences": "Reading preferences",
   "chat.activity.cite": "Citation check",
   "chat.activity.web": "Web search",

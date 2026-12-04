@@ -176,7 +176,7 @@ export function createChatGenerator({runRoot=path.join(tmpdir(),'marginalia-read
    const factory=createHarness||((options)=>new thisSDK.DeepSeekHarness(options));
    const thisSDK=createHarness?null:await import(runtimeRoot?pathToFileURL(path.join(runtimeRoot,'node_modules/@deepseek-ai/dsh-sdk-client/lib/index.js')).href:'@deepseek-ai/dsh-sdk-client');
    if(controller.signal.aborted)throw Error('Run cancelled');
-   const prompt=systemPrompt??readingTaskPrompt(readingAgentTask(job),job.tools.definitions);
+   const prompt=systemPrompt??readingTaskPrompt(readingAgentTask(job),job.tools.definitions,{readingRecordAccess:job.readingRecordAccess===true});
    let requestJob=job,effectiveMaxTokens=maxTokens;
    if(conversational){
     const overheadTokens=estimateChatTokens(prompt)+estimateChatTokens(JSON.stringify(job.tools.definitions));

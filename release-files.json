@@ -1746,6 +1746,7 @@
   "server/static-audio.mjs",
   "server/account-deletion.mjs",
   "server/account-privacy.mjs",
+  "server/account-reading-tools.mjs",
   "app/catalog-editorial-copy.mjs",
   "app/book-presentation.mjs",
   "app/home-reading-example.mjs",

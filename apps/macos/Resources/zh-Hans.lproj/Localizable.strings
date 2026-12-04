@@ -448,3 +448,13 @@
 "Reading records are unavailable for this source." = "暂时无法读取这个来源的阅读记录。";
 "Includes local reading and sessions waiting to sync." = "包含本机阅读与待同步的时段。";
 "Some older records appear only in All Devices." = "部分较早的记录仅在「全部设备」中显示。";
+
+"AI Reading Records…" = "AI 阅读记录…";
+"AI Reading Records" = "AI 阅读记录";
+"The configured reading model receives the reading history, recorded time, or progress needed to answer." = "配置的阅读模型会收到回答所需的阅读历史、计时统计或续读位置。";
+"Let AI read my reading records" = "允许 AI 查阅我的阅读记录";
+"Enable Reading AI from a Leafhour conversation first." = "请先在 Leafhour 对话中开启阅读 AI。";
+"Reading records access is unavailable on this server." = "当前服务器暂未提供阅读记录的查阅权限。";
+"Reading history" = "阅读历史";
+"Reading calendar" = "阅读日历";
+"Saved reading position" = "续读位置";

@@ -564,6 +564,8 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
       }
       return true;
     }
+    const authorizeReadingRecords=async()=>!!user?.id&&!user.is_anonymous&&(await auth.userFor(token))?.id===user.id&&
+      await privacy.view(user).then(state=>state.readingRecords===true&&!state.deletion);
     for(const scope of aiRequestScopes(req.method,p,body))await privacy.assert(user,scope);
     if(p==='/api/billing/account'&&user)await creditGate.recover(user);
     if(await billingRoutes.handle({req,res,url,user,body,send}))return true;
@@ -778,7 +780,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
         res.write(JSON.stringify(value)+'\n');
       };
       try{
-        const result=await creditGate.run({user,action:'conversation',bookId:LIBRARY_CHAT_ID,input:body,execute:input=>chat.sendLibrary(user,input,{clientPlatform:recordPlatform,...(streaming?{onProgress:frame}:{}),authorizeImage:async()=>(await auth.userFor(token))?.id===user.id,authorizePeople:async()=>(await auth.userFor(token))?.id===user.id})});
+        const result=await creditGate.run({user,action:'conversation',bookId:LIBRARY_CHAT_ID,input:body,execute:input=>chat.sendLibrary(user,input,{clientPlatform:recordPlatform,readingRecordTimeZone:req.headers['x-leafhour-time-zone'],authorizeReadingRecords,...(streaming?{onProgress:frame}:{}),authorizeImage:async()=>(await auth.userFor(token))?.id===user.id,authorizePeople:async()=>(await auth.userFor(token))?.id===user.id})});
         if(result?.status==='failed')domainOutcome(user,{name:'chat_failed',properties:{page:'library',stage:'chat',outcome:'failure',errorKind:'internal'}},{operationId:requestState.operationId,dedupKey:'library-chat-failed:'+result.id});
         if(streaming){frame({type:'result',turn:result});res.end();}else await sendChat(200,result);
       }catch(error){
@@ -957,7 +959,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
           res.write(JSON.stringify(value)+'\n');
         };
         try{
-          const result=await creditGate.run({user,action:'conversation',bookId:id,input:body,execute:input=>chat.send(user,id,input,{clientPlatform:recordPlatform,...(streaming?{onProgress:frame}:{}),authorizeImage:async()=>(await auth.userFor(token))?.id===user.id,authorizePeople:async()=> (await auth.userFor(token))?.id===user.id})});
+          const result=await creditGate.run({user,action:'conversation',bookId:id,input:body,execute:input=>chat.send(user,id,input,{clientPlatform:recordPlatform,readingRecordTimeZone:req.headers['x-leafhour-time-zone'],authorizeReadingRecords,...(streaming?{onProgress:frame}:{}),authorizeImage:async()=>(await auth.userFor(token))?.id===user.id,authorizePeople:async()=> (await auth.userFor(token))?.id===user.id})});
           if(result?.status==='failed')domainOutcome(user,{name:'chat_failed',properties:{page:'reader',stage:'chat',outcome:'failure',errorKind:'internal'}},{operationId:requestState.operationId,dedupKey:'chat-failed:'+result.id});
           if(streaming){frame({type:'result',turn:result});res.end();}else await sendChat(200,result);
         }catch(error){
