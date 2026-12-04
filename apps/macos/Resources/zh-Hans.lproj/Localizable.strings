@@ -336,6 +336,8 @@
 "Listen to Original" = "听本段原文";
 "Copy Selection" = "复制选中文字";
 "Selection Actions" = "选区操作";
+"Copy Passage" = "复制整段";
+"Passage Actions" = "段落操作";
 "Listening Translation" = "原文译文对照";
 "Show the original and translation of the spoken paragraph" = "显示当前朗读段落的原文和译文";
 "Locate Spoken Sentence" = "定位当前句";
