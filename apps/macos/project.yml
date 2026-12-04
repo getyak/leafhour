@@ -63,6 +63,9 @@ targets:
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Turn your speech into an editable draft on this Mac.
         MARKETING_VERSION: '0.4.0'
         CURRENT_PROJECT_VERSION: '4'
+      configs:
+        Debug:
+          LEAFHOUR_SOURCE_CHECKOUT: '$(SRCROOT)/../..'
   LeafhourMacTests:
     type: bundle.unit-test
     platform: macOS
