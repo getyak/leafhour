@@ -155,13 +155,13 @@ struct DesktopReadingNotes: View {
                         if selection.groupByChapter && selection.chapterID == nil {
                             let groups = Dictionary(grouping: filteredNotes, by: \.anchor.chapterID)
                             ForEach(session.book.chapters.filter { groups[$0.id] != nil }, id: \.id) { chapter in
-                                noteGroup(Text(verbatim: session.displayChapterTitle(chapter)), notes: groups[chapter.id] ?? [])
+                                noteGroup(Text(verbatim: session.displayChapterTitle(chapter)), notes: groups[chapter.id] ?? [], showChapter: false)
                             }
                             let knownChapters = Set(session.book.chapters.map(\.id))
                             let unplaced = filteredNotes.filter { !knownChapters.contains($0.anchor.chapterID) }
                             if !unplaced.isEmpty { noteGroup(Text("Saved"), notes: unplaced) }
                         } else {
-                            noteGroup(Text("Saved"), notes: filteredNotes)
+                            noteGroup(Text("Saved"), notes: filteredNotes, showChapter: selection.chapterID == nil)
                         }
                     }
                     if filteredDrafts.isEmpty && filteredNotes.isEmpty {
@@ -250,11 +250,11 @@ struct DesktopReadingNotes: View {
         selection.matches(body: body, quote: quote, chapter: chapterTitle(anchor), chapterID: anchor.chapterID)
     }
 
-    private func noteGroup(_ title: Text, notes: [ReaderNote]) -> some View {
+    private func noteGroup(_ title: Text, notes: [ReaderNote], showChapter: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             sectionTitle(title)
             ForEach(notes) { note in
-                recordRow(note.body, caption: chapterTitle(note.anchor), date: note.modifiedAt) {
+                recordRow(note.body, caption: showChapter ? chapterTitle(note.anchor) : nil, date: note.modifiedAt) {
                     selection.noteID = note.id
                 }
             }
@@ -264,14 +264,18 @@ struct DesktopReadingNotes: View {
     private func recordRow(_ body: String, caption: String?, date: Date?, action: @escaping () -> Void) -> some View {
         let document = MarkdownDocument(source: body)
         let rendered = document.text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let preview = rendered.isEmpty ? body : rendered
+        let lines = (rendered.isEmpty ? body : rendered).split(whereSeparator: \.isNewline)
+        let summary = lines.dropFirst().joined(separator: " ")
         return Button(action: action) {
             HStack(alignment: .center, spacing: 10) {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(verbatim: preview)
-                        .font(bookFont(15, weight: .medium))
-                        .lineSpacing(2).lineLimit(2)
+                    Text(verbatim: String(lines.first ?? ""))
+                        .font(bookFont(15, weight: .semibold))
+                        .lineLimit(summary.isEmpty ? 2 : 1)
                         .foregroundStyle(palette.ink)
+                    if !summary.isEmpty {
+                        Text(verbatim: summary).font(.callout).lineLimit(1).foregroundStyle(palette.muted)
+                    }
                     HStack(spacing: 6) {
                         if let caption { Text(verbatim: caption).lineLimit(1) }
                         Spacer(minLength: 0)
