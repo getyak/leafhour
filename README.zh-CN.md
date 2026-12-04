@@ -6,7 +6,7 @@
 
 [English](README.md) | **简体中文** | [繁體中文](README.zh-Hant.md) | [日本語](README.ja.md)
 
-带一本自己的书来，或挑一本公版经典。读到卡住的那一句，就在书页上提问。点开回答里的引用，回到原文接着读。有想法时，写几句自己的话。
+Leafhour 是我做的开源阅读 Agent。读到卡住的一句，我可以在书页上提问。看完回答，点回它引用的段落继续读。你可以带一本自己的书来，也可以从公版经典开始。
 
 [**在网页读《爱丽丝梦游仙境》**](https://leafhour.com/read?book=gutenberg-alice&passage=01b38ea4c710a84b-p00008&layer=original&ui=zh-Hans) · [iPhone 与 iPad](https://apps.apple.com/app/leafhour/id6828101923) · [macOS](https://leafhour.com/zh-hans/beta#macos) · [在本机运行](#在本机运行)
 
@@ -29,21 +29,40 @@
 
 想对照不同章节，可以在书内对话中提问。Agent 会按需翻查相关段落，默认只查当前这本书。[对话范围与出处](docs/reading-chat-scope.md)
 
+在 iPhone 上也能用语音提问。开启转录后，发出的语音消息会保留录音和转录文字。 [iPhone 阅读体验](docs/ios-reading-experience.md)
+
 公版片段可以直接读。在 leafhour.com 登录后，可以提问并保存阅读记录。
 
-## 按自己的方式读
+## 从读到的地方开始听
 
-- **对照原文和译文。** 可以单独读，也可以并排看。直译和意译各自保留为草稿。见[阅读语言与显示设置](docs/reading-preferences.md)。
-- **从读到的地方开始听。** 听的时候可以跟着正文走，听完能回到当前段落。提前下载的章节也能离线读。见[离线阅读](docs/verification/2026-10-29-offline-reading-cache.md)和[朗读](docs/natural-narration.md)。
-- **把自己的想法留在书边。** 高亮和笔记都能回到原文。不同书的笔记可以放在一起查，也能导出。见[我的笔记](docs/reading-journal.md)和[书房导出与恢复](docs/library-portability.md)。
+听书也是我最喜欢的功能之一。感谢字节跳动 Seed 团队。Seed TTS 3.0 读中文和英文时，停顿和语气都让我惊艳。这几段听起来，有我喜欢的 ElevenLabs 那种自然感。
+
+我试用时，火山引擎中国大陆控制台显示 Seed TTS 3.0 为 **¥1.50 / 万计费字符**。Eleven v4 Turbo 的 API 标价是 **US$0.40 / 万计费字符**。两家对字符的计数规则不同，实际费用要看文本、模型和套餐。 [Seed 试用记录](docs/verification/2026-12-03-seed-online-listening.md) · [ElevenLabs API 价格](https://elevenlabs.io/pricing/api)
+
+- **在线声音。** 已配置 Seed TTS 3.0 的实例，可在支持在线朗读的书里选用。Leafhour 也接入了 Qwen、MiniMax 和 ElevenLabs 的在线语音，实际显示的选项取决于平台与服务配置。 [在线朗读说明](docs/natural-narration.md)
+- **Mac 本机声音。** Apple 芯片的 Mac 在 macOS 15 及以上可下载 **Qwen3-TTS 0.6B** 或 **1.7B**，下载后可以离线朗读，两款我听着都不错。也可以用系统语音，或连接自己跑在这台 Mac 上的语音服务。 [Mac 听书设置](apps/macos/README.md#listening-voices)
+- **听着也能跟读。** Mac 上可以从当前段落开始听，看着书页跟随朗读，也能暂停后跳回播放位置。播放中换声音会保留阅读位置。
 
 ![《爱丽丝梦游仙境》同一章的 Mac 原生阅读窗口和 iPhone 听书界面](docs/readme-media/reading-on-mac-and-iphone.webp)
 
 [**Mac 阅读窗口**](app/brand-assets/product/reading-room-900.webp) · [**iPhone 听书**](app/brand-assets/product/ios-listening.webp) · [**网页双语对照**](app/brand-assets/product/web-translation.webp)
 
+## 在 Mac 上换一个 Agent
+
+Leafhour 内置阅读 Agent 由官方 **DeepSeek Harness（DSH）** 驱动。在 macOS 的阅读对话里，你也可以选用本机安装的 **Codex CLI、Claude Code、Pi 或 OpenCode** 来运行对话。进入设置里的 AI 引擎，选好程序并通过连接测试，然后在阅读对话里切换。
+
+Leafhour 会把当前段落、问题和该引擎相关的对话发给命令行程序。模型和用量由你在该程序里配置的服务决定。 [Mac AI 引擎设置](apps/macos/README.md#ai-engines) · [内置 Agent 的对话范围](docs/reading-chat-scope.md)
+
 ## 接入自己的 Agent
 
-通过 [MCP OAuth](docs/mcp-oauth.md) 连接 `https://leafhour.com/api/mcp`，也可以用[本机 stdio 适配器](docs/mcp-reading.md)。由你选书和权限，随时撤回。在线连接默认只读。[Leafhour 阅读技能](skills/leafhour-reading/SKILL.md)提供了读原文、核对出处和引用的工作方式。
+我也常用 **Pile In** 和自己的 Leafhour 聊书。想把书接到自己的 Agent 上，有两个入口。
+
+- **MCP 给 Agent 一组查书工具。** Agent 可以查目录和章节，也可以搜原文，拿到能跳回书页的引文。可通过 OAuth 连到 `https://leafhour.com/api/mcp`，也可以用本机 stdio 适配器。在线连接按书授权，默认只读，随时可撤回。 [OAuth 接入](docs/mcp-oauth.md) · [本机 stdio](docs/mcp-reading.md) · [Leafhour 阅读技能](skills/leafhour-reading/SKILL.md)
+- **A2A（Agent-to-Agent）把一次阅读任务交给 Leafhour。** 本机网关可以按授权找书章、回顾笔记或取出跨章原文，结果带有打开书页的链接。另行配置账号授权后，还可以把查询到的问题和原文做成一份复读清单，存回书房。 [A2A 接入](docs/reading-a2a.md) · [复读清单实测](docs/verification/2026-12-04-reading-plan-eval.md)
+
+试着交给它一个具体任务。
+
+> 找出我最近一个月读过的两本书里，我对「规则怎么影响选择」提过哪些问题。对照两本书的原文，做一份周末 30 分钟的复读清单，存回 Leafhour。
 
 <details>
 <summary>MCP 工具索引</summary>
@@ -53,6 +72,12 @@
 其他工具取决于连接方式和授权范围。查阅 [stdio](docs/mcp-reading.md) 或 [OAuth](docs/mcp-oauth.md) 文档了解 `reader_get_notes`、`reader_get_reading_activity`、`reader_get_annotations`、`reader_add_highlight`、`reader_add_annotation` 和 `reader_add_comment`。[Agent 接口说明](docs/reading-agent-interop.md)涵盖跨章取证和本机 A2A。
 
 </details>
+
+## 把书和自己的想法留在一起
+
+- **原文和译文对照。** 可以分开读，也可以并排看。直译与意译分开保存。 [阅读语言与显示设置](docs/reading-preferences.md)
+- **带自己的书，下次接着读。** 导入自己的书后，可以保存进度，下次接着读。提前下载的章节可以离线打开。 [书籍导入](docs/book-upload-reading.md) · [离线阅读](docs/verification/2026-10-29-offline-reading-cache.md)
+- **把读过的东西找回来。** 高亮、笔记和提问都能回到原文。「我的笔记」能跨书搜索并导出 Markdown，在阅读日历里，可以回看每天读了哪些书、用了多久。 [阅读日历与笔记](docs/reading-journal.md) · [书房导出与恢复](docs/library-portability.md)
 
 ## 在本机运行
 

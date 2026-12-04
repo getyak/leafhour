@@ -6,7 +6,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md) | **繁體中文** | [日本語](README.ja.md)
 
-帶一本自己的書來，或挑一本公版經典。讀到卡住的那一句，就在書頁上提問。點開回答裡的引文，回到原文接著讀。有想法時，用自己的話記下來。
+Leafhour 是我做的開源閱讀 Agent。讀到卡住的一句，我可以在書頁上提問。看完回答，點回它引述的段落繼續讀。你可以帶自己的書來，也可以從公版經典開始。
 
 [**在網頁讀《愛麗絲夢遊仙境》**](https://leafhour.com/read?book=gutenberg-alice&passage=01b38ea4c710a84b-p00008&layer=original&ui=zh-Hant) · [iPhone 與 iPad](https://apps.apple.com/app/leafhour/id6828101923) · [macOS](https://leafhour.com/zh-hant/beta#macos) · [在本機執行](#在本機執行)
 
@@ -29,21 +29,40 @@
 
 想對照不同章節，可以在書內對話中提問。Agent 會查閱需要的段落，預設只查目前這本書。[對話範圍與出處](docs/reading-chat-scope.md)
 
+在 iPhone 上也能用語音提問。開啟轉錄後，送出的語音訊息會保留錄音和轉錄文字。 [iPhone 閱讀體驗](docs/ios-reading-experience.md)
+
 公版片段可以直接讀。在 leafhour.com 登入後，可以提問並儲存閱讀紀錄。
 
-## 按自己的方式讀
+## 從讀到的地方開始聽
 
-- **對照原文和譯文。** 可以分開讀，也可以並排看。直譯和意譯各自保留為草稿。見[閱讀語言與顯示設定](docs/reading-preferences.md)。
-- **從讀到的地方開始聽。** 邊聽邊看正文，聽完能回到目前段落。事先下載的章節也能離線讀。見[離線閱讀](docs/verification/2026-10-29-offline-reading-cache.md)與[朗讀](docs/natural-narration.md)。
-- **把自己的想法留在書頁旁。** 劃記和筆記都能回到原文。不同書的筆記可以一起搜尋，也能匯出。見[我的筆記](docs/reading-journal.md)與[書房匯出與還原](docs/library-portability.md)。
+聽書也是我最喜歡的功能之一。感謝字節跳動 Seed 團隊。Seed TTS 3.0 讀中文和英文時，停頓和語氣都讓我驚喜。這幾段聽起來，有我喜歡的 ElevenLabs 那種自然感。
+
+我試用時，火山引擎中國大陸主控台顯示 Seed TTS 3.0 為 **¥1.50／萬計費字元**。Eleven v4 Turbo 的 API 定價為 **US$0.40／萬計費字元**。兩家的字元計算規則不同，實際費用依文字、模型和方案而定。 [Seed 試用紀錄](docs/verification/2026-12-03-seed-online-listening.md) · [ElevenLabs API 價格](https://elevenlabs.io/pricing/api)
+
+- **線上聲音。** 已設定 Seed TTS 3.0 的站台可在支援線上朗讀的書裡選用。Leafhour 也串接了 Qwen、MiniMax 和 ElevenLabs 的線上語音，實際選項依平台和服務設定而定。 [線上朗讀說明](docs/natural-narration.md)
+- **Mac 本機聲音。** 搭載 Apple 晶片並使用 macOS 15 以上的 Mac，可下載 **Qwen3-TTS 0.6B** 或 **1.7B**，下載後可以離線朗讀，兩款我聽起來都不錯。也可以使用系統語音，或連接自己在這台 Mac 上執行的語音服務。 [Mac 聽書設定](apps/macos/README.md#listening-voices)
+- **邊聽邊看。** 在 Mac 上可以從目前段落開始聽，讓書頁跟著朗讀移動，也能暫停後跳回播放位置。播放時切換聲音會保留閱讀位置。
 
 ![《愛麗絲夢遊仙境》同一章的 Mac 原生閱讀視窗和 iPhone 聽書介面](docs/readme-media/reading-on-mac-and-iphone.webp)
 
 [**Mac 閱讀視窗**](app/brand-assets/product/reading-room-900.webp) · [**iPhone 聽書**](app/brand-assets/product/ios-listening.webp) · [**網頁雙語對照**](app/brand-assets/product/web-translation.webp)
 
+## 在 Mac 上換一個 Agent
+
+Leafhour 內建的閱讀 Agent 採用官方 **DeepSeek Harness（DSH）**。在 macOS 的閱讀對話裡，你也可以選用本機安裝的 **Codex CLI、Claude Code、Pi 或 OpenCode**。在設定的 AI 引擎中選擇程式，通過連線測試後，就能在閱讀對話中切換。
+
+Leafhour 會將目前段落、問題與該引擎相關的對話交給命令列程式。模型與用量由你在該程式中設定的服務決定。 [Mac AI 引擎設定](apps/macos/README.md#ai-engines) · [內建 Agent 的對話範圍](docs/reading-chat-scope.md)
+
 ## 連接自己的 Agent
 
-透過 [MCP OAuth](docs/mcp-oauth.md) 連線至 `https://leafhour.com/api/mcp`，也可以使用[本機 stdio 介接器](docs/mcp-reading.md)。書籍和權限由你選擇，隨時可以撤銷。線上連線預設唯讀。[Leafhour 閱讀技能](skills/leafhour-reading/SKILL.md)提供閱讀原文、核對出處與引用的做法。
+我也常用 **Pile In** 和自己的 Leafhour 聊書。想把書接到自己的 Agent，有兩種方式。
+
+- **MCP 提供查書工具。** Agent 可以查看目錄和章節，也能搜尋原文，取得能開回書頁的引文。可用 OAuth 連到 `https://leafhour.com/api/mcp`，也可使用本機 stdio 介接器。線上連線按書授權，預設唯讀，隨時可以撤銷。 [OAuth 連線](docs/mcp-oauth.md) · [本機 stdio](docs/mcp-reading.md) · [Leafhour 閱讀技能](skills/leafhour-reading/SKILL.md)
+- **A2A（Agent-to-Agent）可將一次閱讀任務交給 Leafhour。** 本機閘道能在授權範圍內查找章節、回顧筆記或取出跨章原文，結果附有可開啟書頁的連結。另行設定帳號授權後，也能把找到的問題與原文整理成重讀清單並存回書房。 [A2A 連線](docs/reading-a2a.md) · [重讀清單實測](docs/verification/2026-12-04-reading-plan-eval.md)
+
+試著交給它一件具體的事。
+
+> 找出我最近一個月讀過的兩本書裡，我對「規則怎麼影響選擇」提過哪些問題。對照兩本書的原文，做一份週末 30 分鐘的重讀清單，存回 Leafhour。
 
 <details>
 <summary>MCP 工具索引</summary>
@@ -53,6 +72,12 @@
 其他工具依連線方式與授權範圍而定。請參閱 [stdio](docs/mcp-reading.md) 或 [OAuth](docs/mcp-oauth.md) 文件，了解 `reader_get_notes`、`reader_get_reading_activity`、`reader_get_annotations`、`reader_add_highlight`、`reader_add_annotation` 和 `reader_add_comment`。[Agent 介面說明](docs/reading-agent-interop.md)涵蓋跨章取用原文證據與本機 A2A。
 
 </details>
+
+## 把書和自己的想法放在一起
+
+- **對照原文與譯文。** 可以分開讀，也可以並排看。直譯和意譯分開儲存。 [閱讀語言與顯示設定](docs/reading-preferences.md)
+- **帶自己的書，下次接著讀。** 匯入書籍後可以儲存進度。事先下載的章節可以離線開啟。 [書籍匯入](docs/book-upload-reading.md) · [離線閱讀](docs/verification/2026-10-29-offline-reading-cache.md)
+- **找回讀過的內容。** 劃記、筆記和問題都能回到原文。「我的筆記」可以跨書搜尋並匯出 Markdown，在閱讀日曆裡，可以回顧每天讀了哪些書、花了多少時間。 [閱讀日曆與筆記](docs/reading-journal.md) · [書房匯出與還原](docs/library-portability.md)
 
 ## 在本機執行
 

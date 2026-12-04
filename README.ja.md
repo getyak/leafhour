@@ -6,7 +6,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-Hant.md) | **日本語**
 
-手持ちの本を取り込むか、パブリックドメインの名作を選びます。気になった一文があれば、その場で質問。回答から引用元を開いて、本文の続きを読めます。心に残ったことは、自分の言葉で書き留めておけます。
+Leafhour は、私が作ったオープンソースの読書エージェントです。読んでいて引っかかる一文があれば、その場で質問して、回答が参照した箇所を確かめ、また本文に戻る。手持ちの本でも、収録の名作でも使えます。
 
 [**ブラウザで『不思議の国のアリス』を読む**](https://leafhour.com/read?book=gutenberg-alice&passage=01b38ea4c710a84b-p00008&layer=original&ui=ja) · [iPhone・iPad](https://apps.apple.com/app/leafhour/id6828101923) · [macOS](https://leafhour.com/ja/beta#macos) · [ローカルで動かす](#ローカルで動かす)
 
@@ -29,21 +29,40 @@
 
 章をまたいで読み比べたいときは、本のチャットで質問できます。エージェントは必要な箇所を調べます。初期設定で参照するのは開いている本です。[チャットの参照範囲と出典](docs/reading-chat-scope.md)
 
+iPhone では声でも質問できます。文字起こしを有効にすると、送信した音声と文字起こしがチャットに残ります。 [iPhone の読書機能](docs/ios-reading-experience.md)
+
 パブリックドメインの本文はそのまま試し読みできます。質問したり読書記録を保存したりするには、leafhour.com にログインします。
 
-## 自分の読み方で
+## 読みかけの段落から聴く
 
-- **原文と訳文を行き来する。** 別々に表示したり、並べて読んだりできます。直訳と意訳はそれぞれ下書きとして保存されます。[読書言語と表示設定](docs/reading-preferences.md)
-- **読みかけの段落から聴く。** 朗読を聴きながら本文を追い、聴き終えたところから読書に戻れます。ダウンロードした章はオフラインで読めます。[オフライン読書](docs/verification/2026-10-29-offline-reading-cache.md) · [朗読](docs/natural-narration.md)
-- **自分の言葉を残す。** ハイライトやメモから原文に戻れます。複数の本を横断してメモを探し、読書記録を書き出せます。[マイノート](docs/reading-journal.md) · [書き出しと復元](docs/library-portability.md)
+朗読は、Leafhour で私が特に気に入っている機能です。ByteDance の Seed チームに感謝しています。Seed TTS 3.0 で中国語と英語の短い文章を聴いて、間の取り方や語り口に驚きました。私が ElevenLabs で気に入っている自然さに近いと感じます。
+
+試したとき、Volcengine の中国本土向けコンソールには Seed TTS 3.0 が **課金対象 1 万文字あたり 1.50 人民元**と表示されていました。Eleven v4 Turbo の API 公開価格は **1 万文字あたり 0.40 米ドル**です。文字数の数え方は各社で異なり、実際の費用は文章やモデル、契約プランによって変わります。 [Seed 試用記録](docs/verification/2026-12-03-seed-online-listening.md) · [ElevenLabs API 料金](https://elevenlabs.io/pricing/api)
+
+- **オンライン朗読。** Seed TTS 3.0 を設定した環境では、対応する本で使えます。Qwen、MiniMax、ElevenLabs のオンライン音声にも対応し、選べる音声はプラットフォームとサーバー設定によって変わります。 [オンライン朗読](docs/natural-narration.md)
+- **Mac 本体での朗読。** Apple シリコン搭載の Mac で macOS 15 以降なら、**Qwen3-TTS 0.6B** または **1.7B** をダウンロードして、オフラインで音声を生成できます。どちらも私には聴きやすい音でした。システム音声や、同じ Mac で動かす音声サーバーも使えます。 [Mac の朗読設定](apps/macos/README.md#listening-voices)
+- **本文を見ながら聴く。** Mac では読みかけの段落から再生し、朗読に合わせて本文を追えます。別の箇所を読んだあとも、再生位置に戻れます。音声を切り替えても読書位置は保たれます。
 
 ![『不思議の国のアリス』の同じ章を開いた Mac の読書画面と iPhone の朗読画面](docs/readme-media/reading-on-mac-and-iphone.webp)
 
 [**Mac の読書画面**](app/brand-assets/product/reading-room-900.webp) · [**iPhone の朗読画面**](app/brand-assets/product/ios-listening.webp) · [**ブラウザの対訳表示**](app/brand-assets/product/web-translation.webp)
 
+## Mac でエージェントを切り替える
+
+Leafhour 内蔵の読書エージェントは公式の **DeepSeek Harness（DSH）** で動きます。Mac 版の読書チャットでは、本体にインストール済みの **Codex CLI、Claude Code、Pi、OpenCode** も選べます。設定の **AI Engines** で実行ファイルを選び、**Test and Connect** の確認が済むと、読書チャットから切り替えられます。
+
+Leafhour は現在の段落、質問、そのエンジンでの関連するやり取りを CLI に渡します。モデルや利用量は、各 CLI で設定したサービスに従います。 [Mac の AI エンジン設定](apps/macos/README.md#ai-engines) · [内蔵エージェントの参照範囲](docs/reading-chat-scope.md)
+
 ## 自分のエージェントをつなぐ
 
-[MCP の OAuth 接続](docs/mcp-oauth.md)で `https://leafhour.com/api/mcp` につなぐか、[ローカルの stdio アダプター](docs/mcp-reading.md)を使います。本と権限を選び、アクセスはいつでも取り消せます。リモート接続は初期設定で読み取り専用です。[Leafhour 読書スキル](skills/leafhour-reading/SKILL.md)には、原文を読んで出典を確かめる手順がまとまっています。
+私は **Pile In** から自分の Leafhour につなぎ、本について話すこともよくあります。自分のエージェントをつなぐ方法は二つあります。
+
+- **MCP で本を参照するツールを渡す。** 目次や章を読み、原文を検索して、本文に戻れる引用を取得できます。OAuth で `https://leafhour.com/api/mcp` につなぐ方法と、ローカルの stdio アダプターを使う方法があります。リモート接続は本ごとに許可し、初期設定は読み取り専用です。アクセスはいつでも取り消せます。 [OAuth 接続](docs/mcp-oauth.md) · [ローカルの stdio](docs/mcp-reading.md) · [Leafhour 読書スキル](skills/leafhour-reading/SKILL.md)
+- **A2A（Agent-to-Agent）で読書の作業を依頼する。** ローカルゲートウェイでは、許可された章を調べ、メモを振り返り、複数の章から原文を集められます。結果には本文へのリンクが付きます。アカウントの許可を別途設定すれば、質問と原文を読み返しリストにまとめ、書斎に保存することもできます。 [A2A 接続](docs/reading-a2a.md) · [読み返しリストの検証](docs/verification/2026-12-04-reading-plan-eval.md)
+
+たとえば、こんな依頼ができます。
+
+> この 1 か月に読んだ本を 2 冊選び、ルールが選択にどう影響するかについて私が残した質問を探して。両方の原文を読み比べて、週末に 30 分で読み返すリストを作り、Leafhour に保存して。
 
 <details>
 <summary>MCP ツール一覧</summary>
@@ -53,6 +72,12 @@
 利用できるツールは接続方式と許可された権限で変わります。`reader_get_notes`、`reader_get_reading_activity`、`reader_get_annotations`、`reader_add_highlight`、`reader_add_annotation`、`reader_add_comment` の説明は [stdio](docs/mcp-reading.md) と [OAuth](docs/mcp-oauth.md) のガイドにあります。章をまたいだ原文の参照とローカル A2A は[連携ガイド](docs/reading-agent-interop.md)を参照してください。
 
 </details>
+
+## 本と、自分の言葉を手元に
+
+- **原文と訳文を読み比べる。** 別々に表示したり、並べて読んだりできます。直訳と意訳は個別に保存されます。 [読書言語と表示設定](docs/reading-preferences.md)
+- **手持ちの本を取り込んで、続きから読む。** 読書位置を保存し、ダウンロード済みの章はオフラインで開けます。 [本の取り込み](docs/book-upload-reading.md) · [オフライン読書](docs/verification/2026-10-29-offline-reading-cache.md)
+- **読んだこと、書いたことを振り返る。** ハイライトやメモ、質問から原文に戻れます。本をまたいでメモを検索し、Markdown で書き出せます。読書カレンダーでは、その日に読んだ本と読書時間を振り返れます。 [読書カレンダーとメモ](docs/reading-journal.md) · [書き出しと復元](docs/library-portability.md)
 
 ## ローカルで動かす
 
