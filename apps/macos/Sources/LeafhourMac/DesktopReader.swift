@@ -733,9 +733,7 @@ private struct ChapterPage: View {
                 preserveTranslationAnchor(from: previousFrames, using: proxy)
                 if let mountedJump, frames[mountedJump] != nil {
                     self.mountedJump = nil
-                    if sourceRestore?.anchor.passageID != mountedJump {
-                        proxy.scrollTo(mountedJump, anchor: .top)
-                    }
+                    proxy.scrollTo(mountedJump, anchor: .top)
                 }
                 if #available(macOS 15, *) {
                     if !userScrolling, translation.needsWindow { requestTranslation() }
@@ -780,9 +778,10 @@ private struct ChapterPage: View {
                 } else { proxy.scrollTo("chapter-heading", anchor: .top) }
                 // Mount the target row before reading its exact layout so the
                 // paragraph jump cannot overwrite the last source-line restore.
+                var lineRestore: DesktopSourceLine.Request?
                 if #available(macOS 15, *), !userScrolling, let listeningRestore,
                    listeningRestore.navigationID == revision, listeningRestore.anchor.chapterID == session.chapter.id {
-                    sourceRestore = listeningRestore
+                    lineRestore = listeningRestore
                 } else if #available(macOS 15, *), !userScrolling, let anchor, anchor.chapterID == session.chapter.id,
                    anchor.characterOffset > 0, anchor.pageY == nil, anchor.resourceY == nil,
                    let passage = pagePassages.first(where: { $0.id == anchor.passageID }) {
@@ -790,11 +789,15 @@ private struct ChapterPage: View {
                                                         translation: session.translations[passage.id])
                     if spokenAnchor?.passageID == anchor.passageID || revealedOriginal == anchor
                         || layers.contains(where: { !$0.isTranslation }) {
-                        sourceRestore = DesktopSourceLine.Request(navigationID: revision, anchor: anchor)
+                        lineRestore = DesktopSourceLine.Request(navigationID: revision, anchor: anchor)
                     }
                 }
+                if !flowingColumns { sourceRestore = lineRestore }
                 do { try await Task.sleep(for: .milliseconds(140)) } catch { return }
                 if pendingRestore == revision {
+                    // A lazy spread can report estimated source-line coordinates until the
+                    // passage has been brought into view and the preceding spreads are measured.
+                    if flowingColumns, !userScrolling { sourceRestore = lineRestore }
                     pendingRestore = nil
                     restoredNavigation = revision
                     laidOut = true
