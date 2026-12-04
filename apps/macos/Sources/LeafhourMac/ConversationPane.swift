@@ -395,6 +395,7 @@ struct ConversationPane: View {
                     .font(.system(size: 13))
                     .lineLimit(1...6)
                     .focused($focused)
+                    .onKeyPress(phases: [.down, .repeat], action: handleComposerKey)
                     .disabled(dictation.isActive)
                     .padding(.horizontal, 5)
                     .padding(.vertical, 5)
@@ -423,6 +424,24 @@ struct ConversationPane: View {
         .padding(.horizontal, 13)
         .padding(.bottom, 12)
         .padding(.top, 4)
+    }
+
+    private func handleComposerKey(_ press: KeyPress) -> KeyPress.Result {
+        // AppKit reports keypad Enter as U+0003.
+        guard press.key == .return || press.characters == "\u{3}",
+              let editor = NSApp.keyWindow?.firstResponder as? NSTextView,
+              !editor.hasMarkedText() else { return .ignored }
+
+        let modifiers = press.modifiers.intersection([.shift, .command, .control, .option])
+        switch modifiers {
+        case .shift:
+            editor.insertText("\n", replacementRange: editor.selectedRange())
+        case []:
+            if press.phase == .down { conversation.send() }
+        default:
+            return .ignored
+        }
+        return .handled
     }
 
     private func composerNotice(_ message: String) -> some View {
@@ -525,7 +544,7 @@ struct ConversationPane: View {
                 iconButton("Send", symbol: "return", prominent: true, action: conversation.send)
                     .keyboardShortcut(.return, modifiers: .command)
                     .disabled(conversation.unavailableReason != nil)
-                    .help("Send question (⌘↩)")
+                    .help("Send question (↩ or ⌘↩). New line (⇧↩).")
             }
         }
     }
