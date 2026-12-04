@@ -4,23 +4,26 @@ import SwiftUI
 
 struct DesktopReadingSettings: View {
     private enum Tab: CaseIterable {
-        case paper, typography, reading
+        case paper, typography, reading, translation
 
         var title: LocalizedStringKey {
             switch self {
             case .typography: "Text"
             case .paper: "Paper"
             case .reading: "Reading"
+            case .translation: "Translation"
             }
         }
     }
 
     let session: ReaderSession
     var selectMode: (ReaderViewMode) -> Void
+    var selectTarget: (ReadingLanguage) -> Void
     var translationProblem: String?
     var floatingPlayer: Binding<Bool>?
     @Environment(\.colorScheme) private var systemAppearance
     @State private var tab = Tab.paper
+    @State private var previewRevealed = false
     private var preferences: ReaderPreferences { session.state.preferences }
     private var paper: DesktopPaper { DesktopPaper(theme: preferences.theme) }
     private var palette: ReadingPalette { ReadingPalette(theme: preferences.theme, appearance: systemAppearance) }
@@ -44,12 +47,14 @@ struct DesktopReadingSettings: View {
                 case .typography: typography
                 case .paper: papers
                 case .reading: reading
+                case .translation: translation
                 }
             }
             .frame(minHeight: 218, alignment: .topLeading)
         }
         .padding(18)
-        .frame(width: 350)
+        .frame(width: 386)
+        .fixedSize(horizontal: false, vertical: true)
         .tint(palette.accent)
     }
 
@@ -123,7 +128,7 @@ struct DesktopReadingSettings: View {
         }
     }
 
-    private var reading: some View {
+    private var translation: some View {
         VStack(alignment: .leading, spacing: 15) {
             VStack(alignment: .leading, spacing: 7) {
                 HStack {
@@ -144,19 +149,120 @@ struct DesktopReadingSettings: View {
                 .background(palette.ink.opacity(0.05), in: RoundedRectangle(cornerRadius: 7))
             }
             if preferences.viewMode != .source {
-                choices("Translation Style", selection: field(\.translationVariant)) {
-                    Text("Literal").tag(ReaderTranslationVariant.literal)
-                    Text("Interpretive").tag(ReaderTranslationVariant.interpretive)
+                HStack(alignment: .top, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 7) {
+                        Text("Translate to").font(.system(size: 12, weight: .medium)).accessibilityHidden(true)
+                        Picker("Translate to", selection: Binding(get: { session.translationSettings.targetLanguage }, set: selectTarget)) {
+                            let source = session.translationSettings.resolvedSource(detected: session.detectedSourceLanguage)
+                            ForEach(ReadingLanguage.translationTargets.filter { $0 != source }, id: \.self) { language in
+                                Text(verbatim: language.title).tag(language)
+                            }
+                        }
+                        .labelsHidden().pickerStyle(.menu)
+                        .accessibilityIdentifier("mac-translation-target")
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    choices("Translation Style", selection: field(\.translationVariant)) {
+                        Text("Literal").tag(ReaderTranslationVariant.literal)
+                        Text("Interpretive").tag(ReaderTranslationVariant.interpretive)
+                    }
+                    .accessibilityIdentifier("mac-translation-variant")
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             if preferences.viewMode == .parallel {
+                choices("Arrangement", selection: field(\.parallelLayout)) {
+                    Text("Stacked").tag(ReaderParallelLayout.stack)
+                    Text("Side by Side").tag(ReaderParallelLayout.columns)
+                }
+                .accessibilityIdentifier("mac-parallel-layout")
                 choices("Reading Order", selection: field(\.parallelOrder)) {
                     Text("Original First").tag(ReaderParallelOrder.sourceFirst)
                     Text("Translation First").tag(ReaderParallelOrder.translationFirst)
                 }
+                .accessibilityIdentifier("mac-parallel-order")
+                stylePicker
+                parallelPreview
             }
+            if preferences.viewMode != .source {
+                Text("AI translations are drafts. Passages without a translation show the original.")
+                    .font(.caption).foregroundStyle(palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if preferences.viewMode == .translation {
+                Text("Secondary-click a passage to check the original.")
+                    .font(.caption).foregroundStyle(palette.muted)
+            }
+        }
+    }
+
+    private var stylePicker: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text("Parallel Style").font(.system(size: 12, weight: .medium))
+            HStack(spacing: 5) {
+                ForEach(ReaderParallelStyle.allCases, id: \.self) { style in
+                    let selected = style == preferences.parallelStyle
+                    Button { update(\.parallelStyle, to: style); previewRevealed = false } label: {
+                        VStack(spacing: 5) {
+                            Image(systemName: style.desktopIcon).font(.system(size: 14))
+                                .accessibilityHidden(true)
+                            Text(style.desktopTitle).font(.system(size: 10, weight: .medium))
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .foregroundStyle(selected ? palette.accent : palette.ink)
+                        .background(palette.accent.opacity(selected ? 0.11 : 0.035), in: .rect(cornerRadius: 6))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 6).strokeBorder(selected ? palette.accent : palette.line)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    .accessibilityIdentifier("mac-parallel-style-" + style.rawValue)
+                }
+            }
+        }
+    }
+
+    private var parallelPreview: some View {
+        let columns = preferences.parallelLayout == .columns
+        let layout = columns ? AnyLayout(HStackLayout(alignment: .top, spacing: 20))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+        let style = preferences.parallelStyle
+        return layout {
+            if preferences.parallelOrder == .sourceFirst { previewSource }
+            VStack(alignment: .leading, spacing: 6) {
+                if style == .reveal {
+                    Button(previewRevealed ? "Hide Translation" : "Reveal Translation") { previewRevealed.toggle() }
+                        .buttonStyle(.plain).font(.caption).foregroundStyle(palette.accent)
+                }
+                if style != .reveal || previewRevealed {
+                    Text(verbatim: "清晨，街道还很安静。")
+                        .font(bookFont(15)).foregroundStyle(style.ink(in: palette))
+                        .accessibilityLabel("Translation sample: 清晨，街道还很安静。")
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .modifier(DesktopTranslationTreatment(style: style, palette: palette))
+            if preferences.parallelOrder == .translationFirst { previewSource }
+        }
+        .padding(12)
+        .background(palette.paper, in: .rect(cornerRadius: 8))
+        .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(palette.line).allowsHitTesting(false) }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Parallel Style Preview")
+    }
+
+    private var previewSource: some View {
+        Text(verbatim: "At dawn, the street was still quiet.")
+            .font(bookFont(15)).foregroundStyle(palette.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var reading: some View {
+        VStack(alignment: .leading, spacing: 15) {
             if let floatingPlayer {
-                Divider()
                 VStack(alignment: .leading, spacing: 5) {
                     Toggle("Floating Listening Player", isOn: floatingPlayer)
                         .toggleStyle(.switch)
@@ -230,5 +336,51 @@ struct DesktopReadingSettings: View {
         var next = preferences
         next[keyPath: path] = value
         session.changePreferences(next)
+    }
+}
+
+extension ReaderParallelStyle {
+    var desktopTitle: LocalizedStringKey {
+        switch self {
+        case .plain: "Plain"
+        case .muted: "Muted"
+        case .quote: "Side Rule"
+        case .tint: "Tinted"
+        case .reveal: "Reveal"
+        }
+    }
+
+    var desktopIcon: String {
+        switch self {
+        case .plain: "text.alignleft"
+        case .muted: "circle.lefthalf.filled"
+        case .quote: "text.quote"
+        case .tint: "rectangle.inset.filled"
+        case .reveal: "eye"
+        }
+    }
+
+    func ink(in palette: ReadingPalette) -> Color {
+        self == .muted ? palette.muted : palette.ink
+    }
+}
+
+struct DesktopTranslationTreatment: ViewModifier {
+    let style: ReaderParallelStyle
+    let palette: ReadingPalette
+
+    func body(content: Content) -> some View {
+        switch style {
+        case .quote:
+            content.padding(.leading, 12)
+                .overlay(alignment: .leading) {
+                    Rectangle().fill(palette.accent.opacity(0.48)).frame(width: 2).allowsHitTesting(false)
+                }
+        case .tint:
+            content.padding(10)
+                .background(palette.accent.opacity(0.08), in: .rect(cornerRadius: 7))
+        case .plain, .muted, .reveal:
+            content
+        }
     }
 }

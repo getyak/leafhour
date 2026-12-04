@@ -17,8 +17,12 @@ final class ReaderSharedPreferencesTests: XCTestCase {
         XCTAssertEqual(legacy.latinFont, .automatic)
         XCTAssertEqual(legacy.fontStyle, .sans)
         XCTAssertEqual(legacy.theme, "sage")
-        let future = try JSONDecoder().decode(ReaderPreferences.self, from: Data("{\"latinFont\":\"future-font\"}".utf8))
+        XCTAssertEqual(legacy.parallelLayout, .stack)
+        XCTAssertEqual(legacy.parallelStyle, .plain)
+        let future = try JSONDecoder().decode(ReaderPreferences.self, from: Data("{\"latinFont\":\"future-font\",\"parallelLayout\":\"future-layout\",\"parallelStyle\":\"future-style\"}".utf8))
         XCTAssertEqual(future.latinFont, .automatic)
+        XCTAssertEqual(future.parallelLayout, .stack)
+        XCTAssertEqual(future.parallelStyle, .plain)
     }
 
     @MainActor
@@ -41,6 +45,7 @@ final class ReaderSharedPreferencesTests: XCTestCase {
         preferences.fontStyle = .rounded
         preferences.fontSize = 29; preferences.lineSpacing = 13; preferences.theme = "night"
         preferences.navigationMode = .scroll; preferences.viewMode = .parallel
+        preferences.parallelLayout = .columns; preferences.parallelStyle = .quote
         preferences.translationVariant = .interpretive; preferences.speechSpeed = 2.5
         preferences.autoPageInterval = 45; preferences.pageTapDelay = 0.15; preferences.alwaysShowReadingProgress = true
         session.changePreferences(preferences)

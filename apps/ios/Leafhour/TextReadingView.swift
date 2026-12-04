@@ -301,8 +301,9 @@ struct TextReadingView: UIViewRepresentable {
                             let revealedSource = preferences.viewMode == .translation && !layer.isTranslation && !layer.translationMissing && !passage.heading && revealedSources.contains(passage.id)
                             if revealedSource {
                                 let caption = UIFontMetrics(forTextStyle: .caption1).scaledFont(for: .systemFont(ofSize: 12), compatibleWith: view.traitCollection)
-                                let heading = NSMutableAttributedString(string: L("原文　收起\n"), attributes: [.font: caption, .foregroundColor: UIColor.secondaryLabel])
+                                let heading = NSMutableAttributedString(string: L("收起原文"), attributes: [.font: caption, .foregroundColor: UIColor.secondaryLabel])
                                 if let url = readerURL("source", passageID: passage.id) { heading.addAttribute(.link, value: url, range: NSRange(location: 0, length: heading.length)) }
+                                heading.append(NSAttributedString(string: "\n", attributes: [.font: caption]))
                                 result.append(heading)
                             }
                             let layerStart = result.length

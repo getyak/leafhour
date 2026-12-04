@@ -47,33 +47,39 @@ struct TranslationDisplayChoices: View {
                 modeChoice(.parallel, title: L("对照"))
             }.accessibilityElement(children: .contain).accessibilityIdentifier("reader-content-mode")
         }
-        if session.state.preferences.viewMode == .parallel {
+        if session.state.preferences.viewMode != .source {
             Section {
-                Picker(L("顺序"), selection: preferences.parallelOrder) {
-                    Text(L("原文在前")).tag(ReaderParallelOrder.sourceFirst)
-                    Text(L("译文在前")).tag(ReaderParallelOrder.translationFirst)
-                }.pickerStyle(.segmented).accessibilityIdentifier("reader-parallel-order")
+                if session.state.preferences.viewMode == .parallel {
+                    Picker(L("顺序"), selection: preferences.parallelOrder) {
+                        Text(L("原文在前")).tag(ReaderParallelOrder.sourceFirst)
+                        Text(L("译文在前")).tag(ReaderParallelOrder.translationFirst)
+                    }.pickerStyle(.segmented).accessibilityIdentifier("reader-parallel-order")
+                }
                 Picker(L("译法"), selection: preferences.translationVariant) {
                     Text(L("直译")).tag(ReaderTranslationVariant.literal)
                     Text(L("意译")).tag(ReaderTranslationVariant.interpretive)
                 }.accessibilityIdentifier("reader-page-translation-variant")
-                DisclosureGroup {
-                    VStack(alignment: .leading) {
-                        Text(L("原文字号"))
-                        Slider(value: preferences.parallelSourceScale, in: 0.8...1.2, step: 0.05)
-                            .accessibilityLabel(L("对照原文字号")).accessibilityIdentifier("reader-parallel-source-scale")
-                    }
-                    VStack(alignment: .leading) {
-                        Text(L("原文深浅"))
-                        Slider(value: preferences.parallelSourceOpacity, in: 0.7...1, step: 0.05)
-                            .accessibilityLabel(L("对照原文深浅")).accessibilityIdentifier("reader-parallel-source-opacity")
-                    }
-                    VStack(alignment: .leading) {
-                        Text(L("段间距"))
-                        Slider(value: preferences.parallelSpacing, in: 8...40, step: 2)
-                            .accessibilityLabel(L("对照段间距")).accessibilityIdentifier("reader-parallel-spacing")
-                    }
-                } label: { Label(L("对照排版"), systemImage: "textformat") }
+                if session.state.preferences.viewMode == .parallel {
+                    DisclosureGroup {
+                        VStack(alignment: .leading) {
+                            Text(L("原文字号"))
+                            Slider(value: preferences.parallelSourceScale, in: 0.8...1.2, step: 0.05)
+                                .accessibilityLabel(L("对照原文字号")).accessibilityIdentifier("reader-parallel-source-scale")
+                        }
+                        VStack(alignment: .leading) {
+                            Text(L("原文深浅"))
+                            Slider(value: preferences.parallelSourceOpacity, in: 0.7...1, step: 0.05)
+                                .accessibilityLabel(L("对照原文深浅")).accessibilityIdentifier("reader-parallel-source-opacity")
+                        }
+                        VStack(alignment: .leading) {
+                            Text(L("段间距"))
+                            Slider(value: preferences.parallelSpacing, in: 8...40, step: 2)
+                                .accessibilityLabel(L("对照段间距")).accessibilityIdentifier("reader-parallel-spacing")
+                        }
+                    } label: { Label(L("对照排版"), systemImage: "textformat") }
+                }
+            } footer: {
+                Text(L("AI 译文为草稿，缺译处显示原文。"))
             }
         }
     }

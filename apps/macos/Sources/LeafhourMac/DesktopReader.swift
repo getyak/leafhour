@@ -55,6 +55,7 @@ struct DesktopReader: View {
     private var dimToolbar: Bool {
         toolbarVisibility.isDimmed && !showType && !showAtmosphere && !showFind && !showReadingTime
     }
+    private var pageWidth: CGFloat { ChapterPage.textWidth(for: session.state.preferences) }
 
     var body: some View {
         HSplitView {
@@ -104,7 +105,7 @@ struct DesktopReader: View {
             .background {
                 if !readPDF, library.atmosphere.showsBackdrop,
                    let image = library.atmosphere.image(for: library.atmosphere.scene) {
-                    DesktopAtmosphereBackdrop(image: image, protectedWidth: ChapterPage.protectedWidth)
+                    DesktopAtmosphereBackdrop(image: image, protectedWidth: pageWidth + 2 * ChapterPage.pageInset)
                 }
             }
             .background(palette.paper)
@@ -232,6 +233,15 @@ struct DesktopReader: View {
         }
     }
 
+    private func selectTranslationTarget(_ target: ReadingLanguage) {
+        var language = session.translationSettings
+        guard language.targetLanguage != target else { return }
+        language.targetLanguage = target
+        translation.cancel()
+        session.changeTranslationSettings(language)
+        if session.state.preferences.viewMode != .source { translation.activate() }
+    }
+
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .navigation) {
             Button { Task { await library.returnToShelf() } } label: { Label("Library", systemImage: "chevron.left") }
@@ -269,10 +279,8 @@ struct DesktopReader: View {
                 .help("Typography, themes and translation")
                 .accessibilityIdentifier("mac-reading-appearance")
                 .popover(isPresented: $showType, arrowEdge: .bottom) {
-                    DesktopReadingSettings(session: session, selectMode: { mode in
-                        showType = false
-                        selectLanguageMode(mode)
-                    }, translationProblem: translation.problem,
+                    DesktopReadingSettings(session: session, selectMode: selectLanguageMode,
+                       selectTarget: selectTranslationTarget, translationProblem: translation.problem,
                        floatingPlayer: listeningCompanion.map { Bindable($0).automaticallyFloats })
                 }
             Button {
@@ -495,9 +503,11 @@ struct DesktopReader: View {
 }
 
 private struct ChapterPage: View {
-    private static let textWidth: CGFloat = 665
-    private static let pageInset: CGFloat = 34
-    static let protectedWidth = textWidth + 2 * pageInset
+    static let pageInset: CGFloat = 34
+
+    static func textWidth(for preferences: ReaderPreferences) -> CGFloat {
+        preferences.viewMode == .parallel && preferences.parallelLayout == .columns ? 1000 : 665
+    }
 
     let session: ReaderSession
     var palette: ReadingPalette
@@ -530,12 +540,17 @@ private struct ChapterPage: View {
     @State private var translationReflow: DesktopSourceLine.Reflow?
     @State private var contentRevision = 0
     @State private var priorChapterTitle = ""
-    @State private var priorViewMode = ReaderViewMode.source
+    @State private var priorPreferences: ReaderPreferences?
+    @State private var priorColumnLayout = false
     static let coordinateSpace = "LeafhourPage"
     private var revealedOriginal: ReadingAnchor? { conversation.revealedOriginal }
     private var spokenAnchor: ReadingAnchor? { listening.reader === session ? listening.anchor : nil }
 
     private var canResumeFollowing: Bool { !userScrolling && listening.phase == .playing }
+
+    private var usesColumns: Bool {
+        DesktopTranslationViewport.usesColumns(width: proseWidth, preferences: session.state.preferences)
+    }
 
     private var followedPassage: String? {
         guard listening.followAlong, !playbackScrollDeferred, pendingRestore == nil,
@@ -573,6 +588,7 @@ private struct ChapterPage: View {
                     ForEach(pagePassages) { passage in
                         let anchor = ReadingAnchor(chapterID: session.chapter.id, passageID: passage.id)
                         PassageRow(session: session, passage: passage, palette: palette,
+                                   usesColumns: usesColumns,
                                    revealsOriginal: revealedOriginal?.passageID == passage.id,
                                    sourceRestore: sourceRestore?.anchor.passageID == passage.id ? sourceRestore : nil,
                                    listening: spokenAnchor?.passageID == passage.id ? listening : nil,
@@ -597,7 +613,7 @@ private struct ChapterPage: View {
                     }
                     Spacer().frame(height: 150)
                 }
-                .frame(maxWidth: Self.textWidth)
+                .frame(maxWidth: Self.textWidth(for: session.state.preferences))
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
                     proseWidth = width
                     if translation.needsWindow { requestTranslation() }
@@ -721,11 +737,13 @@ private struct ChapterPage: View {
 
     private func preserveTranslationAnchor(_ frames: [String: CGRect]) {
         let currentTitle = translation.title(session.chapter, in: session, library: library)
-        let currentMode = session.state.preferences.viewMode
-        guard contentRevision != session.contentRevision || priorChapterTitle != currentTitle || priorViewMode != currentMode else { return }
+        let preferences = session.state.preferences
+        guard contentRevision != session.contentRevision || priorChapterTitle != currentTitle
+                || priorPreferences != preferences || priorColumnLayout != usesColumns else { return }
         contentRevision = session.contentRevision
         priorChapterTitle = currentTitle
-        priorViewMode = currentMode
+        priorPreferences = preferences
+        priorColumnLayout = usesColumns
         guard laidOut, !userScrolling, pendingRestore == nil, sourceRestore == nil,
               let top = topPassage(in: passageFrames), let updated = frames[top.key] else { return }
         let retainedY = max(top.value.minY, -max(0, updated.height - 22))
@@ -795,6 +813,7 @@ private struct PassageRow: View {
     let session: ReaderSession
     var passage: Passage
     var palette: ReadingPalette
+    var usesColumns: Bool
     var revealsOriginal: Bool
     var sourceRestore: DesktopSourceLine.Request?
     var listening: DesktopListening?
@@ -811,6 +830,11 @@ private struct PassageRow: View {
     private var listeningHere: Bool { listening != nil }
     private var spokenClip: DesktopSpokenClip? { listening?.spokenClip }
     @State private var sourceExpanded = false
+    @State private var revealedVariant: ReaderTranslationVariant?
+
+    private var canShowOriginal: Bool {
+        preferences.viewMode == .translation && !listeningHere && !revealsOriginal && layers.first?.isTranslation == true
+    }
 
     var body: some View {
         Group {
@@ -821,19 +845,26 @@ private struct PassageRow: View {
                     .accessibilityLabel(passage.alternative ?? String(localized: "Book illustration"))
             } else {
                 let segments = layers
-                VStack(alignment: .leading, spacing: 8) {
+                let isParallel = segments.count > 1 && (preferences.viewMode == .parallel || listeningHere)
+                let layout = usesColumns && isParallel ? AnyLayout(HStackLayout(alignment: .top, spacing: DesktopTranslationViewport.columnGap))
+                    : AnyLayout(VStackLayout(alignment: .leading, spacing: isParallel ? 10 : 8))
+                layout {
                     ForEach(segments, id: \.isTranslation) { segment in
-                        if revealsOriginal || segment.isTranslation || segments.count > 1 {
-                            Text(layerLabel(segment))
-                                .font(.system(size: 11, weight: .medium))
-                                .foregroundStyle(palette.muted)
+                        if segment.isTranslation && isParallel {
+                            comparison(segment, style: listeningHere && preferences.parallelStyle == .reveal ? .plain : preferences.parallelStyle)
+                        } else {
+                            VStack(alignment: .leading, spacing: 5) {
+                                if !segment.isTranslation && sourceExpanded && canShowOriginal {
+                                    Button("Hide Original", systemImage: "chevron.up") { sourceExpanded = false }
+                                        .buttonStyle(.plain).font(.caption).foregroundStyle(palette.accent)
+                                } else if !segment.isTranslation && revealsOriginal {
+                                    Text("Original").font(.caption).foregroundStyle(palette.muted)
+                                }
+                                prose(segment, ink: !segment.isTranslation && sourceExpanded && canShowOriginal ? palette.muted : palette.ink)
+                                    .modifier(DesktopTranslationReveal(animate: segment.isTranslation && revealTranslation))
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        prose(segment)
-                            .modifier(DesktopTranslationReveal(animate: segment.isTranslation && revealTranslation))
-                    }
-                    if preferences.viewMode == .translation, segments.first?.isTranslation == true, !listeningHere {
-                        Button(sourceExpanded ? String(localized: "Hide Original") : String(localized: "Show Original")) { sourceExpanded.toggle() }
-                            .buttonStyle(.link).font(.caption)
                     }
                 }
             }
@@ -847,8 +878,10 @@ private struct PassageRow: View {
                     .accessibilityHidden(true)
             }
         }
-        .accessibilityValue(translating ? Text("Translating passage")
-                            : layers.contains(where: \.translationMissing) ? Text("Original · translation unavailable") : Text(""))
+        .onChange(of: session.translationSettings.targetLanguage) { _, _ in
+            sourceExpanded = false
+            revealedVariant = nil
+        }
         .contextMenu {
             if !passage.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Button("Listen from Here", systemImage: "headphones") { listen(nil) }
@@ -856,6 +889,25 @@ private struct PassageRow: View {
                 Button("Add Note to This Passage", systemImage: "note.text", action: addNote)
             }
         }
+    }
+
+    private func comparison(_ segment: ReadingLayerSegment, style: ReaderParallelStyle) -> some View {
+        let revealed = revealedVariant == preferences.translationVariant
+        return VStack(alignment: .leading, spacing: 6) {
+            if style == .reveal {
+                Button(revealed ? "Hide Translation" : "Reveal Translation", systemImage: revealed ? "eye.slash" : "eye") {
+                    revealedVariant = revealed ? nil : preferences.translationVariant
+                }
+                .buttonStyle(.plain).font(.caption).foregroundStyle(palette.accent)
+                .padding(.vertical, 4)
+            }
+            if style != .reveal || revealed {
+                prose(segment, ink: style.ink(in: palette))
+                    .modifier(DesktopTranslationReveal(animate: revealTranslation))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .modifier(DesktopTranslationTreatment(style: style, palette: palette))
     }
 
     private var layers: [ReadingLayerSegment] {
@@ -870,21 +922,29 @@ private struct PassageRow: View {
                                       translation: session.translations[passage.id], showingSource: sourceExpanded)
     }
 
-    private func prose(_ segment: ReadingLayerSegment) -> some View {
+    private func prose(_ segment: ReadingLayerSegment, ink: Color) -> some View {
         let narration = DesktopNarrationText(segment.text, usesMarkdown: session.book.rendersMarkdown && !segment.isTranslation)
         let document = DesktopProseDocument(narration: narration, font: readingFont, lineSpacing: preferences.lineSpacing,
-                                             color: NSColor(palette.ink))
+                                             color: NSColor(ink))
         let request = sourceRestore.flatMap { ($0.translatedUTF16Offset != nil) == segment.isTranslation ? $0 : nil }
         let sourceOffset = request.map {
             $0.translatedUTF16Offset ?? SourceTextOffsets(passage.text).utf16Offset(forScalarOffset: $0.anchor.characterOffset)
         }
         let displayOffset = sourceOffset.map { min(narration.displayOffset($0), max(0, document.text.length - 1)) }
         let variant = segment.isTranslation ? (spokenClip?.variant ?? preferences.translationVariant) : nil
+        let details = variant.map { variant in
+            let label = variant == .literal ? String(localized: "Literal translation") : String(localized: "Interpretive translation")
+            return segment.status == "draft" ? String(localized: "\(label) · draft") : label
+        }
+        let status = translating ? String(localized: "Translating passage")
+            : segment.translationMissing ? String(localized: "Original · translation unavailable") : nil
         return SelectablePassageProse(
             document: document, narration: narration, original: segment.isTranslation ? nil : passage.text,
             listening: listening, playbackSource: segment.text, playbackVariant: variant, followsPlayback: followsPlayback,
             palette: palette, sourceRestore: request, displayOffset: displayOffset,
-            onSelect: onSelect, listen: listen, ask: ask, askSelection: askSentence
+            onSelect: onSelect, listen: listen, ask: ask, askSelection: askSentence,
+            originalAction: segment.isTranslation && canShowOriginal ? { sourceExpanded.toggle() } : nil,
+            originalIsExpanded: sourceExpanded, translationDetails: details, status: status
         )
     }
 
@@ -893,11 +953,6 @@ private struct PassageRow: View {
         return desktopReadingFont(preferences.fontStyle, size: size, weight: passage.heading ? .semibold : .regular)
     }
 
-    private func layerLabel(_ segment: ReadingLayerSegment) -> String {
-        if !segment.isTranslation { return String(localized: "Original") }
-        let variant = (spokenClip?.variant ?? preferences.translationVariant) == .literal ? String(localized: "Literal translation") : String(localized: "Interpretive translation")
-        return segment.status == "draft" ? String(localized: "\(variant) · draft") : variant
-    }
 }
 
 private struct SelectablePassageProse: View {
@@ -915,6 +970,10 @@ private struct SelectablePassageProse: View {
     var listen: (Int?) -> Void
     var ask: () -> Void
     var askSelection: (DesktopSpokenSentence) -> Void
+    var originalAction: (() -> Void)?
+    var originalIsExpanded: Bool
+    var translationDetails: String?
+    var status: String?
     @State private var selection: DesktopProseSelection?
     @State private var selectionReset = UUID()
     @State private var sourceLine: DesktopSourceLine.Position?
@@ -932,7 +991,8 @@ private struct SelectablePassageProse: View {
             }
         }, onPlaybackLine: { line in
             if playbackLine != line { playbackLine = line }
-        })
+        }, originalTitle: originalIsExpanded ? String(localized: "Hide Original") : String(localized: "Show Original"),
+           onOriginal: originalAction, translationDetails: translationDetails, status: status)
         .overlay(alignment: .topLeading) {
             if playbackPoint != nil, let line = playbackLine {
                 Capsule()
@@ -979,6 +1039,9 @@ private struct SelectablePassageProse: View {
                 action("Listen to Original", image: "play.fill") { listen(0) }
                 action("Ask About This Passage", image: "bubble.left", perform: ask)
             }
+            if let originalAction {
+                action(originalIsExpanded ? "Hide Original" : "Show Original", image: "text.quote", perform: originalAction)
+            }
             action("Copy Selection", image: "document.on.document") {
                 guard let range = Range(range, in: document.text.string) else { return }
                 NSPasteboard.general.clearContents()
@@ -1002,7 +1065,7 @@ private struct SelectablePassageProse: View {
             }
         } label: {
             Group {
-                if image == "document.on.document" {
+                if image == "document.on.document" || image == "text.quote" {
                     Label(title, systemImage: image).labelStyle(.iconOnly)
                 } else {
                     Label(title, systemImage: image).labelStyle(.titleAndIcon)
