@@ -134,7 +134,7 @@ struct DesktopRoom: View {
     }
 
     private var isLibraryInForeground: Bool {
-        scenePhase == .active && library.reader == nil && shelfPage != .classics
+        scenePhase == .active && library.reader == nil && (shelfPage == nil || shelfPage == .library)
     }
 
     private var isNarrating: Bool {
@@ -150,43 +150,28 @@ struct DesktopRoom: View {
                     .id(session.book.id + ":" + session.book.sourceVersion)
             } else {
                 NavigationSplitView(columnVisibility: $split) {
-                    List(selection: $shelfPage) {
-                        Section("Leafhour") {
-                            Label("My Library", systemImage: "books.vertical").tag(ShelfPage.library)
-                            Label("Classics", systemImage: "book.closed").tag(ShelfPage.classics)
-                        }
-                    }
-                    .listStyle(.sidebar)
-                    .navigationSplitViewColumnWidth(min: 166, ideal: 190, max: 245)
-                    .safeAreaInset(edge: .bottom) {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Link(destination: downloadsURL) {
-                                Label("Download Leafhour", systemImage: "arrow.down.circle")
-                                    .frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .font(.system(size: 12, weight: .medium))
-                            .padding(.horizontal, 14)
-                            .help("Download Leafhour")
-                            accountButton
-                        }
-                    }
+                    shelfSidebar
                 } detail: {
-                    DesktopShelf(library: library, page: shelfPage ?? .library, openImporter: { importer = true })
-                        .navigationTitle(shelfPage == .classics ? String(localized: "Classics") : String(localized: "My Library"))
-                        .overlay(alignment: .bottomTrailing) {
-                            if shelfPage != .classics {
-                                DesktopShelfAgent(library: library, presented: $showingShelfAgent, signIn: {
-                                    showingShelfAgent = false
-                                    signIn = true
-                                }, onOpenSource: {
-                                    returnToShelfAgent = true
-                                    showingShelfAgent = false
-                                })
-                                .padding(20)
+                    if shelfPage == .devices {
+                        DesktopDevices(library: library, requestSignIn: { signIn = true })
+                            .id(library.account?.id)
+                            .navigationTitle(String(localized: "Devices"))
+                    } else {
+                        DesktopShelf(library: library, page: shelfPage ?? .library, openImporter: { importer = true })
+                            .navigationTitle(shelfPage == .classics ? String(localized: "Classics") : String(localized: "My Library"))
+                            .overlay(alignment: .bottomTrailing) {
+                                if shelfPage != .classics {
+                                    DesktopShelfAgent(library: library, presented: $showingShelfAgent, signIn: {
+                                        showingShelfAgent = false
+                                        signIn = true
+                                    }, onOpenSource: {
+                                        returnToShelfAgent = true
+                                        showingShelfAgent = false
+                                    })
+                                    .padding(20)
+                                }
                             }
-                        }
+                    }
                 }
             }
         }
@@ -252,6 +237,45 @@ struct DesktopRoom: View {
         .tint(appearance == .dark ? ReadingPalette.dark.accent : ReadingPalette.light.accent)
     }
 
+    private var shelfSidebar: some View {
+        List(selection: $shelfPage) {
+            Section("Leafhour") {
+                shelfRow("My Library", icon: "books.vertical", page: .library)
+                shelfRow("Classics", icon: "book.closed", page: .classics)
+                shelfRow("Devices", icon: "laptopcomputer.and.iphone", page: .devices)
+            }
+        }
+        .listStyle(.sidebar)
+        .navigationSplitViewColumnWidth(min: 175, ideal: 205, max: 252)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(alignment: .leading, spacing: 3) {
+                Divider().padding(.bottom, 6)
+                Link(destination: downloadsURL) {
+                    Label("Download Leafhour", systemImage: "arrow.down.circle")
+                        .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(.secondary)
+                .help("Download Leafhour")
+                accountButton
+            }
+            .padding(.horizontal, 15)
+            .padding(.bottom, 10)
+        }
+    }
+
+    private func shelfRow(_ title: LocalizedStringKey, icon: String, page: ShelfPage) -> some View {
+        Label {
+            Text(title).font(.system(size: 13, weight: .medium))
+        } icon: {
+            Image(systemName: icon).font(.system(size: 13, weight: .medium))
+        }
+        .frame(minHeight: 26)
+        .tag(page)
+    }
+
     private var downloadsURL: URL {
         let language = Bundle.main.preferredLocalizations.first == "zh-Hans" ? "zh-hans" : "en"
         return URL(string: "https://leafhour.com/\(language)/beta#downloads")!
@@ -262,6 +286,7 @@ struct DesktopRoom: View {
             if let account = library.account {
                 Menu {
                     Button("Refresh Library") { Task { await library.refresh() } }
+                    Button("Devices") { shelfPage = .devices }
                     Button("Sign Out") {
                         Task {
                             do { try await library.signOut() }
@@ -284,7 +309,7 @@ struct DesktopRoom: View {
             }
         }
         .font(.system(size: 12, weight: .medium))
-        .padding(.horizontal, 14).padding(.vertical, 12)
+        .frame(minHeight: 30, alignment: .leading)
         .disabled(library.working != nil)
     }
 }

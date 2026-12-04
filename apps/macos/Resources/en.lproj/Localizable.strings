@@ -41,3 +41,17 @@
 "Resume Timer" = "Resume Timer";
 "End Session" = "End Session";
 "Download Leafhour" = "Download Leafhour";
+"Devices" = "Devices";
+"All Devices" = "All Devices";
+"Web" = "Web";
+"Chapter %lld of %lld" = "Chapter %lld of %lld";
+"Sync Reading Time" = "Sync Reading Time";
+"Sign in to sync reading time and view records from your other devices." = "Sign in to sync reading time and view records from your other devices.";
+"Reading time is waiting to sync." = "Reading time is waiting to sync.";
+"Some records from this Mac couldn’t be read." = "Some records from this Mac couldn’t be read.";
+"Reading Date" = "Reading Date";
+"Reading Source" = "Reading Source";
+"No reading time recorded for this date." = "No reading time recorded for this date.";
+"Reading records are unavailable for this source." = "Reading records are unavailable for this source.";
+"Includes local reading and sessions waiting to sync." = "Includes local reading and sessions waiting to sync.";
+"Some older records appear only in All Devices." = "Some older records appear only in All Devices.";

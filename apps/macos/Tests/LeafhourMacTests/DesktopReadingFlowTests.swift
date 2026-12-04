@@ -49,6 +49,68 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertTrue(translation.pending.isEmpty)
     }
 
+    func testDeviceTimeUsesAccountSummaryAndRetriesTheLocalOutbox() async throws {
+        let directory = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let fixture = DeviceTimeFixture()
+        DesktopFlowProtocol.deviceTime = fixture
+        defer { DesktopFlowProtocol.deviceTime = nil }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DesktopFlowProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://device-time-fixture.invalid")!, configuration: configuration)
+        let account = try await cloud.signIn(email: "reader@example.invalid", password: "isolated-fixture")
+        let listing = try await cloud.accountShelf(ownerID: account.id)
+        let remote = try XCTUnwrap(listing.books.first)
+        let owner = try XCTUnwrap(UUID(uuidString: account.id))
+        let storage = try OfflineLibrary(root: directory, scope: .account(owner))
+        let book = try await storage.importCloud(try await cloud.openingReadingCopy(remote, ownerID: account.id))
+        XCTAssertEqual(book.usesChapterCache, true, "Use the same chapter-first package as the Mac reader.")
+        let chapter = try XCTUnwrap(book.chapters.first)
+        let passage = try XCTUnwrap(chapter.passages.first)
+        let anchor = ReadingAnchor(chapterID: chapter.id, passageID: passage.id)
+        let start = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-04T02:00:00Z"))
+        var clock = ReadingActivityClock()
+        try clock.start(bookID: "fixture-novel", contentVersion: "v1", anchor: anchor,
+                        source: .estimate, timeZone: "Asia/Singapore", at: start, id: "fixture-time")
+        for seconds in stride(from: 5, through: 55, by: 5) {
+            clock.tick(at: start.addingTimeInterval(Double(seconds)))
+        }
+        let session = try XCTUnwrap(clock.finish(at: start.addingTimeInterval(60)))
+        try await storage.retainReadingTime(session, bookID: book.id)
+        let model = DesktopLibrary(root: directory, cloud: cloud)
+        await model.start()
+        XCTAssertEqual(model.account?.id, account.id)
+        let startupUploads = fixture.uploads.count
+
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Singapore"))
+        let unsent = try await model.deviceReadingTime(retryUploads: true)
+        XCTAssertEqual(unsent.pending, 1)
+        XCTAssertEqual(unsent.day(on: start, calendar: calendar).seconds, 60)
+        XCTAssertEqual(Array(fixture.uploads.dropFirst(startupUploads)), ["fixture-time"])
+
+        fixture.acceptUploads()
+        let confirmed = try await model.deviceReadingTime(retryUploads: true)
+        XCTAssertEqual(confirmed.pending, 0)
+        XCTAssertEqual(confirmed.day(on: start, calendar: calendar).seconds, 60)
+        _ = try await model.deviceReadingTime(retryUploads: true)
+        XCTAssertEqual(Array(fixture.uploads.dropFirst(startupUploads)), ["fixture-time", "fixture-time"])
+        let month = try await model.accountReadingTime(month: "2026-12", calendar: calendar, ownerID: DesktopFlowProtocol.owner)
+        XCTAssertEqual(DesktopReadingSource.macos.day(in: month, on: start, calendar: calendar)?.seconds, 60)
+        XCTAssertEqual(DesktopReadingSource.web.day(in: month, on: start, calendar: calendar)?.seconds, 20)
+        XCTAssertEqual(DesktopReadingSource.ios.day(in: month, on: start, calendar: calendar)?.seconds, 30)
+        XCTAssertEqual(DesktopReadingSource.all.day(in: month, on: start, calendar: calendar)?.seconds, 110)
+        XCTAssertNil(DesktopReadingSource.macos.day(in: month["platforms"]["ios"], on: start, calendar: calendar))
+
+        try await model.signOut()
+        let signedOut = try await model.deviceReadingTime(retryUploads: true)
+        XCTAssertEqual(signedOut.day(on: start, calendar: calendar).seconds, 0)
+        do {
+            _ = try await model.accountReadingTime(month: "2026-12", calendar: calendar, ownerID: DesktopFlowProtocol.owner)
+            XCTFail("A signed-out Mac must not read its prior account’s time.")
+        } catch is CancellationError {}
+    }
+
     func testShelfConversationUsesAccountHistoryWithoutAnOpenBook() async throws {
         let directory = try testDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -1070,6 +1132,7 @@ final class DesktopReadingFlowTests: XCTestCase {
 private final class DesktopFlowProtocol: URLProtocol {
     static let owner = "60000000-0000-4000-8000-000000001001"
     static var onShelfRequest: (() -> DispatchSemaphore?)?
+    static var deviceTime: DeviceTimeFixture?
     static var onNoteUpload: ((CloudJSON) -> Void)?
     static var reconnectingProgress: ReconnectingProgress?
     private static let mocks = NSLock()
@@ -1088,7 +1151,7 @@ private final class DesktopFlowProtocol: URLProtocol {
     override class func canInit(with request: URLRequest) -> Bool {
         ["reader-fixture.invalid", "recency-fixture.invalid", "reconnect-fixture.invalid", "history-fixture.invalid",
          "note-fixture.invalid", "account-notes-fixture.invalid", "receipt-fixture.invalid", "partial-reply-fixture.invalid",
-         "edition-fixture.invalid", "shelf-chat-fixture.invalid", "translation-mode-fixture.invalid"]
+         "edition-fixture.invalid", "shelf-chat-fixture.invalid", "translation-mode-fixture.invalid", "device-time-fixture.invalid"]
             .contains(request.url?.host ?? "")
     }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -1105,6 +1168,8 @@ private final class DesktopFlowProtocol: URLProtocol {
         let book = #"{"bookId":"fixture-novel","title":"A Novel","author":"R. Reader","contentVersion":"\#(version)","source":{"format":"txt"},"visibility":"public"\#(activity)}"#
         let body: String
         switch url.path {
+        case "/api/auth/session" where url.host == "device-time-fixture.invalid":
+            body = #"{"user":\#(user)}"#
         case "/api/auth/password":
             XCTAssertEqual(request.httpMethod, "POST")
             headers["Set-Cookie"] = "marginalia_session=isolated-fixture; Path=/; Secure; HttpOnly"
@@ -1116,6 +1181,22 @@ private final class DesktopFlowProtocol: URLProtocol {
             XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), Self.owner)
             XCTAssertEqual(request.value(forHTTPHeaderField: "Cookie"), "marginalia_session=isolated-fixture")
             body = #"{"user":\#(user),"books":[\#(book)],"kind":"leafhour-account-shelf-v1","archivedBooks":[],"shelf":{"order":["fixture-novel"],"archived":{},"pinned":[],"pinsInitialized":true,"revision":1}}"#
+        case "/api/library/books/fixture-novel/reading-sessions" where url.host == "device-time-fixture.invalid":
+            XCTAssertEqual(request.httpMethod, "POST")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), Self.owner)
+            XCTAssertEqual(request.value(forHTTPHeaderField: "X-Leafhour-Native-Platform"), "macos")
+            if let payload = requestBody(), Self.deviceTime?.submit(payload) == true {
+                status = 201
+                body = String(decoding: payload, as: UTF8.self)
+            } else {
+                status = 503
+                body = #"{"error":"Synthetic network unavailable"}"#
+            }
+        case "/api/library/reading-summary" where url.host == "device-time-fixture.invalid":
+            XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), Self.owner)
+            XCTAssertEqual(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
+                           [URLQueryItem(name: "month", value: "2026-12"), URLQueryItem(name: "timeZone", value: "Asia/Singapore")])
+            body = Self.deviceTime?.summary() ?? "{}"
         case "/api/library/books/fixture-novel/native-copy":
             if url.host == "reader-fixture.invalid" { XCTFail("Opening a cloud book must not request the complete offline archive.") }
             status = 404
@@ -1284,6 +1365,43 @@ private final class DesktopFlowProtocol: URLProtocol {
         }
     }
     override func stopLoading() {}
+}
+
+private final class DeviceTimeFixture {
+    private let lock = NSLock()
+    private var online = false
+    private var submissions: [String] = []
+    private var savedSeconds = 0
+
+    var uploads: [String] { lock.withLock { submissions } }
+
+    func acceptUploads() { lock.withLock { online = true } }
+
+    func submit(_ payload: Data) -> Bool {
+        guard let session = try? ReadingTimeSnapshot(wireData: payload) else { return false }
+        return lock.withLock {
+            submissions.append(session.id)
+            if online { savedSeconds = session.durationSeconds }
+            return online
+        }
+    }
+
+    func summary() -> String {
+        let mac = lock.withLock { savedSeconds }
+        func month(_ seconds: Int) -> [String: CloudJSON] {
+            let days = (1...31).map { day in
+                let value = day == 4 ? seconds : 0
+                let book = CloudJSON.object(["bookId": .string("fixture-novel"), "title": .string("A Novel"),
+                    "durationSeconds": .number(Double(value))])
+                return CloudJSON.object(["date": .string(String(format: "2026-12-%02d", day)),
+                    "durationSeconds": .number(Double(value)), "books": .array(value == 0 ? [] : [book])])
+            }
+            return ["month": .string("2026-12"), "timeZone": .string("Asia/Singapore"), "days": .array(days)]
+        }
+        var total = month(mac + 50)
+        total["platforms"] = .object(["macos": .object(month(mac)), "web": .object(month(20)), "ios": .object(month(30))])
+        return String(decoding: (try? CloudJSON.encode(total)) ?? Data(), as: UTF8.self)
+    }
 }
 
 private final class ReconnectingProgress {
