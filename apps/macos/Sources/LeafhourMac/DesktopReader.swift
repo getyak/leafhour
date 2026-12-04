@@ -9,6 +9,7 @@ struct DesktopReader: View {
     let session: ReaderSession
     let conversation: DesktopConversation
     var requestSignIn: (() -> Void)?
+    var listeningCompanion: DesktopListeningCompanion?
     var toggleListeningWindow: (() -> Void)?
     @Environment(\.colorScheme) private var appearance
     @Environment(\.scenePhase) private var scenePhase
@@ -74,12 +75,6 @@ struct DesktopReader: View {
                                 onListen: { anchor, offset in
                                     library.listening.play(session, passageID: anchor.passageID, sourceOffset: offset)
                                 }, onNote: openNote)
-                    .background {
-                        if library.atmosphere.showsBackdrop,
-                           let image = library.atmosphere.image(for: library.atmosphere.scene) {
-                            DesktopAtmosphereBackdrop(image: image, protectedWidth: ChapterPage.protectedWidth)
-                        }
-                    }
                 }
                 if listeningHere, library.listening.phase != .stopped {
                     ListeningBar(listening: library.listening, palette: palette, locate: locateListening, ask: {
@@ -87,7 +82,7 @@ struct DesktopReader: View {
                             attachSentence(anchor, sentence.quote)
                         }
                     }, showTranslation: $showListeningTranslation, requestSignIn: requestSignIn,
-                       showCompanion: toggleListeningWindow)
+                       companion: listeningCompanion, toggleCompanion: toggleListeningWindow)
                 } else {
                     readerFooter
                 }
@@ -98,6 +93,12 @@ struct DesktopReader: View {
                 }
             }
             .frame(minWidth: sidebar == nil ? 420 : 385, maxWidth: .infinity, maxHeight: .infinity)
+            .background {
+                if !readPDF, library.atmosphere.showsBackdrop,
+                   let image = library.atmosphere.image(for: library.atmosphere.scene) {
+                    DesktopAtmosphereBackdrop(image: image, protectedWidth: ChapterPage.protectedWidth)
+                }
+            }
             .background(palette.paper)
             .layoutPriority(1)
 
@@ -254,7 +255,8 @@ struct DesktopReader: View {
                     DesktopReadingSettings(session: session, selectMode: { mode in
                         showType = false
                         selectLanguageMode(mode)
-                    }, translationProblem: translation.problem)
+                    }, translationProblem: translation.problem,
+                       floatingPlayer: listeningCompanion.map { Bindable($0).automaticallyFloats })
                 }
             Button {
                 showFind = false
@@ -837,10 +839,8 @@ private struct PassageRow: View {
         var visible = preferences
         if revealsOriginal { visible.viewMode = .source }
         if listeningHere {
-            if preferences.viewMode != .parallel {
-                visible.viewMode = showListeningTranslation ? .parallel : (spokenClip?.variant == nil ? .source : .translation)
-                visible.parallelOrder = .sourceFirst
-            }
+            visible.viewMode = showListeningTranslation ? .parallel : (spokenClip?.variant == nil ? .source : .translation)
+            if preferences.viewMode != .parallel { visible.parallelOrder = .sourceFirst }
             if let variant = spokenClip?.variant { visible.translationVariant = variant }
         }
         return ReadingLayers.segments(passage: passage, preferences: visible,

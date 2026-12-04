@@ -208,6 +208,94 @@ final class DesktopListeningCompanionTests: XCTestCase {
         XCTAssertTrue(delegate.applicationShouldTerminateAfterLastWindowClosed(app))
     }
 
+    func testFirstDepartureOffersOnceThenSettingControlsAutomaticWindow() async throws {
+        let (library, reader, root) = try await fixture()
+        defer { clean(library, root) }
+        _ = NSApplication.shared
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: root.lastPathComponent))
+        let companion = DesktopListeningCompanion(defaults: defaults)
+        defer { companion.hide() }
+
+        companion.leftReader(library: library, openReader: {})
+        XCTAssertFalse(companion.isVisible)
+        library.listening.play(reader)
+        library.listening.pause()
+        companion.leftReader(library: library, openReader: {})
+        XCTAssertTrue(companion.isOffering)
+        companion.leftReader(library: library, openReader: {})
+        XCTAssertTrue(companion.isOffering)
+        companion.answerOffer(enable: false)
+        XCTAssertEqual(library.listening.phase, .paused)
+
+        let reopened = DesktopListeningCompanion(defaults: defaults)
+        defer { reopened.hide() }
+        reopened.leftReader(library: library, openReader: {})
+        XCTAssertFalse(reopened.isVisible)
+        reopened.toggle(library: library, openReader: {})
+        XCTAssertTrue(reopened.isVisible)
+        reopened.returnedToReader()
+        XCTAssertTrue(reopened.isVisible)
+        reopened.hide()
+
+        reopened.automaticallyFloats = true
+        reopened.leftReader(library: library, openReader: {})
+        XCTAssertTrue(reopened.isVisible)
+        XCTAssertFalse(reopened.isOffering)
+        reopened.returnedToReader()
+        XCTAssertFalse(reopened.isVisible)
+        XCTAssertTrue(DesktopListeningCompanion(defaults: defaults).automaticallyFloats)
+    }
+
+    func testWarmPaperCanBeSavedBeforeReturningToLibraryWhileListening() async throws {
+        let (library, reader, root) = try await fixture()
+        defer { clean(library, root) }
+        var preferences = reader.state.preferences
+        preferences.theme = DesktopPaper.warm.rawValue
+        reader.changePreferences(preferences)
+        library.listening.play(reader)
+        await library.returnToShelf()
+        XCTAssertNil(library.error)
+        XCTAssertNil(library.reader)
+        XCTAssertEqual(library.listening.phase, .playing)
+        await library.returnToListening()
+        XCTAssertEqual(library.reader?.state.preferences.theme, DesktopPaper.warm.rawValue)
+    }
+
+    func testAcceptingOfferKeepsPlaybackAndTurnsPromptIntoPlayer() async throws {
+        let (library, reader, root) = try await fixture()
+        defer { clean(library, root) }
+        _ = NSApplication.shared
+        let companion = DesktopListeningCompanion(defaults: try XCTUnwrap(UserDefaults(suiteName: root.lastPathComponent)))
+        defer { companion.hide() }
+        library.listening.play(reader)
+        companion.leftReader(library: library, openReader: {})
+        let panel = try XCTUnwrap(companion.window)
+        companion.answerOffer(enable: true)
+        XCTAssertTrue(companion.automaticallyFloats)
+        XCTAssertTrue(companion.isVisible)
+        XCTAssertFalse(companion.isOffering)
+        XCTAssertTrue(companion.window === panel)
+        XCTAssertEqual(panel.frame.height, 64, accuracy: 1)
+        XCTAssertEqual(library.listening.phase, .playing)
+        XCTAssertTrue(library.listening.reader === reader)
+    }
+
+    func testSpaceLeavesTextEditingAndModifiedShortcutsAlone() throws {
+        let plain = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                                                  timestamp: 0, windowNumber: 0, context: nil, characters: " ",
+                                                  charactersIgnoringModifiers: " ", isARepeat: false, keyCode: 49))
+        let shifted = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .shift,
+                                                    timestamp: 0, windowNumber: 0, context: nil, characters: " ",
+                                                    charactersIgnoringModifiers: " ", isARepeat: false, keyCode: 49))
+        _ = NSApplication.shared
+        let text = NSTextView()
+        XCTAssertFalse(LeafhourMacDelegate.isPlaybackSpace(plain, responder: text))
+        text.isEditable = false
+        XCTAssertTrue(LeafhourMacDelegate.isPlaybackSpace(plain, responder: text))
+        XCTAssertFalse(LeafhourMacDelegate.isPlaybackSpace(shifted, responder: text))
+        XCTAssertFalse(LeafhourMacDelegate.isPlaybackSpace(plain, responder: NSButton()))
+    }
+
     private func fixture() async throws -> (DesktopLibrary, ReaderSession, URL) {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("listening-companion-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

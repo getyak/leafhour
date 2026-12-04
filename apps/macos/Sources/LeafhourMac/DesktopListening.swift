@@ -150,6 +150,14 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         }
     }
 
+    func togglePlayback() {
+        switch phase {
+        case .playing: pause()
+        case .paused: resume()
+        case .stopped: break
+        }
+    }
+
     func pause() {
         guard phase == .playing else { return }
         if preparingOnline, !checkingOnlineVoice { capabilityTask?.cancel(); capabilityTask = nil }
@@ -355,7 +363,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
     func replayCompanionExcerpt() {
         guard canReplayCompanionExcerpt, let reader, let offset = companionReplayOffset else { return }
         willPlay(reader)
-        retireCloudPlayback()
+        retireGeneratedPlayback()
         stopMacOutput()
         spokenOffset = offset
         seek()
@@ -373,9 +381,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         }
         register(commands.playCommand) { $0.resume() }
         register(commands.pauseCommand) { $0.pause() }
-        register(commands.togglePlayPauseCommand) { listening in
-            if let reader = listening.reader { listening.toggle(reader) }
-        }
+        register(commands.togglePlayPauseCommand) { $0.togglePlayback() }
         register(commands.previousTrackCommand) { $0.skip(-1) }
         register(commands.nextTrackCommand) { $0.skip(1) }
         systemCheckpoint = Task { [weak self] in

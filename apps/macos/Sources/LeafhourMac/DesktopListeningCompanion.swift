@@ -5,31 +5,70 @@ import SwiftUI
 /// The player and the reader room share a session. This controller owns only its presentation.
 @MainActor @Observable
 final class DesktopListeningCompanion {
+    private enum Automatic: String { case ask, enabled, disabled }
+
     private(set) var isVisible = false
+    private(set) var isOffering = false
+    private var automatic: Automatic {
+        didSet { defaults.set(automatic.rawValue, forKey: Self.automaticKey) }
+    }
+    var automaticallyFloats: Bool {
+        get { automatic == .enabled }
+        set { setAutomaticallyFloats(newValue) }
+    }
+    private var openedAutomatically = false
     private(set) var isExpanded = false
     @ObservationIgnored private(set) var window: NSPanel?
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private weak var listening: DesktopListening?
     @ObservationIgnored private var hasChosenExpansion = false
     private let width: CGFloat = 374
+    private static let automaticKey = "leafhour.listeningCompanionAutomatic"
     private let positionKey = "leafhour.listeningCompanionTopLeft"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        automatic = defaults.string(forKey: Self.automaticKey).flatMap(Automatic.init(rawValue:)) ?? .ask
+    }
+
+    private func setAutomaticallyFloats(_ enabled: Bool) {
+        automatic = enabled ? .enabled : .disabled
+        if enabled && isOffering {
+            isOffering = false
+            fitToContent()
+        } else if !enabled && openedAutomatically {
+            hide()
+        }
+    }
+
+    func leftReader(library: DesktopLibrary, openReader: @escaping () -> Void) {
+        guard !isVisible, automatic != .disabled, library.listening.phase != .stopped else { return }
+        show(library: library, openReader: openReader, automatically: true)
+    }
+
+    func returnedToReader() {
+        if openedAutomatically && !isOffering { hide() }
     }
 
     func toggle(library: DesktopLibrary, openReader: @escaping () -> Void) {
-        if isVisible { hide(); return }
+        if isVisible && !isOffering { hide(); return }
+        show(library: library, openReader: openReader, automatically: false)
+    }
+
+    private func show(library: DesktopLibrary, openReader: @escaping () -> Void, automatically: Bool) {
         let listening = library.listening
         guard listening.phase != .stopped else { return }
         self.listening = listening
+        openedAutomatically = automatically
+        isOffering = automatically && automatic == .ask
         if !hasChosenExpansion { isExpanded = listening.companionShowsComparison }
 
         let panel = window ?? makeWindow()
         let host = ListeningCompanionHost(rootView: ListeningCompanionView(
-            listening: listening, presentation: self, openReader: { [weak library] in
+            listening: listening, presentation: self, openReader: { [weak self, weak library] in
                 guard let library, let reader = library.listening.reader,
                       let position = library.listening.locationRequest() else { return }
+                if self?.openedAutomatically == true { self?.hide() }
                 openReader()
                 Task {
                     guard library.listening.reader === reader else { return }
@@ -43,6 +82,13 @@ final class DesktopListeningCompanion {
         positionWindow(topLeft: savedTopLeft, on: panel)
         isVisible = true
         panel.orderFrontRegardless()
+    }
+
+    func answerOffer(enable: Bool) {
+        guard isOffering else { return }
+        setAutomaticallyFloats(enable)
+        isOffering = false
+        if enable { fitToContent() }
     }
 
     func toggleExpansion() {
@@ -60,6 +106,8 @@ final class DesktopListeningCompanion {
         guard let window else { return }
         savePosition(of: window)
         isVisible = false
+        isOffering = false
+        openedAutomatically = false
         window.orderOut(nil)
         window.contentView = nil
     }
@@ -88,7 +136,7 @@ final class DesktopListeningCompanion {
         panel.level = .floating
         panel.hidesOnDeactivate = false
         panel.becomesKeyOnlyIfNeeded = true
-        panel.collectionBehavior = [.fullScreenAuxiliary]
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         panel.backgroundColor = .clear
         panel.isOpaque = false
         panel.hasShadow = true
@@ -98,7 +146,9 @@ final class DesktopListeningCompanion {
 
     private func positionWindow(topLeft: NSPoint?, on panel: NSPanel) {
         let height: CGFloat
-        if isExpanded {
+        if isOffering {
+            height = 148
+        } else if isExpanded {
             height = listening?.companionShowsComparison == true ? 264 : 186
         } else {
             height = 64
@@ -140,15 +190,18 @@ private struct ListeningCompanionView: View {
     private var palette: ReadingPalette {
         ReadingPalette(theme: listening.reader?.state.preferences.theme ?? "", appearance: appearance)
     }
-    private var playbackLabel: LocalizedStringKey { listening.phase == .playing ? "Pause playback" : "Resume playback" }
     private var expansionLabel: LocalizedStringKey { presentation.isExpanded ? "Hide Spoken Text" : "Show Spoken Text" }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            controls
-            if presentation.isExpanded {
-                Rectangle().fill(palette.line).frame(height: 1).padding(.horizontal, 15).accessibilityHidden(true)
-                excerpt
+            if presentation.isOffering {
+                offer
+            } else {
+                controls
+                if presentation.isExpanded {
+                    Rectangle().fill(palette.line).frame(height: 1).padding(.horizontal, 15).accessibilityHidden(true)
+                    excerpt
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -172,6 +225,31 @@ private struct ListeningCompanionView: View {
         }
     }
 
+    private var offer: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Keep the listening player visible?", systemImage: "pip")
+                .font(.headline)
+                .foregroundStyle(palette.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text("Float the player when you return to the library or switch apps. Change this anytime in Reading Appearance → Reading.")
+                .font(.callout)
+                .foregroundStyle(palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 2)
+            HStack(spacing: 8) {
+                Spacer()
+                Button("Keep Off") { presentation.answerOffer(enable: false) }
+                    .buttonStyle(.bordered)
+                Button("Enable Floating Player") { presentation.answerOffer(enable: true) }
+                    .buttonStyle(.borderedProminent)
+            }
+            .controlSize(.regular)
+        }
+        .padding(16)
+        .tint(palette.accent)
+        .accessibilityIdentifier("floating-player-offer")
+    }
+
     private var controls: some View {
         HStack(spacing: 7) {
             Button(action: openReader) {
@@ -190,19 +268,7 @@ private struct ListeningCompanionView: View {
 
             control("Replay Excerpt", "arrow.counterclockwise", action: listening.replayCompanionExcerpt)
                 .disabled(!listening.canReplayCompanionExcerpt)
-            Button {
-                if listening.phase == .playing { listening.pause() } else { listening.resume() }
-            } label: {
-                Image(systemName: listening.phase == .playing ? "pause.fill" : "play.fill")
-                    .font(.system(size: 12, weight: .semibold))
-                    .frame(width: 32, height: 32)
-                    .foregroundStyle(palette.paper)
-                    .background(palette.accent, in: Circle())
-                    .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .help(playbackLabel)
-            .accessibilityLabel(Text(playbackLabel))
+            ListeningPlaybackButton(listening: listening, palette: palette, size: 32)
             control(expansionLabel, presentation.isExpanded ? "chevron.up" : "chevron.down", action: presentation.toggleExpansion)
             control("Hide Listening Window", "xmark", action: presentation.hide)
         }

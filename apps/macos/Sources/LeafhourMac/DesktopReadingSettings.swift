@@ -18,6 +18,7 @@ struct DesktopReadingSettings: View {
     let session: ReaderSession
     var selectMode: (ReaderViewMode) -> Void
     var translationProblem: String?
+    var floatingPlayer: Binding<Bool>?
     @Environment(\.colorScheme) private var systemAppearance
     @State private var tab = Tab.paper
     private var preferences: ReaderPreferences { session.state.preferences }
@@ -152,6 +153,18 @@ struct DesktopReadingSettings: View {
                 choices("Reading Order", selection: field(\.parallelOrder)) {
                     Text("Original First").tag(ReaderParallelOrder.sourceFirst)
                     Text("Translation First").tag(ReaderParallelOrder.translationFirst)
+                }
+            }
+            if let floatingPlayer {
+                Divider()
+                VStack(alignment: .leading, spacing: 5) {
+                    Toggle("Floating Listening Player", isOn: floatingPlayer)
+                        .toggleStyle(.switch)
+                        .font(.system(size: 12, weight: .medium))
+                        .accessibilityIdentifier("mac-reading-floating-player")
+                    Text("Show the player when you return to the library or switch apps.")
+                        .font(.caption)
+                        .foregroundStyle(palette.muted)
                 }
             }
         }
