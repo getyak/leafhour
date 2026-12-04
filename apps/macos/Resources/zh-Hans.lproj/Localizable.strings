@@ -476,3 +476,14 @@
 "Reading history" = "阅读历史";
 "Reading calendar" = "阅读日历";
 "Saved reading position" = "续读位置";
+
+"Configure Reading Engines…" = "配置阅读引擎…";
+"%@ can send your question and relevant library results to its model provider." = "%@ 会把你的问题和相关书房查询结果发给其模型服务。";
+"Review the account’s AI sharing choice before using this engine." = "使用此引擎前，请确认账号的 AI 数据分享设置。";
+"Your reading plan is saved." = "阅读计划已保存。";
+"Open Reading Plan" = "打开阅读计划";
+"%lld min" = "%lld 分钟";
+"%lld min · Saved to Reading Plans" = "%lld 分钟 · 已存入阅读计划";
+"Couldn’t prepare the library tools." = "无法准备书房工具。";
+"This engine is unavailable for library conversations." = "此引擎无法用于书房对话。";
+"No reading plan was saved." = "这次未能保存阅读计划。";

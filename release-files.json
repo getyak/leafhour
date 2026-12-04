@@ -888,6 +888,7 @@
   "server/listening-guide-service.mjs",
   "server/local-env.mjs",
   "server/locked-json-store.mjs",
+  "server/mac-library-harness.mjs",
   "server/mcp-http.mjs",
   "server/mcp-oauth.mjs",
   "server/mcp.mjs",
