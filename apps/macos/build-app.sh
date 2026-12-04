@@ -29,6 +29,10 @@ install -m 644 "$repo_dir/app/auth-assets/google.png" "$repo_dir/app/auth-assets
 for asset in reading-window; do
   install -m 644 "$repo_dir/app/brand-assets/$asset.webp" "$app/Contents/Resources/$asset.webp"
 done
+atmosphere_source="$repo_dir/app/assets/atmospheres"
+atmosphere_resources="$app/Contents/Resources/atmospheres"
+mkdir -p "$atmosphere_resources"
+install -m 644 "$atmosphere_source"/*.{jpg,mp3} "$atmosphere_source/NOTICE.md" "$atmosphere_source/manifest.json" "$atmosphere_resources/"
 for book in alice meditations walden; do
   install -m 644 "$repo_dir/catalog/$book.txt" "$app/Contents/Resources/$book.txt"
   install -m 644 "$repo_dir/app/book-covers/$book-320.webp" "$app/Contents/Resources/$book-320.webp"
