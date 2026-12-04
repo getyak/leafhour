@@ -101,6 +101,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
     @ObservationIgnored var willPlay: (ReaderSession) -> Void = { _ in }
     @ObservationIgnored private var narration: DesktopNarrationText?
     @ObservationIgnored private var systemControls: [(MPRemoteCommand, Any)] = []
+    @ObservationIgnored private var systemCheckpoint: Task<Void, Never>?
     @ObservationIgnored private let cloud: CloudLibraryClient?
     @ObservationIgnored private let resources: Bundle
     private var classicAudio: DesktopClassicAudio?
@@ -146,6 +147,14 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         case .stopped: play(session)
         case .playing: pause()
         case .paused: resume()
+        }
+    }
+
+    func togglePlayback() {
+        switch phase {
+        case .playing: pause()
+        case .paused: resume()
+        case .stopped: break
         }
     }
 
@@ -290,11 +299,74 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
                              characterOffset: SourceTextOffsets(source).scalarOffset(forUTF16Offset: sentenceStart ?? originalClipStart ?? originalOffset))
     }
 
-    var title: String { reader?.displayTitle ?? "" }
+    func locationRequest() -> DesktopSourceLine.Request? {
+        guard let anchor else { return nil }
+        let translationOffset = spokenClip.flatMap { $0.variant == nil ? nil : $0.sourceRange.location }
+        return DesktopSourceLine.Request(navigationID: UUID(), anchor: anchor, translatedUTF16Offset: translationOffset)
+    }
+
+    var title: String {
+        guard let reader else { return "" }
+        return DesktopClassic.matching(reader.book)?.title ?? reader.displayTitle
+    }
 
     var chapterTitle: String {
         guard let reader, let cursor else { return "" }
         return reader.displayChapterTitle(reader.book.chapters[cursor.chapter])
+    }
+
+    struct CompanionRow: Identifiable {
+        let isTranslation: Bool
+        let text: String?
+        let isNarrated: Bool
+        var id: Bool { isTranslation }
+    }
+
+    var companionShowsComparison: Bool {
+        reader?.state.preferences.viewMode == .parallel
+    }
+
+    var companionExcerpt: [CompanionRow] {
+        guard phase != .stopped, let reader, let cursor, let anchor else { return [] }
+        let passage = reader.book.chapters[cursor.chapter].passages[cursor.passage]
+        guard passage.id == anchor.passageID else { return [] }
+
+        let preferences = reader.state.preferences
+        let spokenVariant = activeSource?.variant
+        let spoken = activeSource != nil && !preview.isEmpty ? preview : nil
+        let hasPosition = companionReplayOffset != nil
+        let original = CompanionRow(isTranslation: false,
+                                    text: (spokenVariant == nil ? spoken : nil) ?? DesktopNarrationText(
+                                        passage.text, usesMarkdown: reader.book.rendersMarkdown).text,
+                                    isNarrated: spokenVariant == nil && hasPosition)
+        let translated = CompanionRow(isTranslation: true,
+                                      text: spokenVariant == nil ? DesktopBookAudioPassage.translation(
+                                        reader.translations[passage.id], of: passage, variant: preferences.translationVariant,
+                                        targetLanguage: reader.translationSettings.targetLanguage
+                                      ) : spoken,
+                                      isNarrated: spokenVariant != nil && hasPosition)
+        if companionShowsComparison {
+            return preferences.parallelOrder == .sourceFirst ? [original, translated] : [translated, original]
+        }
+        return [spokenVariant == nil ? original : translated]
+    }
+
+    private var companionReplayOffset: Int? {
+        if let clip = spokenClip { return clip.sourceRange.location }
+        return sentence.flatMap { narration?.sourceOffset($0.displayRange.location) }
+    }
+
+    var canReplayCompanionExcerpt: Bool {
+        phase != .stopped && companionReplayOffset != nil && !preparingOnline && !waitingForMoreAudio
+    }
+
+    func replayCompanionExcerpt() {
+        guard canReplayCompanionExcerpt, let reader, let offset = companionReplayOffset else { return }
+        willPlay(reader)
+        retireGeneratedPlayback()
+        stopMacOutput()
+        spokenOffset = offset
+        seek()
     }
 
     func enableSystemControls() {
@@ -309,12 +381,19 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         }
         register(commands.playCommand) { $0.resume() }
         register(commands.pauseCommand) { $0.pause() }
-        register(commands.togglePlayPauseCommand) { listening in
-            if let reader = listening.reader { listening.toggle(reader) }
-        }
+        register(commands.togglePlayPauseCommand) { $0.togglePlayback() }
         register(commands.previousTrackCommand) { $0.skip(-1) }
         register(commands.nextTrackCommand) { $0.skip(1) }
+        systemCheckpoint = Task { [weak self] in
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .seconds(12)) } catch { return }
+                guard let self else { return }
+                self.checkpoint()
+            }
+        }
     }
+
+    deinit { systemCheckpoint?.cancel() }
 
     private func updateNowPlaying() {
         guard !systemControls.isEmpty else { return }
@@ -486,6 +565,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         spokenClip = nil
         narration = nil
         sentence = nil
+        preview = ""
         pendingResume = nil
         spokenOffset = 0
     }

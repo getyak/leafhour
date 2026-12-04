@@ -12,9 +12,9 @@ struct ListeningVoiceControl: View {
         Button { isPresented.toggle() } label: {
             Label("Voice", systemImage: "waveform")
                 .font(.caption.weight(.medium))
+                .labelStyle(.iconOnly)
                 .fixedSize()
-                .padding(.horizontal, 8)
-                .frame(height: 32)
+                .frame(minWidth: 27, minHeight: 30)
                 .background(isPresented ? palette.accent.opacity(0.12) : .clear, in: Capsule())
                 .contentShape(Rectangle())
         }

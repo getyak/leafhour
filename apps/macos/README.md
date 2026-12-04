@@ -18,6 +18,8 @@ The Classics shelf includes public-domain reading editions of *Alice’s Adventu
 
 Open **Reading Appearance** in a book’s toolbar to preview nine paper options, including **System**. Open **Reading Atmosphere** beside it to choose a scene, show its photo in the page margins, or mix nature sounds with the original instrumental score. The two audio layers have independent volume sliders and play offline. Playback starts on request and stops when you return to the shelf. Optional backdrops, the selected scene, and sound levels are saved on this Mac. [Local verification](../../docs/verification/2026-12-04-macos-reading-atmosphere.md)
 
+Once playback starts, press **Space** in the reading room to pause or resume. The playback bar opens a floating player on demand. The first time you leave the book or switch apps during a listening session, Leafhour asks whether to open it automatically. Change the choice under **Reading Appearance → Reading → Floating Listening Player**.
+
 Use **Voice** in the listening bar to choose a Mac voice, a local model, or an online model available for the current book and text language. Signed-in readers can choose online voices in cloud books and in the bundled classics. The classics request verified catalogue passages and keep their reading position in the local copy. Changing the voice keeps the text layer, the last verified playback position, and the current play or pause state. Online audio may need time to prepare. When a model provides only clip-level timing, the app resumes from the last verified clip position.
 
 ## AI engines

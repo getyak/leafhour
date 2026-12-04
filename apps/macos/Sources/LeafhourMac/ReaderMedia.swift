@@ -164,92 +164,148 @@ struct ListeningBar: View {
     var ask: (() -> Void)?
     var showTranslation: Binding<Bool>?
     var requestSignIn: (() -> Void)?
+    var companion: DesktopListeningCompanion?
+    var toggleCompanion: (() -> Void)?
 
     private var locateTitle: LocalizedStringKey {
-        listening.sentence == nil ? "Locate Playback" : "Locate Spoken Sentence"
+        if detached { return "Return to Listening" }
+        return listening.sentence == nil ? "Locate Playback" : "Locate Spoken Sentence"
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        Group {
             if let error = listening.error {
-                Label(error, systemImage: "exclamationmark.circle").lineLimit(2)
-                Spacer()
-                if listening.onlineVoice != nil || listening.localVoice != nil {
-                    Button("Resume playback", systemImage: "arrow.clockwise") { listening.resume() }.labelStyle(.iconOnly)
-                    Button("Use Mac Voice") {
-                        listening.selectVoice(.mac(nil))
-                        listening.resume()
-                    }
-                }
-                ListeningVoiceControl(listening: listening, palette: palette)
-                Button("Dismiss", systemImage: "xmark") { listening.error = nil }.labelStyle(.iconOnly)
+                errorContent(error)
             } else {
-                transport
-                Rectangle().fill(palette.line).frame(width: 1, height: 28).accessibilityHidden(true)
-                Button(action: locate) {
-                    VStack(alignment: .leading, spacing: 5) {
-                        HStack(spacing: 8) {
-                            Text(verbatim: detached ? listening.title : listening.chapterTitle)
-                                .foregroundStyle(palette.accent)
-                            Text(verbatim: playbackCaption)
-                                .layoutPriority(1)
-                                .foregroundStyle(palette.muted)
-                        }
-                        .font(.system(size: 10, weight: .semibold)).lineLimit(1)
-                        Text(verbatim: listening.preview)
-                            .lineLimit(1).font(bookFont(13)).foregroundStyle(palette.ink)
-                    }.frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 12) {
+                    transport
+                    nowPlaying
+                    tools
                 }
-                .help("Return to Listening")
-                .accessibilityLabel("Return to Listening")
-                .accessibilityValue(playbackCaption + ", " + listening.preview)
-                if let ask, listening.sentence != nil {
-                    Button("Ask This Sentence", systemImage: "bubble.left", action: ask)
-                        .labelStyle(.iconOnly).frame(width: 26, height: 32)
-                        .help("Ask This Sentence")
-                }
-                if let showTranslation {
-                    Toggle("Listening Translation", isOn: showTranslation)
-                        .toggleStyle(.button)
-                        .font(.caption)
-                        .help("Show the original and translation of the spoken paragraph")
-                }
-                Button(action: locate) {
-                    ViewThatFits {
-                        Label(locateTitle, systemImage: "location.circle").fixedSize()
-                        Image(systemName: "location.circle")
-                    }.font(.caption.weight(.medium)).frame(minHeight: 32)
-                }
-                .accessibilityLabel(Text(locateTitle))
-                .help("Return to Listening")
-                ListeningVoiceControl(listening: listening, palette: palette, requestSignIn: requestSignIn)
-                options
             }
         }
         .buttonStyle(.plain)
         .foregroundStyle(palette.accent)
-        .padding(.horizontal, 17).frame(minHeight: 62)
-        .background(palette.panel)
-        .overlay(alignment: .top) { Rectangle().fill(palette.line).frame(height: 1) }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .frame(maxWidth: 820, minHeight: 58)
+        .background(palette.panel, in: .rect(cornerRadius: 16))
+        .overlay {
+            RoundedRectangle(cornerRadius: 16)
+                .strokeBorder(palette.line, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+        .shadow(color: .black.opacity(0.10), radius: 10, y: 3)
+        .padding(.horizontal, 12)
+        .padding(.bottom, 10)
+        .frame(maxWidth: .infinity)
+        .accessibilityIdentifier("reader-listening-bar")
+    }
+
+    private var nowPlaying: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Text(verbatim: detached ? listening.title : listening.chapterTitle)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(palette.ink)
+                    .layoutPriority(1)
+                Text(verbatim: "·").accessibilityHidden(true)
+                Text(verbatim: playbackCaption)
+            }
+            .font(.system(size: 10, weight: .medium))
+            .foregroundStyle(palette.muted)
+            .lineLimit(1)
+            Text(verbatim: listening.preview.isEmpty ? playbackCaption : listening.preview)
+                .font(bookFont(14))
+                .foregroundStyle(palette.ink)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(detached ? listening.title : listening.chapterTitle)
+        .accessibilityValue(playbackCaption + ", " + listening.preview)
     }
 
     private var transport: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 3) {
             Button { listening.skip(-1) } label: {
-                Image(systemName: "backward.end.fill").frame(width: 24, height: 30)
-            }.accessibilityLabel("Previous passage")
-            Button {
-                if listening.phase == .playing { listening.pause() } else { listening.resume() }
-            } label: {
-                Image(systemName: listening.phase == .playing ? "pause.fill" : "play.fill")
-                    .font(.system(size: 12, weight: .semibold))
-                    .frame(width: 33, height: 33)
-                    .foregroundStyle(palette.paper)
-                    .background(palette.accent, in: Circle())
-            }.accessibilityLabel(listening.phase == .playing ? String(localized: "Pause playback") : String(localized: "Resume playback"))
+                icon("backward.end.fill")
+            }
+            .accessibilityLabel("Previous passage")
+            .help("Previous passage")
+            ListeningPlaybackButton(listening: listening, palette: palette, size: 36)
             Button { listening.skip(1) } label: {
-                Image(systemName: "forward.end.fill").frame(width: 24, height: 30)
-            }.accessibilityLabel("Next passage")
+                icon("forward.end.fill")
+            }
+            .accessibilityLabel("Next passage")
+            .help("Next passage")
+        }
+        .padding(3)
+        .background(palette.accent.opacity(0.08), in: Capsule())
+        .fixedSize()
+    }
+
+    private var tools: some View {
+        HStack(spacing: 2) {
+            if let ask, listening.sentence != nil {
+                Button(action: ask) { icon("bubble.left") }
+                    .accessibilityLabel("Ask This Sentence")
+                    .help("Ask This Sentence")
+            }
+            if let showTranslation {
+                Toggle(isOn: showTranslation) {
+                    icon("character.bubble")
+                        .background(showTranslation.wrappedValue ? palette.accent.opacity(0.10) : .clear, in: .rect(cornerRadius: 7))
+                }
+                .toggleStyle(.button)
+                .accessibilityLabel("Listening Translation")
+                .help("Show the original and translation of the spoken paragraph")
+            }
+            Button(action: locate) { icon("location.circle") }
+                .accessibilityLabel(Text(locateTitle))
+                .help(locateTitle)
+            if let toggleCompanion {
+                let showing = companion?.isVisible == true && companion?.isOffering == false
+                let label: LocalizedStringKey = showing ? "Hide Listening Window" : "Show Listening Window"
+                Button(action: toggleCompanion) {
+                    icon(showing ? "pip.fill" : "pip")
+                }
+                .accessibilityLabel(Text(label))
+                .help(label)
+            }
+            ListeningVoiceControl(listening: listening, palette: palette, requestSignIn: requestSignIn)
+            options
+        }
+        .fixedSize()
+    }
+
+    private func icon(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 13, weight: .medium))
+            .frame(width: 25, height: 30)
+            .contentShape(Rectangle())
+    }
+
+    private func errorContent(_ error: String) -> some View {
+        HStack(spacing: 10) {
+            Label(error, systemImage: "exclamationmark.circle")
+                .font(.callout).lineLimit(2)
+                .foregroundStyle(palette.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if listening.onlineVoice != nil || listening.localVoice != nil {
+                Button("Resume playback", systemImage: "arrow.clockwise", action: listening.resume)
+                    .labelStyle(.iconOnly)
+                    .help("Resume playback")
+                Button("Use Mac Voice") {
+                    listening.selectVoice(.mac(nil))
+                    listening.resume()
+                }
+                .font(.caption.weight(.medium))
+            }
+            ListeningVoiceControl(listening: listening, palette: palette, requestSignIn: requestSignIn)
+            Button("Dismiss", systemImage: "xmark") { listening.error = nil }
+                .labelStyle(.iconOnly)
+                .help("Dismiss")
         }
     }
 
@@ -262,10 +318,15 @@ struct ListeningBar: View {
             }
             Toggle("Follow Along", isOn: $listening.followAlong)
             Button("Stop playback", systemImage: "stop.circle") { listening.stop() }
-        } label: { Text(listening.speed.formatted() + "×").monospacedDigit() }
+        } label: {
+            Text(listening.speed.formatted() + "×")
+                .font(.system(size: 11, weight: .semibold))
+                .monospacedDigit()
+        }
         .menuStyle(.borderlessButton)
         .fixedSize()
         .accessibilityLabel("Playback settings")
+        .help("Playback settings")
     }
 
     private var playbackCaption: String {
@@ -297,6 +358,31 @@ struct ListeningBar: View {
                 : String(localized: "Reading Aloud")
         }
         return listening.phase == .paused ? String(localized: "Paused · Mac voice") : String(localized: "Listening · Mac voice")
+    }
+}
+
+struct ListeningPlaybackButton: View {
+    let listening: DesktopListening
+    let palette: ReadingPalette
+    let size: CGFloat
+    private var playing: Bool { listening.phase == .playing }
+    private var label: LocalizedStringKey { playing ? "Pause playback" : "Resume playback" }
+
+    var body: some View {
+        Button(action: listening.togglePlayback) {
+            Image(systemName: playing ? "pause.fill" : "play.fill")
+                .font(.system(size: 13, weight: .semibold))
+                .offset(x: playing ? 0 : 0.7)
+                .frame(width: size, height: size)
+                .foregroundStyle(palette.paper)
+                .background(palette.accent, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("listening-play-pause")
+        .accessibilityLabel(Text(label))
+        .accessibilityHint("Space")
+        .help(playing ? "Pause playback (Space)" : "Resume playback (Space)")
     }
 }
 
