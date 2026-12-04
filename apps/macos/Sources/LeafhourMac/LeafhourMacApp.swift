@@ -9,6 +9,7 @@ struct LeafhourMacApp: App {
     @NSApplicationDelegateAdaptor(LeafhourMacDelegate.self) private var appDelegate
     @State private var library = makeLibrary()
     @State private var listeningCompanion = DesktopListeningCompanion()
+    @State private var sourceUpdater = DesktopSourceUpdater()
 
     private static func makeLibrary() -> DesktopLibrary {
         #if DEBUG
@@ -24,8 +25,9 @@ struct LeafhourMacApp: App {
 
     var body: some Scene {
         Window("Leafhour", id: "reading-room") {
-            DesktopRoom(library: library, listeningCompanion: listeningCompanion)
+            DesktopRoom(library: library, listeningCompanion: listeningCompanion, sourceUpdater: sourceUpdater)
                 .frame(minWidth: 760, minHeight: 590)
+                .task(id: sourceUpdater.directory) { await sourceUpdater.watch() }
                 .task {
                     appDelegate.monitorPlaybackKeys(listening: library.listening, companion: listeningCompanion)
                     library.listening.enableSystemControls()
@@ -43,6 +45,8 @@ struct LeafhourMacApp: App {
                     .tabItem { Label("Reading Engines", systemImage: "book") }
                 ListeningVoiceSettingsView(listening: library.listening)
                     .tabItem { Label("Listening Voice", systemImage: "waveform") }
+                DesktopSourceUpdateSettings(updater: sourceUpdater)
+                    .tabItem { Label("Source Updates", systemImage: "arrow.down.circle") }
             }
         }
     }
@@ -111,6 +115,7 @@ private func showReadingRoom(using openWindow: OpenWindowAction) {
 struct DesktopRoom: View {
     let library: DesktopLibrary
     let listeningCompanion: DesktopListeningCompanion
+    let sourceUpdater: DesktopSourceUpdater
     @Environment(\.openWindow) private var openWindow
     @Environment(\.colorScheme) private var appearance
     @Environment(\.scenePhase) private var scenePhase
@@ -257,6 +262,7 @@ struct DesktopRoom: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(alignment: .leading, spacing: 3) {
                 Divider().padding(.bottom, 6)
+                DesktopSourceUpdateControl(updater: sourceUpdater)
                 Link(destination: downloadsURL) {
                     Label("Download Leafhour", systemImage: "arrow.down.circle")
                         .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
