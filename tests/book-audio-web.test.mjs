@@ -609,8 +609,14 @@ test('the standard voice setting has no preview action that starts continuous ch
 });
 
 test('standard reading stores an account/source/edition-bound exact clip position',async t=>{
- const {f}=await editionFixture(t);f.$('listen-chapter').click();await playing(f);f.media.onended();await flush();
- f.media.currentTime=12.25;f.media.dispatchEvent(new Event('timeupdate'));await flush();
+ const nextClip=deferred();
+ const {f}=await editionFixture(t,{request:async url=>{
+  if(url===base+'/e/clips/c2')await nextClip.promise;
+ }});
+ f.$('listen-chapter').click();await playing(f);
+ f.media.onended();nextClip.resolve();
+ await eventually(()=>f.counts.play===2&&!f.media.paused);
+ f.media.currentTime=12.25;f.media.dispatchEvent(new Event('timeupdate'));
  const saved=JSON.parse(f.storage.get('marginalia-audio-position-v1'));
  assert.equal(saved.kind,'book-edition');assert.equal(saved.ownerId,'owner-a');assert.equal(saved.bookId,'synthetic-book');assert.equal(saved.contentVersion,f.book.contentVersion);assert.equal(saved.editionId,'e');assert.equal(saved.variant,'original');assert.equal(saved.clip.id,'c2');assert.equal(saved.seconds,12.25);
 });
