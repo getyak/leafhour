@@ -19,6 +19,8 @@ struct DesktopReadingSettings: View {
     let session: ReaderSession
     var selectMode: (ReaderViewMode) -> Void
     var selectTarget: (ReadingLanguage) -> Void
+    var selectLayout: (ReaderParallelLayout) -> Void
+    var columnsFit: Bool
     var translationProblem: String?
     var floatingPlayer: Binding<Bool>?
     @Environment(\.colorScheme) private var systemAppearance
@@ -35,6 +37,15 @@ struct DesktopReadingSettings: View {
         VStack(alignment: .leading, spacing: 15) {
             Text("Reading Appearance").font(bookFont(22, weight: .medium))
                 .accessibilityAddTraits(.isHeader)
+            choices("Reading Layout", selection: Binding(get: { preferences.parallelLayout }, set: selectLayout)) {
+                Text("Single Column").tag(ReaderParallelLayout.stack)
+                Text("Two Columns").tag(ReaderParallelLayout.columns)
+            }
+            .accessibilityIdentifier("mac-reading-layout")
+            if preferences.parallelLayout == .columns && !columnsFit {
+                Text("Widen the reading area to show two columns.")
+                    .font(.caption).foregroundStyle(palette.muted)
+            }
             Picker("Reading Appearance", selection: $tab) {
                 ForEach(Tab.allCases, id: \.self) { option in
                     Text(option.title).tag(option)
@@ -171,11 +182,6 @@ struct DesktopReadingSettings: View {
                 }
             }
             if preferences.viewMode == .parallel {
-                choices("Arrangement", selection: field(\.parallelLayout)) {
-                    Text("Stacked").tag(ReaderParallelLayout.stack)
-                    Text("Side by Side").tag(ReaderParallelLayout.columns)
-                }
-                .accessibilityIdentifier("mac-parallel-layout")
                 choices("Reading Order", selection: field(\.parallelOrder)) {
                     Text("Original First").tag(ReaderParallelOrder.sourceFirst)
                     Text("Translation First").tag(ReaderParallelOrder.translationFirst)

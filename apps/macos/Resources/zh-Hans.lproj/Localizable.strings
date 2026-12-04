@@ -136,9 +136,10 @@
 "Sans" = "无衬线";
 "Translation Style" = "译法";
 "Translate to" = "译入语言";
-"Arrangement" = "布局";
-"Stacked" = "上下排列";
-"Side by Side" = "左右分栏";
+"Reading Layout" = "阅读排版";
+"Single Column" = "单栏";
+"Two Columns" = "双栏";
+"Widen the reading area to show two columns." = "加宽阅读区域即可显示双栏。";
 "Parallel Style" = "对照样式";
 "Plain" = "素面";
 "Muted" = "淡化";
