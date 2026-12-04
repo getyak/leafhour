@@ -288,15 +288,18 @@ test('Agent exports one Cloud trace with actual model attempts and tool outcomes
 
 test('a stalled trace consent lookup cannot delay the chat or send its content', {timeout:2000}, async t=>{
  const consent=Promise.withResolvers(),delivery=Promise.withResolvers(),outgoing=[],scheduled=[];
+ const startedAt=Date.now();
+ let receivedStart;
  const f=await fixture(t,good,null,{
   env:{DEEPSEEK_API_KEY:'fixture',LANGFUSE_PUBLIC_KEY:'pk-lf-fixture',LANGFUSE_SECRET_KEY:'sk-lf-fixture'},
-  resolveTraceContent:()=>consent.promise,
+  resolveTraceContent:timestamp=>{receivedStart=timestamp;return consent.promise;},
   traceFetcher:async(_url,opts)=>{outgoing.push(opts.body);return Response.json({});},
   traceSchedule:work=>scheduled.push(work)
  });
  const question={...job(),kind:'conversation',text:'PRIVATE-QUESTION'};
- Object.defineProperty(question,agentTraceDelivery,{value:delivery.promise});
+ Object.defineProperty(question,agentTraceDelivery,{value:{startedAt,promise:delivery.promise}});
  assert.equal((await f.generate(question)).summary,good.finalResponse);
+ assert.equal(receivedStart,startedAt);
  assert.equal(scheduled.length,1);
  assert.equal(outgoing.length,0);
  delivery.resolve({status:'completed',output:'PRIVATE-ANSWER'});

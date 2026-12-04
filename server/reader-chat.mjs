@@ -302,7 +302,7 @@ export async function createReaderChatService({statisticsOnly=false,library,read
       }:undefined;
       const job={kind:'conversation',...claimed.location,history:claimed.history,readingRecordAccess:!!authorizeReadingRecords&&!input.selectionOnly,runId,requestId:input.id,...(operationId?{operationId}:{}),signal:controller.signal,tools:agentTools,...(progress?{onProgress:progress}:{})};
       // The delivery promise is local to this process and must stay out of provider jobs.
-      if(traceDelivery)Object.defineProperty(job,agentTraceDelivery,{value:traceDelivery.promise});
+      if(traceDelivery)Object.defineProperty(job,agentTraceDelivery,{value:{startedAt:now,promise:traceDelivery.promise}});
       phase='generation';
       const candidate=await Promise.race([
         Promise.resolve().then(()=>withBackendExecutionAuthority(user,async()=>{await tools.assertReadingRecords();return !controller.signal.aborted;},()=>generator(job))),abort

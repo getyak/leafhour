@@ -287,7 +287,7 @@ test('a full conversation archives originals and continues without a turn cap',a
 
 test('a changed source during generation cannot publish an answer against the old edition',async t=>{
   const entered=deferred(),finish=deferred();let delivery;
-  const {service,seed,book}=await fixture(t,{generator:async job=>{delivery=job[agentTraceDelivery];entered.resolve();await finish.promise;return validAnswer();}});
+  const {service,seed,book}=await fixture(t,{generator:async job=>{delivery=job[agentTraceDelivery].promise;entered.resolve();await finish.promise;return validAnswer();}});
   const pending=service.send(alice,'chat-book',input(),{operationId:'c9efb68b-dd04-4d68-af7b-e1c494a1ae39'});await entered.promise;
   const changed=structuredClone(book);changed.sections[1].paragraphs[0].original='A corrected original with the same stable paragraph ID.';await seed(alice,changed);
   finish.resolve();const turn=await pending;assert.equal(turn.status,'failed');assert.equal(turn.answer,null);assert.equal(turn.passageId,'p1');
@@ -300,7 +300,7 @@ test('trace delivery confirms the saved answer without serializing its promise i
  const {service}=await fixture(t,{generator:async job=>{
   assert.equal(job.operationId,operationId);
   assert.equal(Object.getOwnPropertyDescriptor(job,agentTraceDelivery).enumerable,false);
-  delivery=job[agentTraceDelivery];
+  ({promise:delivery}=job[agentTraceDelivery]);
   return validAnswer();
  }});
  const turn=await service.send(alice,'chat-book',input(),{operationId});

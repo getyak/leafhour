@@ -167,14 +167,14 @@ export function createChatGenerator({runRoot=path.join(tmpdir(),'marginalia-read
   const meter=providerMeterContext(),paid=meter&&(meter.maxCostUsd!==undefined||['credits','purchased','trial'].includes(meter.funding));
   const pricing=conversationAccounting||paid||meter?.funding==='beta'&&!enforceBudgetInBeta?undefined:JSON.parse(await readFile(path.join(project,'harness/pricing.json'),'utf8')),budget=conversationAccounting?createConversationMeter({model}):createChatBudget({pricing,maxCostCny,maxRequests,maxToolCalls,enforceBudgetInBeta});
   await mkdir(runRoot,{recursive:true,mode:0o700});const dir=await mkdtemp(path.join(runRoot,'chat-')),controller=new AbortController(),expiresAt=Date.now()+timeoutMs;
-  const delivery=job[agentTraceDelivery];
+  const {startedAt,promise:delivery}=job[agentTraceDelivery]??{};
   const captureContent=startTrace&&delivery&&job.kind==='conversation'&&conversational&&resolveTraceContent&&!job.signal?.aborted;
   let consent;
   if(captureContent){
    // Slow or unavailable diagnostics storage must not delay the reader.
-   Promise.resolve().then(resolveTraceContent).then(value=>{consent=value;}).catch(()=>{});
+   Promise.resolve().then(()=>resolveTraceContent(startedAt)).then(value=>{consent=value;}).catch(()=>{});
   }
-  const trace=startTrace?.({operationId:job.operationId,model,content:()=>consent});
+  const trace=startTrace?.({operationId:job.operationId,model,startedAt,content:()=>consent});
   const sessionId=randomUUID(),providerMeter=createDshMeter({model,idPrefix:sessionId,onCall:facts=>trace?.model(facts)});
   let bridge,harness,stopPromise,timer,abortReject,outcome,primary,stage='preparation';
   const interrupted=new Promise((_,reject)=>{abortReject=reject;});interrupted.catch(()=>{});

@@ -51,10 +51,11 @@ export function createAccountPrivacy({store,deletion=null,clock=Date.now,require
   });
   return view(user);
  }
- async function agentTracePermit(user){
-  if(!agentTraceContentAvailable||!user?.id||user.is_anonymous)return null;
+ async function agentTracePermit(user,startedAt){
+  if(!agentTraceContentAvailable||!user?.id||user.is_anonymous||!Number.isFinite(startedAt))return null;
   const state=await view(user);
-  if(!state.agentTraceContent||state.deletion)return null;
+  // A delayed privacy read must not apply a new opt-in to an existing turn.
+  if(!state.agentTraceContent||state.deletion||!(Date.parse(state.updatedAt)<startedAt))return null;
   return async()=>{
    const current=await view(user);
    return current.stateVersion===state.stateVersion&&current.agentTraceContent&&!current.deletion;

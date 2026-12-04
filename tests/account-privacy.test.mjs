@@ -75,17 +75,20 @@ test('queued executor authority rechecks current consent when dispatch occurs la
 });
 
 test('Langfuse content requires its own current consent for each account and can be withdrawn',async()=>{
- const p=createAccountPrivacy({store:fixture(),agentTraceContentAvailable:true});
+ let now=Date.parse('2026-12-04T00:00:00Z');
+ const p=createAccountPrivacy({store:fixture(),clock:()=>now,agentTraceContentAvailable:true});
  const state=await p.view(user);
  const grant={revision:state.revision,grants,stateVersion:state.stateVersion};
  assert.equal(state.agentTraceContent,false);
- assert.equal(await p.agentTracePermit(user),null);
+ assert.equal(await p.agentTracePermit(user,now),null);
  await assert.rejects(p.save(user,{...grant,agentTraceContent:true}),{status:409});
  await p.save(user,{...grant,agentTraceContent:true,agentTraceDisclosure:state.agentTraceDisclosure});
- const permit=await p.agentTracePermit(user);
+ assert.equal(await p.agentTracePermit(user,now-1),null);
+ assert.equal(await p.agentTracePermit(user,now),null);
+ const permit=await p.agentTracePermit(user,++now);
  assert.equal(await permit(),true);
- assert.equal(await p.agentTracePermit({id:'other'}),null);
+ assert.equal(await p.agentTracePermit({id:'other'},now),null);
  await p.save(user,{revision:state.revision,grants,stateVersion:1,agentTraceContent:false});
  assert.equal(await permit(),false);
- assert.equal(await p.agentTracePermit(user),null);
+ assert.equal(await p.agentTracePermit(user,++now),null);
 });

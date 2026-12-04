@@ -172,9 +172,9 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
   }
   const readingPlans=createReadingPlans({library,dataDir:path.join(dataDir,'library'),dataStore});
   const readingWorkspace=createReadingWorkspaceService({library,readSavedAnnotations:(user,id)=>chat.annotations.savedForNotebook(user,id),dataDir:path.join(dataDir,'library'),dataStore,env,generator:privateFunction(notebookGenerator===undefined?createReaderChatGenerator({env,makeGenerator:createNotebookGenerator}):notebookGenerator)});
-  const resolveTraceContent=agentTraceContentAvailable?async()=>{
+  const resolveTraceContent=agentTraceContentAvailable?async startedAt=>{
     const ownerId=executionAuthority()?.ownerId;
-    const permit=await privacy.agentTracePermit(ownerId?{id:ownerId}:null);
+    const permit=await privacy.agentTracePermit(ownerId?{id:ownerId}:null,startedAt);
     if(permit)return {permit,actor:createHmac('sha256',traceIdSecret).update('langfuse-agent:'+ownerId).digest('hex')};
   }:undefined;
   const readingGenerator=privateFunction(chatGenerator===undefined?createReaderChatGenerator({env,resolveTraceContent,traceSchedule:schedule}):chatGenerator);
