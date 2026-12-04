@@ -502,3 +502,30 @@
 "Couldn’t prepare the library tools." = "无法准备书房工具。";
 "This engine is unavailable for library conversations." = "此引擎无法用于书房对话。";
 "No reading plan was saved." = "这次未能保存阅读计划。";
+
+/* 笔记编辑与整理 */
+"Notebook" = "笔记本";
+"New Note" = "新笔记";
+"Search Notes" = "搜索笔记";
+"Clear Search" = "清空搜索";
+"Filter by Chapter" = "按章节筛选";
+"All Chapters" = "全部章节";
+"Arrange Notes" = "整理笔记";
+"Most Recent" = "最近更新";
+"By Chapter" = "按章节分组";
+"No Matching Notes" = "没有匹配的笔记";
+"Clear Filters" = "清除筛选";
+"Start with a thought about the current passage." = "读到有感触的地方，随手记一句。";
+"Quote in AI Chat" = "引用到 AI 对话";
+"Copy Markdown" = "复制 Markdown";
+"Return to Passage" = "返回原文段落";
+"Excerpt from my reading note" = "我的阅读笔记摘录";
+"Back to Notes" = "返回笔记列表";
+"Note View" = "笔记视图";
+"Write" = "书写";
+"Preview" = "预览";
+"Nothing to Preview Yet" = "还没有可预览的内容";
+"What did this passage make you think about?" = "这段话让你想到什么？";
+"Draft on This Mac" = "草稿保存在这台 Mac";
+"Expand Quotation" = "展开摘录";
+"Collapse Quotation" = "收起摘录";

@@ -191,3 +191,32 @@ test('stdio MCP and A2A return the same scoped cross-chapter original evidence',
  await f.library.revokeGrant(owner,grant.id);
  assert.equal((await fetch(taskURL,{headers})).status,404);
 });
+
+test('notes filters retain Markdown, provenance and the exact filter set across stdio pages', async t => {
+ const f=await fixture(t,(b,r)=>{
+  const base={origin:'user',createdAt:'2026-10-14T12:00:00Z'};
+  r.comments=[
+   {...base,id:'first-note',passageId:'p1',text:'# Curiosity\n\nThe **watch** matters.'},
+   {...base,id:'second-note',passageId:'p2',text:'Another thought',quote:'curiosity'},
+   {...base,id:'other-chapter',passageId:b.sections[1].paragraphs[0].id,text:'Curiosity elsewhere'}
+  ];
+  r.questions=[{...base,id:'one-question',passageId:'p1',text:'What is curiosity?'}];
+ });
+ const {client,grant}=await f.connect(['notes']),bookId=f.book.bookId;
+ const filter={chapterId:'ch01',query:'ＣＵＲＩＯＳＩＴＹ',type:'comment'};
+ const first=await tool(client,'reader_get_notes',{bookId,...filter,limit:1});
+ assert.deepEqual(first.filters,filter);
+ assert.equal(first.records[0].text,'# Curiosity\n\nThe **watch** matters.');
+ assert.equal(first.records[0].citation.chapterId,'ch01');
+ assert.equal(first.records[0].citation.passageId,'p1');
+ const second=await tool(client,'reader_get_notes',{bookId,...first.nextCursor});
+ assert.deepEqual(second.records.map(r=>r.id),['second-note']);
+ assert.equal(second.nextCursor,null);
+ const exact=await tool(client,'reader_get_notes',{bookId,noteId:'one-question',passageId:'p1',type:'question'});
+ assert.deepEqual(exact.records.map(r=>r.id),['one-question']);
+ await denied(()=>client.callTool({name:'reader_get_notes',arguments:{bookId,...first.nextCursor,query:'curiosity'}}));
+ const content=await f.connect(['content']);
+ await denied(()=>content.client.callTool({name:'reader_get_notes',arguments:{bookId,...filter}}));
+ await f.library.revokeGrant(owner,grant.id);
+ await denied(()=>client.callTool({name:'reader_get_notes',arguments:{bookId,noteId:'first-note'}}),'The **watch** matters.');
+});
