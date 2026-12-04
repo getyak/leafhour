@@ -442,7 +442,7 @@ function updatePortalLabels(){
   for(const [n,spec] of chromeLabels){if(n.isConnected===false){chromeLabels.delete(n);continue;}applySpec(n,spec);}
   for(const [n,spec] of cardLabels){if(n.isConnected===false){cardLabels.delete(n);continue;}applySpec(n,spec);}
   for(const link of [...ownedLinks]){if(link.isConnected===false){ownedLinks.delete(link);continue;}link.href=uiHref(link.getAttribute('data-ui-owned-href')||'');}
-  if(isLibrary)document.title=workspacePage==='plans'?t('plans.title')+' · Leafhour':t('portal.title.library');
+  if(isLibrary)document.title=t('portal.title.library');
   for(const [id,key] of [['library-retry','portal.retry.open'],['empty-upload','portal.empty.bringFirst']])$(id).textContent=t(key);
   $('shelf-order-help').textContent=t('portal.drag.help');
   $('upload-title').textContent=t(uploadTitleId);
