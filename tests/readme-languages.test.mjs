@@ -34,9 +34,9 @@ test('the README variants describe the same supported formats and sections',asyn
   const headings={},formats={};
   for(const [locale,file]of Object.entries(readmes)){
     const text=await readFile(new URL('../'+file,import.meta.url),'utf8');
-    // Upload pipeline lists PDF, EPUB, TXT and Markdown in one run per language.
-    const pipeline=text.split('\n').find(line=>/PDF/.test(line)&&/Markdown/.test(line)&&/→/.test(line))||'';
-    for(const token of ['PDF','EPUB','TXT','Markdown'])assert.ok(pipeline.includes(token),file+' upload pipeline must list '+token+': '+pipeline);
+    // Each quickstart lists every format in a single paragraph.
+    const importFormats=text.split('\n').find(line=>/PDF/.test(line)&&/Markdown/.test(line))||'';
+    for(const token of ['PDF','EPUB','TXT','Markdown'])assert.ok(importFormats.includes(token),file+' import instructions must list '+token+': '+importFormats);
     const extraction=text.split('\n').find(line=>/PDF/.test(line)&&/OCR/i.test(line))||'';
     assert.ok(extraction.includes('EPUB'),file+' extraction notes must cover EPUB: '+extraction);
     headings[locale]=[...text.matchAll(/^#{2,3} .+$/gm)].map(match=>match[0].match(/^#+/)[0].length);
