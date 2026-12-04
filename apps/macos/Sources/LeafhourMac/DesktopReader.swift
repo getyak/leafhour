@@ -225,7 +225,9 @@ struct DesktopReader: View {
             Button {
                 showFind = false
                 showType = false
-                showAtmosphere.toggle()
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) { showAtmosphere.toggle() }
             } label: {
                 Label("Reading Atmosphere", systemImage: library.atmosphere.wantsPlayback ? "waveform.circle.fill" : "waveform.circle")
             }
@@ -233,6 +235,7 @@ struct DesktopReader: View {
             .accessibilityIdentifier("mac-reading-atmosphere")
             .popover(isPresented: $showAtmosphere, arrowEdge: .bottom) {
                 DesktopAtmospherePanel(atmosphere: library.atmosphere, palette: palette)
+                    .transaction { $0.disablesAnimations = true }
             }
             if session.book.cloud != nil {
                 Menu {
