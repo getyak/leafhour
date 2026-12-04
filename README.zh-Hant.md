@@ -8,7 +8,7 @@
 
 Leafhour 是我做的開源閱讀 Agent。讀到卡住的一句，我可以在書頁上提問。看完回答，點回它引述的段落繼續讀。你可以帶自己的書來，也可以從公版經典開始。
 
-[**在網頁讀《愛麗絲夢遊仙境》**](https://leafhour.com/read?book=gutenberg-alice&passage=01b38ea4c710a84b-p00008&layer=original&ui=zh-Hant) · [iPhone 與 iPad](https://apps.apple.com/app/leafhour/id6828101923) · [macOS](https://leafhour.com/zh-hant/beta#macos) · [在本機執行](#在本機執行)
+[**在網頁讀《愛麗絲夢遊仙境》**](https://leafhour.com/read?book=gutenberg-alice&passage=01b38ea4c710a84b-p00008&layer=original&ui=zh-Hant) · [iPhone 與 iPad](https://apps.apple.com/app/leafhour/id6828101923) · [macOS](https://leafhour.com/zh-hant/beta#macos) · [在本機執行](#在本機執行) · [推廣素材與平台截圖](docs/design/leafhour-promotion/README.md)
 
 ![Leafhour 網頁閱讀器，左側是愛麗絲的原文，右側是 Agent 的回答與出處](docs/readme-media/reading-agent.webp)
 

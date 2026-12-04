@@ -8,7 +8,7 @@
 
 Leafhour は、私が作ったオープンソースの読書エージェントです。読んでいて引っかかる一文があれば、その場で質問して、回答が参照した箇所を確かめ、また本文に戻る。手持ちの本でも、収録の名作でも使えます。
 
-[**ブラウザで『不思議の国のアリス』を読む**](https://leafhour.com/read?book=gutenberg-alice&passage=01b38ea4c710a84b-p00008&layer=original&ui=ja) · [iPhone・iPad](https://apps.apple.com/app/leafhour/id6828101923) · [macOS](https://leafhour.com/ja/beta#macos) · [ローカルで動かす](#ローカルで動かす)
+[**ブラウザで『不思議の国のアリス』を読む**](https://leafhour.com/read?book=gutenberg-alice&passage=01b38ea4c710a84b-p00008&layer=original&ui=ja) · [iPhone・iPad](https://apps.apple.com/app/leafhour/id6828101923) · [macOS](https://leafhour.com/ja/beta#macos) · [ローカルで動かす](#ローカルで動かす) · [プロモーション素材とスクリーンショット](docs/design/leafhour-promotion/README.md)
 
 ![Leafhour のブラウザ版。左にアリスの原文、右にエージェントの回答と出典](docs/readme-media/reading-agent.webp)
 
