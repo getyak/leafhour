@@ -8,6 +8,8 @@ Leafhour helps people finish one book they want to read, a little at a time: tod
 
 Development happens in the single public repository [getyak/leafhour](https://github.com/getyak/leafhour). Code, design documents, execution plans and acceptance records are open source under AGPL-3.0. Shared public-domain reading editions and their source licenses live in `catalog/`; private books, personal translations, notes, reading records and server-side secrets are never published with the source.
 
+[Promotion kit and screenshots](docs/design/leafhour-promotion/README.md)
+
 The reading page’s squirrel keeps you company after you sign in and remembers books where you turned it off: it first reads quietly for about 90 seconds, then at least every 5 minutes may leave one thought based on the passages currently and recently in the foreground, and stays silent when nothing fits. It speaks at most three times per reading session. Bubbles can be ignored, collapsed, or opened in the existing reading conversation; your drafts are never overwritten, and the companion can be turned off at any time in the conversation. The squirrel can be dragged or moved with Alt + arrow keys, its position is saved in the current browser, and bubbles travel with it; the persistent “accompanying” badge is gone. No messages appear while you select text, write notes, chat, or while the page is in the background; private notes are never read and nothing is pushed outside the site.
 
 Author portraits, work context, sharing and scoped person tools are described in [People and works](docs/author-portraits.md).
