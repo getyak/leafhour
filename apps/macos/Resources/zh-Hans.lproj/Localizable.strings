@@ -349,7 +349,7 @@
 "Online voice is unavailable." = "在线语音暂不可用。";
 
 /* 本机引擎连接 */
-"Sign in to use Leafhour AI, or connect a local engine in Settings." = "请登录后使用 Leafhour AI，或在设置中连接本机引擎。";
+"Sign-in is unavailable right now." = "暂时无法登录。";
 "Reconnect %@ in Settings." = "请在设置中重新连接 %@。";
 "Checking connection…" = "正在检查连接…";
 "Connected" = "已连接";

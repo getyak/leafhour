@@ -173,7 +173,7 @@ final class DesktopLibrary {
     }
 
     func signIn(email: String, password: String, code: String? = nil) async throws {
-        guard reader == nil, account == nil, working == nil else { throw LibraryError.invalid("Close the book before signing in.") }
+        try checkSignInAvailability()
         working = String(localized: "Signing in…")
         defer { working = nil }
         let email = email.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -191,7 +191,7 @@ final class DesktopLibrary {
     }
 
     func completeProviderSignIn(flowID: UUID, callback: URL) async throws {
-        guard reader == nil, account == nil, working == nil else { throw LibraryError.invalid("Close the book before signing in.") }
+        try checkSignInAvailability()
         working = String(localized: "Signing in…")
         defer { working = nil }
         let user = try await cloud.completeNativeOAuth(flowID: flowID, callbackURL: callback, persist: persistSignIn)
@@ -199,11 +199,17 @@ final class DesktopLibrary {
     }
 
     func completePairingSignIn(flowID: UUID) async throws {
-        guard reader == nil, account == nil, working == nil else { throw LibraryError.invalid("Close the book before signing in.") }
+        try checkSignInAvailability()
         working = String(localized: "Signing in…")
         defer { working = nil }
         let user = try await cloud.completeDesktopPairing(flowID: flowID, persist: persistSignIn)
         try await openSignedInLibrary(user)
+    }
+
+    private func checkSignInAvailability() throws {
+        guard account == nil, working == nil, openingEntryID == nil else {
+            throw LibraryError.invalid(String(localized: "Sign-in is unavailable right now."))
+        }
     }
 
     private var persistSignIn: (@Sendable (CloudCredential) throws -> Void)? {
@@ -212,8 +218,10 @@ final class DesktopLibrary {
     }
 
     private func openSignedInLibrary(_ user: CloudAccount) async throws {
-        do { try await setScope(user) }
-        catch {
+        do {
+            try await closeReader()
+            try await setScope(user)
+        } catch {
             await cloud.signOut()
             if persist { try? DesktopCredential.write(nil) }
             throw error
