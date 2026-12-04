@@ -24,6 +24,7 @@ struct DesktopReader: View {
     @State private var showReadingTime = false
     @State private var findQuery = ""
     @State private var noteRequest: DesktopNotesRequest?
+    @State private var notebookSelection = DesktopNotebookSelection()
     @State private var toolbarVisibility = DesktopReaderToolbarVisibility()
     @State private var pdfMode: Bool?
     @State private var showListeningTranslation = true
@@ -209,7 +210,8 @@ struct DesktopReader: View {
                 DesktopReaderSidebarHeader(tab: sidebarTab, palette: palette, close: { sidebar = nil })
                 DesktopReadingNotes(session: session, loadAccountNotes: {
                     try await library.readingNotesPreview(for: session)
-                }, onJump: openSavedNoteSource, palette: palette, request: $noteRequest)
+                }, onJump: openSavedNoteSource, onQuoteInChat: quoteNoteInChat, palette: palette,
+                   request: $noteRequest, selection: $notebookSelection)
             }
         }
     }
@@ -496,6 +498,26 @@ struct DesktopReader: View {
         session.protectOpeningPosition()
         noteRequest = DesktopNotesRequest(quote: quote)
         openSidebar(.notes)
+    }
+
+    private func quoteNoteInChat(_ note: ReaderNote) {
+        let title = String(localized: "Excerpt from my reading note")
+        let limit = 1_200
+        var length = 0
+        let excerpt = note.body.prefix { character in
+            length += character.utf16.count
+            return length <= limit
+        }
+        var quoted = String(excerpt).components(separatedBy: .newlines).map { "> " + $0 }.joined(separator: "\n")
+        if length > limit { quoted += "…" }
+        let existing = conversation.draft
+        if existing.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            conversation.attachment = nil
+            conversation.attachPassage(note.anchor)
+        }
+        conversation.draft = (existing.isEmpty ? "" : existing + "\n\n") + title + "\n" + quoted + "\n\n"
+        composerFocusRequest = UUID()
+        openSidebar(.conversation, followSelection: false)
     }
 
     func openSavedNoteSource(_ note: ReaderNote) {

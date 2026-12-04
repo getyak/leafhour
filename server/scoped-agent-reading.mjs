@@ -14,7 +14,7 @@ const bounded=value=>{if(size(value)>AGENT_DATA_BYTES)throw fail('资料元数�
 const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 function checkSnapshot(args,snapshot){if(args.snapshot!==undefined&&args.snapshot!==snapshot)throw fail('读取内容已变化，请从当前版本重新开始分页',409);}
 export function validateAgentReadInput(action,args){
- const common=['bookId','contentVersion','offset','limit','snapshot'],allowed={manifest:common,context:[...common,'passageId','layer','charOffset'],chapter:[...common,'chapterId','passageId','layer','charOffset'],passage:['bookId','contentVersion','snapshot','passageId','layer','charOffset'],search:[...common,'query'],evidence:['bookId','contentVersion','snapshot','chapterIds','query','limit'],notes:common,activity:common}[action];
+ const common=['bookId','contentVersion','offset','limit','snapshot'],allowed={manifest:common,context:[...common,'passageId','layer','charOffset'],chapter:[...common,'chapterId','passageId','layer','charOffset'],passage:['bookId','contentVersion','snapshot','passageId','layer','charOffset'],search:[...common,'query'],evidence:['bookId','contentVersion','snapshot','chapterIds','query','limit'],notes:[...common,'chapterId','passageId','noteId','query','type'],activity:common}[action];
  if(!allowed||Object.keys(args).some(k=>!allowed.includes(k))||!id(args.bookId))throw fail('读取参数无效');
  for(const key of ['chapterId','passageId'])if(args[key]!==undefined&&!id(args[key]))throw fail('读取锚点无效');
  if(action==='chapter'&&!id(args.chapterId)||action==='passage'&&!id(args.passageId))throw fail('读取锚点无效');
@@ -25,6 +25,9 @@ export function validateAgentReadInput(action,args){
  if(args.layer!==undefined&&!LAYERS.includes(args.layer)||args.charOffset!==undefined&&(!args.layer||!args.passageId||!args.contentVersion||!args.snapshot)||args.layer!==undefined&&args.charOffset===undefined)throw fail('续读游标不完整');
  if(action==='chapter'&&args.passageId!==undefined&&!args.layer||args.layer&&args.offset!==undefined)throw fail('续读游标与段落分页不能混用');
  if(action==='search'&&(!string(args.query,200)||!args.query?.trim()))throw fail('请输入检索词');
+ if(action==='notes'&&(args.noteId!==undefined&&(!string(args.noteId,128)||!args.noteId.trim())||
+   args.query!==undefined&&(!string(args.query,200)||!args.query.trim())||
+   args.type!==undefined&&!['comment','question'].includes(args.type)))throw fail('笔记筛选参数无效');
  if(action==='evidence'&&(!Array.isArray(args.chapterIds)||!args.chapterIds.length||
    args.chapterIds.length>AGENT_EVIDENCE_CHAPTERS||args.chapterIds.some(value=>!id(value))||
    new Set(args.chapterIds).size!==args.chapterIds.length||args.limit>AGENT_EVIDENCE_PER_CHAPTER||
@@ -132,6 +135,34 @@ function chapterEvidence(book,base,passages,args){
  const snapshot=digest({...data,limit});checkSnapshot(args,snapshot);
  return bounded({...data,snapshot});
 }
+function notePage(book,base,passages,data,args){
+ const byPassage=new Map(passages.map(p=>[p.id,p.chapterId]));
+ const filters=select(args,['chapterId','passageId','noteId','query','type']);
+ const searchText=value=>value.normalize('NFKC').toLowerCase();
+ const query=args.query===undefined?null:searchText(args.query.trim());
+ const notes=[];
+ for(const [type,records] of [['comment',data.comments],['question',data.questions]]){
+  if(args.type&&args.type!==type)continue;
+  for(const row of records){
+   if(row?.origin!=='user'||row.deletedAt||args.noteId&&row.id!==args.noteId||
+     args.passageId&&row.passageId!==args.passageId)continue;
+   const chapterId=byPassage.get(row.passageId);
+   if(args.chapterId&&chapterId!==args.chapterId)continue;
+   if(query&&![row.text,row.quote].some(value=>typeof value==='string'&&searchText(value).includes(query)))continue;
+   const provenance=quoteMetadata(row);
+   notes.push({
+    ...select(row,['id','passageId','text','origin','createdAt','updatedAt','revision','status','quote']),...provenance,type,
+    bookId:book.bookId,contentVersion:book.contentVersion,
+    quotedLayer:provenance.quoteOrigin==='original'?'original':provenance.quoteOrigin==='translation'?'translation_variant_unknown':'unknown',
+    citation:{...citation(book,{id:row.passageId,chapterId}),purpose:'original-passage-locator'}
+   });
+  }
+ }
+ const metadata=Object.keys(filters).length?{...base,filters}:base;
+ const page=rowPage(metadata,notes,args,'records');
+ if(page.nextCursor)Object.assign(page.nextCursor,filters);
+ return bounded(page);
+}
 // No writes, model calls or grant management are available in this module.
 export async function scopedAgentRead({action,args,book,records,activityAllowed=false}){
  validateAgentReadInput(action,args);if(args.contentVersion!==undefined&&args.contentVersion!==book.contentVersion)throw fail('来源版本已变化，请重新读取目录后继续',409);
@@ -145,7 +176,7 @@ export async function scopedAgentRead({action,args,book,records,activityAllowed=
  if(action==='search'){const matches=ps.filter(p=>p.original.toLocaleLowerCase().includes(args.query.toLocaleLowerCase())).map(p=>({id:p.id,chapterId:p.chapterId,excerpt:Array.from(p.original).slice(0,400).join(''),source:source(p.source),citation:citation(book,p)}));return rowPage(base,matches,args,'results');}
  if(action==='evidence')return chapterEvidence(book,base,ps,args);
  const data=await records();
- if(action==='notes'){const active=rows=>rows.filter(row=>row?.origin==='user'&&!row.deletedAt);const notes=[...active(data.comments).map(r=>({...select(r,['id','bookId','contentVersion','passageId','text','origin','createdAt','updatedAt','revision','status','quote']),...quoteMetadata(r),type:'comment'})),...active(data.questions).map(r=>({...select(r,['id','bookId','contentVersion','passageId','text','origin','createdAt','updatedAt','revision','status','quote']),...quoteMetadata(r),type:'question'}))].map(r=>({...r,bookId:book.bookId,contentVersion:book.contentVersion,quotedLayer:r.quoteOrigin==='original'?'original':r.quoteOrigin==='translation'?'translation_variant_unknown':'unknown',citation:{...citation(book,{id:r.passageId,chapterId:ps.find(p=>p.id===r.passageId)?.chapterId}),purpose:'original-passage-locator'}}));return rowPage(base,notes,args,'records');}
+ if(action==='notes')return notePage(book,base,ps,data,args);
  if(action==='activity'){
   const anchor=p=>p?select(p,['chapterId','passageId','offset','withinParagraph']):null;
   const metadata={...base,position:data.position?select(data.position,['chapterId','passageId','offset','withinParagraph','contentVersion']):null,readingGoal:data.readingGoal?select(data.readingGoal,['minutes','updatedAt']):null,meaning:'阅读记录只记录投入和用户自己的标记，Agent 访问不计入阅读时间，时长不证明理解'};
