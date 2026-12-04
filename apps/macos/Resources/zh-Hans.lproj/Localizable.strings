@@ -412,3 +412,5 @@
 "Qwen could not generate this audio. Try again or choose another voice." = "Qwen 无法生成这段朗读。请重试，或选择其他声音。";
 "Automatic" = "自动";
 "Download Online Chapter Audio" = "下载在线章节音频";
+"Background sound is off during narration." = "朗读期间已关闭背景音。";
+"Resume Following" = "恢复跟随朗读";

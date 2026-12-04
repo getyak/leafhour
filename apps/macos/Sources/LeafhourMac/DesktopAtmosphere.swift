@@ -51,7 +51,7 @@ final class DesktopAtmosphere {
     @ObservationIgnored private var engine: AVAudioEngine?
     @ObservationIgnored private var naturePlayers: [(node: AVAudioPlayerNode, gain: Float)] = []
     @ObservationIgnored private var musicPlayer: AVAudioPlayerNode?
-    @ObservationIgnored private var narrating = false
+    private(set) var narrationActive = false
     @ObservationIgnored private var artwork: [DesktopAtmosphereScene: NSImage] = [:]
 
     init(defaults: UserDefaults, resources: Bundle) {
@@ -97,8 +97,9 @@ final class DesktopAtmosphere {
     }
 
     func setNarrating(_ value: Bool) {
-        narrating = value
-        applyVolume()
+        guard narrationActive != value else { return }
+        narrationActive = value
+        if value { stop() }
     }
 
     func audioConfigurationChanged(_ object: Any?) {
@@ -107,7 +108,6 @@ final class DesktopAtmosphere {
     }
 
     private func applyVolume() {
-        engine?.mainMixerNode.outputVolume = narrating ? 0.18 : 1
         for track in naturePlayers { track.node.volume = track.gain * Float(natureVolume) }
         musicPlayer?.volume = Float(musicVolume)
     }
@@ -120,6 +120,7 @@ final class DesktopAtmosphere {
     }
 
     private func play() {
+        guard !narrationActive else { return }
         let scene = scene
         let tracks = scene.recordings.compactMap { recording in
             resources.url(forResource: recording.name, withExtension: "mp3", subdirectory: "atmospheres")

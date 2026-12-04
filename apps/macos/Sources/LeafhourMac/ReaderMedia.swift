@@ -160,7 +160,8 @@ struct ListeningBar: View {
     var requestSignIn: (() -> Void)?
 
     private var locateTitle: LocalizedStringKey {
-        listening.sentence == nil ? "Locate Playback" : "Locate Spoken Sentence"
+        if !detached && !listening.followAlong { return "Resume Following" }
+        return listening.sentence == nil ? "Locate Playback" : "Locate Spoken Sentence"
     }
 
     var body: some View {

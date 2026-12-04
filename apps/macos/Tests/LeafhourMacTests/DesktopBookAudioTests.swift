@@ -164,6 +164,21 @@ final class DesktopBookAudioTests: XCTestCase {
         }
     }
 
+    func testTimedPlaybackAdvancesWithinTheSameVerifiedText() async throws {
+        try await withRollingAudio { listening, reader, passages, _ in
+            let target = passages[2]
+            let offset = (target.text as NSString).range(of: "Selected").location
+            listening.play(reader, passageID: target.id, sourceOffset: 0)
+            for _ in 0..<100 where listening.playbackOffset(in: target.text, variant: nil) != offset {
+                try await Task.sleep(for: .milliseconds(25))
+            }
+            XCTAssertEqual(listening.passageID, target.id)
+            XCTAssertEqual(listening.playbackOffset(in: target.text, variant: nil), offset)
+            XCTAssertNil(listening.playbackOffset(in: target.text, variant: .interpretive))
+            XCTAssertNil(listening.playbackOffset(in: target.text + " ", variant: nil))
+        }
+    }
+
     func testNextChapterAudioIsPreparedWhileFastPlaybackIsStillInTheFirstChapter() async throws {
         try await withRollingAudio(acrossChapters: true) { listening, reader, passages, fixture in
             listening.speed = 2

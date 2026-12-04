@@ -10,19 +10,11 @@ struct DesktopSpokenSentence: Equatable, Identifiable {
     var id: Int { sourceOffset }
 }
 
-/// A natural narration clip has block-level timing in one verified text layer.
+/// The audible clip or timed sentence in one verified text layer.
 struct DesktopSpokenClip: Equatable {
     let source: String
     let variant: ReaderTranslationVariant?
     let sourceRange: NSRange
-
-    func displayRange(in narration: DesktopNarrationText, source actual: String, variant: ReaderTranslationVariant?) -> NSRange? {
-        guard self.variant == variant, source.utf8.elementsEqual(actual.utf8) else { return nil }
-        let start = narration.displayOffset(sourceRange.location)
-        let end = narration.displayOffset(NSMaxRange(sourceRange))
-        guard end > start else { return nil }
-        return NSRange(location: start, length: end - start)
-    }
 }
 
 /// The player speaks the readable text and saves offsets in the unchanged source.

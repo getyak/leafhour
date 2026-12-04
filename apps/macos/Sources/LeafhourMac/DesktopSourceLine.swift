@@ -8,8 +8,6 @@ enum DesktopSourceLine {
     struct Request: Equatable, Sendable {
         let navigationID: UUID
         let anchor: ReadingAnchor
-        var followIfOffscreen = false
-        var translatedUTF16Offset: Int?
     }
 
     struct Position: Equatable, Sendable {
@@ -47,10 +45,7 @@ struct DesktopSourceLineScroller: ViewModifier {
             }
             .onPreferenceChange(DesktopSourceLine.LinePosition.self) { position in
                 guard let position, position.request == request, position.y.isFinite else { return }
-                let lineInView = position.y >= visibleRect.minY + 22 && position.y <= visibleRect.maxY - 55
-                if !position.request.followIfOffscreen || !lineInView {
-                    scrollPosition.scrollTo(y: max(0, position.y - 28))
-                }
+                scrollPosition.scrollTo(y: max(0, position.y - 28))
                 didRestore(position.request)
             }
     }

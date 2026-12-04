@@ -10,12 +10,13 @@ struct DesktopProseSelection: Equatable {
 /// Keep the native text system in charge of selecting, copying, links and keyboard selection.
 struct DesktopSelectableProse: NSViewRepresentable {
     var text: NSAttributedString
-    var highlight: NSRange?
-    var highlightColor: NSColor
     var sourcePoint: Int?
+    var playbackPoint: Int?
+    var followsPlayback: Bool
     var selectionReset: UUID? = nil
     var onSelection: (DesktopProseSelection?) -> Void
     var onSourceLine: (CGFloat?) -> Void
+    var onPlaybackLine: (CGRect?) -> Void
 
     func makeNSView(context: Context) -> DesktopProseTextView {
         let storage = NSTextStorage()
@@ -55,9 +56,11 @@ struct DesktopSelectableProse: NSViewRepresentable {
             view.selectionReset = selectionReset
             view.clearSelection()
         }
-        view.setSpokenRange(highlight, color: highlightColor)
         view.sourcePoint = sourcePoint
-        view.reportSourceLine()
+        view.playbackPoint = playbackPoint
+        view.followsPlayback = followsPlayback
+        view.onPlaybackLine = onPlaybackLine
+        view.reportLayout()
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView view: DesktopProseTextView, context: Context) -> CGSize? {
@@ -73,11 +76,14 @@ final class DesktopProseTextView: NSTextView {
     var onSelection: ((DesktopProseSelection?) -> Void)?
     var onSourceLine: ((CGFloat?) -> Void)?
     var sourcePoint: Int?
+    var playbackPoint: Int?
+    var followsPlayback = false
+    var onPlaybackLine: ((CGRect?) -> Void)?
     var selectionReset: UUID?
+    private var layoutReportPending = false
+    private var reportedPlaybackLine: CGRect?
     private var trackingMouse = false
     private var clearingSelection = false
-    private var highlighted: NSRange?
-    private var highlightColor: NSColor?
 
     override func mouseDown(with event: NSEvent) {
         trackingMouse = true
@@ -122,34 +128,63 @@ final class DesktopProseTextView: NSTextView {
 
     override func layout() {
         super.layout()
-        reportSourceLine()
+        reportLayout()
     }
 
-    func setSpokenRange(_ range: NSRange?, color: NSColor) {
-        guard highlighted != range || highlightColor != color, let layout = layoutManager else { return }
-        let length = (string as NSString).length
-        if let highlighted, NSMaxRange(highlighted) <= length {
-            layout.removeTemporaryAttribute(.backgroundColor, forCharacterRange: highlighted)
-        }
-        highlighted = range
-        highlightColor = color
-        if let range, NSMaxRange(range) <= length {
-            layout.addTemporaryAttribute(.backgroundColor, value: color, forCharacterRange: range)
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if window != nil { reportLayout() }
+    }
+
+    func reportLayout() {
+        guard !layoutReportPending, sourcePoint != nil || playbackPoint != nil || reportedPlaybackLine != nil else { return }
+        layoutReportPending = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.layoutReportPending = false
+            if let line = self.line(at: self.sourcePoint) { self.onSourceLine?(line.minY) }
+            let playbackLine = self.line(at: self.playbackPoint)
+            if self.reportedPlaybackLine != playbackLine {
+                self.reportedPlaybackLine = playbackLine
+                self.onPlaybackLine?(playbackLine)
+            }
+            if let playbackLine, self.followsPlayback { self.follow(playbackLine) }
         }
     }
 
-    func reportSourceLine() {
-        guard let offset = sourcePoint, let layout = layoutManager, let container = textContainer,
-              offset >= 0, offset < (string as NSString).length, bounds.width > 1 else { return }
+    private func line(at offset: Int?) -> CGRect? {
+        guard let offset, let layout = layoutManager, let container = textContainer,
+              offset >= 0, offset < (string as NSString).length, bounds.width > 1 else { return nil }
         layout.ensureLayout(for: container)
         let glyph = layout.glyphRange(forCharacterRange: NSRange(location: offset, length: 1), actualCharacterRange: nil)
-        guard glyph.length > 0, glyph.location < layout.numberOfGlyphs else { return }
-        let line = layout.lineFragmentUsedRect(forGlyphAt: glyph.location, effectiveRange: nil)
-        let y = line.minY + textContainerOrigin.y
-        DispatchQueue.main.async { [weak self] in
-            guard self?.sourcePoint == offset else { return }
-            self?.onSourceLine?(y)
-        }
+        guard glyph.length > 0, glyph.location < layout.numberOfGlyphs else { return nil }
+        return layout.lineFragmentUsedRect(forGlyphAt: glyph.location, effectiveRange: nil)
+            .offsetBy(dx: textContainerOrigin.x, dy: textContainerOrigin.y)
+    }
+
+    private func follow(_ line: CGRect) {
+        guard let scroll = enclosingScrollView, window != nil else { return }
+        let clip = scroll.contentView
+        let visible = clip.bounds
+        guard visible.height > 1 else { return }
+        let y = clip.convert(CGPoint(x: line.minX, y: line.midY), from: self).y
+        guard let origin = Self.playbackScrollOrigin(lineY: y, visible: visible, flipped: clip.isFlipped) else { return }
+        var target = visible
+        target.origin.y = origin
+        let constrained = clip.constrainBoundsRect(target).origin
+        guard abs(constrained.y - visible.minY) > 0.5 else { return }
+        clip.scroll(to: constrained)
+        scroll.reflectScrolledClipView(clip)
+    }
+
+    static func playbackScrollOrigin(lineY: CGFloat, visible: CGRect, flipped: Bool) -> CGFloat? {
+        // Keep the line visible without moving the page on each spoken word.
+        let topInset = min(34, visible.height * 0.12)
+        let bottomInset = min(66, visible.height * 0.20)
+        let fromTop = flipped ? lineY - visible.minY : visible.maxY - lineY
+        guard fromTop < topInset || fromTop > visible.height - bottomInset else { return nil }
+        let readingLine = visible.height * 0.30
+        return flipped ? lineY - readingLine : lineY - (visible.height - readingLine)
     }
 
     private func reportSelection() {

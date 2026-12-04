@@ -38,9 +38,14 @@ struct DesktopAtmospherePanel: View {
 
             HStack(spacing: 8) {
                 Button(action: atmosphere.togglePlayback) {
-                    Label(atmosphere.wantsPlayback ? "Pause Background Sound" : "Play Background Sound",
-                          systemImage: atmosphere.wantsPlayback ? "pause.fill" : "play.fill")
+                    if atmosphere.narrationActive {
+                        Label("Background sound is off during narration.", systemImage: "speaker.slash")
+                    } else {
+                        Label(atmosphere.wantsPlayback ? "Pause Background Sound" : "Play Background Sound",
+                              systemImage: atmosphere.wantsPlayback ? "pause.fill" : "play.fill")
+                    }
                 }
+                .disabled(atmosphere.narrationActive)
                 .accessibilityIdentifier("mac-atmosphere-playback")
                 if atmosphere.phase == .loading {
                     ProgressView().controlSize(.small).accessibilityLabel("Preparing Background Sound…")

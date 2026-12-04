@@ -26,6 +26,37 @@ final class DesktopAtmosphereTests: XCTestCase {
         XCTAssertFalse(restored.wantsPlayback)
     }
 
+    @MainActor
+    func testNarrationCancelsBackgroundPreparationAndRequiresManualRestart() async throws {
+        let domain = "leafhour-atmosphere-test-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: domain))
+        defer { defaults.removePersistentDomain(forName: domain) }
+        let fixture = FileManager.default.temporaryDirectory.appendingPathComponent(domain + ".bundle")
+        defer { try? FileManager.default.removeItem(at: fixture) }
+        let resources = fixture.appendingPathComponent("Contents/Resources/atmospheres")
+        try FileManager.default.createDirectory(at: resources, withIntermediateDirectories: true)
+        let info = try PropertyListSerialization.data(fromPropertyList: ["CFBundleIdentifier": domain], format: .xml, options: 0)
+        try info.write(to: fixture.appendingPathComponent("Contents/Info.plist"))
+        let repo = (0..<5).reduce(URL(fileURLWithPath: #filePath)) { url, _ in url.deletingLastPathComponent() }
+        try FileManager.default.copyItem(at: repo.appendingPathComponent("app/assets/atmospheres/rain.mp3"),
+                                         to: resources.appendingPathComponent("rain.mp3"))
+        let state = DesktopAtmosphere(defaults: defaults, resources: try XCTUnwrap(Bundle(url: fixture)))
+        state.showsBackdrop = true
+        state.togglePlayback()
+        XCTAssertEqual(state.phase, .loading)
+
+        state.setNarrating(true)
+        state.togglePlayback()
+        XCTAssertEqual(state.phase, .paused)
+        state.setNarrating(false)
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(state.phase, .paused)
+        XCTAssertTrue(state.showsBackdrop)
+        state.togglePlayback()
+        XCTAssertEqual(state.phase, .loading)
+        state.stop()
+    }
+
     func testBundledRecordingsAndOriginalScoreRenderQuietContinuousLoops() throws {
         let repository = (0..<5).reduce(URL(fileURLWithPath: #filePath)) { url, _ in url.deletingLastPathComponent() }
         let resources = repository.appendingPathComponent("app/assets/atmospheres", isDirectory: true)
