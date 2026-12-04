@@ -198,6 +198,24 @@ final class DesktopBookAudioTests: XCTestCase {
         }
     }
 
+    func testShortPassagesPrepareFiveUpcomingClipsBeforeTheFirstFinishes() async throws {
+        try await withRollingAudio(acrossChapters: true, extraPassages: 4) { listening, reader, passages, fixture in
+            listening.play(reader, passageID: passages[0].id, sourceOffset: 0)
+            await self.fulfillment(of: [fixture.nextPrepared], timeout: 5)
+            for _ in 0..<60 where fixture.requests.withLock({ $0.count }) < 6 {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            try await Task.sleep(for: .milliseconds(150))
+            XCTAssertEqual(listening.passageID, passages[0].id)
+            XCTAssertEqual(fixture.requests.withLock { $0.map(\.0) }, passages.prefix(6).map(\.id))
+            for _ in 0..<150 where listening.passageID != passages[1].id {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            XCTAssertEqual(listening.passageID, passages[1].id)
+            XCTAssertEqual(fixture.requests.withLock { $0.filter { $0.0 == passages[1].id }.count }, 1)
+        }
+    }
+
     func testJumpCancelsOldLookaheadAndStartsAtTheVerifiedWordTime() async throws {
         try await withRollingAudio(holdNext: true) { listening, reader, passages, fixture in
             listening.play(reader, passageID: passages[0].id, sourceOffset: 0)
@@ -266,7 +284,7 @@ final class DesktopBookAudioTests: XCTestCase {
     }
 
     private func withRollingAudio(acrossChapters: Bool = false, holdNext: Bool = false, advertiseModels: Bool = false,
-        bundledClassic: Bool = false,
+        bundledClassic: Bool = false, extraPassages: Int = 0,
         check: (DesktopListening, ReaderSession, [Passage], DesktopBookAudioFixture) async throws -> Void
     ) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -274,12 +292,14 @@ final class DesktopBookAudioTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: directory) }
         let file = directory.appendingPathComponent(bundledClassic ? "leafhour-classic-alice.md" : "rolling.txt")
         let firstPassage = bundledClassic ? "Earlier sentence. Selected sentence." : "The ferry waited."
-        try Data("\(firstPassage)\n\nThe boat crossed.\n\nEarlier sentence. Selected sentence.".utf8).write(to: file)
+        let paragraphs = [firstPassage, "The boat crossed.", "Earlier sentence. Selected sentence."]
+            + (0..<extraPassages).map { "The ferry continued on leg \($0 + 1)." }
+        try Data(paragraphs.joined(separator: "\n\n").utf8).write(to: file)
         let library = try OfflineLibrary(root: directory.appendingPathComponent("books"), scope: .device)
         var book = try await library.importFile(file)
         var first = try XCTUnwrap(book.chapters.first)
         let passages = first.passages
-        XCTAssertEqual(passages.count, 3)
+        XCTAssertEqual(passages.count, paragraphs.count)
         if acrossChapters {
             var second = first
             first.passages = Array(passages.prefix(1))

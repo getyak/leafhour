@@ -8,7 +8,7 @@ struct DesktopReader: View {
     let library: DesktopLibrary
     let session: ReaderSession
     let conversation: DesktopConversation
-    var requestSignIn: (() -> Void)?
+    var requestSignIn: () -> Void
     var listeningCompanion: DesktopListeningCompanion?
     var toggleListeningWindow: (() -> Void)?
     @Environment(\.colorScheme) private var appearance
@@ -200,7 +200,7 @@ struct DesktopReader: View {
                              }, openSource: { anchor in
                 if listeningHere { library.listening.followAlong = false }
                 conversation.openSourceInReader(anchor)
-            }, close: { sidebar = nil }, readerSidebarTab: sidebarTab,
+            }, requestSignIn: requestSignIn, close: { sidebar = nil }, readerSidebarTab: sidebarTab,
                              focusRequest: composerFocusRequest, onRemoveAttachment: {
                 if selectedPassage == conversation.attachment { selectedPassage = nil }
             })

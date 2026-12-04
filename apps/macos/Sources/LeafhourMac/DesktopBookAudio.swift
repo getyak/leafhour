@@ -135,6 +135,7 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
 
         let key: Key
         let isCurrent: @MainActor () -> Bool
+        let next: @MainActor (Int) async -> Window?
         let load: @MainActor (@escaping @MainActor @Sendable (Clip) throws -> Void) async throws -> Void
     }
 
@@ -160,10 +161,10 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
 
     private var serialDownload: Task<Void, Never>?
     private var active: Download?
-    private var prepared: Download?
+    private var prepared: [Download] = []
     private var lookahead: Task<Void, Never>?
+    private var lookaheadExhausted = false
     private var receive: (@MainActor (Event) -> Void)?
-    private var nextWindow: (@MainActor (Int) async -> Window?)?
     private var player: AVAudioPlayer?
     private var playingClip: Clip?
     private var timingTask: Task<Void, Never>?
@@ -172,23 +173,26 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
     private var playedThrough = 0
     private var paused = false
     private var speed = 1.0
+    private let upcomingClipTarget = 5
+    private let bufferSecondsTarget = 90.0
 
-    func start(_ window: Window, speed: Double,
-               next: @escaping @MainActor (Int) async -> Window?, receive: @escaping @MainActor (Event) -> Void) {
-        let ready = prepared.flatMap {
-            $0.window.key == window.key && $0.window.isCurrent() && $0.error == nil ? $0 : nil
+    func start(_ window: Window, speed: Double, receive: @escaping @MainActor (Event) -> Void) {
+        let ready: Download?
+        if let first = prepared.first, first.window.key == window.key, first.window.isCurrent(), first.error == nil {
+            ready = prepared.removeFirst()
+            lookahead?.cancel()
+            lookahead = nil
+            lookaheadExhausted = false
+        } else {
+            discardLookahead()
+            ready = nil
         }
-        if ready == nil { prepared?.cancel() }
-        prepared = nil
-        lookahead?.cancel()
-        lookahead = nil
         active?.cancel()
         clearTiming()
         player?.stop()
         player = nil
         activeClipEnd = nil
         self.receive = receive
-        self.nextWindow = next
         self.speed = speed
         paused = false
         playedThrough = window.key.range.location
@@ -239,7 +243,6 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
         player = nil
         activeClipEnd = nil
         receive = nil
-        nextWindow = nil
         paused = false
     }
 
@@ -258,8 +261,9 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
     private func discardLookahead() {
         lookahead?.cancel()
         lookahead = nil
-        prepared?.cancel()
-        prepared = nil
+        for download in prepared { download.cancel() }
+        prepared.removeAll()
+        lookaheadExhausted = false
     }
 
     private func download(_ window: Window) -> Download {
@@ -282,10 +286,8 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
             guard !Task.isCancelled else { return }
             result.task = nil
             result.finished = true
-            if self.active === result {
-                self.playNext()
-                self.considerLookahead()
-            }
+            if self.active === result { self.playNext() }
+            self.considerLookahead()
         }
         result.task = task
         serialDownload = task
@@ -293,7 +295,9 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
     }
 
     private func enqueue(_ clip: Clip, into download: Download) throws {
-        guard !Task.isCancelled, download === active || download === prepared else { throw CancellationError() }
+        guard !Task.isCancelled, download === active || prepared.contains(where: { $0 === download }) else {
+            throw CancellationError()
+        }
         guard download.window.isCurrent() else { throw Self.sourceChanged() }
         download.fetchedThrough = NSMaxRange(clip.range)
         download.clips.append(clip)
@@ -301,24 +305,32 @@ final class DesktopBookAudio: NSObject, AVAudioPlayerDelegate {
     }
 
     private func considerLookahead() {
-        guard !paused, let active, active.finished, active.error == nil, player != nil,
-              active.fetchedThrough > active.window.key.range.location,
-              lookahead == nil, prepared == nil, let nextWindow else { return }
+        guard !paused, let active, player != nil, lookahead == nil, !lookaheadExhausted else { return }
+        let tail = prepared.last ?? active
+        guard tail.finished, tail.error == nil, tail.window.isCurrent(),
+              tail.fetchedThrough > tail.window.key.range.location else { return }
+        let futureClips = prepared.flatMap(\.clips)
+        guard active.clips.count + futureClips.count < upcomingClipTarget else { return }
+        let futureSeconds = futureClips.reduce(0) { $0 + ($1.durationSeconds ?? 0) }
         lookahead = Task { [weak self, weak active] in
             guard let self, let active else { return }
-            // Leave one verified window in reserve. A faster speed reduces the
-            // remaining wall-clock listening time and moves preparation earlier.
+            // Refill from the last verified window. Long clips already provide
+            // a reserve, measured at the rate the listener is using.
             while let player, self.active === active, !Task.isCancelled {
                 let queued = active.clips.reduce(0) { $0 + ($1.durationSeconds ?? 0) }
-                if (max(0, player.duration - player.currentTime) + queued) / speed <= 45 { break }
+                let remaining = max(0, player.duration - player.currentTime) + queued + futureSeconds
+                if remaining / speed <= bufferSecondsTarget { break }
                 do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
             }
             guard self.active === active, !paused, !Task.isCancelled else { return }
-            let next = await nextWindow(active.fetchedThrough)
+            let next = await tail.window.next(tail.fetchedThrough)
             guard self.active === active, !paused, !Task.isCancelled else { return }
             lookahead = nil
-            guard let next, next.isCurrent() else { return }
-            prepared = download(next)
+            guard tail.window.isCurrent(), let next, next.isCurrent() else {
+                lookaheadExhausted = true
+                return
+            }
+            prepared.append(download(next))
         }
     }
 

@@ -9,6 +9,7 @@ struct ConversationPane: View {
     var pauseBookAudio: () -> Void = {}
     var librarySourceAction: ((DesktopSource) -> (() -> Void)?)? = nil
     var openSource: (ReadingAnchor) -> Void
+    var requestSignIn: () -> Void
     var close: () -> Void
     var readerSidebarTab: Binding<DesktopReaderSidebarTab>?
     var focusRequest: UUID?
@@ -50,7 +51,7 @@ struct ConversationPane: View {
         .task(id: isActive) {
             if isActive {
                 if conversation.isLibrary { focused = true }
-                else { conversation.settings.refreshConnections() }
+                conversation.settings.refreshConnections()
                 await conversation.updateScope()
             }
         }
@@ -80,7 +81,11 @@ struct ConversationPane: View {
             Button("Enable and Send") { Task { await conversation.enableReadingAI() } }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Leafhour and its model providers may process your question and relevant excerpts. This account choice also applies on the web and iOS. Your private notes are outside the reading conversation’s scope.")
+            if conversation.isLibrary && conversation.selectedEngine != .leafhour {
+                Text(sharingDetails)
+            } else {
+                Text("Leafhour and its model providers may process your question and relevant excerpts. This account choice also applies on the web and iOS. Your private notes are outside the reading conversation’s scope.")
+            }
         }
     }
 
@@ -220,6 +225,7 @@ struct ConversationPane: View {
                         .buttonStyle(.link).font(.callout).disabled(conversation.activeID != nil)
                 }
             }
+            if let plan = turn.readingPlan { savedPlan(plan) }
             if !turn.answer.isEmpty {
                 ForEach(turn.readingSources ?? []) { source in
                     if let url = source.url(relativeTo: conversation.accountSourceBaseURL) {
@@ -355,7 +361,7 @@ struct ConversationPane: View {
                         .buttonStyle(.link)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                        .disabled(dictation.isActive || conversation.activeID != nil || conversation.unavailableReason != nil
+                        .disabled(dictation.isActive || conversation.activeID != nil || conversation.engineBlocker != nil
                                   || !conversation.draft.isEmpty)
                     }
                 }
@@ -397,6 +403,7 @@ struct ConversationPane: View {
 
     private var composer: some View {
         let outline = RoundedRectangle(cornerRadius: 17)
+        let engineBlocker = conversation.engineBlocker
         return VStack(alignment: .leading, spacing: 8) {
             if let error = dictation.error {
                 Text(error)
@@ -404,8 +411,14 @@ struct ConversationPane: View {
                     .foregroundStyle(palette.muted)
                     .padding(.horizontal, 4)
             }
-            if let error = conversation.error ?? conversation.unavailableReason {
+            if let error = conversation.error ?? engineBlocker?.message {
                 composerNotice(error)
+                    .padding(.horizontal, 4)
+            }
+            if engineBlocker == .signIn {
+                Button("Sign In", action: requestSignIn)
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("conversation-sign-in")
                     .padding(.horizontal, 4)
             }
             VStack(alignment: .leading, spacing: 4) {
@@ -438,14 +451,7 @@ struct ConversationPane: View {
                     .padding(.vertical, 5)
 
                 HStack {
-                    if conversation.isLibrary {
-                        Label("My Library", systemImage: "books.vertical")
-                            .font(.caption)
-                            .foregroundStyle(palette.muted)
-                            .padding(.leading, 5)
-                    } else {
-                        engineMenu
-                    }
+                    engineMenu
                     Spacer(minLength: 4)
                     dictationStatus
                     composerAction
@@ -481,14 +487,51 @@ struct ConversationPane: View {
         return .handled
     }
 
+    private func savedPlan(_ plan: DesktopReadingPlan) -> some View {
+        DisclosureGroup {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(plan.items) { item in
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(item.title).fontWeight(.medium)
+                            Spacer(minLength: 6)
+                            Text("\(item.minutes) min").foregroundStyle(palette.muted)
+                        }
+                        if !item.detail.isEmpty {
+                            Text(item.detail).foregroundStyle(palette.muted)
+                        }
+                    }
+                }
+                if let url = plan.url(relativeTo: conversation.accountSourceBaseURL) {
+                    Link("Open Reading Plan", destination: url)
+                }
+            }
+            .font(.caption)
+            .padding(.top, 6)
+        } label: {
+            VStack(alignment: .leading, spacing: 3) {
+                Label(plan.title, systemImage: "checkmark.circle")
+                    .fontWeight(.medium)
+                Text("\(plan.minutes) min · Saved to Reading Plans")
+                    .font(.caption2)
+                    .foregroundStyle(palette.muted)
+            }
+            .font(.caption)
+        }
+        .padding(8)
+        .background(palette.paper, in: RoundedRectangle(cornerRadius: 8))
+        .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(palette.line).allowsHitTesting(false) }
+        .accessibilityIdentifier("saved-library-reading-plan")
+    }
+
     private func composerNotice(_ message: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(message).fixedSize(horizontal: false, vertical: true)
-            if conversation.needsReadingAIConsent && conversation.selectedEngine == .leafhour {
+            if conversation.needsReadingAIConsent {
                 Button("Review") { reviewSharing = true }
                     .buttonStyle(.link)
                     .disabled(conversation.savingReadingAIConsent)
-            } else if conversation.unavailableReason != nil {
+            } else if case .reconnect = conversation.engineBlocker {
                 SettingsLink { Text("Settings") }.buttonStyle(.link)
             }
         }
@@ -497,13 +540,14 @@ struct ConversationPane: View {
     }
 
     private var engineMenu: some View {
-        let engines = conversation.settings.availableEngines
+        let engines = conversation.availableEngines
         let canSwitch = engines.count > 1
+        let showsMenu = canSwitch || conversation.isLibrary
         return Button { showEngineOptions.toggle() } label: {
             HStack(spacing: 5) {
-                Text(verbatim: conversation.settings.selected.name).font(.system(size: 11, weight: .medium))
-                Image(systemName: canSwitch ? "chevron.down" : "info.circle")
-                    .font(.system(size: canSwitch ? 8 : 11, weight: .medium))
+                Text(verbatim: conversation.selectedEngine.name).font(.system(size: 11, weight: .medium))
+                Image(systemName: showsMenu ? "chevron.down" : "info.circle")
+                    .font(.system(size: showsMenu ? 8 : 11, weight: .medium))
             }
             .foregroundStyle(palette.muted)
             .padding(.horizontal, 5)
@@ -512,16 +556,18 @@ struct ConversationPane: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Reading engine")
-        .accessibilityValue(conversation.settings.selected.name)
+        .accessibilityValue(conversation.selectedEngine.name)
+        .accessibilityIdentifier("reading-engine-selector")
         .help("Reading engine")
         .popover(isPresented: $showEngineOptions, arrowEdge: .top) {
             VStack(alignment: .leading, spacing: 8) {
                 if canSwitch {
                     ForEach(engines) { engine in
-                        let selected = engine == conversation.settings.selected
+                        let selected = engine == conversation.selectedEngine
                         Button {
-                            conversation.settings.selected = engine
+                            conversation.selectedEngine = engine
                             showEngineOptions = false
+                            focused = true
                         } label: {
                             HStack {
                                 Label(engine.name, systemImage: engine.icon)
@@ -533,6 +579,7 @@ struct ConversationPane: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(selected ? .isSelected : [])
+                        .accessibilityIdentifier("reading-engine-" + engine.id)
                     }
                     Divider()
                 }
@@ -540,6 +587,11 @@ struct ConversationPane: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                if conversation.isLibrary {
+                    SettingsLink { Text("Configure Reading Engines…") }
+                        .buttonStyle(.link)
+                        .font(.caption)
+                }
             }
             .padding(14)
             .frame(width: 240, alignment: .leading)
@@ -547,8 +599,11 @@ struct ConversationPane: View {
     }
 
     private var sharingDetails: LocalizedStringKey {
-        guard conversation.settings.selected == .leafhour else {
-            return "Uses \(conversation.settings.selected.name) to send this passage, question and relevant earlier turns to its model provider."
+        guard conversation.selectedEngine == .leafhour else {
+            if conversation.isLibrary {
+                return "\(conversation.selectedEngine.name) can send your question and relevant library results to its model provider."
+            }
+            return "Uses \(conversation.selectedEngine.name) to send this passage, question and relevant earlier turns to its model provider."
         }
         return conversation.cloudScope == "library"
             ? "Leafhour can use your library and the web to answer."
@@ -580,7 +635,7 @@ struct ConversationPane: View {
             } else {
                 iconButton("Send", symbol: "return", prominent: true, action: conversation.send)
                     .keyboardShortcut(.return, modifiers: .command)
-                    .disabled(conversation.unavailableReason != nil)
+                    .disabled(conversation.engineBlocker != nil)
                     .help("Send question (↩ or ⌘↩). New line (⇧↩).")
             }
         }

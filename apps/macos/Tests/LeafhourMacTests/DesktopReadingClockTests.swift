@@ -20,7 +20,7 @@ final class DesktopReadingClockTests: XCTestCase {
         let library = DesktopLibrary(root: root.appendingPathComponent("desktop"), cloud: cloud)
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "leafhour-desktop-clock-" + UUID().uuidString))
         let conversation = DesktopConversation(session: session, cloud: cloud, settings: AgentSettings(defaults: defaults), ownerID: nil)
-        let reader = DesktopReader(library: library, session: session, conversation: conversation)
+        let reader = DesktopReader(library: library, session: session, conversation: conversation, requestSignIn: {})
             .environment(\.scenePhase, .active)
         _ = NSApplication.shared
         let window = NSWindow(contentRect: NSRect(x: 120, y: 120, width: 700, height: 520),

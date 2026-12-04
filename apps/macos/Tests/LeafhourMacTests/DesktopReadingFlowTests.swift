@@ -7,6 +7,46 @@ import XCTest
 
 @MainActor
 final class DesktopReadingFlowTests: XCTestCase {
+    func testSignInFromAnOpenBookSavesTheDeviceConversationAndReadingPosition() async throws {
+        let directory = try testDirectory()
+        let domain = "leafhour-open-book-sign-in-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: domain))
+        defer {
+            defaults.removePersistentDomain(forName: domain)
+            try? FileManager.default.removeItem(at: directory)
+        }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DesktopFlowProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://reader-fixture.invalid")!, configuration: configuration)
+        let model = DesktopLibrary(root: directory, cloud: cloud, defaults: defaults)
+        await model.start()
+
+        let original = directory.appendingPathComponent("device-book.md")
+        try Data("# River\n\nThe ferry crossed the river.\n\n# Hill\n\nThey followed the lanterns up the hill.".utf8).write(to: original)
+        await model.importFile(original)
+        let reader = try XCTUnwrap(model.reader)
+        let conversation = try XCTUnwrap(model.conversation)
+        XCTAssertEqual(conversation.engineBlocker, .signIn)
+        let chapter = try XCTUnwrap(reader.book.chapters.last)
+        let passage = try XCTUnwrap(chapter.passages.first)
+        let anchor = ReadingAnchor(chapterID: chapter.id, passageID: passage.id)
+        reader.go(to: reader.book.chapters.count - 1, anchor: anchor)
+        let draft = "Why did they follow the lanterns?"
+        conversation.draft = draft
+
+        try await model.signIn(email: "reader@example.invalid", password: "isolated-fixture")
+        XCTAssertEqual(model.account?.id, DesktopFlowProtocol.owner)
+        XCTAssertNil(model.reader)
+        XCTAssertNil(model.conversation)
+        XCTAssertNil(model.shelfConversation?.engineBlocker)
+        XCTAssertFalse(model.entries.contains { $0.id == reader.book.id })
+
+        try await model.signOut()
+        await model.open(try XCTUnwrap(model.entries.first { $0.id == reader.book.id }))
+        XCTAssertEqual(model.reader?.currentAnchor?.passageID, passage.id)
+        XCTAssertEqual(model.conversation?.draft, draft)
+    }
+
     func testReadingModeTranslatesVisiblePassagesThenFiveViewportsAndChapterTitle() async throws {
         let directory = try testDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -867,7 +907,8 @@ final class DesktopReadingFlowTests: XCTestCase {
         let window = NSWindow(contentRect: NSRect(x: 100, y: 100, width: 850, height: 640), styleMask: [.titled],
                               backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
-        let host = NSHostingView(rootView: DesktopReader(library: library, session: reader, conversation: conversation))
+        let host = NSHostingView(rootView: DesktopReader(library: library, session: reader, conversation: conversation,
+                                                        requestSignIn: {}))
         window.contentView = host
         window.display()
         window.orderBack(nil)
@@ -1013,7 +1054,7 @@ final class DesktopReadingFlowTests: XCTestCase {
         let library = DesktopLibrary(root: root.appendingPathComponent("desktop"), cloud: cloud)
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "leafhour-source-line-" + UUID().uuidString))
         let conversation = DesktopConversation(session: session, cloud: cloud, settings: AgentSettings(defaults: defaults), ownerID: nil)
-        let reader = DesktopReader(library: library, session: session, conversation: conversation)
+        let reader = DesktopReader(library: library, session: session, conversation: conversation, requestSignIn: {})
         _ = NSApplication.shared
         let window = NSWindow(contentRect: NSRect(x: 100, y: 100, width: 850, height: 640), styleMask: [.titled],
                               backing: .buffered, defer: false)

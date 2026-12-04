@@ -5,6 +5,7 @@ enum Harness: String, Codable, CaseIterable, Identifiable, Sendable {
     case leafhour, claude, codex, pi, opencode
     var id: String { rawValue }
     static var localEngines: [Self] { allCases.filter { $0 != .leafhour } }
+    var supportsLibraryConversation: Bool { self != .opencode }
     var name: String {
         switch self {
         case .leafhour: "Leafhour"
@@ -173,13 +174,15 @@ private final class HarnessProcess: @unchecked Sendable {
 
 enum LocalHarness {
     static func reply(using harness: Harness, executable: URL, model: String, prompt: String,
+                      libraryTools: LibraryHarnessTools? = nil,
                       environment: [String: String] = ProcessInfo.processInfo.environment, timeout: Duration = .seconds(180),
                       onText: @escaping @Sendable (String) async -> Void) async throws -> String {
         let process = HarnessProcess()
         return try await withTaskCancellationHandler {
             try await withThrowingTaskGroup(of: String.self) { group in
                 group.addTask {
-                    try await run(using: harness, executable: executable, model: model, prompt: prompt, inherited: environment, process: process, onText: onText)
+                    try await run(using: harness, executable: executable, model: model, prompt: prompt, libraryTools: libraryTools,
+                                  inherited: environment, process: process, onText: onText)
                 }
                 group.addTask {
                     try await Task.sleep(for: timeout)
@@ -195,7 +198,8 @@ enum LocalHarness {
         }
     }
 
-    private static func run(using harness: Harness, executable: URL, model: String, prompt: String, inherited: [String: String], process: HarnessProcess,
+    private static func run(using harness: Harness, executable: URL, model: String, prompt: String,
+                            libraryTools: LibraryHarnessTools?, inherited: [String: String], process: HarnessProcess,
                             onText: @escaping @Sendable (String) async -> Void) async throws -> String {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("Leafhour-" + UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
@@ -256,7 +260,11 @@ enum LocalHarness {
             child.arguments = harness.arguments(model: model, attachment: request, openCodeMajor: major)
             child.standardInput = FileHandle.nullDevice
         } else {
-            child.arguments = harness.arguments(model: model)
+            if let libraryTools {
+                child.arguments = try libraryTools.arguments(for: harness, model: model, directory: directory, environment: &environment)
+            } else {
+                child.arguments = harness.arguments(model: model)
+            }
             child.standardInput = try FileHandle(forReadingFrom: request)
             try FileManager.default.removeItem(at: request)
         }

@@ -351,7 +351,7 @@
 "Online voice is unavailable." = "在线语音暂不可用。";
 
 /* 本机引擎连接 */
-"Sign in to use Leafhour AI, or connect a local engine in Settings." = "请登录后使用 Leafhour AI，或在设置中连接本机引擎。";
+"Sign-in is unavailable right now." = "暂时无法登录。";
 "Reconnect %@ in Settings." = "请在设置中重新连接 %@。";
 "Checking connection…" = "正在检查连接…";
 "Connected" = "已连接";
@@ -406,6 +406,20 @@
 "Resume Timer" = "继续计时";
 "End Session" = "结束本次计时";
 "Download Leafhour" = "下载 Leafhour";
+"Source Updates" = "源码更新";
+"Leafhour Checkout" = "Leafhour 源码目录";
+"Choose a local Leafhour Git checkout." = "请选择本机的 Leafhour Git 仓库。";
+"Choose Folder…" = "选择文件夹…";
+"Choose the root folder of a Leafhour Git checkout." = "请选择 Leafhour Git 仓库的根目录。";
+"Update Source" = "自动更新";
+"Updating Source…" = "正在更新源码…";
+"Bring the tracked branch’s latest commits into this checkout" = "将上游分支的新提交更新到本机";
+"The local and remote branches have diverged." = "本地与远程分支已分叉，请先处理分叉。";
+"Source updated. Rebuild to run this version." = "源码已更新，重新构建后生效。";
+"The branch or remote commit changed." = "分支或远程提交已变化。";
+"Commit or stash local changes before updating." = "处理本地改动后再更新。";
+"Git could not update this checkout. Review its files and Git status." = "Git 无法更新，请检查本地文件和 Git 状态。";
+"Couldn’t get the update. Check the connection and try again." = "未能获取更新，请检查连接后重试。";
 
 "Reading Engines" = "阅读引擎";
 "Default Listening Voice" = "默认朗读声音";
@@ -476,3 +490,14 @@
 "Reading history" = "阅读历史";
 "Reading calendar" = "阅读日历";
 "Saved reading position" = "续读位置";
+
+"Configure Reading Engines…" = "配置阅读引擎…";
+"%@ can send your question and relevant library results to its model provider." = "%@ 会把你的问题和相关书房查询结果发给其模型服务。";
+"Review the account’s AI sharing choice before using this engine." = "使用此引擎前，请确认账号的 AI 数据分享设置。";
+"Your reading plan is saved." = "阅读计划已保存。";
+"Open Reading Plan" = "打开阅读计划";
+"%lld min" = "%lld 分钟";
+"%lld min · Saved to Reading Plans" = "%lld 分钟 · 已存入阅读计划";
+"Couldn’t prepare the library tools." = "无法准备书房工具。";
+"This engine is unavailable for library conversations." = "此引擎无法用于书房对话。";
+"No reading plan was saved." = "这次未能保存阅读计划。";

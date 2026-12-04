@@ -39,7 +39,7 @@ export function roomIcons(root=document){for(const holder of root.querySelectorA
 // narrow viewports the same tabs become a horizontally scrollable strip with
 // edge fades, and the selected tab scrolls itself into view. URL/history
 // semantics stay with library-view-state and the caller callbacks.
-export function mountLibraryShell({getSession,openAuth,onLogout,onHistory,onOpenChat,api,onProfileUpdated,onRestored,onReadingPreferencesSaved=()=>{},onPreferenceMemorySaved=()=>{},getBooks=()=>[],getCurrentBook=()=>null,inboxRoot=null,onSettingsOpen=()=>{},onSettingsClose=()=>{},onSettingsTab=()=>{}}){
+export function mountLibraryShell({getSession,openAuth,onLogout,onHistory,onPlans=()=>{},onOpenChat,api,onProfileUpdated,onRestored,onReadingPreferencesSaved=()=>{},onPreferenceMemorySaved=()=>{},getBooks=()=>[],getCurrentBook=()=>null,inboxRoot=null,onSettingsOpen=()=>{},onSettingsClose=()=>{},onSettingsTab=()=>{}}){
   let accountUser=getSession()?.user||null;
   const header=$('library-sidebar'),navigation=$('library-nav-dialog'),settings=$('library-settings-dialog'),media=matchMedia('(max-width:980px)'),key='marginalia-library-sidebar';let collapsed=false,opener=null,navigationReturn=null;
   for(const control of header.querySelectorAll('button[data-hint]'))if(!control.hasAttribute('aria-label'))control.setAttribute('aria-label',control.dataset.hint);
@@ -145,6 +145,7 @@ export function mountLibraryShell({getSession,openAuth,onLogout,onHistory,onOpen
   function openSettings(name='account'){const opening=!settings.open,changing=tabButtons.find(b=>b.getAttribute('aria-selected')==='true')?.dataset.setting!==name;if(opening)opener=settingsOpenerCandidate(document,settings)||$('library-settings');closeNavigation();update();select(panels[name]?name:'account');if(name==='daily-reading')daily.refresh();if(name==='reading-habits'&&(opening||changing))void memory.refresh();if(opening){settings.showModal();scrollSelectedTab();void document.fonts?.ready.then(scrollSelectedTab);if(name==='data'){accountTools.refresh();void privacyControls.refresh();}onSettingsOpen(panels[name]?name:'account');}if(opening||changing)tabButtons.find(b=>b.getAttribute('aria-selected')==='true')?.focus();}
   settings.addEventListener('close',()=>{if(settings.open)return;withdrawLogout();daily.closeTransient?.();data.closeTransient?.();const target=settingsFocusTarget(settings,opener,$('library-settings'),$('library-menu'));opener=null;target?.focus({preventScroll:true});onSettingsClose();});
   $('library-settings').addEventListener('click',()=>openSettings('account'));
+  $('library-plans')?.addEventListener('click',()=>{closeNavigation();onPlans();});
   $('library-calendar').addEventListener('click',()=>{closeNavigation();onHistory();});
   $('library-chat-open').addEventListener('click',()=>{closeNavigation();onOpenChat();});
   for(const button of document.querySelectorAll('[data-shelf]'))button.addEventListener('click',closeNavigation);

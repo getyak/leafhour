@@ -64,6 +64,24 @@ node server/a2a-reading-server.mjs /absolute/path/to/reading-grants.json
 
 `tour` 支持 `catalog`、`notes`、`recap`、`evidence` 和 `chapter`。`notes` 和 `recap` 可带 `query` 关键词，`kind` 可设为 `comment` 或 `question`。结构化查询使用书籍和章节 ID。授权记录和网关配置都可移除，连接只在本机使用 Bearer。浏览器 OAuth 接入及外部部署需另行配置。
 
+## 保存复读清单
+
+有账号会话的网关可额外提供 `study-plan`。在原配置中加入下面的字段。将同一个 Leafhour 账号的会话值注入所指的环境变量，配置文件只写变量名。书房需开启阅读 AI 与阅读记录；会话过期后更新环境变量并重启入口。只启用复读清单时可省略 `books`。
+
+```json
+{
+  "study": {
+    "ownerId": "LEAFHOUR_ACCOUNT_ID",
+    "sessionEnv": "LEAFHOUR_STUDY_SESSION",
+    "timeZone": "Asia/Singapore"
+  }
+}
+```
+
+`timeZone` 用于计算最近阅读和周末的日期，省略时使用网关所在的时区。客户端可以发文字请求，也可提交 `{"tour":"study-plan","request":"对照我最近读过的两本书，做一份周末复读清单并保存。"}`。Agent 查询该账号的阅读与提问记录，获取带段落、版本的原文，再将计划保存到「我的书房 → 阅读计划」。网关从账号读回计划后才返回完成状态。Artifact 包含项目、预估时间、计划 ID 和打开链接。重发同一条 A2A 消息会读回已保存的清单。
+
+[复读清单端到端验收](verification/2026-12-04-reading-plan-eval.md)
+
 ## 按章获取原文证据
 
 `evidence` 要求明确指定一本书和一至六章。可以提供原文关键词，也可以省略关键词查看各章开头。每章默认提供最多两段。

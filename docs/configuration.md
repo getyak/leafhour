@@ -83,7 +83,7 @@ READER_SMTP_PASSWORD=
 <details>
 <summary>连接外部 Agent 与旧单书导入工具</summary>
 
-MCP 客户端的服务地址与按书授权令牌在宿主 Agent 中单独配置，见 [接入示例](../README.md#连接-mcp)。它连接已经启动的书房，不会自动读取服务端 `.env`，也不需要拿到模型 Key。
+MCP 客户端的服务地址与按书授权令牌在宿主 Agent 中单独配置，见 [stdio 接入指南](mcp-reading.md)。它连接已经启动的书房，不会自动读取服务端 `.env`，也不需要拿到模型 Key。
 
 `npm run db:import` 是保留的旧单书归档工具，使用 `.env` 中的 Supabase 配置和旧表，不能代替当前书房的导入与账号迁移。新书籍通过书房上传或现有领域服务导入，数据边界见 [数据工作空间](data-workspace.md)。
 

@@ -132,12 +132,13 @@ test('actual portal relabels static library chrome in place, including visible n
  const html=portalDocument(await readFile(new URL('../app/home.html',import.meta.url),'utf8'),'/library'),{document}=fixture(html),$=id=>document.getElementById(id);
  const brands=[...document.querySelectorAll('a.brand')],shelves=[...document.querySelectorAll('[data-shelf]')],labels=shelves.map(n=>n.querySelector('.sidebar-label'));
  const originalButtons=shelves.map(n=>n.children.slice());let calls=0;
- const context={bookPresentation,chapterDisplayTitle,bookResumePresentation,catalogEditorialCopy,document,$,t,getUiLocale,uiAuthoredPath,isLibrary:true,chromeLabels:new Map(),cardLabels:new Map(),ownedLinks:new Set(),applySpec(){assert.fail('empty registry');},uiHref(){assert.fail('empty registry');},uploadTitleId:'portal.upload.title',squirrelPosition:null,shell:{updateLabels(){calls++;}},updateUploadProgressLabel(){},refresh(){assert.fail('language cannot refresh');},renderBooks(){assert.fail('language cannot render books');}};
+ const context={bookPresentation,chapterDisplayTitle,bookResumePresentation,catalogEditorialCopy,document,$,t,getUiLocale,uiAuthoredPath,isLibrary:true,workspacePage:null,chromeLabels:new Map(),cardLabels:new Map(),ownedLinks:new Set(),applySpec(){assert.fail('empty registry');},uiHref(){assert.fail('empty registry');},uploadTitleId:'portal.upload.title',squirrelPosition:null,shell:{updateLabels(){calls++;}},updateUploadProgressLabel(){},refresh(){assert.fail('language cannot refresh');},renderBooks(){assert.fail('language cannot render books');}};
  vm.createContext(context);vm.runInContext(declaration('updatePortalLabels')+'\nthis.relabel=updatePortalLabels;',context);
  try{for(const code of ['en','ja','zh-Hant','zh-Hans']){
   await requestUiRoute(code);context.relabel();
   for(let i=0;i<shelves.length;i++){const key=shelves[i].dataset.shelf==='all'?'portal.room.library':'portal.room.private';assert.equal(labels[i].textContent,t(key));assert.equal(shelves[i].getAttribute('aria-label'),t(key));assert.equal(shelves[i].dataset.hint,t(key));assert.deepEqual(shelves[i].children,originalButtons[i]);}
   const search=$('sidebar-search-open');assert.equal(search.querySelector('.sidebar-label').textContent,t('palette.title'));assert.equal(search.getAttribute('aria-label'),t('palette.title'));assert.equal(search.dataset.hint,t('palette.title'));
+  const plans=$('library-plans');assert.equal(plans.querySelector('.sidebar-label').textContent,t('plans.title'));assert.equal(plans.getAttribute('aria-label'),t('plans.title'));
   assert.equal(document.querySelector('.shelf-tabs').getAttribute('aria-label'),t('portal.shelf.filters'));assert.equal($('library-filter-controls').getAttribute('aria-label'),t('filter.bookshelf'));
   for(const brand of brands){assert.equal(brand.getAttribute('href'),uiAuthoredPath('/',code));assert.equal(brand.getAttribute('aria-label'),t('portal.brand.home'));assert.equal(brand.querySelector('.brand-name').textContent,'Leafhour');}
  }}finally{await requestUiRoute('en');}
@@ -174,7 +175,7 @@ test('a login entry settles on identity even when the shelf fails and never reop
  for(const initiallySignedIn of [false,true]){
   let opened=0;
   const context={bookPresentation,chapterDisplayTitle,bookResumePresentation,catalogEditorialCopy,sessionActivity:{update:async()=>false},accountStateEpoch:0,accountForeground:null,refreshGeneration:0,identityResolved:false,pendingAuthEntry:true,session:null,pendingUpload:false,pendingChat:false,
-   ownerScope:createOwnerScope(),homeMenu:null,isLibrary:true,entryQuery:new URLSearchParams('login=1'),
+   ownerScope:createOwnerScope(),homeMenu:null,isLibrary:true,workspacePage:null,entryQuery:new URLSearchParams('login=1'),
    workspaceBootState(){},dashboard:{begin(){},fail(){}},adoptUiOwner(){},deviceBookStore:()=>({adopt:async()=>{}}),
    clearPrivateUI(){},authDialog:{isSettingPasswordFor:()=>false,updateCapabilities(){}},shell:null,
    own(){},$:()=>({setAttribute(){}}),openAuth(){opened++;},api:async()=>{throw Error('synthetic shelf failure');}};
@@ -190,7 +191,7 @@ test('opening and refreshing an account never replaces the explicit shelf view w
  for(const firstEntry of [true,false]){
   const explicit={query:'kept',topic:'history',language:'en',form:'translated'},session={user:{id:'reader'},readingPreferences:{preferences:{preferredLanguage:'zh'}},preferenceMemory:{revision:2,memory:{topic:'philosophy',sources:{mode:{source:'settings'}}},preferences:{mode:'en'}}};
   let renders=0;
-  const context={bookPresentation,chapterDisplayTitle,bookResumePresentation,catalogEditorialCopy,sessionActivity:{update:async()=>false},workspaceBootState(){},ensureReadingWorkspace:async()=>null,libraryArrival:null,personalizationPending:false,requestAnimationFrame(){},refreshGeneration:0,isLibrary:true,pendingAuthEntry:false,identityResolved:!firstEntry,ownerScope:createOwnerScope(firstEntry?'guest':'reader'),session,books:[],shelfRevision:0,pendingUpload:false,pendingChat:false,bootstrapped:false,
+  const context={bookPresentation,chapterDisplayTitle,bookResumePresentation,catalogEditorialCopy,sessionActivity:{update:async()=>false},workspaceBootState(){},ensureReadingWorkspace:async()=>null,libraryArrival:null,personalizationPending:false,requestAnimationFrame(){},refreshGeneration:0,isLibrary:true,workspacePage:null,pendingAuthEntry:false,identityResolved:!firstEntry,ownerScope:createOwnerScope(firstEntry?'guest':'reader'),session,books:[],shelfRevision:0,pendingUpload:false,pendingChat:false,bootstrapped:false,
    dashboard:{begin:()=>1,update(){},fail(){}},homeMenu:null,adoptUiOwner(){},deviceBookStore:()=>({adopt:async()=>{}}),prepareOfflineResources:async()=>false,
    authDialog:{updateCapabilities(){},isSettingPasswordFor:()=>false},clearPrivateUI(options){assert.equal(options.preserveView,true,'first identity keeps the incoming explicit URL');},
    shell:{update(){},refreshDaily(){}},setupInvite:{update(){}},

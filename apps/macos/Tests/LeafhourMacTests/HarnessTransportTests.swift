@@ -160,6 +160,55 @@ final class HarnessTransportTests: XCTestCase {
         XCTAssertFalse(settings.checking.contains(.pi))
     }
 
+    @MainActor
+    func testLibraryEngineSelectionIsIndependentAndRevertsWhenDisconnected() async throws {
+        let executable = try fixture("""
+        #!/bin/sh
+        /bin/cat >/dev/null
+        printf '%s\n' '{"type":"item.completed","item":{"type":"agent_message","text":"OK"}}'
+        """)
+        defer { try? FileManager.default.removeItem(at: executable.deletingLastPathComponent()) }
+        let suite = "leafhour-library-engine-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let settings = AgentSettings(defaults: defaults)
+        settings.paths[Harness.codex.id] = executable.path
+        await settings.connect(.codex)
+        XCTAssertEqual(settings.availableLibraryEngines, [.leafhour, .codex])
+
+        settings.selectedForLibrary = .codex
+        XCTAssertEqual(settings.selected, .leafhour)
+        XCTAssertEqual(AgentSettings(defaults: defaults).selectedForLibrary, .codex)
+        settings.disconnect(.codex)
+        XCTAssertEqual(settings.selectedForLibrary, .leafhour)
+    }
+
+    func testLibraryToolsUseAnIsolatedCapabilityAndNoAccountCredential() throws {
+        let fileSystem = FileManager.default
+        let root = fileSystem.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try fileSystem.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? fileSystem.removeItem(at: root) }
+        let token = "single-turn-bearer"
+        let scope = LibraryHarnessTools(url: URL(string: "https://leafhour.invalid/api/library/mac-harness/mcp")!, token: token)
+        for engine in [Harness.codex, .claude, .pi] {
+            let directory = root.appendingPathComponent(engine.id)
+            try fileSystem.createDirectory(at: directory, withIntermediateDirectories: false)
+            var environment = ["PI_CODING_AGENT_DIR": root.appendingPathComponent("profile").path]
+            let arguments = try scope.arguments(for: engine, model: "", directory: directory, environment: &environment)
+            XCTAssertEqual(environment["LEAFHOUR_LIBRARY_TOOL_TOKEN"], token)
+            XCTAssertFalse(arguments.joined(separator: " ").contains(token))
+            XCTAssertTrue(arguments.contains(engine == .codex ? "--ignore-user-config" : engine == .pi ? "--no-builtin-tools" : "--strict-mcp-config"))
+            if engine == .codex {
+                XCTAssertTrue(arguments.contains { $0.contains("default_tools_approval_mode") })
+            } else {
+                let configuration = engine == .pi ? directory.appendingPathComponent("pi") : directory
+                let file = try String(contentsOf: configuration.appendingPathComponent("mcp.json"), encoding: .utf8)
+                XCTAssertTrue(file.contains("${LEAFHOUR_LIBRARY_TOOL_TOKEN}"))
+                XCTAssertFalse(file.contains(token))
+            }
+        }
+    }
+
     private func fixture(_ script: String) throws -> URL {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)

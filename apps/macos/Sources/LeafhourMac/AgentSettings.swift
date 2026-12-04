@@ -18,6 +18,7 @@ final class AgentSettings {
 
     private let defaults: UserDefaults
     private var selection: Harness
+    private var librarySelection: Harness
     private var connections: [String: Connection] {
         didSet { defaults.set(try? JSONEncoder().encode(connections), forKey: "verifiedReadingEngines") }
     }
@@ -47,9 +48,21 @@ final class AgentSettings {
 
     var availableEngines: [Harness] { [.leafhour] + Harness.localEngines.filter { connected($0) != nil } }
 
+    var availableLibraryEngines: [Harness] { availableEngines.filter(\.supportsLibraryConversation) }
+
+    var selectedForLibrary: Harness {
+        get { librarySelection }
+        set {
+            guard availableLibraryEngines.contains(newValue) else { return }
+            librarySelection = newValue
+            defaults.set(newValue.rawValue, forKey: "libraryReadingEngine")
+        }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         selection = defaults.string(forKey: "readingEngine").flatMap(Harness.init(rawValue:)) ?? .leafhour
+        librarySelection = defaults.string(forKey: "libraryReadingEngine").flatMap(Harness.init(rawValue:)) ?? .leafhour
         paths = defaults.dictionary(forKey: "enginePaths") as? [String: String] ?? [:]
         models = defaults.dictionary(forKey: "engineModels") as? [String: String] ?? [:]
         connections = defaults.data(forKey: "verifiedReadingEngines").flatMap {
@@ -81,6 +94,7 @@ final class AgentSettings {
             disconnect(engine)
         }
         if selected != .leafhour, connections[selected.id] == nil { selected = .leafhour }
+        if !availableLibraryEngines.contains(librarySelection) { selectedForLibrary = .leafhour }
     }
 
     func connect(_ engine: Harness) async {
@@ -109,6 +123,7 @@ final class AgentSettings {
         if connections[engine.id] != nil { connections.removeValue(forKey: engine.id) }
         connectionErrors[engine] = nil
         if selected == engine { selected = .leafhour }
+        if librarySelection == engine { selectedForLibrary = .leafhour }
     }
 
     func requireReconnect(_ engine: Harness, connection: Connection, error: Error) {

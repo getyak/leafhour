@@ -18,6 +18,7 @@ import {portableChatTurns,valueEqual,exportChatTurn,normalizeChatVoiceReceipt,no
 import {createReaderCompanionService} from './reader-companion.mjs';
 import {createReaderAnnotationsService} from './reader-annotations.mjs';
 import {createReadingAgentTools} from './reading-agent-tools.mjs';
+import {requestsReadingPlanWrite} from './reading-plans.mjs';
 import {safeReadingActivity as safeActivity} from './reading-agent-evidence.mjs';
 import {createLibraryChatHistory} from './library-chat-history.mjs';
 import {readChatScope,changeChatScope,checkChatScopeRevision} from '../app/reading-chat-scope.mjs';
@@ -56,7 +57,7 @@ function conversationHistory(turns,scope={mode:'book'},contentVersion,bounded=fa
   return pairs.flat();
 }
 
-export async function createReaderChatService({statisticsOnly=false,library,people=null,dataDir,dataStore=null,generator=null,clock=Date.now,onError=()=>{},companionGenerator=null,searchWeb,annotationGenerator=null,onCompanionOutcome=()=>{},validateVoice=null,exportVoice=null,restoreVoice=null,resolveGuide=null,generateImage=null,exportImage=null,restoreImage=null,conversationTimeoutMs=chatRuntimeTimeout()+30000}){
+export async function createReaderChatService({statisticsOnly=false,library,readingPlans,people=null,dataDir,dataStore=null,generator=null,clock=Date.now,onError=()=>{},companionGenerator=null,searchWeb,annotationGenerator=null,onCompanionOutcome=()=>{},validateVoice=null,exportVoice=null,restoreVoice=null,resolveGuide=null,generateImage=null,exportImage=null,restoreImage=null,conversationTimeoutMs=chatRuntimeTimeout()+30000}){
   if(!library?.getBook||!library?.records||!library?.addComment||!dataDir)throw new TypeError('Reader chat requires a library and data directory');
   let closed=false;const queues=new Map(),active=new Map();
   const ownerDir=user=>path.join(dataDir,'users',digest(identity(user).id),'chat');
@@ -280,7 +281,7 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
         });
       };
       const readingRecordAccess=!!(!input.selectionOnly&&authorizeReadingRecords&&await authorizeReadingRecords());
-      const tools=createReadingAgentTools({library,user,people,searchWeb,generateImage:generateImage&&claimed.imageRequested?((args,options)=>generateImage(user,input.id,args,{...options,onSaved:async image=>{await mutateBook(user,bookId,data=>{const turn=data.turns.find(t=>t.id===input.id);if(turn?.runId===runId)turn.images=[normalizeChatImageReceipt(image)];return null;});},authorize:async()=>{controller.signal.throwIfAborted();if(authorizeImage&&await authorizeImage()===false)return false;const current=await read(filename(user,bookId),empty(bookId));const turn=current.turns.find(t=>t.id===input.id);if(!turn||turn.runId!==runId||turn.status!=='running'||turn.expiresAt<=clock())return false;if(book)await bookFor(user,bookId);return !controller.signal.aborted;}})):null,allowPersonWrites:input.peopleWrites===true,authorizePeople,currentBook:book,bookId,passageId:book?input.passageId:undefined,scope:input.selectionOnly?'book':claimed.scope.mode,excerpt:input.selectionOnly?input.quote:null,readOnly:libraryChat||input.selectionOnly===true,allowPreferenceWrites:input.preferenceWrites===true,readingRecordAccess,authorizeReadingRecords,readingRecordTimeZone,readingRecordNow:now,signal:controller.signal,onActivity});
+      const tools=createReadingAgentTools({library,user,people,searchWeb,generateImage:generateImage&&claimed.imageRequested?((args,options)=>generateImage(user,input.id,args,{...options,onSaved:async image=>{await mutateBook(user,bookId,data=>{const turn=data.turns.find(t=>t.id===input.id);if(turn?.runId===runId)turn.images=[normalizeChatImageReceipt(image)];return null;});},authorize:async()=>{controller.signal.throwIfAborted();if(authorizeImage&&await authorizeImage()===false)return false;const current=await read(filename(user,bookId),empty(bookId));const turn=current.turns.find(t=>t.id===input.id);if(!turn||turn.runId!==runId||turn.status!=='running'||turn.expiresAt<=clock())return false;if(book)await bookFor(user,bookId);return !controller.signal.aborted;}})):null,allowPersonWrites:input.peopleWrites===true,authorizePeople,currentBook:book,bookId,passageId:book?input.passageId:undefined,scope:input.selectionOnly?'book':claimed.scope.mode,excerpt:input.selectionOnly?input.quote:null,readOnly:libraryChat||input.selectionOnly===true,allowPreferenceWrites:input.preferenceWrites===true,readingRecordAccess,authorizeReadingRecords,readingRecordTimeZone,readingRecordNow:now,readingPlans,allowPlanWrites:libraryChat&&requestsReadingPlanWrite(input.text),signal:controller.signal,onActivity});
       const characterEvidence=input.quote?.purpose==='character-evidence';
       let readEvidence=false,attemptedCitation=false;
       const agentTools=characterEvidence?{...tools,async execute(name,...args){
@@ -307,7 +308,7 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
       if(bytes(refs)>32000)throw invalid('回答引用过长');
       const result=input.quote?.purpose==='chapter-recap'?chapterRecapAnswer(chapterRecapSource(book,input.quote),refs):
         extractive?characterEvidenceAnswer(input.quote,refs):{summary:candidate.summary,sourceRefs:refs};
-      const answer={kind:'conversation',...result,recommendations:tools.recommendations(),...(tools.images?.().length?{images:tools.images()}:{}),...(tools.peopleSources?.().length?{personSources:tools.peopleSources()}:{}),origin:'ai'};
+      const answer={kind:'conversation',...result,recommendations:tools.recommendations(),...(tools.readingPlans().length?{readingPlans:tools.readingPlans()}:{}),...(tools.images?.().length?{images:tools.images()}:{}),...(tools.peopleSources?.().length?{personSources:tools.peopleSources()}:{}),origin:'ai'};
       phase='verify-version';if(book){const fresh=await bookFor(user,bookId);
       if(fresh.contentVersion!==book.contentVersion||sourceIndex(fresh).byId.get(input.passageId)?.original!==index.byId.get(input.passageId)?.original)throw invalid('原文版本已变化',409);
       if(input.quote)validateCurrentReadingChatQuote(input.quote,fresh,{bounded:input.selectionOnly===true});}

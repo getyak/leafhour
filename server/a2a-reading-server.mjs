@@ -5,6 +5,7 @@ import http from 'node:http';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createReadingTours, readingError, validateReadingScopes} from './a2a-reading-tours.mjs';
+import {validReadingTimeZone} from '../app/reading-session-record.mjs';
 
 const CARD = '/.well-known/agent-card.json';
 const ENDPOINT = '/a2a';
@@ -20,7 +21,7 @@ const hash = value => createHash('sha256').update(value).digest();
 const proofKey = outcome => hash(JSON.stringify(outcome.proofs || [])).toString('hex');
 const abort = () => AbortSignal.timeout(15_000);
 
-function readConfig(config, allowEphemeralPort) {
+function readConfig(config, allowEphemeralPort, env) {
   const port = config?.port ?? 18755;
   if (!Number.isInteger(port) || port < (allowEphemeralPort ? 0 : 1024) || port > 65535) throw Error('Invalid Leafhour A2A port.');
   const credential = config?.credential;
@@ -31,12 +32,22 @@ function readConfig(config, allowEphemeralPort) {
       !(origin.protocol === 'https:' || (origin.protocol === 'http:' && ['127.0.0.1', '[::1]', 'localhost'].includes(origin.hostname)))) {
     throw Error('Use a Leafhour HTTPS origin or a local loopback HTTP origin.');
   }
-  const scopes = validateReadingScopes(config.books);
+  const study=config.study;
+  let studySession=null;
+  if(study!==undefined){
+    if(!study||typeof study!=='object'||Object.keys(study).some(key=>!['ownerId','sessionEnv','timeZone'].includes(key))||
+      typeof study.sessionEnv!=='string'||!/^LEAFHOUR_[A-Z0-9_]{1,80}$/.test(study.sessionEnv)||!identifier(study.ownerId)||
+      (study.timeZone!==undefined&&!validReadingTimeZone(study.timeZone))||
+      typeof env[study.sessionEnv]!=='string'||!/^[A-Za-z0-9_-]{24,128}$/.test(env[study.sessionEnv]))
+      throw Error('Configure the reading plan account and its Leafhour session environment variable.');
+    studySession={ownerId:study.ownerId,session:env[study.sessionEnv],timeZone:study.timeZone??Intl.DateTimeFormat().resolvedOptions().timeZone};
+  }
+  const scopes=studySession&&(!config.books||Array.isArray(config.books)&&config.books.length===0)?[]:validateReadingScopes(config.books);
   if (scopes.some(scope => scope.token === credential)) throw Error('Use separate credentials for Leafhour and AgentRoom.');
-  return {port, credentialHash: hash(credential), upstream: origin.origin, scopes};
+  return {port, credentialHash: hash(credential), upstream: origin.origin, scopes, studySession};
 }
 
-function agentCard(origin) {
+function agentCard(origin,{hasBooks,hasStudy}) {
   return {
     name: 'Leafhour · 阅读笔记',
     description: '查看已授权的书籍和章节，查找你的笔记、回顾问题，并从每条记录跳回原文。',
@@ -48,13 +59,13 @@ function agentCard(origin) {
     securityRequirements: [{schemes: {leafhourBearer: {}}}],
     defaultInputModes: ['text/plain', 'application/json'],
     defaultOutputModes: ['text/plain', 'application/json'],
-    skills: [
+    skills: [...(hasBooks?[
       {id: 'reading-catalog', name: '查看可用书章', description: '列出本连接可访问的书籍和章节。', tags: ['reading', 'catalog'], examples: ['我可以查哪些书和章节？']},
       {id: 'reading-notes', name: '查找个人笔记', description: '按书籍、章节和关键词查找已保存的笔记与问题。', tags: ['reading', 'notes'], examples: ['找《书名》第一章的笔记']},
       {id: 'reading-recap', name: '回顾阅读记录', description: '按书章组织你写过的笔记和问题，并附原文链接。', tags: ['reading', 'recap'], examples: ['回顾《第一本书》第一章和《第二本书》第二章']},
       {id: 'reading-chapter', name: '分页读取章节', description: '通过结构化 chapter 任务读取授权章节的原文与已有译文，沿 nextCursor 续读。', tags: ['reading', 'chapter']},
       {id: 'reading-evidence', name: '按章查阅原文', description: '从同一本授权书籍按章取原文片段、报告缺口，并附可核对的出处。', tags: ['reading', 'evidence'], examples: ['对照《书名》第一章和第二章的原文，关键词：自由']}
-    ]
+    ]:[]),...(hasStudy?[{id:'reading-study-plan',name:'保存有出处的复读清单',description:'按最近阅读和本人问题跨书取证，将复读清单保存回 Leafhour。',tags:['reading','study','plans'],examples:['回顾我过去 30 天关于规则的疑问，对照两本书原文，做成周末 30 分钟复读清单并存回 Leafhour。']}]:[])]
   };
 }
 
@@ -116,9 +127,55 @@ async function messageInput(req) {
   return {messageId: message.messageId, contextId: message.contextId, taskId: message.taskId, text: query, data};
 }
 
-export async function startReadingA2A(config, {allowEphemeralPort = false} = {}) {
-  const {port, credentialHash, upstream, scopes} = readConfig(config, allowEphemeralPort);
+function accountStudyService(upstream,{ownerId,session,timeZone}){
+  const headers={'X-Reader-Owner':ownerId,Cookie:'marginalia_session='+session,Origin:upstream,
+    'X-Leafhour-Client-Platform':'web','X-Leafhour-Time-Zone':timeZone,Accept:'application/json','Content-Type':'application/json'};
+  const send=async(route,{method='GET',body,signal}={})=>{
+    let response;
+    try{response=await fetch(new URL(route,upstream),{headers,redirect:'error',method,body:body===undefined?undefined:JSON.stringify(body),signal});}
+    catch{throw readingError(502,'暂时连不上 Leafhour 书房。');}
+    if(!response.ok){
+      await response.body?.cancel();
+      throw readingError(response.status===401||response.status===403||response.status===409?403:502,'Leafhour 书房未能完成这项请求。');
+    }
+    const payload=await response.text();
+    if(Buffer.byteLength(payload)>512000)throw readingError(502,'阅读计划结果超出大小限制。');
+    return JSON.parse(payload);
+  };
+  async function verify(ids,signal){
+    const rows=await Promise.all(ids.map(id=>send('/api/library/reading-plans/'+encodeURIComponent(id),{signal})));
+    if(rows.some((row,index)=>row?.id!==ids[index]))throw readingError(409,'找不到已保存的阅读计划。');
+    return rows;
+  }
+  return {
+    verify,
+    async execute(input,messageId,signal){
+      const text=input.data?.request??input.text;
+      if(typeof text!=='string'||!text.trim()||text.length>2400||
+        (input.data&&Object.keys(input.data).some(key=>!['tour','request'].includes(key))))throw readingError(400,'请说明要查阅的阅读问题和要保存的清单。');
+      const response=await send('/api/library/chat',{method:'POST',signal,
+        body:{id:'a2a-plan-'+hash(messageId).toString('hex').slice(0,48),text}});
+      if(!Array.isArray(response.answer?.readingPlans)||!response.answer.readingPlans.length)
+        throw readingError(409,response.status==='completed'?'这次没有保存阅读计划。请检查阅读记录是否可用，并明确要求保存清单。':'Leafhour 没能完成这次复读计划。');
+      const planIds=response.answer.readingPlans.map(row=>row.planId);
+      const records=await verify(planIds,signal);
+      return {text:response.answer.summary,data:{tour:'study-plan',planIds,plans:records.map(plan=>({
+        id:plan.id,url:new URL(plan.url,upstream).href,title:plan.title,date:plan.date,targetMinutes:plan.targetMinutes,revision:plan.revision,
+        items:plan.items,referenceCount:plan.references.length
+      }))}};
+    }
+  };
+}
+
+function isStudyRequest({text,data}){
+  return data?data.tour==='study-plan':/(复读|重读|阅读计划|reread|reading plan|study plan)/iu.test(text)&&
+    /(存回|保存|创建|新建|save|create)/iu.test(text);
+}
+
+export async function startReadingA2A(config, {allowEphemeralPort = false,env=process.env} = {}) {
+  const {port, credentialHash, upstream, scopes,studySession} = readConfig(config, allowEphemeralPort,env);
   const tours = createReadingTours({origin: upstream, scopes});
+  const study=studySession?accountStudyService(upstream,studySession):null;
   const byMessage = new Map();
   const byTask = new Map();
   let origin;
@@ -136,7 +193,8 @@ export async function startReadingA2A(config, {allowEphemeralPort = false} = {})
     let result;
     try {
       result = await entry.pending;
-      if (result.task) await tours.verify(entry.proofs, abort());
+      if(entry.planIds)await study.verify(entry.planIds,abort());
+      else if(result.task)await tours.verify(entry.proofs,abort());
     } catch (error) {
       if ([403, 409].includes(error.status)) {
         forget(entry);
@@ -168,8 +226,10 @@ export async function startReadingA2A(config, {allowEphemeralPort = false} = {})
     const entry = {key, requestHash, contextId, expires: Date.now() + TTL};
     const effectiveContext = contextId || randomUUID();
     entry.pending = (async () => {
-      const signal = abort();
-      const outcome = await tours.execute(request, signal).catch(error => {
+      const studyRequest=isStudyRequest(request);
+      const signal=studyRequest?AbortSignal.timeout(190000):abort();
+      const execute=studyRequest&&study?study.execute(request,messageId,signal):tours.execute(request,signal);
+      const outcome = await execute.catch(error => {
         if (request.data === undefined && [400, 403, 409, 502].includes(error.status)) return {clarification: error.message};
         throw error;
       });
@@ -178,7 +238,8 @@ export async function startReadingA2A(config, {allowEphemeralPort = false} = {})
         entry.result = {message};
         return entry.result;
       }
-      await tours.verify(outcome.proofs, signal);
+      if(studyRequest&&study)entry.planIds=outcome.data.planIds;
+      else await tours.verify(outcome.proofs, signal);
       const task = {id: randomUUID(), contextId: effectiveContext, status: {state: 'TASK_STATE_COMPLETED', timestamp: new Date().toISOString()},
         artifacts: [{artifactId: randomUUID(), name: outcome.data.tour, metadata: {sourceSnapshot: proofKey(outcome)}, parts: [{text: outcome.text}, {data: outcome.data, mediaType: 'application/json'}]}]};
       entry.result = {task};
@@ -196,7 +257,7 @@ export async function startReadingA2A(config, {allowEphemeralPort = false} = {})
       if (req.headers.host !== new URL(origin).host || req.headers.origin !== undefined) return problem(res, 403, 'This is a local A2A endpoint.');
       const url = new URL(req.url, origin);
       if (url.origin !== origin || url.hash) return problem(res, 400, 'Invalid request URL.');
-      if (url.pathname === CARD && req.method === 'GET') return respond(res, 200, agentCard(origin), 'application/json');
+      if (url.pathname === CARD && req.method === 'GET') return respond(res, 200, agentCard(origin,{hasBooks:scopes.length>0,hasStudy:!!study}), 'application/json');
       const matched = url.pathname.match(taskPath);
       if (!matched && ![ENDPOINT + '/message:send', ENDPOINT + '/tasks'].includes(url.pathname)) return problem(res, 404, 'Unknown A2A operation.');
       const bearer = req.headers.authorization?.match(/^Bearer ([A-Za-z0-9_-]{43})$/iu)?.[1];

@@ -592,8 +592,13 @@ test('the compact Pause control pauses ready output while a future job is unknow
 
 test('starting a new short reading window resets the previous edition clip cursor',async t=>{
  let starts=0;const {f}=await editionFixture(t,{request:(url,options)=>url===base+'/prepare'&&JSON.parse(options.body).chapterId==='ch01'&&++starts===2?Response.json({id:'fresh',editionId:'e',bookId:'synthetic-book',contentVersion:'a'.repeat(64),status:'ready',clips:[clip('c1','p1','First paragraph.')],continuation:null}):undefined});
- f.$('listen-chapter').click();await playing(f);f.media.onended();await flush();f.media.onended();await flush();assert.equal(f.$('audio-quote').textContent,'Next chapter.');assert.doesNotMatch(f.$('audio-now-meta').textContent,/3 \/ 3/);
- f.$('audio-close').click();await flush();const prior=f.counts.play;f.$('listen-chapter').click();await flush();
+ f.$('listen-chapter').click();await playing(f);f.media.onended();
+ await eventually(()=>f.counts.play===2&&typeof f.media.onended==='function');
+ f.media.onended();await eventually(()=>f.counts.play===3&&!f.media.paused);
+ assert.equal(f.$('audio-quote').textContent,'Next chapter.');assert.doesNotMatch(f.$('audio-now-meta').textContent,/3 \/ 3/);
+ f.$('audio-close').click();await flush();
+ const prior=f.counts.play;f.$('listen-chapter').click();
+ await eventually(()=>f.counts.play===prior+1&&!f.media.paused);
  assert.equal(f.counts.play,prior+1);assert.equal(f.media.paused,false);assert.equal(f.$('audio-quote').textContent,'First paragraph.');
 });
 
@@ -604,8 +609,14 @@ test('the standard voice setting has no preview action that starts continuous ch
 });
 
 test('standard reading stores an account/source/edition-bound exact clip position',async t=>{
- const {f}=await editionFixture(t);f.$('listen-chapter').click();await playing(f);f.media.onended();await flush();
- f.media.currentTime=12.25;f.media.dispatchEvent(new Event('timeupdate'));await flush();
+ const nextClip=deferred();
+ const {f}=await editionFixture(t,{request:async url=>{
+  if(url===base+'/e/clips/c2')await nextClip.promise;
+ }});
+ f.$('listen-chapter').click();await playing(f);
+ f.media.onended();nextClip.resolve();
+ await eventually(()=>f.counts.play===2&&!f.media.paused);
+ f.media.currentTime=12.25;f.media.dispatchEvent(new Event('timeupdate'));
  const saved=JSON.parse(f.storage.get('marginalia-audio-position-v1'));
  assert.equal(saved.kind,'book-edition');assert.equal(saved.ownerId,'owner-a');assert.equal(saved.bookId,'synthetic-book');assert.equal(saved.contentVersion,f.book.contentVersion);assert.equal(saved.editionId,'e');assert.equal(saved.variant,'original');assert.equal(saved.clip.id,'c2');assert.equal(saved.seconds,12.25);
 });
