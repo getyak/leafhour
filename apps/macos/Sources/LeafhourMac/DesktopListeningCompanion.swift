@@ -149,7 +149,7 @@ final class DesktopListeningCompanion {
         if isOffering {
             height = 148
         } else if isExpanded {
-            height = listening?.companionShowsComparison == true ? 264 : 186
+            height = listening?.companionShowsComparison == true ? 314 : 244
         } else {
             height = 64
         }
@@ -284,19 +284,31 @@ private struct ListeningCompanionView: View {
     }
 
     private var excerpt: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            ForEach(listening.companionExcerpt) { row in
-                excerptRow(row)
+        let rows = listening.companionExcerpt
+        return VStack(alignment: .leading, spacing: 8) {
+            ScrollViewReader { scroll in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 9) {
+                        ForEach(rows) { row in
+                            excerptRow(row)
+                        }
+                    }
+                    .padding(.horizontal, 15)
+                    .padding(.vertical, 8)
+                    .id("excerpt-start")
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .onChange(of: rows.map(\.text)) {
+                    scroll.scrollTo("excerpt-start", anchor: .top)
+                }
             }
-            Spacer(minLength: 0)
             Button("Return to Listening", systemImage: "arrow.up.right", action: openReader)
                 .buttonStyle(.link)
                 .foregroundStyle(palette.accent)
                 .font(.system(size: 11, weight: .medium))
+                .padding(.horizontal, 15)
                 .accessibilityIdentifier("ListeningCompanionReturn")
         }
-        .padding(.horizontal, 15)
-        .padding(.top, 10)
         .padding(.bottom, 11)
     }
 
@@ -319,13 +331,14 @@ private struct ListeningCompanionView: View {
                 if let content = row.text {
                     Text(verbatim: content)
                         .font(bookFont(14)).foregroundStyle(palette.ink)
+                        .textSelection(.enabled)
                 } else {
                     Text("Translation unavailable")
                         .font(.system(size: 12)).foregroundStyle(palette.muted)
                 }
             }
-            .lineLimit(2, reservesSpace: true)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.leading, 10)
         .padding(.vertical, 4)
