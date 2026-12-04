@@ -260,6 +260,8 @@ const strings=[
   ['书架上的其他书','Other books on the shelf','書架上的其他書','本棚のその他の本'],
   ['还没有自己的书','No books of your own yet','還沒有自己的書','まだ自分の本がありません'],
   ['带来一份 PDF、EPUB、TXT 或 Markdown。','Bring a PDF, EPUB, TXT or Markdown file.','帶來一份 PDF、EPUB、TXT 或 Markdown。','PDF・EPUB・TXT・Markdown のファイルを持ち込めます。'],
+  ['网页文章链接','Web article link','網頁文章連結','ウェブ記事の URL'],
+  ['导入并阅读','Import and read','匯入並閱讀','取り込んで読む'],
   ['带来第一本书','Bring your first book','帶來第一本書','最初の本を持ち込む'],
   ['自己的书与阅读记录。','Your books and reading records.','自己的書與閱讀記錄。','自分の本と読書記録。'],
   ['先选一本书，读几页。','Choose a book and read a few pages.','先選一本書，讀幾頁。','一冊選んで、数頁読みます。'],

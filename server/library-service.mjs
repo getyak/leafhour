@@ -66,7 +66,7 @@ function mergedPersonalRecords(book,current,incoming,{preserveExisting=false}={}
   validatePendingAnchors(data,book);return data;
 }
 const allPassages=book=>book.sections.flatMap(s=>s.paragraphs.map(p=>({...p,chapterId:s.chapterId})));
-const coverImage=book=>book.visibility==='public'?bookCoverArtwork[book.bookId]?.src||null:book.visibility==='private'&&['pdf','epub','txt','md','markdown'].includes(book.source?.format)&&/^[a-f0-9]{64}$/.test(book.source?.sha256||'')?'/api/library/books/'+encodeURIComponent(book.bookId)+'/cover?v='+book.source.sha256:null;
+const coverImage=book=>book.visibility==='public'?bookCoverArtwork[book.bookId]?.src||null:book.visibility==='private'&&book.source?.kind!=='article'&&['pdf','epub','txt','md','markdown'].includes(book.source?.format)&&/^[a-f0-9]{64}$/.test(book.source?.sha256||'')?'/api/library/books/'+encodeURIComponent(book.bookId)+'/cover?v='+book.source.sha256:null;
 const brief=book=>({bookId:book.bookId,contentVersion:book.contentVersion,title:book.title,author:book.author,visibility:book.visibility,...bookReadingLanguages(book),topics:book.topics||[],source:book.source,cover:book.cover,coverImage:coverImage(book),description:book.description,...(book.introduction?{introduction:book.introduction}:{}),chineseSample:book.chineseSample,paragraphs:allPassages(book).length,chapters:book.chapters.length,chapterIndex:book.chapters.map(c=>({id:c.id,kind:c.kind,number:c.number,title:c.title,...(c.titleAttribution?{titleAttribution:c.titleAttribution}:{})})),createdAt:book.createdAt});
 const emptyShelf=()=>({revision:0,order:[],archived:{}});
 const shelfLimit=1000;
@@ -412,7 +412,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   }
   async function getCover(user,id){
     requireUser(user);const index=await read(path.join(userDir(user),'index.json'),{books:[]}),book=index.books.find(row=>row.bookId===id&&row.visibility==='private');
-    if(!book||!['pdf','epub','txt','md','markdown'].includes(book.source?.format))throw fail('这本书没有原文件封面',404);
+    if(!book||book.source?.kind==='article'||!['pdf','epub','txt','md','markdown'].includes(book.source?.format))throw fail('这本书没有原文件封面',404);
     const hash=book.source.sha256;if(!/^[a-f0-9]{64}$/.test(hash||''))throw fail('找不到原文件封面',404);
     const file=path.join(userDir(user),'covers',hash+'-v1.json'),cached=await read(file,null);
     if(cached?.data)return coverResult(Buffer.from(cached.data,'base64'));
@@ -437,6 +437,50 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     return coverJobs.get(key);
   }
   async function importDocument(user,input){requireUser(user);return importExtracted(user,{...input,extracted:await documentExtractor(input)});}
+  async function saveOriginalBytes(user,hash,bytes){
+    const originals=path.join(userDir(user),'originals'),destination=path.join(originals,hash);
+    if(dataStore){await dataStore.putBlob(destination,bytes);return;}
+    await mkdir(originals,{recursive:true,mode:0o700});
+    const temporary=destination+'.'+randomUUID()+'.pending';
+    await writeFile(temporary,bytes,{mode:0o600});
+    await rename(temporary,destination);
+  }
+  async function importArticle(user,article,{authorize}={}){
+    requireUser(user);
+    const {url,title,author,bytes,extracted}=article;
+    const id='private-article-'+digest(user.id+'|'+url).slice(0,28);
+    const file=bookFile(user,id),indexFile=path.join(userDir(user),'index.json');
+    let book=await read(file,null);
+    if(!book){
+      const hash=digest(bytes);
+      const filename=Array.from(title.replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').trim()).slice(0,100).join('')||'article';
+      const candidate=makeBook({bookId:id,filename:filename+'.md',sourceHash:hash,extracted,title,author,sourceUrl:url,article:true});
+      candidate.source.kind='article';
+      bookCapacity(candidate);
+      await authorize?.();
+      await saveOriginalBytes(user,hash,bytes);
+      // One identity per publisher URL. Concurrent imports and future
+      // source edits keep the first snapshot and its passage anchors.
+      book=await mutate(file,{},data=>{
+        if(!data.bookId)Object.assign(data,candidate);
+        return structuredClone(data);
+      },{beforeCommit:authorize});
+    }
+    await authorize?.();
+    const index=await read(indexFile,{books:[]});
+    let status='existing';
+    if(!index.books.some(row=>row.bookId===id)){
+      await chapterReads.manifest(user,id);
+      status=await mutate(indexFile,{books:[]},data=>{
+        if(data.books.some(row=>row.bookId===id))return 'existing';
+        data.books.push(brief(book));
+        return 'imported';
+      },{beforeCommit:authorize});
+    }
+    const shelf=await read(shelfFile(user),emptyShelf());
+    return {bookId:id,title:book.title.en||book.title.zh,author:book.author,sourceUrl:book.source.url,
+      publicationDate:book.source.publicationDate||null,status:Object.hasOwn(shelf.archived,id)?'archived':status};
+  }
   async function findDuplicate(user,{sha256}={}){
     requireUser(user);if(typeof sha256!=='string'||!/^[a-f0-9]{64}$/.test(sha256))throw fail('原件摘要无效');
     const canonical='private-'+digest(user.id+sha256).slice(0,24),first=await read(bookFile(user,canonical),null);
@@ -455,10 +499,8 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     if(existing&&existing.source?.sha256!==hash)throw fail('已保存的原文版本与此文件不一致，未覆盖书籍或记录',409);
     const book=existing||makeBook({bookId:id,filename:input.filename,sourceHash:hash,extracted});
     if(!existing)bookCapacity(book);
-    const originals=path.join(userDir(user),'originals');
-    if(reference)await reference.adopt(path.join(originals,hash),dataStore);
-    else if(dataStore)await dataStore.putBlob(path.join(originals,hash),input.bytes);
-    else {await mkdir(originals,{recursive:true,mode:0o700});const temporary=path.join(originals,hash+'.'+randomUUID()+'.pending');await writeFile(temporary,input.bytes,{mode:0o600});await rename(temporary,path.join(originals,hash));}
+    if(reference)await reference.adopt(path.join(userDir(user),'originals',hash),dataStore);
+    else await saveOriginalBytes(user,hash,input.bytes);
     if(!existing||policy==='replace')await mutate(bookFile(user,id),{},data=>{
       if(data.bookId){if(data.source?.sha256!==hash)throw fail('此操作标识已用于另一份原件',409);return;}
       Object.assign(data,book);
@@ -832,8 +874,9 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   // and the single narrow daily:deliver scope. Generic grant creation can
   // neither request that scope nor any other duration.
   const DAILY_GRANT_SCOPE='daily:deliver',DAILY_GRANT_TTL_MS=30*86400000;
-  async function issueGrant(user,bookId,scopes,ttlMs){
-    const token=randomBytes(32).toString('base64url'),grant={id:randomUUID(),ownerId:user.id,bookId,scopes:[...new Set(scopes)],tokenHash:digest(token),createdAt:new Date().toISOString(),expiresAt:new Date(Date.now()+ttlMs).toISOString(),revoked:false};
+  const ARTICLE_GRANT_SCOPE='article:import',ARTICLE_GRANT_TTL_MS=90*86400000;
+  async function issueGrant(user,bookId,scopes,ttlMs,label){
+    const token=randomBytes(32).toString('base64url'),grant={id:randomUUID(),ownerId:user.id,bookId,scopes:[...new Set(scopes)],tokenHash:digest(token),createdAt:new Date().toISOString(),expiresAt:new Date(Date.now()+ttlMs).toISOString(),revoked:false,...(label?{label}:{})};
     await mutate(grantsFile,{grants:[]},data=>{if(data.grants.filter(g=>g.ownerId===user.id&&!g.revoked&&Date.parse(g.expiresAt)>Date.now()).length>=50)throw fail('请先撤回不再使用的授权',413);data.grants.push(grant);});
     const {tokenHash,ownerId,...visible}=grant;return {...visible,token};
   }
@@ -851,7 +894,18 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     requireUser(user);await getBook(user,bookId);
     return issueGrant(user,bookId,[DAILY_GRANT_SCOPE],DAILY_GRANT_TTL_MS);
   }
-  async function authorize(token,id,scope){const data=await read(grantsFile,{grants:[]}),grant=typeof token==='string'&&data.grants.find(g=>g.tokenHash===digest(token));if(!grant||grant.revoked||Date.parse(grant.expiresAt)<=Date.now()||scope===DAILY_GRANT_SCOPE||grant.bookId!==id||!grant.scopes.includes(scope))throw fail('Agent 授权无效或范围不足',403);return {id:grant.ownerId};}
+  async function createArticleGrant(user,input){
+    requireUser(user);
+    if(user.is_anonymous)throw fail('请先登录',401);
+    if(!input||Object.keys(input).length!==1||typeof input.label!=='string'||!input.label.trim()||input.label.length>60||/[\u0000-\u001f\u007f]/.test(input.label))throw fail('请输入接入名称');
+    return issueGrant(user,null,[ARTICLE_GRANT_SCOPE],ARTICLE_GRANT_TTL_MS,input.label.trim());
+  }
+  async function authorizeArticleImport(token){
+    const data=await read(grantsFile,{grants:[]}),grant=typeof token==='string'&&data.grants.find(g=>g.tokenHash===digest(token));
+    if(!grant||grant.revoked||Date.parse(grant.expiresAt)<=Date.now()||grant.bookId!==null||grant.scopes.length!==1||grant.scopes[0]!==ARTICLE_GRANT_SCOPE)throw fail('The article import token has expired, was revoked or lacks permission.',401);
+    return {id:grant.ownerId};
+  }
+  async function authorize(token,id,scope){const data=await read(grantsFile,{grants:[]}),grant=typeof token==='string'&&data.grants.find(g=>g.tokenHash===digest(token));if(!grant||grant.revoked||Date.parse(grant.expiresAt)<=Date.now()||scope===DAILY_GRANT_SCOPE||scope===ARTICLE_GRANT_SCOPE||grant.bookId!==id||!grant.scopes.includes(scope))throw fail('Agent 授权无效或范围不足',403);return {id:grant.ownerId};}
   async function authorizeDaily(token){
     const data=await read(grantsFile,{grants:[]}),grant=typeof token==='string'&&data.grants.find(g=>g.tokenHash===digest(token));
     if(!grant||grant.revoked||Date.parse(grant.expiresAt)<=Date.now()||grant.scopes.length!==1||grant.scopes[0]!==DAILY_GRANT_SCOPE)throw fail('Agent 授权无效或范围不足',403);
@@ -874,6 +928,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   async function revokeGrant(user,id){
     requireUser(user);
     const result=await mutate(grantsFile,{grants:[]},data=>{const grant=data.grants.find(g=>g.id===id&&g.ownerId===user.id);if(!grant)throw fail('找不到这条授权',404);grant.revoked=true;return {revoked:true,bookId:grant.bookId};});
+    if(result.bookId===null)return {revoked:true};
     // Revocation is only acknowledged once every bound daily plan has been
     // invalidated, so a late daily finish cannot publish after it.
     for(const listener of grantRevocationListeners)await listener(user.id,id);
@@ -1018,5 +1073,5 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     await chapterReads.manifest(user,incoming.bookId);
     return {bookId:incoming.bookId,alreadyOwned:!claim.created};
   }
-  return {publicExcerpt:input=>publicExcerpt(publicBooks,input),accountShelf,setShelfPins,nativeCopy:nativeCopies.prepare,nativeCopyPart:nativeCopies.part,verifyNativeCopy:nativeCopies.verify,getCover,introductions,sourceEvidence,sourceReview,createSourceRevision,resolveSourceAnchor,bookTransfer:async(user,id,offset,snapshot)=>transferBook(await getBook(user,id),offset,snapshot),list,shelfState,reorderShelf,archiveBook,restoreBook,trash,getBook,draftAnchors,readingView,readingManifest,readingChapter,findDuplicate,importDocument,importExtracted,originalInfo,getOriginal,originalDownload,originalParts,originalRange,records,notebookPage,workspaceRecords,workspaceStateFile,readingSummary,getReadingPreferences,saveReadingPreferences,getPreferenceMemory,changePreferenceMemory,addComment,editComment,addHighlight,addAgentHighlight,removeHighlight,saveProgress,saveReadingSession,recordReadingMilestone,setReadingGoal,readingActivity,arrival,translate,createGrant,createMcpGrant,createDailyGrant,authorize,authorizeDaily,isGrantActive,registerGrantRevocation:listener=>{grantRevocationListeners.add(listener);return()=>grantRevocationListeners.delete(listener);},registerSourceMutation:listener=>{sourceMutationListeners.add(listener);return()=>sourceMutationListeners.delete(listener);},grants,revokeGrant,exportLibrary,exportManifest,exportBookPart,exportBookEntry,restoreOriginal,validateRestore,previewRestoreBooks,restoreLibrary,receiveGift,translationUnit,translationAvailable:!!translator};
+  return {publicExcerpt:input=>publicExcerpt(publicBooks,input),accountShelf,setShelfPins,nativeCopy:nativeCopies.prepare,nativeCopyPart:nativeCopies.part,verifyNativeCopy:nativeCopies.verify,getCover,introductions,sourceEvidence,sourceReview,createSourceRevision,resolveSourceAnchor,bookTransfer:async(user,id,offset,snapshot)=>transferBook(await getBook(user,id),offset,snapshot),list,shelfState,reorderShelf,archiveBook,restoreBook,trash,getBook,draftAnchors,readingView,readingManifest,readingChapter,findDuplicate,importDocument,importExtracted,importArticle,originalInfo,getOriginal,originalDownload,originalParts,originalRange,records,notebookPage,workspaceRecords,workspaceStateFile,readingSummary,getReadingPreferences,saveReadingPreferences,getPreferenceMemory,changePreferenceMemory,addComment,editComment,addHighlight,addAgentHighlight,removeHighlight,saveProgress,saveReadingSession,recordReadingMilestone,setReadingGoal,readingActivity,arrival,translate,createGrant,createMcpGrant,createDailyGrant,createArticleGrant,authorize,authorizeDaily,authorizeArticleImport,isGrantActive,registerGrantRevocation:listener=>{grantRevocationListeners.add(listener);return()=>grantRevocationListeners.delete(listener);},registerSourceMutation:listener=>{sourceMutationListeners.add(listener);return()=>sourceMutationListeners.delete(listener);},grants,revokeGrant,exportLibrary,exportManifest,exportBookPart,exportBookEntry,restoreOriginal,validateRestore,previewRestoreBooks,restoreLibrary,receiveGift,translationUnit,translationAvailable:!!translator};
 }

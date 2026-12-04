@@ -137,8 +137,14 @@ const appCopy={
   "claude3": "会話で + → Connectors を開き、このコネクタを有効にしてから本について質問します。"
  }
 };
+const articleCopy={
+ en:{articleAccess:'Scheduled article imports',articleHelp:'Give an agent a token to add public articles to your library. It expires after 90 days. Schedule runs in the agent’s own app.',articleLabel:'Agent name',articleIssue:'Create import token',articleCopy:'Copy import token',articleToken:'Copy the token now. It is shown only once.',articleScope:'Import public articles'},
+ 'zh-Hans':{articleAccess:'定时导入文章',articleHelp:'授权 Agent 把公开文章加进你的书房。令牌有效期为 90 天，请在 Agent 所在的应用设置时间。',articleLabel:'Agent 名称',articleIssue:'创建导入令牌',articleCopy:'复制导入令牌',articleToken:'请现在复制令牌，它只显示这一次。',articleScope:'导入公开文章'},
+ 'zh-Hant':{articleAccess:'定時匯入文章',articleHelp:'授權 Agent 將公開文章加入你的書房。權杖有效期為 90 天，請在 Agent 所在的應用程式設定時間。',articleLabel:'Agent 名稱',articleIssue:'建立匯入權杖',articleCopy:'複製匯入權杖',articleToken:'請現在複製權杖，它只會顯示這一次。',articleScope:'匯入公開文章'},
+ ja:{articleAccess:'記事の定期取り込み',articleHelp:'公開記事を書斎に追加する権限を Agent に与えます。トークンは 90 日間有効です。実行時刻は Agent のアプリで設定します。',articleLabel:'Agent の名前',articleIssue:'取り込み用トークンを作成',articleCopy:'取り込み用トークンをコピー',articleToken:'今すぐコピーしてください。トークンは一度だけ表示されます。',articleScope:'公開記事を取り込む'}
+};
 export function mountAccountTools({root,api,getSession}){
- const labels=[],el=(tag,id)=>{const n=document.createElement(tag);if(id){labels.push([n,id]);n.textContent=L()[id];}return n;},L=()=>({...((copy[getUiLocale()])||copy.en),...((appCopy[getUiLocale()])||appCopy.en)});
+ const labels=[],el=(tag,id)=>{const n=document.createElement(tag);if(id){labels.push([n,id]);n.textContent=L()[id];}return n;},L=()=>({...((copy[getUiLocale()])||copy.en),...((appCopy[getUiLocale()])||appCopy.en),...(articleCopy[getUiLocale()]||articleCopy.en)});
  const button=(id,action)=>{const b=el('button',id);b.type='button';b.className='outline';b.addEventListener('click',action);return b;};
  const host=el('div');host.className='account-tools';let owner,session,epoch=0,busy=false,toolsEpoch=0,focusAfter=null;
  const status=el('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
@@ -162,15 +168,46 @@ export function mountAccountTools({root,api,getSession}){
  const guidePath=()=>({en:'/mcp','zh-Hans':'/zh-hans/mcp','zh-Hant':'/zh-hant/mcp',ja:'/ja/mcp'}[getUiLocale()]||'/mcp');
  const guideLink=key=>{const a=el('a',key);a.href=guidePath();a.addEventListener('click',()=>{a.href=guidePath();});return a;};
  for(const [app,steps]of [['chatgpt',['chat1','chat2','chat3']],['claude',['claude1','claude2','claude3']]]){const detail=el('details'),list=el('ol');detail.append(el('summary',app));for(const step of steps)list.append(el('li',step));detail.append(list,guideLink('guide'));server.append(detail);}
- server.append(el('p','permissionNote'),manual,button('refresh',()=>run(load)),grants,el('p','appNameNote'));root.insertBefore(host,root.children[0]);host.append(status);
+ server.append(el('p','permissionNote'),manual,button('refresh',()=>run(load)),grants,el('p','appNameNote'));
+ const articles=group('articleAccess','articleHelp',true),articleAddress=el('code'),articleForm=el('form'),articleName=field(articleForm,'articleLabel'),articleSubmit=el('button','articleIssue');
+ const articleResult=el('div'),articleToken=el('code'),articleGrants=el('div');
+ articleName.required=true;articleName.maxLength=60;articleSubmit.type='submit';articleSubmit.className='outline';
+ articleForm.append(articleSubmit);articleResult.hidden=true;articles.hidden=true;
+ function clearArticleToken(){articleToken.textContent='';articleResult.hidden=true;}
+ articleResult.append(el('p','articleToken'),articleToken,button('articleCopy',()=>run(async()=>{
+  if(!articleToken.textContent)return;
+  await navigator.clipboard.writeText(articleToken.textContent);clearArticleToken();return L().copied;
+ })));
+ articles.append(articleAddress,articleForm,articleResult,articleGrants);
+ articles.addEventListener('toggle',()=>{if(!articles.open)clearArticleToken();});
+ articleForm.addEventListener('submit',event=>{event.preventDefault();void run(async call=>{
+  clearArticleToken();
+  const grant=await call('/api/account/article-import-grants',{label:articleName.value});
+  articleName.value='';if(articles.open){articleToken.textContent=grant.token;articleResult.hidden=false;}
+  await load(call);
+ });});
+ root.insertBefore(host,root.children[0]);host.append(status);
  async function load(call){
   const remote=await call('/api/account/mcp-connectors'),local=await call('/api/account/mcp-server');
   connections.replaceChildren();toolPanel.hidden=true;available=[];selectedID='';toolsEpoch++;
   for(const connection of remote.connections){const row=el('div'),title=el('strong');title.textContent=connection.name;const endpoint=el('p');endpoint.textContent=connection.url;row.append(title,endpoint,button('tools',()=>run(async call=>{const current=++toolsEpoch,reply=await call('/api/account/mcp-connectors/'+connection.id+'/tools');if(current!==toolsEpoch)return;available=reply.tools;selectedID=connection.id;toolSelect.replaceChildren();for(const tool of available){const option=el('option');option.value=tool.name;option.textContent=tool.title||tool.name;toolSelect.append(option);}args.value='{}';result.textContent='';describeTool();toolPanel.hidden=false;focusAfter=toolSelect;})),button('remove',()=>run(async call=>{const receipt=await call('/api/account/mcp-connectors/'+connection.id+'/remove',{});await load(call);return receipt.pendingCalls?L().inFlight:L().done;})));connections.append(row);}
   serverURL=local.url||'';serverAddress.textContent=serverURL||L().unavailable;grants.replaceChildren();
   grantData=local.grants;paintGrants();
+  articles.hidden=!local.articleImportUrl;articleAddress.textContent=local.articleImportUrl||'';
+  articleGrantData=local.articleGrants||[];paintArticleGrants();
  }
- let grantData=[];
+ let grantData=[],articleGrantData=[];
+ function paintArticleGrants(){
+  articleGrants.replaceChildren();
+  for(const grant of articleGrantData.filter(row=>!row.revoked)){
+   const row=el('div'),label=el('strong'),expiry=el('p'),date=new Date(grant.expiresAt);
+   label.textContent=grant.label;expiry.textContent=L().articleScope+' · '+date.toLocaleDateString(getUiLocale());
+   row.append(label,expiry);
+   if(date.getTime()<=Date.now())row.append(el('p','expired'));
+   else row.append(button('revoke',()=>run(async call=>{await call('/api/library/grants/'+grant.id+'/revoke',{});clearArticleToken();await load(call);})));
+   articleGrants.append(row);
+  }
+ }
  function paintGrants(){grants.replaceChildren();
   const active=grantData.filter(grant=>!grant.revoked&&Date.parse(grant.expiresAt)>Date.now()),expired=grantData.filter(grant=>!grant.revoked&&Date.parse(grant.expiresAt)<=Date.now()).sort((a,b)=>Date.parse(b.expiresAt)-Date.parse(a.expiresAt)).slice(0,5);if(!active.length)grants.append(el('p','none'));
   const scopeNames={content:'scopeContent',annotations:'scopeAnnotations','highlight:write':'scopeHighlight','annotation:write':'scopeAnnotationWrite',notes:'scopeNotes',activity:'scopeActivity','comment:write':'scopeCommentWrite','audio:read':'scopeAudioRead','audio:generate':'scopeAudioGenerate'};
@@ -179,7 +216,7 @@ export function mountAccountTools({root,api,getSession}){
   if(expired.length){const history=el('details');history.append(el('summary','expiredList'));for(const grant of expired)history.append(grantRow(grant,true));grants.append(history);}
  }
  function paint(){const disabled=busy||!getSession()?.user;for(const control of host.querySelectorAll('button,input,select,textarea'))control.disabled=disabled;host.setAttribute('aria-busy',String(busy));}
- function update(){const next=getSession();if(owner!==next?.user?.id||session!==next){owner=next?.user?.id;session=next;epoch++;busy=false;toolsEpoch++;focusAfter=null;token.value='';args.value='{}';result.textContent='';connections.replaceChildren();grantData=[];grants.replaceChildren();serverAddress.textContent='';serverURL='';toolPanel.hidden=true;status.textContent=owner?'':L().login;}paint();}
- const refreshLabels=()=>{for(const [node,key]of labels)if(node.isConnected){if(node.tagName==='LABEL')node.firstChild.textContent=L()[key];else node.textContent=L()[key];}toolSelect.setAttribute('aria-label',L().choose);paintGrants();};
+ function update(){const next=getSession();if(owner!==next?.user?.id||session!==next){owner=next?.user?.id;session=next;epoch++;busy=false;toolsEpoch++;focusAfter=null;token.value='';args.value='{}';result.textContent='';connections.replaceChildren();grantData=[];grants.replaceChildren();serverAddress.textContent='';serverURL='';articles.hidden=true;articles.open=false;articleAddress.textContent='';articleName.value='';articleGrantData=[];articleGrants.replaceChildren();clearArticleToken();toolPanel.hidden=true;status.textContent=owner?'':L().login;}paint();}
+ const refreshLabels=()=>{for(const [node,key]of labels)if(node.isConnected){if(node.tagName==='LABEL')node.firstChild.textContent=L()[key];else node.textContent=L()[key];}toolSelect.setAttribute('aria-label',L().choose);paintGrants();paintArticleGrants();};
  onUiLocaleChange(refreshLabels);update();return {update,clear:update,refresh:()=>run(load)};
 }

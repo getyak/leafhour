@@ -30,6 +30,7 @@ import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createLibraryService} from './library-service.mjs';
+import {createArticleReader} from './web-article.mjs';
 import {createCoverGenerator} from './generated-cover.mjs';
 import {createEmailAuth,smtpSender} from './email-auth.mjs';
 import {createTranslator} from './translation.mjs';
@@ -102,7 +103,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const publicCoverPaths=new Set(Object.values(bookCoverArtwork).flatMap(artwork=>[artwork.src,...String(artwork.srcSet||'').split(',').map(source=>source.trim().split(/\s+/)[0])]).map(url=>String(url).split('?')[0]).filter(url=>/^\/book-covers\/[a-z0-9-]+-(320|640)\.webp$/.test(url)));
 const cookieToken=req=>(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('marginalia_session='))?.slice('marginalia_session='.length);
 const jsonBody=async(req,limit=29*1024*1024)=>{if(!req.headers['content-type']?.startsWith('application/json'))throw fail('请使用 JSON 请求',415);if(req.body&&typeof req.body==='object'){if(Buffer.byteLength(JSON.stringify(req.body))>limit)throw fail('这次导入内容过大，请分书恢复',413);return req.body;}let size=0;const chunks=[];for await(const chunk of req){size+=chunk.length;if(size>limit)throw fail('这次导入内容过大，请分书恢复',413);chunks.push(chunk);}try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw fail('请求格式不正确');}};
-export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigins=[],sendCode,translator,catalogDir=path.join(root,'catalog'),allowLocal=true,dataStore=null,authService=null,hostedMcp=false,speechProvider,bookAudioProvider,voiceTranscriber,liveVoiceTranscriber,dialogueGenerator,guideGenerator,chatGenerator,companionGenerator,introductionGenerator,readingGuideGenerator,bookFeedGenerator,schedule=()=>{},paddleProvider,env=process.env,giftQuoteGenerator=null,annotationGenerator,notebookGenerator,personGenerator,coverGenerator,agentSearchWeb,documentExtractor,documentMetadata,pdfProcessor,billingService=null,compiledWeb=false,webDir=path.join(root,'dist'),disableBackground=false}={}){
+export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigins=[],sendCode,translator,catalogDir=path.join(root,'catalog'),allowLocal=true,dataStore=null,authService=null,hostedMcp=false,speechProvider,bookAudioProvider,voiceTranscriber,liveVoiceTranscriber,dialogueGenerator,guideGenerator,chatGenerator,companionGenerator,introductionGenerator,readingGuideGenerator,bookFeedGenerator,schedule=()=>{},paddleProvider,env=process.env,giftQuoteGenerator=null,annotationGenerator,notebookGenerator,personGenerator,coverGenerator,agentSearchWeb,documentExtractor,documentMetadata,pdfProcessor,articleReader=createArticleReader(),billingService=null,compiledWeb=false,webDir=path.join(root,'dist'),disableBackground=false}={}){
   const webOrigins=new Set(publicOrigin?[publicOrigin]:[]);
   if(!Array.isArray(additionalWebOrigins))throw fail('额外网页来源配置无效',503);
   for(const value of additionalWebOrigins){
@@ -213,7 +214,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
   const dailyReading=createDailyReadingService({library,dataDir:path.join(dataDir,'library','daily'),dataStore});
   const portability=createLibraryPortability({library,chat,store:ingestionStore,getBookAudio:()=>bookAudio});
   const connectors=createMcpConnectors({store:ingestionStore,dataDir:path.join(dataDir,'mcp-connectors'),env});
-  const remoteMcp=createRemoteMcp({origin:publicOrigin,dataDir:path.join(dataDir,'mcp'),dataStore,library,auth,annotations:chat.annotations,people,peopleGrants,generation:peopleGeneration});
+  const remoteMcp=createRemoteMcp({origin:publicOrigin,dataDir:path.join(dataDir,'mcp'),dataStore,library,auth,annotations:chat.annotations,people,peopleGrants,generation:peopleGeneration,readArticle:articleReader});
   let legacyBook=null;
   const audioLibrary={getBook:(owner,id)=>owner?.id==='legacy-local'&&legacyBook?.bookId===id?Promise.resolve(legacyBook):library.getBook(owner,id)};
   const durableAudio=dataStore&&['read','mutate','putBlob','blob'].every(k=>typeof dataStore[k]==='function');
@@ -518,6 +519,23 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     }
     // Large original fallback is authenticated before accepting its JSON body.
     if(p==='/api/library/upload'&&req.method==='POST'&&!user)throw fail('请先进入自己的书房',401);
+    if(p==='/api/library/articles/import'||p==='/api/account/article-import-grants'){
+      res.setHeader('Cache-Control','private, no-store');
+      if(!user?.id||user.is_anonymous)throw fail('请先进入自己的书房',401);
+      if(req.method!=='POST')throw fail('不支持这个请求',405);
+      if(req.headers['x-reader-owner']!==user.id)throw fail('请重新核对当前书房账户',409);
+      const input=await jsonBody(req,8192);
+      if(p==='/api/account/article-import-grants'){
+        if(!publicOrigin?.startsWith('https://'))throw fail('文章 MCP 需要 HTTPS 地址',503);
+        send(201,await library.createArticleGrant(user,input));return true;
+      }
+      if(!input||typeof input.url!=='string'||Object.keys(input).length!==1)throw fail('请输入文章链接');
+      await remoteMcp.rateArticle(user);
+      const article=await articleReader(input.url);
+      const authorize=async()=>{if((await auth.userFor(token))?.id!==user.id)throw fail('账户已切换，请重新进入书房',409);};
+      const result=await library.importArticle(user,article,{authorize});
+      send(result.status==='imported'?201:200,result);return true;
+    }
     const transcriptionRequest=/^\/api\/library\/chat-voice\/[a-f0-9-]{36}\/transcription$/i.test(p);
     if(transcriptionRequest){
       if(!user?.id||user.is_anonymous)throw fail('请先进入自己的书房',401);
@@ -675,11 +693,13 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
       if(req.method!=='GET')throw fail('不支持这个请求',405);
       if(!user)throw fail('请先登录',401);
       const applications=new Map((await remoteMcp.applications(user)).map(row=>[row.grantId,row])),books=new Map((await library.list(user)).map(book=>[book.bookId,book]));
-      const grants=(await library.grants(user)).filter(grant=>!grant.scopes.includes('daily:deliver')).map(grant=>{
+      const allGrants=await library.grants(user);
+      const grants=allGrants.filter(grant=>!grant.scopes.includes('daily:deliver')&&!grant.scopes.includes('article:import')).map(grant=>{
         const application=applications.get(grant.id),book=books.get(grant.bookId),title=book?.title;
         return {...grant,applicationName:application?.clientName||null,applicationNameVerified:false,bookTitle:typeof title==='string'?title:title?.en||title?.zh||null,...(application?{expiresAt:new Date(Math.min(Date.parse(grant.expiresAt),Date.parse(application.expiresAt))).toISOString()}: {})};
       });
-      res.setHeader('Cache-Control','private, no-store');send(200,{url:publicOrigin?publicOrigin+'/api/mcp':null,authentication:'OAuth 2.1',grants});return true;
+      const articles=publicOrigin?.startsWith('https://')?{articleImportUrl:publicOrigin+'/api/mcp/articles',articleGrants:allGrants.filter(grant=>grant.scopes.includes('article:import'))}:{};
+      res.setHeader('Cache-Control','private, no-store');send(200,{url:publicOrigin?publicOrigin+'/api/mcp':null,authentication:'OAuth 2.1',grants,...articles});return true;
     }
     if(p==='/api/account/mcp-connectors'||p.startsWith('/api/account/mcp-connectors/')){
       if(!user)throw fail('请先登录',401);
@@ -826,7 +846,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     }
     if(p==='/api/library/import'&&req.method==='POST'){send(200,await portability.restoreLibrary(user,body));return true;}
     if(p==='/api/library/validate'&&req.method==='POST'){send(200,await portability.validateRestore(user,body));return true;}
-    if(p==='/api/library/grants'){if(req.method==='GET')send(200,{grants:await library.grants(user)});else send(201,await library.createGrant(user,body));return true;}
+    if(p==='/api/library/grants'){if(req.method==='GET')send(200,{grants:(await library.grants(user)).filter(grant=>grant.bookId!==null)});else send(201,await library.createGrant(user,body));return true;}
     const revoke=p.match(/^\/api\/library\/grants\/([^/]+)\/revoke$/);if(revoke&&req.method==='POST'){send(200,await library.revokeGrant(user,revoke[1]));return true;}
     if(p==='/api/library/daily-reading'||p==='/api/library/daily-reading/presence'||p==='/api/library/daily-reading/pause'||p==='/api/library/daily-reading/resume'||p==='/api/library/daily-reading/test'){
       res.setHeader('Cache-Control','private, no-store');

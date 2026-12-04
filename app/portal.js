@@ -1,7 +1,7 @@
 import {privacyFetch} from './account-privacy.mjs';
 const prepareCreditRequest=async options=>(await import('./credit-client.mjs')).prepareCreditRequest(options);
 const loadAccountShelfSync=()=>import('./account-shelf-sync.mjs');
-import {mountChatBookUpload} from './chat-book-upload.mjs';
+import {mountChatBookUpload,uploadedBookHref} from './chat-book-upload.mjs';
 import {mountBookImportShelf} from './book-import-shelf.mjs';
 import {mountReaderChatWorkspace} from './reader-chat-workspace.mjs';
 import {createBookUploadController} from './book-upload-controller.mjs';
@@ -199,7 +199,8 @@ function clearPrivateUI({keepAuthDialog=false,preserveView=false}={}){
   if(!preserveView)viewHistory?.adoptOwner();
   libraryArrival?.clear();personalizationPending=false;
   readingWorkspace?.clear();readingWorkspaceOwner=null;notebook?.clear();bookActions?.clear();shelfDrag?.reset();shelfRevision=0;orderOperation=null;
-  for(const id of ['upload-status','library-status','upload-filename'])status(id,'');
+  for(const id of ['upload-status','library-status','upload-filename','article-import-status'])status(id,'');
+  $('article-import-form').reset();$('article-import-submit').disabled=false;
   for(const id of preserveView?['book-file']:['book-file','book-search'])$(id).value='';if(!keepAuthDialog){status('auth-status','');authDialog.reset();if($('auth-dialog').open)$('auth-dialog').close();}
   if($('upload-dialog').open)$('upload-dialog').close();$('upload-dialog').removeAttribute('aria-busy');$('confirm-upload').disabled=true;own($('confirm-upload'),{id:'portal.upload.save'});$('book-file').disabled=false;
   if($('reading-history').open)$('reading-history').close();pendingUpload=false;pendingChat=false;selectedCurrent=null;upload=createUploadState();pdfOnboarding?.reset();followedPdfId=null;if(!preserveView)shelfControls?.reset();document.querySelectorAll('[data-shelf]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.shelf==='all')));
@@ -368,6 +369,24 @@ function selectFile(file){
   }catch{status('upload-status',{id:'portal.upload.invalid'},true);}
 }
 $('book-file').addEventListener('change',e=>selectFile(e.target.files[0]));
+$('article-import-form').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const link=$('article-import-url'),submit=$('article-import-submit'),dialog=$('upload-dialog');
+  if(!session?.user||submit.disabled||!link.value.trim())return;
+  const ticket=ownerScope.capture();
+  submit.disabled=true;status('article-import-status',{id:'portal.article.importing'});
+  try{
+    const result=await api('/api/library/articles/import',{url:link.value.trim()});
+    if(!ownerScope.isCurrent(ticket))return;
+    if(result.status==='archived')status('article-import-status',{id:'portal.article.archived'});
+    else if(dialog.open)location.assign(uploadedBookHref(result.bookId));
+    else{link.value='';status('article-import-status','');void refresh().catch(()=>{});}
+  }catch(error){
+    if(ownerScope.isCurrent(ticket))status('article-import-status',{id:error.status===429?'portal.article.busy':'portal.article.error'},true);
+  }finally{
+    if(ownerScope.isCurrent(ticket))submit.disabled=false;
+  }
+});
 onUiLocaleChange(updateUploadProgressLabel);
 const drop=$('drop-zone');drop.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();$('book-file').click();}});
 $('upload-dialog').addEventListener('close',()=>closeOverlayFor('upload','user'));

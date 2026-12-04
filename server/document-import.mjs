@@ -81,7 +81,7 @@ function splitTextContext(text){
   return parts;
 }
 
-export function makeBook({bookId,filename,sourceHash,extracted,title,author='',visibility='private',sourceUrl=null,license=null}){
+export function makeBook({bookId,filename,sourceHash,extracted,title,author='',visibility='private',sourceUrl=null,license=null,article=false}){
   // The bundled public editions have published passage IDs and overlays.
   // Keep their historical TXT projection even when callers use the new adapter.
   if(visibility==='public'&&extracted.processor==='text-structure-v1')extracted={...extracted,processor:undefined,pages:extracted.pages.map(({blocks,...page})=>page)};
@@ -123,7 +123,8 @@ export function makeBook({bookId,filename,sourceHash,extracted,title,author='',v
   else if(extracted.format!=='epub'&&cuts.length>=1)structure='pdf_outline';
   else if(extracted.format!=='epub'){cuts=paragraphs.flatMap((p,i)=>['doc_title','paragraph_title','section_title'].includes(p.source.type)&&p.original.length<=100&&/^(?:第.{1,8}[章节篇部]|(?:chapter|part|book)\s+[IVX\d]+)/iu.test(p.original)?[{at:i,title:p.original}]:[]);if(cuts.length>=2&&cuts.length<=200)structure='source_headings';else cuts=[];}
   const seenCuts=new Set();cuts=cuts.filter(row=>{if(seenCuts.has(row.at))return false;seenCuts.add(row.at);return true;});
-  if(cuts.length){if(cuts[0].at>0)cuts.unshift({at:0,title:'卷首'});for(let i=0;i<cuts.length;i++){const row=cuts[i],number=i+1,id='ch'+String(number).padStart(2,'0');chapters.push({id,number,kind:'source-section',title:{zh:row.title,en:''}});sections.push({number,chapterId:id,title:row.title,paragraphs:paragraphs.slice(row.at,cuts[i+1]?.at??paragraphs.length)});}}
+  if(article&&!cuts.length){cuts=[{at:0,title}];structure='article';}
+  if(cuts.length){if(cuts[0].at>0)cuts.unshift({at:0,title:article?title:'卷首'});for(let i=0;i<cuts.length;i++){const row=cuts[i],number=i+1,id='ch'+String(number).padStart(2,'0');chapters.push({id,number,kind:'source-section',title:{zh:row.title,en:''}});sections.push({number,chapterId:id,title:row.title,paragraphs:paragraphs.slice(row.at,cuts[i+1]?.at??paragraphs.length)});}}
 
   for(let i=0;!cuts.length&&i<paragraphs.length;i+=30){const number=chapters.length+1,id='ch'+String(number).padStart(2,'0');chapters.push({id,number,title:{zh:paragraphs.length<=30?'开始阅读':`阅读片段 ${number}`,en:''}});sections.push({number,chapterId:id,title:'自动分段 · 原文未逐段校对',paragraphs:paragraphs.slice(i,i+30)});}
   const text=paragraphs.slice(0,10).map(p=>p.original).join('');
