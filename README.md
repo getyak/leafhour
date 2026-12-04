@@ -6,7 +6,7 @@
 
 **English** | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-Hant.md) | [日本語](README.ja.md)
 
-Bring your own book or pick a classic. Ask about the line that stopped you, open the passage behind the answer, and keep reading. Save what you thought in your own words.
+I built Leafhour as an open-source reading agent. When a sentence stops me, I want to ask about it on the page, see which passages the answer draws on, and go back to the book. Bring a book of your own or start with a public-domain classic.
 
 [**Read Alice on the Web**](https://leafhour.com/read?book=gutenberg-alice&passage=01b38ea4c710a84b-p00008&layer=original&ui=en) · [iPhone & iPad](https://apps.apple.com/app/leafhour/id6828101923) · [macOS](https://leafhour.com/en/beta#macos) · [Run locally](#running-locally)
 
@@ -29,21 +29,40 @@ Select the line in *Alice’s Adventures in Wonderland* and send it with your qu
 
 Ask in the book conversation to compare passages across chapters. The agent reads the relevant passages as needed, within the current book by default. [Conversation scope and sources](docs/reading-chat-scope.md)
 
+On iPhone, you can also ask aloud. With transcription enabled, sent voice messages retain the recording and transcript. [Reading on iPhone](docs/ios-reading-experience.md)
+
 The Alice excerpt is open to everyone. Sign in on leafhour.com to ask the agent and save your reading.
 
-## Make the book yours
+## Listen from where you left off
 
-- **Read across languages.** Switch between the original and the translation, or put them side by side. Literal and interpretive translations have their own drafts. See [reading languages and display](docs/reading-preferences.md).
-- **Listen where you left off.** Follow the text while listening and come back to the passage. Download chapters for offline reading. See [offline reading](docs/verification/2026-10-29-offline-reading-cache.md) and [listening](docs/natural-narration.md).
-- **Keep your own words.** Save highlights and notes that lead back to the source. Browse them across books and export your records. See [My Notes](docs/reading-journal.md) and [library export and restore](docs/library-portability.md).
+Listening is one of my favorite parts of Leafhour. Thanks to the Seed team at ByteDance. The pauses and delivery in the short Chinese and English passages I tried with Seed TTS 3.0 genuinely surprised me. They had much of the natural quality I like in ElevenLabs.
+
+The Volcengine mainland China console showed **CNY 1.50 per 10,000 billable characters** for Seed TTS 3.0 when I tried it. The Eleven v4 Turbo API lists **US$0.40 per 10,000 billable characters**. The providers count characters differently, and the cost depends on the text, model and plan. [Seed trial notes](docs/verification/2026-12-03-seed-online-listening.md) · [ElevenLabs API pricing](https://elevenlabs.io/pricing/api)
+
+- **Online narration.** Instances configured for Seed TTS 3.0 can offer it for eligible books. Leafhour also integrates online voices from Qwen, MiniMax and ElevenLabs. The available voices depend on the platform and server configuration. [Online narration](docs/natural-narration.md)
+- **On-device narration on Mac.** Apple silicon Macs running macOS 15 or later can download **Qwen3-TTS 0.6B** or **1.7B** and synthesize offline. Both sounded good to me. You can also use system voices or connect a speech server running on the same Mac. [Mac listening voices](apps/macos/README.md#listening-voices)
+- **Follow along.** On Mac, start from the current passage and have the page follow the narration. Jump back to the playback position after browsing, or change the voice and keep your place.
 
 ![The same chapter of Alice open in the native Mac reader and on iPhone with listening controls](docs/readme-media/reading-on-mac-and-iphone.webp)
 
 [**Mac reader**](app/brand-assets/product/reading-room-900.webp) · [**iPhone listening**](app/brand-assets/product/ios-listening.webp) · [**Web parallel reading**](app/brand-assets/product/web-translation.webp)
 
+## Choose a different agent on Mac
+
+Leafhour’s built-in reading agent runs on the official **DeepSeek Harness (DSH)**. The macOS reading conversation can also run **Codex CLI, Claude Code, Pi or OpenCode** installed on your Mac. Pick the executable in **Settings → AI Engines** and run **Test and Connect**. The connected engine then appears in the conversation.
+
+Leafhour supplies the current passage, your question and relevant turns from that engine. The CLI’s configured provider determines the model and usage. [Mac AI engine setup](apps/macos/README.md#ai-engines) · [Built-in conversation scope](docs/reading-chat-scope.md)
+
 ## Connect your own agent
 
-Connect via [MCP with OAuth](docs/mcp-oauth.md) at `https://leafhour.com/api/mcp`, or use the [local stdio adapter](docs/mcp-reading.md). You choose the book and the permissions, and can revoke access. The hosted connection starts read-only. The [Leafhour reading skill](skills/leafhour-reading/SKILL.md) gives compatible agents a workflow for reading and citing sources.
+I often use **Pile In** to talk to my Leafhour library about books. There are two ways to connect your own agent.
+
+- **MCP gives an agent book tools.** Read the table of contents and chapters, search the original text, and retrieve quotes linked to the passage. Connect to `https://leafhour.com/api/mcp` with OAuth or use the local stdio adapter. Hosted grants are per book, read-only by default, and revocable. [OAuth setup](docs/mcp-oauth.md) · [Local stdio](docs/mcp-reading.md) · [Leafhour reading skill](skills/leafhour-reading/SKILL.md)
+- **A2A (Agent-to-Agent) hands Leafhour a reading task.** The local gateway can look up chapters, revisit authorized notes, or gather evidence across chapters. The result links back to the book. With separately configured account access, a task can also turn questions and passages into a rereading plan and save it to the library. [A2A setup](docs/reading-a2a.md) · [Rereading plan walkthrough](docs/verification/2026-12-04-reading-plan-eval.md)
+
+Try giving the agent a specific task.
+
+> Find the questions I asked about how rules shape choices in two books I read last month. Compare the original passages, make a 30-minute weekend rereading plan, and save it to Leafhour.
 
 <details>
 <summary>MCP tool reference</summary>
@@ -53,6 +72,12 @@ The connection and reading tools include `reader_get_connection`, `reader_get_ma
 Additional tools depend on the transport and grant. See the [stdio](docs/mcp-reading.md) and [OAuth](docs/mcp-oauth.md) guides for `reader_get_notes`, `reader_get_reading_activity`, `reader_get_annotations`, `reader_add_highlight`, `reader_add_annotation` and `reader_add_comment`. See [reading-agent interoperability](docs/reading-agent-interop.md) for cross-chapter evidence and local A2A.
 
 </details>
+
+## Keep your books and your own words together
+
+- **Compare the original and the translation.** Read either one or put them side by side. Literal and interpretive translations are saved separately. [Reading languages and display](docs/reading-preferences.md)
+- **Bring your own books and keep your place.** Import books, pick up where you stopped, and open downloaded chapters offline. [Importing books](docs/book-upload-reading.md) · [Offline reading](docs/verification/2026-10-29-offline-reading-cache.md)
+- **Find what you read and wrote.** Highlights, notes and questions link back to the text. Search notes across books and export them to Markdown. The reading calendar shows what you read and how long you spent on a given day. [Reading calendar and notes](docs/reading-journal.md) · [Library export and restore](docs/library-portability.md)
 
 ## Running locally
 
