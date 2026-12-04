@@ -40,7 +40,7 @@ export function renderBookContents({list,book,chapterId,onNavigate,document=list
     start.append(number,title,current?fixed('span','toc-current','navigation.reading',null,'在读'):make('span','toc-current',''));
     start.addEventListener('click',()=>onNavigate(chapter.id));row.append(start);
     const sections=book.sections.filter(section=>section.chapterId===chapter.id&&section.paragraphs.length);
-    if(book.source?.structure!=='source_chapters'&&sections.length){
+    if(book.source?.kind!=='article'&&book.source?.structure!=='source_chapters'&&sections.length){
       const details=make('details','toc-section-disclosure');details.open=current;details.append(fixed('summary','','navigation.sections',null,'本章小节'));
       const links=make('div','toc-sections');
       for(const section of sections){const sourceTitle=section.title&&!(book.source?.structure==='automatic_groups'&&section.title==='自动分段 · 原文未逐段校对'),link=sourceTitle?make('button','','§'+section.number+' · '+section.title):fixed('button','','navigation.section',{number:section.number},'§'+section.number+' · 小节 '+section.number);link.type='button';link.addEventListener('click',()=>onNavigate(chapter.id,section.paragraphs[0].id));links.append(link);}
