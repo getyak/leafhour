@@ -102,6 +102,8 @@
 "Parallel" = "原文与译文";
 "Language View" = "显示内容";
 "Original · translation unavailable" = "原文 · 暂无译文";
+"Translating passage" = "正在翻译该段";
+"Enable Reading AI in account privacy to prepare translations." = "请在账户隐私中开启阅读 AI，以生成译文。";
 "Show Original" = "查看原文";
 "Hide Original" = "收起原文";
 "Show Translation" = "返回译文";

@@ -8,6 +8,7 @@ struct ReaderContentsPanel: View {
     var cloud: CloudLibraryClient? = nil
     var library: OfflineLibrary? = nil
     var onBookFeed: ((BookFeedEntry) -> Void)? = nil
+    var requestTitle: ((BookChapter) -> Void)? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var query = ""
@@ -27,7 +28,7 @@ struct ReaderContentsPanel: View {
         let all = ReaderContentsIndex.entries(chapters: session.book.chapters, kind: session.book.kind, query: "")
         guard !cleanQuery.isEmpty else { return all }
         let titles = Self.titleMatchIndices(chapters: session.book.chapters, kind: session.book.kind, query: query) {
-            session.displayChapterTitle($0)
+            title($0)
         }
         let matching: Set<Int> = aiMode ? Set(ai.matches.map(\.chapterIndex)) : (completedQuery == cleanQuery ? Set(bodyGroups.keys) : [])
         return all.filter { aiMode ? matching.contains($0.chapterIndex) : titles.contains($0.chapterIndex) || matching.contains($0.chapterIndex) }
@@ -45,6 +46,13 @@ struct ReaderContentsPanel: View {
         return Set(sourceMatches + displayMatches)
     }
     private var unit: String { isPDF ? L("页") : L("章") }
+    private func title(_ chapter: BookChapter) -> String {
+        if session.state.preferences.viewMode != .source,
+           let translation = session.translatedChapterTitle(chapter, targetLanguage: session.translationSettings.targetLanguage) {
+            return translation
+        }
+        return session.displayChapterTitle(chapter)
+    }
     private var currentLabel: String { isPDF ? L("当前页") : L("当前章节") }
     private func ordinal(_ chapterIndex: Int) -> String {
         isPDF ? L("第 \(chapterIndex + 1) 页") : L("第 \(chapterIndex + 1) 章")
@@ -56,7 +64,7 @@ struct ReaderContentsPanel: View {
             List {
                 Section(L("正在读")) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(session.displayChapterTitle(session.chapter)).font(.subheadline.weight(.medium))
+                        Text(title(session.chapter)).font(.subheadline.weight(.medium))
                             .fixedSize(horizontal: false, vertical: true)
                         Text(isPDF ? L("第 \(session.chapterIndex + 1) 页，共 \(session.book.chapters.count) 页") : L("第 \(session.chapterIndex + 1) 章，共 \(session.book.chapters.count) 章"))
                             .font(.caption).foregroundStyle(.secondary).monospacedDigit()
@@ -87,9 +95,10 @@ struct ReaderContentsPanel: View {
                         }.listRowSeparator(.hidden)
                     } else {
                         ForEach(entries) { entry in
+                            let chapter = session.book.chapters[entry.chapterIndex]
                             Button { onJump(entry.chapterIndex, nil) } label: {
                                 contentsRowLayout {
-                                    Text(session.displayChapterTitle(session.book.chapters[entry.chapterIndex])).font(.subheadline).foregroundStyle(.primary)
+                                    Text(title(chapter)).font(.subheadline).foregroundStyle(.primary)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                         .fixedSize(horizontal: false, vertical: true)
                                     if entry.chapterIndex == session.chapterIndex {
@@ -99,12 +108,15 @@ struct ReaderContentsPanel: View {
                                     }
                                 }.frame(minHeight: 44).contentShape(Rectangle())
                             }
-                            .accessibilityLabel(session.displayChapterTitle(session.book.chapters[entry.chapterIndex]))
+                            .accessibilityLabel(title(chapter))
                             .accessibilityValue(entry.chapterIndex == session.chapterIndex ? L("\(currentLabel)，\(ordinal(entry.chapterIndex))") : ordinal(entry.chapterIndex))
                             .accessibilityIdentifier("reader-contents-entry-\(entry.chapterIndex)")
                             .listRowBackground(entry.chapterIndex == session.chapterIndex ? Color.leafInk.opacity(0.08) : Color.clear)
                             .listRowInsets(EdgeInsets(top: 4, leading: 18, bottom: 4, trailing: 18))
                             .id(entry.id)
+                            .task(id: session.state.preferences.viewMode.rawValue + session.translationSettings.targetLanguage.rawValue) {
+                                if session.state.preferences.viewMode != .source { requestTitle?(chapter) }
+                            }
                             if !cleanQuery.isEmpty {
                                 if aiMode {
                                     ForEach(ai.matches.filter { $0.chapterIndex == entry.chapterIndex }) { hit in
@@ -239,6 +251,7 @@ struct ReaderContentsOverlay: View {
     var cloud: CloudLibraryClient? = nil
     var library: OfflineLibrary? = nil
     var onBookFeed: ((BookFeedEntry) -> Void)? = nil
+    var requestTitle: ((BookChapter) -> Void)? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
@@ -250,7 +263,7 @@ struct ReaderContentsOverlay: View {
                     .accessibilityLabel(L("收起目录")).accessibilityAddTraits(.isButton)
                     .accessibilityIdentifier("reader-contents-backdrop")
                 NavigationStack {
-                    ReaderContentsPanel(session: session, onJump: onJump, cloud: cloud, library: library, onBookFeed: onBookFeed)
+                    ReaderContentsPanel(session: session, onJump: onJump, cloud: cloud, library: library, onBookFeed: onBookFeed, requestTitle: requestTitle)
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar(.visible, for: .navigationBar)
                         .toolbar {

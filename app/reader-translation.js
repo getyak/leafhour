@@ -1,6 +1,6 @@
 import {getUiLinkLocale,uiReady,t,onUiLocaleChange,uiHref,getUiLocale,createUiLabels} from './ui-locale.mjs';
 import {sourceDescriptionMessages} from './document-source.mjs';
-import {selectedBookId,readerSession,readerFetch} from './reader-api.mjs';
+import {selectedBookId,readerSession,readerFetch,readerOffline} from './reader-api.mjs';
 import {chineseOriginalOnly} from './source-language.mjs';
 import {createTranslationPresentation,hasDualDrafts} from './translation-state.mjs';
 import {readerLoginUrl} from './reader-return.mjs';
@@ -164,11 +164,26 @@ export function mountReaderTranslation({bookId,session,document:doc=globalThis.d
 await uiReady;
 if(selectedBookId&&globalThis.document){
  const translation=mountReaderTranslation({bookId:selectedBookId,session:readerSession});
+ let mode,modeLoading,activation;
+ const loadMode=event=>{
+   activation=event;
+   if(mode||modeLoading||event.detail.mode==='en'||!readerSession?.translationAvailable||!readerSession?.user)return;
+   modeLoading=import('./reader-mode-translation.mjs').then(({mountModeTranslation})=>{
+     if(disposed)return;
+     mode=mountModeTranslation({document,window,session:readerSession,getReader:()=>window.marginaliaReader,request:readerFetch,
+       loadDisclosure:()=>import('./translation-first-use.mjs'),t,onLocaleChange:onUiLocaleChange,readerTools,focusableTrigger,overlayOpen,
+       canWrite:()=>!readerOffline.isOffline(),privacyHref:()=>uiHref(({'zh-Hans':'/zh-hans/privacy','zh-Hant':'/zh-hant/privacy',ja:'/ja/privacy'})[getUiLocale()]||'/privacy')});
+     mode.activate(activation);
+   }).catch(()=>{}).finally(()=>{modeLoading=null;});
+ };
+ document.addEventListener('reader:translation-mode',loadMode);
  let continuousTranslation,disposed=false;
  if(readerSession?.continuousTranslationAvailable)void import('./reader-continuous-translation.mjs').then(({mountContinuousTranslation})=>{
   if(!disposed)continuousTranslation=mountContinuousTranslation({document,window,readerSession,selectedBookId,readerFetch,t,getUiLocale,onUiLocaleChange,
    login:passageId=>location.assign(readerLoginUrl({bookId:selectedBookId,passageId,action:'translate',ui:getUiLinkLocale()}))});
  }).catch(()=>{});
- const pagehide=event=>{if(event.persisted)return;disposed=true;globalThis.removeEventListener?.('pagehide',pagehide);translation?.dispose();continuousTranslation?.dispose();};
+ const dispose=()=>{disposed=true;globalThis.removeEventListener?.('pagehide',pagehide);document.removeEventListener('reader:session-changed',dispose);document.removeEventListener('reader:translation-mode',loadMode);translation?.dispose();mode?.dispose();continuousTranslation?.dispose();};
+ const pagehide=event=>{if(!event.persisted)dispose();};
+ document.addEventListener('reader:session-changed',dispose);
  globalThis.addEventListener?.('pagehide',pagehide);
 }

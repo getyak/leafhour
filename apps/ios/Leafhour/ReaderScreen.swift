@@ -305,7 +305,7 @@ struct ReaderScreen: View {
                                     canNextChapter: session.chapterIndex + 1 < session.book.chapters.count,
                                     onPreviousChapter: { jumpChapter(-1) }, onNextChapter: { jumpChapter(1) },
                                     onTranslatePage: { present(.pageTranslation) }, translationPreparing: translationPreparing, translationStatus: translationStatus,
-                                    translationFollowing: reading.isFollowing)
+                                    translationFollowing: reading.isFollowing || reading.automaticEnabled)
                                 ReaderBottomBar(
                                     paper: paper, mode: .reading,
                                     chapterAccessibilityValue: progressDescription,
@@ -363,7 +363,9 @@ struct ReaderScreen: View {
                 if quote != nil || session.selection != nil { session.selection = quote }
                 if quote != nil { session.protectOpeningPosition(); speech.userNavigated() }
             }, onParagraphCandidate: receiveParagraphCandidate, paragraphBatch: paragraphBatch, onToggleParagraph: toggleParagraph,
-                onWake: wake, onReadingScroll: readingDidScroll, onPageChange: { pagePosition = $0 }, onVisiblePage: receiveVisiblePage, speechHighlight: speech.inlineHighlight, followsSpeech: speech.following && !speech.readerIsInteracting,
+                onWake: wake, onReadingScroll: readingDidScroll, onPageChange: { pagePosition = $0 }, onVisiblePage: receiveVisiblePage,
+                preparesFollowingTranslations: reading.needsAutomaticPagePreview(session, navigation: readingNavigationID),
+                speechHighlight: speech.inlineHighlight, followsSpeech: speech.following && !speech.readerIsInteracting,
                 onReadingPosition: { speech.updateVisible($0) }, onTouchActivity: readingTouchChanged,
                 isReadingSurfaceActive: !returningToLibrary && surfaceMode == .reading && panel == nil && !fullScreenAI && !voiceDrawerPresented && scenePhase == .active,
                 isSurfaceVisible: surfaceMode == .reading,
@@ -384,14 +386,16 @@ struct ReaderScreen: View {
         } else {
             TextReadingView(session: session, pageInsets: pageInsets, selectionDismissalID: selectionDismissalID, onNote: { showNote($0) }, onSource: { present(.source($0)) }, onExplain: { showCompanion($0) }, onWake: wake, onReadingScroll: readingDidScroll,
                 onTranslate: { viewedTranslations.insert($0.anchor.passageID); present(.passageTranslation($0)) },
-                onTranslatePage: { present(.pageTranslation) },
                 onShare: { present(.share($0)) },
                 onSelectionChange: { quote, active in
                     guard paragraphBatch == nil else { return }
                     session.selection = quote; hasNativeTextSelection = active
                     if active { session.protectOpeningPosition(); speech.userNavigated() }
                 }, onParagraphCandidate: receiveParagraphCandidate, paragraphBatch: paragraphBatch, onToggleParagraph: toggleParagraph,
-                onPageChange: { pagePosition = $0 }, onVisiblePage: receiveVisiblePage, speechHighlight: speech.inlineHighlight, followsSpeech: speech.following && !speech.readerIsInteracting,
+                onPageChange: { pagePosition = $0 }, onVisiblePage: receiveVisiblePage,
+                preparesFollowingTranslations: reading.needsAutomaticPagePreview(session, navigation: readingNavigationID),
+                translatingPassageIDs: reading.automaticPending, revealedTranslationIDs: reading.automaticArrivals,
+                speechHighlight: speech.inlineHighlight, followsSpeech: speech.following && !speech.readerIsInteracting,
                 onReadingPosition: { speech.updateVisible($0) }, onTouchActivity: readingTouchChanged,
                 isReadingSurfaceActive: !returningToLibrary && surfaceMode == .reading && panel == nil && !fullScreenAI && !voiceDrawerPresented && scenePhase == .active,
                 isSurfaceVisible: surfaceMode == .reading, translatedPassageIDs: viewedTranslations, originalRevealNavigationID: originalRevealNavigationID,
@@ -455,7 +459,7 @@ struct ReaderScreen: View {
                        reading.suspendForUserNavigation()
                        reading.setForeground(false)
                        present(.bookFeed(entry))
-                   } : nil)
+                   } : nil, requestTitle: { reading.requestAutomaticTitle($0, session: session, cloud: cloud) })
             }
         }
         .overlay(alignment: .bottom) {
@@ -563,7 +567,7 @@ struct ReaderScreen: View {
             closeParagraphSelection()
             speech.stop()
             readerIsTouching = false; speech.readerIsInteracting = false
-            if mode == .source { reading.stop(); reading.offerFirstPassage = false }
+            if mode == .source { reading.stop(); reading.cancelAutomatic(disarm: true); reading.offerFirstPassage = false }
             selectionDismissalID = UUID()
         }
         .onChange(of: tools.completedTranslation) { _, row in
@@ -571,6 +575,10 @@ struct ReaderScreen: View {
         }
         .onChange(of: translationForeground) { _, active in
             reading.setForeground(active)
+            if active { followVisiblePage() }
+        }
+        .onChange(of: reading.automaticEnabled) { _, enabled in
+            if enabled { followVisiblePage() }
         }
         .onChange(of: reading.followingContinuation) { _, _ in followVisiblePage() }
     }
@@ -704,7 +712,7 @@ struct ReaderScreen: View {
     private func releaseReadingResources() {
         autoPage.stop(); speech.readerIsInteracting = false
         if playback?.owns(speech) != true { speech.releasePresentation() }
-        reading.stop(); guide.cancel()
+        reading.stop(); reading.cancelAutomatic(disarm: true); guide.cancel()
         reading.requestPreparation = nil; reading.requestPassagePreparation = nil; reading.confirmPreparation = nil; reading.requestFollowingPreparation = nil
     }
     @ViewBuilder private var remotePositionNotice: some View {
@@ -821,6 +829,7 @@ struct ReaderScreen: View {
         guard translationForeground, !session.packageVerificationPending, session.packageVerificationError == nil else { return }
         await reading.refresh(session, cloud: cloud, library: library)
         guard !Task.isCancelled, translationForeground else { return }
+        if reading.automaticEnabled { followVisiblePage(); return }
         if panel == nil {
             await reading.follow(session, cloud: cloud, library: library, page: visiblePage, userNavigationID: readingNavigationID)
         }
@@ -852,7 +861,7 @@ struct ReaderScreen: View {
 
     private var translationPreparing: Bool {
         session.state.preferences.viewMode != .source
-            && (reading.running || (reading.isFollowing && (reading.loading || reading.refreshing)))
+            && (!reading.automaticPending.isEmpty || reading.running || (reading.isFollowing && (reading.loading || reading.refreshing)))
     }
     private var translationStatus: String? {
         guard session.state.preferences.viewMode != .source else { return nil }
@@ -866,7 +875,7 @@ struct ReaderScreen: View {
     }
     private var quietReadingControl: some View {
         HStack(spacing: 8) {
-            if let status = translationStatus, translationPreparing || reading.error != nil || reading.visibleTranslationNeedsCheck {
+            if let status = translationStatus, !reading.automaticEnabled && translationPreparing || reading.error != nil || reading.visibleTranslationNeedsCheck {
                 Button { present(.pageTranslation) } label: {
                     Image(systemName: translationPreparing ? "leaf" : "exclamationmark.circle")
                         .font(.caption)
@@ -1042,6 +1051,10 @@ struct ReaderScreen: View {
     private func followVisiblePage() {
         guard translationForeground, panel == nil, paragraphBatch == nil, let page = visiblePage, page.isCurrent(session) else { return }
         let marker = readingNavigationID
+        if reading.automaticEnabled {
+            reading.followAutomatically(page, navigation: marker, session: session, cloud: cloud, library: library)
+            return
+        }
         Task {
             guard translationForeground, panel == nil, paragraphBatch == nil, marker == readingNavigationID else { return }
             await reading.follow(session, cloud: cloud, library: library, page: page, userNavigationID: marker)
@@ -1361,7 +1374,14 @@ struct ReaderScreen: View {
             VideoAcceptanceFixture.traceReaderNavigation("paragraph turn result \(outcome)")
             paragraphPageRequest = nil
         }
-        else { autoPage.receive(id, outcome: outcome) }
+        else {
+            let owned = autoPage.pageRequest?.id == id
+            autoPage.receive(id, outcome: outcome)
+            if owned, case .settled = outcome, reading.automaticEnabled {
+                reading.suspendForUserNavigation()
+                readingNavigationID = UUID()
+            }
+        }
     }
 
     private func discussParagraphs(_ batch: ReaderParagraphBatch) {

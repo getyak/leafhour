@@ -26,6 +26,8 @@ function cleanInput(input,action){
 }
 export function createCreditGate({billing,library,chat,record,clock=Date.now}={}){
  const enabled=()=>billing?.enabled===true;
+ const translationUnit=async(user,book,id)=>
+  paragraphs(book).find(row=>row.id===id)??await library.translationUnit?.(user,book,id);
  const localConversation=(action,bookId)=>action==='conversation'&&bookId===LOCAL_CHAT_ID;
  const libraryConversation=(action,bookId)=>action==='conversation'&&bookId===LIBRARY_CHAT_ID;
  const bodyFor=(input,action,bookId)=>{
@@ -47,19 +49,19 @@ export function createCreditGate({billing,library,chat,record,clock=Date.now}={}
   let sourceQuote=body.quote;
   if(action==='annotation'&&!sourceQuote&&body.threadId&&chat?.annotations){const view=await chat.annotations.view(user,bookId);sourceQuote=view.archive.threads.find(t=>t.id===body.threadId&&!t.deletedAt)?.quote;}
   const passageId=body.passageId||sourceQuote?.parts?.[0]?.passageId;
-  const source=rows.find(p=>p.id===passageId);if(!source)throw fail('找不到这段原文',404);
+  const source=rows.find(p=>p.id===passageId)??(action==='translation'?await library.translationUnit?.(user,book,passageId):null);if(!source)throw fail('找不到这段原文',404);
   const expected=body.contentVersion||sourceQuote?.contentVersion;
   if(expected&&expected!==book.contentVersion)throw fail('原文版本已变化，请重新请求',409);
   if(typeof body.id!=='string'||!body.id||body.id.length>128)throw fail('请为这次请求保留唯一标识',400);
   const direction=action==='translation'?translationDirection(source,body,book.sourceLanguage):null;
   if(direction){
-   const i=rows.indexOf(source),context=rows.slice(Math.max(0,i-1),i+2).map(p=>({id:p.id,original:p.original}));
+   const i=rows.indexOf(source),context=(i<0?[source]:rows.slice(Math.max(0,i-1),i+2)).map(p=>({id:p.id,original:p.original}));
    if([...source.original].length>4000||Buffer.byteLength(JSON.stringify(context))>24576)throw fail('这一段或邻近上下文超过单段处理范围，原文仍可阅读',413);
   }
   return {body,book,scope:{bookId:book.bookId,contentVersion:book.contentVersion,passageId,requestId:body.id,requestHash:hash(body),contextPolicy:action==='translation'&&body.fillMissing?'reading-fill-v1':'reading-v1',...(direction&&(body.sourceLanguage!==undefined||body.targetLanguage!==undefined)?direction:{}),...(action==='conversation'?{}:{costLimitMicrousd:action==='translation'?15000:120000})}};
  }
  async function cache(user,action,bookId,body){
-  if(action==='translation'){const book=await library.getBook(user,bookId),p=projectTranslation(paragraphs(book).find(p=>p.id===body.passageId),body.targetLanguage??'zh');return hasCompleteTranslationPair(p)?p:null;}
+  if(action==='translation'){const book=await library.getBook(user,bookId),p=projectTranslation(await translationUnit(user,book,body.passageId),body.targetLanguage??'zh');return hasCompleteTranslationPair(p)?p:null;}
   if(localConversation(action,bookId))return chat.local.findTurn(user,body.id);
   if(action==='conversation'&&chat){if(chat.findTurn)return chat.findTurn(user,libraryConversation(action,bookId)?null:bookId,body.id);if(libraryConversation(action,bookId)&&chat.findLibraryTurn)return chat.findLibraryTurn(user,body.id);return (await (libraryConversation(action,bookId)?chat.viewLibrary(user):chat.view(user,bookId))).turns.find(t=>t.id===body.id)||null;}
   if(action==='annotation'&&chat){const view=await chat.annotations.view(user,bookId),request=view.requests.find(r=>r.id===body.id);return request?{request,thread:view.archive.threads.find(t=>t.id===request.threadId)||null}:null;}
@@ -69,7 +71,7 @@ export function createCreditGate({billing,library,chat,record,clock=Date.now}={}
   if(localConversation(action,bookId)&&scope.contextPolicy==='local-device-v1')return chat.local.findTurn(user,scope.requestId);
   if(libraryConversation(action,bookId)&&scope.contextPolicy===LIBRARY_CHAT_VERSION)return chat.findLibraryTurn?chat.findLibraryTurn(user,scope.requestId):(await chat.viewLibrary(user)).turns.find(t=>t.id===scope.requestId)||null;
   const current=await library.getBook(user,bookId);if(current.contentVersion!==scope.contentVersion)throw fail('原文版本已变化，本次结果不能结算',409);
-  if(action==='translation'){const p=projectTranslation(paragraphs(current).find(p=>p.id===scope.passageId),scope.targetLanguage??'zh');return hasCompleteTranslationPair(p)?p:null;}
+  if(action==='translation'){const p=projectTranslation(await translationUnit(user,current,scope.passageId),scope.targetLanguage??'zh');return hasCompleteTranslationPair(p)?p:null;}
   if(action==='conversation'&&chat&&chat.findTurn)return chat.findTurn(user,bookId,scope.requestId);
   if(action==='conversation'&&chat)return (await chat.view(user,bookId)).turns.find(t=>t.id===scope.requestId)||null;
   if(action==='annotation'&&chat){const view=await chat.annotations.view(user,bookId),request=view.requests.find(t=>t.id===scope.requestId);return request?{request,thread:view.archive.threads.find(t=>t.id===request.threadId)||null}:null;}

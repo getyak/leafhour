@@ -3,3 +3,17 @@
 .translation-first-use h2{margin:0 0 12px;font-size:18px;line-height:1.4}.translation-first-use p{margin:0 0 16px}.translation-first-use>a{color:inherit;text-underline-offset:3px}
 .translation-first-use-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:24px}.translation-first-use-actions button{min-height:44px;padding:9px 14px;border:1px solid var(--line-control);border-radius:6px;color:var(--ink);background:var(--wash);font:inherit}.translation-first-use-actions button:last-child{color:var(--panel);background:var(--ink)}
 .translation-first-use :is(button,a):focus-visible{outline:var(--focus-ring-width,2px) solid var(--focus-ring);outline-offset:3px}
+
+/* In-flight translations leave the original selectable and the line box intact. */
+.passage.mode-translation-working::after{content:"";position:absolute;inset:0 auto 0 -12px;width:2px;border-radius:2px;background:var(--accent);pointer-events:none;animation:mode-translation-sweep 1.25s ease-in-out infinite}
+.mode-translation-arriving{animation:mode-translation-ink 220ms ease-out both}
+body[data-mode-translation-armed=true] #translation-view-notice{display:none}
+@keyframes mode-translation-sweep{
+ from{clip-path:inset(0 0 78%);opacity:.45}
+ 65%{clip-path:inset(48% 0 12%);opacity:.85}
+ to{clip-path:inset(76% 0 0);opacity:0}
+}
+@keyframes mode-translation-ink{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+ .passage.mode-translation-working::after,.mode-translation-arriving{animation:none}
+}

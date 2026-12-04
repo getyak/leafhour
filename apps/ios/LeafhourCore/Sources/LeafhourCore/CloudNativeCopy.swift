@@ -120,7 +120,12 @@ private struct NativeReadingCopyModel: Decodable {
     let readingStart: CloudJSON?
     let readingCache: Cache?
     struct Source: Decodable { let format: String? }
-    struct Chapter: Decodable { let id: String; let title: CloudJSON? }
+    struct Chapter: Decodable {
+        let id: String
+        let title: CloudJSON?
+        let titleOriginal: String?
+        let titleTranslations: [String: String]?
+    }
     struct Section: Decodable { let chapterId: String; let paragraphs: [Paragraph] }
     struct Paragraph: Decodable { let id: String; let original: String; let source: ParagraphSource?; let unloaded: Bool? }
     struct ParagraphSource: Decodable { let type: String? }
@@ -145,7 +150,11 @@ private struct NativeReadingCopyModel: Decodable {
             }
         }
         guard !passageIDs.isEmpty, Set(passages.keys) == declared else { throw NativeReadingCopyPlan.invalid() }
-        let localChapters = chapters.map { chapter in BookChapter(id: chapter.id, title: CloudShelfBook.title(chapter.title ?? .null), sourcePath: chapter.id, passages: passages[chapter.id]!) }
+        let localChapters = chapters.map { chapter in
+            BookChapter(id: chapter.id, title: CloudShelfBook.title(chapter.title ?? .null), sourcePath: chapter.id,
+                        passages: passages[chapter.id]!, translationSourceTitle: chapter.titleOriginal,
+                        titleTranslations: chapter.titleTranslations)
+        }
         let identity = CloudBookIdentity(ownerID: ownerID, bookID: bookId, contentVersion: contentVersion, sourceFormat: source?.format ?? "text")
         let metadata = CloudJSON.object(["bookId": .string(bookId), "contentVersion": .string(contentVersion), "readingStart": readingStart ?? .null])
         return CloudReadingCopy(identity: identity, title: CloudShelfBook.title(title ?? .null), author: author ?? fallbackAuthor, chapters: localChapters, content: content, readingStart: CloudReadingStartResolver.hint(from: metadata, identity: identity, chapters: localChapters))

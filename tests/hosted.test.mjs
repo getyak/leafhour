@@ -277,6 +277,16 @@ test('following translation retains cross-account concurrency, per-book exclusio
  await assert.rejects(store.reserveTranslation(a,'book','day-capacity-exceeded'),{status:429});
 });
 
+test('parallel viewport reservations share one book while legacy requests keep exclusive admission',async()=>{
+ const fixture=database(),store=createHostedStore({env,fetcher:fixture.fetcher}),owner={id:'parallel-window-owner'};
+ const first=await store.reserveTranslation(owner,'book','p1',{parallel:true});
+ await assert.rejects(store.reserveTranslation(owner,'book','p2'),{status:409,code:'translation_busy'});
+ await assert.rejects(store.reserveTranslation(owner,'book','p1',{parallel:true}),{status:409,code:'translation_busy'});
+ const second=await store.reserveTranslation(owner,'book','p2',{parallel:true});
+ await assert.rejects(store.reserveTranslation(owner,'book','p3',{parallel:true}),{status:429});
+ await store.releaseTranslation(first);await store.releaseTranslation(second);
+});
+
 test('hosted public excerpts reach the public catalogue without a legacy book binding',async()=>{
  const {publicExcerpt}=await import('../server/public-excerpt.mjs');
  const catalogue=new Map([['public-book',{bookId:'public-book',contentVersion:'edition-1',visibility:'public',sections:[{chapterId:'chapter-1',paragraphs:[{id:'paragraph-1',original:'An explicitly selected public original.'}]}]}]]);

@@ -17,6 +17,11 @@ enum DesktopSourceLine {
         let y: CGFloat
     }
 
+    struct Reflow: Equatable {
+        let id = UUID()
+        let delta: CGFloat
+    }
+
     struct LinePosition: PreferenceKey {
         static var defaultValue: Position? { nil }
         static func reduce(value: inout Position?, nextValue: () -> Position?) {
@@ -28,6 +33,7 @@ enum DesktopSourceLine {
 @available(macOS 15, *)
 struct DesktopSourceLineScroller: ViewModifier {
     let request: DesktopSourceLine.Request?
+    var reflow: DesktopSourceLine.Reflow?
     let didRestore: (DesktopSourceLine.Request) -> Void
     @State private var scrollPosition = ScrollPosition()
     @State private var visibleRect = CGRect.zero
@@ -35,6 +41,10 @@ struct DesktopSourceLineScroller: ViewModifier {
     func body(content: Content) -> some View {
         content.scrollPosition($scrollPosition)
             .onScrollGeometryChange(for: CGRect.self) { $0.visibleRect } action: { _, rect in visibleRect = rect }
+            .onChange(of: reflow) { _, reflow in
+                guard let reflow else { return }
+                scrollPosition.scrollTo(y: max(0, visibleRect.minY + reflow.delta))
+            }
             .onPreferenceChange(DesktopSourceLine.LinePosition.self) { position in
                 guard let position, position.request == request, position.y.isFinite else { return }
                 let lineInView = position.y >= visibleRect.minY + 22 && position.y <= visibleRect.maxY - 55

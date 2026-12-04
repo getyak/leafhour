@@ -29,6 +29,10 @@ for (const name of ['alice', 'meditations', 'walden']) {
   const notice = ['# Source and license', entry.edition, entry.scopeNote, entry.sourceUrl, 'Project Gutenberg license and credits are included in the bundled original ' + entry.file + '.'].join('\n\n');
   const markdown = [...chapters, notice].join('\n\n') + '\n';
   const resource = join(destination, 'leafhour-classic-' + name);
+  const published = JSON.parse(await readFile(join(catalog, 'translations', entry.id + '.zh.json'), 'utf8'));
+  const publishedRows = published.bookId === entry.id && published.contentVersion === book.contentVersion &&
+    published.language === 'zh' && published.license === 'CC0-1.0'
+    ? Object.fromEntries(published.passages.map(row => [row.id, row.translations])) : {};
   await writeFile(resource + '.md', markdown);
   await writeFile(resource + '.audio.json', JSON.stringify({
     localSourceVersion: 'sha256-' + digest(markdown),
@@ -38,7 +42,9 @@ for (const name of ['alice', 'meditations', 'walden']) {
     chapters: book.chapters.map((chapter, index) => ({
       id: chapter.id,
       title: chapter.title.en,
+      titleTranslations: { zh: chapter.title.zh },
       passages: book.sections[index].paragraphs.map(row => ({ id: row.id, digest: digest(row.original) }))
-    }))
+    })),
+    publishedChinese: publishedRows
   }));
 }

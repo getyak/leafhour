@@ -71,6 +71,54 @@ import LeafhourCore
         XCTAssertEqual(session.translationSettings.targetLanguage, .en)
     }
 
+    func testModeChoiceTranslatesThePageConcurrentlyBeforeItsFivePageLookahead() async throws {
+        let (session, cloud, library) = try await fixture()
+        let reading = ReaderReadingContent(), layout = ReaderVisiblePageLayout(), marker = UUID()
+        let visible = try XCTUnwrap(ReaderVisiblePage(session: session, chapterID: "c", passageIDs: ["p1", "p2"],
+            followingPages: [["p2"], [], [], [], ["p3"], ["unapproved"]], layout: layout))
+        XCTAssertEqual(visible.followingPages.count, 5)
+        reading.followAutomatically(visible, navigation: marker, session: session, cloud: cloud, library: library)
+        XCTAssertEqual(TranslationFollowingProtocol.translationRequests, 0)
+
+        reading.chooseAutomaticMode(.parallel, session: session)
+        reading.followAutomatically(visible, navigation: marker, session: session, cloud: cloud, library: library)
+        for _ in 0..<200 where TranslationFollowingProtocol.translationRequests < 2 { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(TranslationFollowingProtocol.pendingIDs, ["p1", "p2"])
+        TranslationFollowingProtocol.releaseTranslation("p2")
+        for _ in 0..<200 where session.translations["p2"]?.literal == nil { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(session.translations["p2"]?.literal, "Literal English.")
+        XCTAssertNil(session.translations["p1"]?.literal)
+        XCTAssertEqual(TranslationFollowingProtocol.translationRequests, 2)
+        TranslationFollowingProtocol.releaseTranslation("p1")
+        for _ in 0..<200 where TranslationFollowingProtocol.translationRequests < 3 { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(TranslationFollowingProtocol.pendingIDs, ["p3"])
+        TranslationFollowingProtocol.releaseTranslation("p3")
+        for _ in 0..<200 where session.translations["p3"]?.literal == nil { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(session.translations["p3"]?.literal, "Literal English.")
+        let cached = try await library.readingTranslations(bookID: session.book.id, targetLanguage: .en)
+        XCTAssertEqual(Set(cached.compactMap { $0.value.literal == "Literal English." ? $0.key : nil }), ["p1", "p2", "p3"])
+        XCTAssertEqual(TranslationFollowingProtocol.translationRequests, 3)
+        reading.cancelAutomatic(disarm: true)
+    }
+
+    func testReturningToOriginalCancelsTheModeTranslationWindow() async throws {
+        let (session, cloud, library) = try await fixture()
+        let reading = ReaderReadingContent(), layout = ReaderVisiblePageLayout()
+        let visible = try XCTUnwrap(ReaderVisiblePage(session: session, chapterID: "c", passageIDs: ["p1"],
+                                                     followingPages: [["p3"]], layout: layout))
+        reading.chooseAutomaticMode(.parallel, session: session)
+        reading.followAutomatically(visible, navigation: UUID(), session: session, cloud: cloud, library: library)
+        for _ in 0..<200 where TranslationFollowingProtocol.translationRequests == 0 { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(TranslationFollowingProtocol.pendingIDs, ["p1"])
+        var preferences = session.state.preferences; preferences.viewMode = .source; session.changePreferences(preferences)
+        reading.chooseAutomaticMode(.source, session: session)
+        for _ in 0..<200 where !TranslationFollowingProtocol.cancelled { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertTrue(TranslationFollowingProtocol.cancelled)
+        XCTAssertTrue(reading.automaticPending.isEmpty)
+        XCTAssertEqual(TranslationFollowingProtocol.translationRequests, 1)
+        XCTAssertNil(session.translations["p1"]?.literal)
+    }
+
     func testExplicitStartDuringRealRefreshWaitsAndReusesCachedTranslation() async throws {
         let (session, cloud, library) = try await fixture()
         let row = try CloudJSON.decode(Data(#"{"id":"p1","original":"这是供测试使用的第一段中文原文。","translations":{"literal":{"text":"Cached literal.","targetLanguage":"en","status":"draft"},"interpretive":{"text":"Cached interpretation.","targetLanguage":"en","status":"draft"}}}"#.utf8))
@@ -338,6 +386,12 @@ private final class TranslationFollowingProtocol: URLProtocol, @unchecked Sendab
     private static var wasCancelled = false
     private static var count = 0
     private static var immediateReplies = false
+    private static var pendingTranslations: [String: TranslationFollowingProtocol] = [:]
+    static var pendingIDs: Set<String> { lock.lock(); defer { lock.unlock() }; return Set(pendingTranslations.keys) }
+    static func releaseTranslation(_ id: String) {
+        lock.lock(); let pending = pendingTranslations.removeValue(forKey: id); lock.unlock()
+        pending?.respondTranslation(id)
+    }
     private static var savedPassages = Set<String>()
     static func setSavedPassages(_ value: Set<String>) { lock.lock(); savedPassages = value; lock.unlock() }
     private static var pauseAuth = false
@@ -357,7 +411,7 @@ private final class TranslationFollowingProtocol: URLProtocol, @unchecked Sendab
     static var authRequests: Int { lock.lock(); defer { lock.unlock() }; return authCount }
     static var authCancelled: Bool { lock.lock(); defer { lock.unlock() }; return wasAuthCancelled }
     static func reset() {
-        lock.lock(); defer { lock.unlock() }; savedPassages = []; savedBody = nil; wasCancelled = false; count = 0; immediateReplies = false; pauseAuth = false; authCount = 0; wasAuthCancelled = false; pauseRefresh = false; pausedRefresh = nil }
+        lock.lock(); defer { lock.unlock() }; savedPassages = []; savedBody = nil; wasCancelled = false; count = 0; immediateReplies = false; pendingTranslations = [:]; pauseAuth = false; authCount = 0; wasAuthCancelled = false; pauseRefresh = false; pausedRefresh = nil }
     static func setImmediateReplies(_ value: Bool) { lock.lock(); defer { lock.unlock() }; immediateReplies = value }
     static func setAuthPaused(_ value: Bool) { lock.lock(); defer { lock.unlock() }; pauseAuth = value }
     override class func canInit(with request: URLRequest) -> Bool { true }
@@ -372,6 +426,10 @@ private final class TranslationFollowingProtocol: URLProtocol, @unchecked Sendab
             Self.lock.lock(); Self.authCount += 1; let paused = Self.pauseAuth; Self.lock.unlock()
             if paused { return }
         }
+        if request.url?.path == "/api/account/privacy" {
+            respond(["revision": AccountPrivacy.currentRevision, "grants": ["readingAI": true, "speech": false, "transcription": false]])
+            return
+        }
         if request.url?.path.hasSuffix("/translate") == true {
             var body = request.httpBody
             if body == nil, let stream = request.httpBodyStream {
@@ -380,15 +438,21 @@ private final class TranslationFollowingProtocol: URLProtocol, @unchecked Sendab
                 while stream.hasBytesAvailable { let n = stream.read(&buffer, maxLength: buffer.count); if n <= 0 { break }; bytes.append(buffer, count: n) }
                 body = bytes
             }
-            Self.lock.lock(); Self.savedBody = body; Self.count += 1; let immediate = Self.immediateReplies; Self.lock.unlock()
-            if immediate, let body, let input = try? CloudJSON.decode(body), let id = input["passageId"].string {
-                let original = ["p1": "这是供测试使用的第一段中文原文。", "p2": "这是供测试使用的第二段中文原文。", "p3": "这是下一章供测试使用的第三段中文原文。"][id] ?? ""
-                respond(["id": id, "original": original, "translations": ["literal": ["text": "Literal English.", "targetLanguage": "en", "status": "draft"], "interpretive": ["text": "Interpretive English.", "targetLanguage": "en", "status": "draft"]]])
-            }
+            let id = body.flatMap { (try? CloudJSON.decode($0))?["passageId"].string }
+            Self.lock.lock()
+            Self.savedBody = body; Self.count += 1
+            let immediate = Self.immediateReplies
+            if !immediate, let id { Self.pendingTranslations[id] = self }
+            Self.lock.unlock()
+            if immediate, let id { respondTranslation(id) }
             return
         }
         let value: [String: Any] = ["user": ["id": request.value(forHTTPHeaderField: "X-Reader-Owner") ?? ""], "billing": ["enabled": false]]
         respond(value)
+    }
+    private func respondTranslation(_ id: String) {
+        let original = ["p1": "这是供测试使用的第一段中文原文。", "p2": "这是供测试使用的第二段中文原文。", "p3": "这是下一章供测试使用的第三段中文原文。"][id] ?? ""
+        respond(["id": id, "original": original, "translations": ["literal": ["text": "Literal English.", "targetLanguage": "en", "status": "draft"], "interpretive": ["text": "Interpretive English.", "targetLanguage": "en", "status": "draft"]]])
     }
     private func respondChapter() {
         Self.lock.lock(); let saved = Self.savedPassages; Self.lock.unlock()
@@ -410,6 +474,9 @@ private final class TranslationFollowingProtocol: URLProtocol, @unchecked Sendab
             Self.lock.lock(); Self.wasAuthCancelled = true; Self.lock.unlock(); return
         }
         guard request.url?.path.hasSuffix("/translate") == true else { return }
-        Self.lock.lock(); Self.wasCancelled = true; Self.lock.unlock()
+        Self.lock.lock()
+        Self.wasCancelled = true
+        Self.pendingTranslations = Self.pendingTranslations.filter { $0.value !== self }
+        Self.lock.unlock()
     }
 }

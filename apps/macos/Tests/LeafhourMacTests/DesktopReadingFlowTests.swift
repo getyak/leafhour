@@ -7,6 +7,48 @@ import XCTest
 
 @MainActor
 final class DesktopReadingFlowTests: XCTestCase {
+    func testReadingModeTranslatesVisiblePassagesThenFiveViewportsAndChapterTitle() async throws {
+        let directory = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        DesktopFlowProtocol.resetTranslationRequests()
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DesktopFlowProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://translation-mode-fixture.invalid")!, configuration: configuration)
+        let model = DesktopLibrary(root: directory, cloud: cloud)
+        await model.start()
+        try await model.signIn(email: "reader@example.invalid", password: "isolated-fixture")
+        await model.open(try XCTUnwrap(model.entries.first))
+        let reader = try XCTUnwrap(model.reader)
+        var preferences = reader.state.preferences
+        preferences.viewMode = .parallel
+        reader.changePreferences(preferences)
+        reader.changeTranslationSettings(.init(sourceLanguage: .en, targetLanguage: .zh))
+
+        let frames = Dictionary(uniqueKeysWithValues: reader.chapter.passages.enumerated().map { index, passage in
+            let y = index < 2 ? CGFloat(index * 60) : CGFloat(130 + (index - 2) * 120)
+            return (passage.id, CGRect(x: 0, y: y, width: 450, height: 48))
+        })
+        let viewport = DesktopTranslationViewport(height: 120, width: 450, frames: frames)
+        let translation = DesktopReadingTranslation()
+        defer { translation.cancel() }
+        translation.request(viewport, session: reader, library: model)
+        XCTAssertTrue(DesktopFlowProtocol.translationRequests.isEmpty, "A saved reading appearance cannot start generation.")
+
+        translation.activate()
+        translation.request(viewport, session: reader, library: model)
+        XCTAssertEqual(translation.pending, ["passage-1", "passage-2"])
+        for _ in 0..<90 where reader.translations["passage-7"]?.literal == nil {
+            try await Task.sleep(for: .milliseconds(30))
+        }
+        let requests = DesktopFlowProtocol.translationRequests
+        XCTAssertEqual(Set(requests.prefix(2)), ["passage-1", "passage-2"])
+        XCTAssertEqual(requests.dropFirst(2).first, "chapter-title:chapter-1")
+        XCTAssertEqual(Set(requests.dropFirst(3)), Set((3...7).map { "passage-\($0)" }))
+        XCTAssertEqual(reader.translations["passage-1"]?.literal, "译文 passage-1")
+        XCTAssertEqual(translation.title(reader.chapter, in: reader, library: model), "The River\n译文 chapter-title:chapter-1")
+        XCTAssertTrue(translation.pending.isEmpty)
+    }
+
     func testShelfConversationUsesAccountHistoryWithoutAnOpenBook() async throws {
         let directory = try testDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -1031,6 +1073,11 @@ private final class DesktopFlowProtocol: URLProtocol {
     static var onNoteUpload: ((CloudJSON) -> Void)?
     static var reconnectingProgress: ReconnectingProgress?
     private static let mocks = NSLock()
+    private static var sentTranslations: [String] = []
+    static var translationRequests: [String] { mocks.withLock { sentTranslations } }
+    static func resetTranslationRequests() { mocks.withLock { sentTranslations = [] } }
+    private static let translationFixtureSources = ["A brisk passage on the river.", "The river carried them onward."]
+        + (3...9).map { "The walkers began the \($0) stage of their journey." }
     private static var recordStatus = 200
     static var notesStatus: Int {
         get { mocks.withLock { recordStatus } }
@@ -1041,7 +1088,7 @@ private final class DesktopFlowProtocol: URLProtocol {
     override class func canInit(with request: URLRequest) -> Bool {
         ["reader-fixture.invalid", "recency-fixture.invalid", "reconnect-fixture.invalid", "history-fixture.invalid",
          "note-fixture.invalid", "account-notes-fixture.invalid", "receipt-fixture.invalid", "partial-reply-fixture.invalid",
-         "edition-fixture.invalid", "shelf-chat-fixture.invalid"]
+         "edition-fixture.invalid", "shelf-chat-fixture.invalid", "translation-mode-fixture.invalid"]
             .contains(request.url?.host ?? "")
     }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -1075,6 +1122,26 @@ private final class DesktopFlowProtocol: URLProtocol {
             body = #"{"error":"No prepared copy"}"#
         case "/api/library/books/fixture-novel/reading-manifest":
             body = #"{"bookId":"fixture-novel","title":"A Novel","author":"R. Reader","contentVersion":"\#(version)","chapters":[{"id":"chapter-1","title":"The River"}],"source":{"format":"txt"}}"#
+        case "/api/library/books/fixture-novel/chapters/chapter-1" where url.host == "translation-mode-fixture.invalid":
+            let rows = Self.translationFixtureSources.enumerated().map { index, original in
+                CloudJSON.object(["id": .string("passage-\(index + 1)"), "original": .string(original)])
+            }
+            let response = try! CloudJSON.encode(["bookId": .string("fixture-novel"), "contentVersion": .string("v1"),
+                "chapterId": .string("chapter-1"), "sections": .array([.object(["chapterId": .string("chapter-1"), "paragraphs": .array(rows)])])])
+            body = String(decoding: response, as: UTF8.self)
+        case "/api/library/books/fixture-novel/translate" where url.host == "translation-mode-fixture.invalid":
+            guard let payload = requestBody(), let input = try? CloudJSON.decode(payload), let id = input["passageId"].string else {
+                client.urlProtocol(self, didFailWithError: URLError(.badServerResponse))
+                return
+            }
+            XCTAssertEqual(input["contentVersion"].string, "v1")
+            XCTAssertEqual(input["targetLanguage"].string, "zh")
+            XCTAssertEqual(input["fillMissing"], .bool(true))
+            Self.mocks.withLock { Self.sentTranslations.append(id) }
+            let original = id == "chapter-title:chapter-1" ? "The River"
+                : Self.translationFixtureSources[(Int(id.dropFirst("passage-".count)) ?? 1) - 1]
+            let pair = #"{"text":"译文 \#(id)","sourceVersion":"v1","targetLanguage":"zh","status":"draft"}"#
+            body = #"{"id":"\#(id)","original":"\#(original)","translations":{"literal":\#(pair),"interpretive":\#(pair)}}"#
         case "/api/library/books/fixture-novel/chapters/chapter-1":
             body = #"{"bookId":"fixture-novel","chapterId":"chapter-1","contentVersion":"\#(version)","sections":[{"chapterId":"chapter-1","paragraphs":[{"id":"passage-1","original":"A brisk passage on the river."},{"id":"passage-2","original":"The river carried them onward."}]}]}"#
         case "/api/library/books/fixture-novel/records" where url.host == "account-notes-fixture.invalid":

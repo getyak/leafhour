@@ -2,6 +2,7 @@ import {publicExcerpt} from './public-excerpt.mjs';
 import {withBackendExecutionAuthority} from '../packages/domain/execution-authority.mjs';
 import {withCandidateDelivery} from '../packages/domain/execution-delivery.mjs';
 import {markUncertainGenerationCommit} from './generation-commit.mjs';
+import {chapterTitleUnit,translatedChapterMetadata} from './translation-units.mjs';
 import {translationDirection,validateTranslationLanguage,translationPair,projectTranslation,translationPayload,hasTranslations,mergeLanguageMaps} from './translation-languages.mjs';
 import {buildReadingSummary} from './reading-summary.mjs';
 import {deriveImportedCover} from './imported-cover.mjs';
@@ -42,7 +43,8 @@ import {applyCatalogSample} from './catalog-sample.mjs';
 import {createBookIntroductionStore} from './book-introduction-store.mjs';
 import {normalizeReadingSession,mergeReadingSession,normalizeReadingMilestone,normalizeReadingGoal,readingJourney,buildReadingCalendar} from './reading-activity.mjs';
 
-const localTranslationsRunning=new Set();
+const localTranslationsRunning=new Map();
+const localLibraryWrites=new Map();
 const requireUser=user=>{if(!user?.id)throw fail('请先进入自己的书房',401);return user;};
 const canonicalWorkspaceValue=value=>Array.isArray(value)?value.map(canonicalWorkspaceValue):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonicalWorkspaceValue(value[key])])):value;
 const emptyRecords=book=>({kind:'marginalia-personal-records',schemaVersion:3,bookId:book.bookId,contentVersion:book.contentVersion,comments:[],questions:[],readingSessions:[],readingMilestones:[],position:null});
@@ -87,14 +89,14 @@ const restoreTranslationValue=(value,current,base,preserveExisting)=>preserveExi
 export async function createLibraryService({dataDir,catalogDir=path.resolve('catalog'),translator=null,dataStore=null,statisticsOnly=false,coverGenerator=null,authorizeGeneration=async()=>{},schedule=null,documentExtractor=extractDocument,documentMetadata,onBookImported=null,onTranslationDelivery=null,captureBookAudioImport=null,bookAudioImportClock=Date.now,bookAudioImportCaptureMs=1000,bookAudioImportHandoffMs=1000}={}){
   if(!dataStore)await mkdir(dataDir,{recursive:true,mode:0o700});
   const introductions=createBookIntroductionStore({statisticsOnly,dataDir:path.join(dataDir,'book-introductions'),dataStore});
-  const publicBooks=new Map(),queues=new Map(),translationsRunning=new Set(),bookAudioRepairing=new Set(),bookAudioSettled=new Map();
+  const publicBooks=new Map(),translationsRunning=new Set(),bookAudioRepairing=new Set(),bookAudioSettled=new Map();
   const userDir=user=>path.join(dataDir,'users',digest(requireUser(user).id));
   const read=async(file,fallback)=>{if(dataStore)return dataStore.read(file,fallback);try{return JSON.parse(await readFile(file,'utf8'));}catch(e){if(e.code==='ENOENT')return structuredClone(fallback);throw e;}};
   const rawMutate=async(file,fallback,operation,{beforeCommit}={})=>{
     if(dataStore)return dataStore.mutate(file,fallback,operation,{beforeCommit});
-    const prior=queues.get(file)||Promise.resolve();
+    const key=path.resolve(file),prior=localLibraryWrites.get(key)||Promise.resolve();
     const work=prior.catch(()=>{}).then(async()=>{const data=await read(file,fallback),result=await operation(data);await mkdir(path.dirname(file),{recursive:true,mode:0o700});const pending=file+'.'+randomUUID()+'.pending';let published=false;try{await writeFile(pending,JSON.stringify(data),{mode:0o600});await beforeCommit?.();await rename(pending,file);published=true;return result;}finally{if(!published)await unlink(pending).catch(error=>{if(error.code!=='ENOENT')throw error;});}});
-    queues.set(file,work);try{return await work;}finally{if(queues.get(file)===work)queues.delete(file);}
+    localLibraryWrites.set(key,work);try{return await work;}finally{if(localLibraryWrites.get(key)===work)localLibraryWrites.delete(key);}
   };
   const catalogFingerprints=new Map();
   const chapterReads=createChapterReadStore({dataDir,dataStore,loadBook:getBook,catalogFingerprint:id=>{const book=publicBooks.get(id);if(!book)return null;if(!catalogFingerprints.has(id))catalogFingerprints.set(id,digest(JSON.stringify({...book,createdAt:undefined})));return catalogFingerprints.get(id);}});
@@ -152,6 +154,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   }
   const bookFile=(user,id)=>path.join(userDir(user),'books',digest(id)+'.json');
   const recordFile=(user,id)=>path.join(userDir(user),'records',digest(id)+'.json');
+  const translationFile=(user,id)=>path.join(userDir(user),'translations',digest(id)+'.json');
   async function readBookSource(user,id){
     if(typeof id!=='string'||id.length>128)throw fail('找不到这本书',404);
     let book=publicBooks.get(id);
@@ -172,9 +175,17 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     delete book._giftReceive;
     delete book.introduction;
     if(book.visibility==='private')book.sourceLanguage=inferSourceLanguage(book.sections.flatMap(s=>s.paragraphs).slice(0,10).map(p=>p.original).join('\n'));
-    if(user){const overlay=await read(path.join(userDir(user),'translations',digest(id)+'.json'),{});for(const p of book.sections.flatMap(s=>s.paragraphs))if(overlay[p.id]?.contentVersion===book.contentVersion)Object.assign(p,translationPayload(overlay[p.id]));}
+    const overlay=user?await read(translationFile(user,id),{}):{};
+    for(const p of book.sections.flatMap(section=>section.paragraphs))if(overlay[p.id]?.contentVersion===book.contentVersion)Object.assign(p,translationPayload(overlay[p.id]));
+    book.chapters=translatedChapterMetadata(book,overlay);
     if(user){const introduction=await introductions.get(user,book);if(introduction)book.introduction=introduction;}
     return book;
+  }
+  async function translationUnit(user,book,passageId){
+    const passage=allPassages(book).find(row=>row.id===passageId);
+    if(passage)return passage;
+    if(!chapterTitleUnit(book,passageId))return null;
+    return chapterTitleUnit(book,passageId,await read(translationFile(user,book.bookId),{}));
   }
   const nativeCopies=createNativeReadingCopy({dataDir,dataStore,loadBook:getBook,assertAccess:async(user,id)=>{
     requireUser(user);if(typeof id!=='string'||!id||id.length>128)throw fail('找不到这本书',404);
@@ -190,6 +201,8 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   const readingCache=snapshot=>({schemaVersion:1,snapshotId:snapshot.id,chapters:structuredClone(snapshot.chapters)});
   async function readingMetadata(user,snapshot){
     const book=structuredClone(snapshot.book);
+    // Cached manifests created before title translation still carry the canonical titles.
+    book.chapters=translatedChapterMetadata(book);
     if(user){const introduction=await introductions.get(user,{...book,sections:snapshot.introductionSections});if(introduction)book.introduction=introduction;}
     return book;
   }
@@ -203,7 +216,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     if(chapterOnly&&contentVersion&&contentVersion!==snapshot.contentVersion)throw fail('书籍版本已更新，请重新打开这本书',409);
     const book=await readingMetadata(user,snapshot);
     const partial=chapterOnly||(preferChapter&&book.chapters.length>1)||snapshot.byteLength+(book.introduction?Buffer.byteLength(JSON.stringify(book.introduction))+16:0)>256*1024;
-    if(!partial){Object.assign(book,await chapterReads.complete(user,id,snapshot));book.readingCache=readingCache(snapshot);await chapterReads.assertCurrent(user,id,snapshot);return book;}
+    if(!partial){Object.assign(book,await chapterReads.complete(user,id,snapshot));book.chapters=translatedChapterMetadata(book);book.readingCache=readingCache(snapshot);await chapterReads.assertCurrent(user,id,snapshot);return book;}
     if(chapterOnly){
       const readable=new Set(book.sections.filter(section=>section.paragraphs.length).map(section=>section.chapterId));
       book.chapters=book.chapters.filter(chapter=>readable.has(chapter.id));
@@ -734,57 +747,75 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     requireUser(user);const requestOptions=translationRequestOptions(options),{expectedContentVersion,generationReceipt,authorizeGeneration,signal,fillMissing}=requestOptions;
     if(signal?.aborted){reportTranslationDelivery('cancelled');signal.throwIfAborted();}
     const book=await getBook(user,id),passages=allPassages(book),i=passages.findIndex(p=>p.id===passageId);
-    if(i<0)throw fail('找不到当前段落',404);
+    const passage=i<0?await translationUnit(user,book,passageId):passages[i];
+    if(!passage)throw fail('找不到当前段落',404);
+    const isTitle=i<0;
     // A stale expected version is refused before any charged provider request.
     assertExpectedContentVersion(book,expectedContentVersion);
-    const {sourceLanguage,targetLanguage}=translationDirection(passages[i],requestOptions,book.sourceLanguage),selected=projectTranslation(passages[i],targetLanguage);
+    const {sourceLanguage,targetLanguage}=translationDirection(passage,requestOptions,book.sourceLanguage),selected=projectTranslation(passage,targetLanguage);
     if(!fillMissing)assertBatchPassage(selected,expectedContentVersion);
-    if(hasCompleteTranslationPair(selected)){await notifySourceMutation(user,id,{type:'translation-ack',bookId:id,passageId});reportTranslationDelivery('cached');return selected;}
+    if(hasCompleteTranslationPair(selected)){if(!isTitle)await notifySourceMutation(user,id,{type:'translation-ack',bookId:id,passageId});reportTranslationDelivery('cached');return selected;}
     if(!translator)throw fail('翻译服务尚未配置，原文仍可继续阅读',503);
     // This domain fence also covers unmetered/self-hosted calls: disabling
     // billing must never turn a passage request into an unbounded book payload.
-    let sourceScalars=0;for(const _ of passages[i].original){if(++sourceScalars>4000)throw fail('这一段或邻近上下文超过单段处理范围，原文仍可阅读',413);}
-    const translationContext=passages.slice(Math.max(0,i-1),i+2).map(p=>({id:p.id,original:p.original,...(p.source?.lineBreaks?.length?{lineBreaks:p.source.lineBreaks}:{})}));
+    let sourceScalars=0;for(const _ of passage.original){if(++sourceScalars>4000)throw fail('这一段或邻近上下文超过单段处理范围，原文仍可阅读',413);}
+    const translationContext=(isTitle?[passage]:passages.slice(Math.max(0,i-1),i+2)).map(p=>({id:p.id,original:p.original,...(p.source?.lineBreaks?.length?{lineBreaks:p.source.lineBreaks}:{})}));
     if(translationContext.some(p=>Buffer.byteLength(p.original)>24576)||Buffer.byteLength(JSON.stringify(translationContext))>24576)throw fail('这一段或邻近上下文超过单段处理范围，原文仍可阅读',413);
-    const localKey=!dataStore?path.resolve(dataDir)+'|'+user.id+'|'+id:null,key=user.id+'|'+id+'|'+passageId;if(localKey&&localTranslationsRunning.has(localKey))throw Object.assign(fail('这本书正在保存另一段译文，请稍后再试；当前段落尚未提交翻译。',409),{code:'translation_busy'});if(translationsRunning.has(key))throw Object.assign(fail('这一段正在翻译，请稍后查看',409),{code:'translation_busy'});if(translationsRunning.size>=2)throw fail('翻译服务正在处理其他段落，请稍后再试',429);
-    translationsRunning.add(key);if(localKey)localTranslationsRunning.add(localKey);let ticket,stopWaiting,outcome,commitAttempted=false;
+    const key=JSON.stringify([user.id,id,passageId]);
+    const localKey=!dataStore?JSON.stringify([path.resolve(dataDir),user.id,id]):null;
+    const claims=localKey?(localTranslationsRunning.get(localKey)??new Map()):null;
+    const bytes=bookCapacity(book,TRANSLATION_RESERVE_BYTES);
+    const parallel=fillMissing===true&&bytes+2*TRANSLATION_RESERVE_BYTES<=MAX_BOOK_BYTES;
+    const busy=message=>Object.assign(fail(message,409),{code:'translation_busy'});
+    if(translationsRunning.has(key)||claims?.has(key))throw busy('这一段正在翻译，请稍后查看');
+    if(translationsRunning.size>=2)throw fail('翻译服务正在处理其他段落，请稍后再试',429);
+    if(claims?.size&&(!parallel||claims.size>=2||[...claims.values()].includes(false)))throw busy('这本书正在保存另一段译文，请稍后再试');
+    translationsRunning.add(key);
+    if(localKey){claims.set(key,parallel);localTranslationsRunning.set(localKey,claims);}
+    let ticket,stopWaiting,outcome,commitAttempted=false;
     // Versions saved before this generation may only be replaced when they are
     // unchanged drafts; reviewed and concurrent versions survive untouched.
     const before={...selected.translations};
     const checkPermission=async()=>{signal?.throwIfAborted();if(authorizeGeneration&&!await authorizeGeneration()){outcome='cancelled';throw fail('本次翻译已取消或过期，未保存结果',409);}signal?.throwIfAborted();};
     try{
-      bookCapacity(book,TRANSLATION_RESERVE_BYTES);
-      if(dataStore?.reserveTranslation)ticket=await dataStore.reserveTranslation(user,id,passageId);
-      {const latest=await getBook(user,id),saved=projectTranslation(allPassages(latest).find(p=>p.id===passageId),targetLanguage);assertGenerationSource({book,fresh:latest,passage:passages[i],freshPassage:saved});assertExpectedContentVersion(latest,expectedContentVersion);if(!fillMissing)assertBatchPassage(saved,expectedContentVersion);if(hasCompleteTranslationPair(saved)){await notifySourceMutation(user,id,{type:'translation-ack',bookId:id,passageId});outcome='cached';return saved;}bookCapacity(latest,TRANSLATION_RESERVE_BYTES);}
+      if(dataStore?.reserveTranslation)ticket=await dataStore.reserveTranslation(user,id,passageId,{parallel});
+      {const latest=await getBook(user,id),saved=projectTranslation(await translationUnit(user,latest,passageId),targetLanguage);assertGenerationSource({book,fresh:latest,passage,freshPassage:saved});assertExpectedContentVersion(latest,expectedContentVersion);if(!fillMissing)assertBatchPassage(saved,expectedContentVersion);if(hasCompleteTranslationPair(saved)){if(!isTitle)await notifySourceMutation(user,id,{type:'translation-ack',bookId:id,passageId});outcome='cached';return saved;}bookCapacity(latest,TRANSLATION_RESERVE_BYTES);}
       await checkPermission();
       // Also release our waiter if an injected provider ignores cancellation.
       // The actual provider receives the signal and aborts its network request.
       const interrupted=signal&&new Promise((_,reject)=>{stopWaiting=()=>reject(signal.reason);signal.addEventListener('abort',stopWaiting,{once:true});});
       signal?.throwIfAborted();
       outcome='provider_failed';
-      const generation=withBackendExecutionAuthority(user,async()=>{await checkPermission();const latest=await getBook(user,id);assertGenerationSource({book,fresh:latest,passage:passages[i],freshPassage:allPassages(latest).find(p=>p.id===passageId)});return true;},()=>translator({bookId:id,passageId,sourceLanguage,targetLanguage,passages:translationContext,sourceVersion:book.contentVersion},{signal}));
+      const generation=withBackendExecutionAuthority(user,async()=>{await checkPermission();const latest=await getBook(user,id);assertGenerationSource({book,fresh:latest,passage,freshPassage:await translationUnit(user,latest,passageId)});return true;},()=>translator({bookId:id,passageId,sourceLanguage,targetLanguage,passages:translationContext,sourceVersion:book.contentVersion,...(isTitle?{kind:'chapter_title'}:{})},{signal}));
       const result=await (interrupted?Promise.race([generation,interrupted]):generation);
       outcome='format_rejected';
-      if(!result||!['literal','interpretive'].every(k=>typeof result[k]==='string'&&result[k].trim()&&result[k].length<=12000))throw fail('翻译结果不完整，请重试；原文已保留',502);
+      if(!result||!['literal','interpretive'].every(k=>typeof result[k]==='string'&&result[k].trim()&&result[k].length<=(isTitle?1000:12000)))throw fail('翻译结果不完整，请重试；原文已保留',502);
       outcome='save_failed';
       await checkPermission();
       const translations=Object.fromEntries(['literal','interpretive'].map(variant=>[variant,{text:result[variant],sourceLanguage,targetLanguage,status:'draft',variant,origin:'ai',model:result.model||'configured-provider',sourceVersion:book.contentVersion,createdAt:new Date().toISOString(),...(generationReceipt?{generationReceipt}:{})}]));
       // Re-read source and ownership before saving; an updated or deleted book
       // is neither recreated nor given a stale translation overlay.
-      const fresh=await getBook(user,id),freshPassage=allPassages(fresh).find(p=>p.id===passageId);
-      assertGenerationSource({book,fresh,passage:passages[i],freshPassage});
+      const fresh=await getBook(user,id),freshPassage=await translationUnit(user,fresh,passageId);
+      assertGenerationSource({book,fresh,passage,freshPassage});
       let saved;
-      await withCandidateDelivery(result,()=>mutate(path.join(userDir(user),'translations',digest(id)+'.json'),{},async data=>{
+      await withCandidateDelivery(result,()=>mutate(translationFile(user,id),{},async data=>{
         await checkPermission();
         const current=data[passageId]?.contentVersion===fresh.contentVersion?data[passageId]:{},existing={...translationPair(freshPassage,targetLanguage),...translationPair(current,targetLanguage)},pair=mergeGeneratedTranslations({existing,before,generated:translations,fillMissing});
         saved={contentVersion:fresh.contentVersion,translations:{...freshPassage.translations,...current.translations},translationsByLanguage:mergeLanguageMaps(freshPassage.translationsByLanguage,current.translationsByLanguage)};
         if(targetLanguage==='zh')saved.translations=pair;else saved.translationsByLanguage[targetLanguage]=pair;
-        {const projected={...fresh,sections:fresh.sections.map(s=>({...s,paragraphs:s.paragraphs.map(p=>p.id===passageId?{...p,...translationPayload(saved)}:data[p.id]?.contentVersion===fresh.contentVersion?{...p,...translationPayload(data[p.id])}:p)}))};bookCapacity(projected);}
         data[passageId]=saved;
-      },{beforeCommit:async()=>{await checkPermission();commitAttempted=true;}}));
+        const projected={...fresh,chapters:translatedChapterMetadata(fresh,data),sections:fresh.sections.map(s=>({...s,paragraphs:s.paragraphs.map(p=>data[p.id]?.contentVersion===fresh.contentVersion?{...p,...translationPayload(data[p.id])}:p)}))};
+        bookCapacity(projected);
+      },{beforeCommit:async()=>{
+        await checkPermission();
+        const latest=await readBookSource(user,id);
+        const current=isTitle?chapterTitleUnit(latest,passageId):allPassages(latest).find(row=>row.id===passageId);
+        assertGenerationSource({book,fresh:latest,passage,freshPassage:current});
+        commitAttempted=true;
+      }}));
       outcome='saved';
-      await chapterReads.manifest(user,id);
-      await notifySourceMutation(user,id,{type:'translation-ack',bookId:id,passageId});
+      if(!fillMissing)await chapterReads.manifest(user,id);
+      if(!isTitle)await notifySourceMutation(user,id,{type:'translation-ack',bookId:id,passageId});
       return projectTranslation({...freshPassage,...translationPayload(saved)},targetLanguage);
     }catch(error){
       if(outcome!=='saved'){
@@ -794,7 +825,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
         else if(error?.code==='provider_meter_unavailable')outcome='meter_unavailable';
       }
       throw commitAttempted&&generationReceipt?markUncertainGenerationCommit(error,generationReceipt):error;
-    }finally{reportTranslationDelivery(outcome);if(stopWaiting)signal.removeEventListener('abort',stopWaiting);translationsRunning.delete(key);if(localKey)localTranslationsRunning.delete(localKey);if(ticket)await dataStore.releaseTranslation(ticket).catch(()=>{});}
+    }finally{reportTranslationDelivery(outcome);if(stopWaiting)signal.removeEventListener('abort',stopWaiting);translationsRunning.delete(key);if(localKey){claims.delete(key);if(!claims.size)localTranslationsRunning.delete(localKey);}if(ticket)await dataStore.releaseTranslation(ticket).catch(()=>{});}
   }
   const grantsFile=path.join(dataDir,'grants.json');
   // The daily companion gets its own internal-only grant: fixed 30-day expiry
@@ -987,5 +1018,5 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     await chapterReads.manifest(user,incoming.bookId);
     return {bookId:incoming.bookId,alreadyOwned:!claim.created};
   }
-  return {publicExcerpt:input=>publicExcerpt(publicBooks,input),accountShelf,setShelfPins,nativeCopy:nativeCopies.prepare,nativeCopyPart:nativeCopies.part,verifyNativeCopy:nativeCopies.verify,getCover,introductions,sourceEvidence,sourceReview,createSourceRevision,resolveSourceAnchor,bookTransfer:async(user,id,offset,snapshot)=>transferBook(await getBook(user,id),offset,snapshot),list,shelfState,reorderShelf,archiveBook,restoreBook,trash,getBook,draftAnchors,readingView,readingManifest,readingChapter,findDuplicate,importDocument,importExtracted,originalInfo,getOriginal,originalDownload,originalParts,originalRange,records,notebookPage,workspaceRecords,workspaceStateFile,readingSummary,getReadingPreferences,saveReadingPreferences,getPreferenceMemory,changePreferenceMemory,addComment,editComment,addHighlight,addAgentHighlight,removeHighlight,saveProgress,saveReadingSession,recordReadingMilestone,setReadingGoal,readingActivity,arrival,translate,createGrant,createMcpGrant,createDailyGrant,authorize,authorizeDaily,isGrantActive,registerGrantRevocation:listener=>{grantRevocationListeners.add(listener);return()=>grantRevocationListeners.delete(listener);},registerSourceMutation:listener=>{sourceMutationListeners.add(listener);return()=>sourceMutationListeners.delete(listener);},grants,revokeGrant,exportLibrary,exportManifest,exportBookPart,exportBookEntry,restoreOriginal,validateRestore,previewRestoreBooks,restoreLibrary,receiveGift,translationAvailable:!!translator};
+  return {publicExcerpt:input=>publicExcerpt(publicBooks,input),accountShelf,setShelfPins,nativeCopy:nativeCopies.prepare,nativeCopyPart:nativeCopies.part,verifyNativeCopy:nativeCopies.verify,getCover,introductions,sourceEvidence,sourceReview,createSourceRevision,resolveSourceAnchor,bookTransfer:async(user,id,offset,snapshot)=>transferBook(await getBook(user,id),offset,snapshot),list,shelfState,reorderShelf,archiveBook,restoreBook,trash,getBook,draftAnchors,readingView,readingManifest,readingChapter,findDuplicate,importDocument,importExtracted,originalInfo,getOriginal,originalDownload,originalParts,originalRange,records,notebookPage,workspaceRecords,workspaceStateFile,readingSummary,getReadingPreferences,saveReadingPreferences,getPreferenceMemory,changePreferenceMemory,addComment,editComment,addHighlight,addAgentHighlight,removeHighlight,saveProgress,saveReadingSession,recordReadingMilestone,setReadingGoal,readingActivity,arrival,translate,createGrant,createMcpGrant,createDailyGrant,authorize,authorizeDaily,isGrantActive,registerGrantRevocation:listener=>{grantRevocationListeners.add(listener);return()=>grantRevocationListeners.delete(listener);},registerSourceMutation:listener=>{sourceMutationListeners.add(listener);return()=>sourceMutationListeners.delete(listener);},grants,revokeGrant,exportLibrary,exportManifest,exportBookPart,exportBookEntry,restoreOriginal,validateRestore,previewRestoreBooks,restoreLibrary,receiveGift,translationUnit,translationAvailable:!!translator};
 }
