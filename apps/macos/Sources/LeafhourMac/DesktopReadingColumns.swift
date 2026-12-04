@@ -2,8 +2,10 @@ import LeafhourCore
 import SwiftUI
 
 struct DesktopReadingSpread: Identifiable {
+    struct ID: Hashable { let firstPassageID: String }
+
     let passages: ArraySlice<Passage>
-    var id: String { passages[passages.startIndex].id }
+    var id: ID { ID(firstPassageID: passages[passages.startIndex].id) }
 
     static func chapter(_ passages: ArraySlice<Passage>) -> [Self] {
         var spreads: [Self] = []

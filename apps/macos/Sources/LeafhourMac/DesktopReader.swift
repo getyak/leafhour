@@ -578,6 +578,7 @@ private struct ChapterPage: View {
     var onListen: (ReadingAnchor, Int?) -> Void
     var onNote: (ReadingAnchor) -> Void
     @State private var pendingRestore: UUID?
+    @State private var restoredNavigation: UUID?
     @State private var laidOut = false
     @State private var lastTracked: String?
     @State private var userScrolling = false
@@ -600,6 +601,14 @@ private struct ChapterPage: View {
     private var flowingColumns: Bool { usesColumns && !parallelColumns }
     private var columnWidth: CGFloat { DesktopTranslationViewport.columnWidth(proseWidth) }
     private var spreads: [DesktopReadingSpread] { DesktopReadingSpread.chapter(pagePassages) }
+    private struct NavigationLayout: Equatable {
+        let navigationID: UUID
+        let ready: Bool
+        let flowingColumns: Bool
+    }
+    private var navigationLayout: NavigationLayout {
+        .init(navigationID: session.navigationID, ready: proseWidth > 0 && viewportHeight > 0, flowingColumns: flowingColumns)
+    }
 
     private var followedPassage: String? {
         guard listening.followAlong, !playbackScrollDeferred, pendingRestore == nil,
@@ -643,7 +652,7 @@ private struct ChapterPage: View {
                                 DesktopReadingSpreadLayout(spacing: 20, heightLimit: max(420, viewportHeight - 48)) {
                                     ForEach(spread.passages) { passageRow($0) }
                                 }
-                                .id(SpreadTarget(passageID: spread.id))
+                                .id(spread.id)
                             } else {
                                 passageRow(spread.passages[spread.passages.startIndex])
                             }
@@ -726,16 +735,18 @@ private struct ChapterPage: View {
                 session.recordVisible(ReadingAnchor(chapterID: session.chapter.id, passageID: visible.key), navigationID: session.navigationID)
                 session.recordReadingInteraction()
             }
-            .task(id: session.navigationID) {
-                let revision = session.navigationID
+            .task(id: navigationLayout) {
+                let revision = navigationLayout.navigationID
+                guard navigationLayout.ready, restoredNavigation != revision else { return }
                 translation.invalidateWindow()
                 pendingRestore = revision
+                // The split view can briefly propose its minimum width when the book opens.
+                // Let the real column tree mount before a lazy scroll attempts to find its target.
+                do { try await Task.sleep(for: .milliseconds(40)) } catch { return }
                 let anchor = session.state.anchor
                 sourceRestore = nil
                 mountedJump = nil
                 lastTracked = anchor?.passageID
-                await Task.yield()
-                guard !Task.isCancelled else { return }
                 if let anchor, anchor.chapterID == session.chapter.id, session.chapter.passages.contains(where: { $0.id == anchor.passageID }) {
                     let firstProse = session.chapterIndex == 1 ? classic?.firstProse(in: session.chapter)?.id : nil
                     let atStart = anchor.passageID == pagePassages.first?.id || anchor.passageID == firstProse
@@ -763,6 +774,7 @@ private struct ChapterPage: View {
                 do { try await Task.sleep(for: .milliseconds(140)) } catch { return }
                 if pendingRestore == revision {
                     pendingRestore = nil
+                    restoredNavigation = revision
                     laidOut = true
                     requestTranslation()
                 }
@@ -771,8 +783,6 @@ private struct ChapterPage: View {
         .foregroundStyle(palette.ink)
     }
 
-    private struct SpreadTarget: Hashable { let passageID: String }
-
     private func jump(to passageID: String, using proxy: ScrollViewProxy) {
         mountedJump = nil
         if flowingColumns, passageFrames[passageID] == nil,
@@ -780,7 +790,7 @@ private struct ChapterPage: View {
            spread.passages.count > 1 {
             // A far-away spread must be mounted before the proxy can see its passage IDs.
             mountedJump = passageID
-            proxy.scrollTo(SpreadTarget(passageID: spread.id), anchor: .top)
+            proxy.scrollTo(spread.id, anchor: .top)
         } else {
             proxy.scrollTo(passageID, anchor: .top)
         }
