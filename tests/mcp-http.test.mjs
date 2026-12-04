@@ -5,6 +5,7 @@ import {Duplex} from 'node:stream';
 import {createHash,randomBytes} from 'node:crypto';
 import {createHostedHandler} from '../api/[...path].js';
 import {createPortal} from '../server/portal.mjs';
+import {extractWebArticle} from '../server/web-article.mjs';
 import {createHostedAuth} from '../deploy/hosted-auth.mjs';
 import {authFixture} from './auth-fixture.mjs';
 import {readingBook,readingRecords} from './reading-fixtures.mjs';
@@ -26,8 +27,13 @@ async function inProcessHttp(handler,url,options={}){
  if(headers.get('transfer-encoding')==='chunked'){const parts=[];let pos=0;while(pos<payload.length){const end=payload.indexOf('\r\n',pos),length=parseInt(payload.subarray(pos,end).toString(),16);if(!length)break;pos=end+2;parts.push(payload.subarray(pos,pos+length));pos+=length+2;}payload=Buffer.concat(parts);headers.delete('transfer-encoding');}
  socket.destroy();return new Response([204,205,304].includes(status)?null:payload,{status,headers});
 }
-async function fixture(t,{inProcess=false}={}){
- const f=authFixture(),origin=f.env.READER_PUBLIC_ORIGIN,store=f.store(),auth=createHostedAuth({...f,store}),portal=await createPortal({dataDir:'hosted-mcp-fixture',publicOrigin:origin,dataStore:store,authService:auth,catalogDir:null,allowLocal:false,translator:null,chatGenerator:null,companionGenerator:null,introductionGenerator:null,speechProvider:null,dialogueGenerator:null,guideGenerator:null,paddleProvider:null,env:f.env});
+async function fixture(t,{inProcess=false,articleReader}={}){
+ const f=authFixture(),origin=f.env.READER_PUBLIC_ORIGIN,store=f.store(),auth=createHostedAuth({...f,store}),portal=await createPortal({dataDir:'hosted-mcp-fixture',publicOrigin:origin,dataStore:store,authService:auth,catalogDir:null,allowLocal:false,translator:null,chatGenerator:null,companionGenerator:null,introductionGenerator:null,speechProvider:null,dialogueGenerator:null,guideGenerator:null,paddleProvider:null,articleReader,env:f.env});
+ if(articleReader){
+  const originals=new Map();
+  store.putBlob=async(key,bytes)=>{originals.set(key,Buffer.from(bytes));};
+  store.blob=async key=>originals.get(key);
+ }
  const own={id:f.user.id},other={id:'synthetic-other'},book=structuredClone(readingBook);book.sections[0].paragraphs[0].translations={literal:{text:'Synthetic literal',status:'reviewed',origin:'ai',sourceVersion:book.contentVersion},interpretive:{text:'Synthetic interpretation',status:'draft',origin:'ai',sourceVersion:book.contentVersion}};
  for(const user of [own,other]){const b=structuredClone(book);if(user===other)b.sections[0].paragraphs[0].original='FOREIGN_PRIVATE_TEXT';await portal.library.restoreLibrary(user,{kind:'marginalia-library',schemaVersion:1,books:[{book:b,records:readingRecords()}]});}
  const handler=createHostedHandler({portalFactory:async()=>portal,storeFactory:()=>store,authFactory:()=>auth,env:f.env}),server=inProcess?null:createServer(handler);if(server)await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -116,4 +122,34 @@ test('connection management returns the consenting app and book without credenti
  assert.ok(!JSON.stringify(value).includes(token));assert.ok(!JSON.stringify(value).includes('tokenHash'));
  const revoked=await f.post('/api/library/grants/'+grant.id+'/revoke',{}, {Origin:f.origin,Cookie:f.cookie,'X-Reader-Owner':f.own.id});
  assert.equal(revoked.status,200);assert.equal((await f.post('/api/mcp',{},{Authorization:'Bearer '+token})).status,401);
+});
+
+test('a scheduled MCP article grant imports into its owner’s private shelf and can be revoked',async t=>{
+ const source='https://publisher.example/feature',paragraph='This is an isolated original paragraph with enough text for the article parser. It is the actual source of the test document and remains independent from personal notes and generated translations.';
+ const articleReader=async url=>extractWebArticle('<html><head><title>A scheduled article</title></head><body><article><h1>A scheduled article</h1><p>'+paragraph+'</p></article></body></html>',new URL(url));
+ const f=await fixture(t,{articleReader}),headers={Origin:f.origin,Cookie:f.cookie,'X-Reader-Owner':f.own.id};
+ const anonymous=await f.post('/api/account/article-import-grants',{label:'Untrusted'},{Origin:f.origin});assert.equal(anonymous.status,401);
+ const mismatched=await f.post('/api/account/article-import-grants',{label:'Mismatch'},{...headers,'X-Reader-Owner':f.other.id});assert.equal(mismatched.status,409);
+ const created=await f.post('/api/account/article-import-grants',{label:'Scheduled article fixture'},headers);assert.equal(created.status,201);
+ const {token,id}=await created.json(),authorization={Authorization:'Bearer '+token};
+ const config=await f.call('/api/account/mcp-server',{headers});assert.equal(config.status,200);
+ const listed=await config.json();assert.equal(listed.articleImportUrl,f.origin+'/api/mcp/articles');assert.equal(listed.articleGrants[0].id,id);assert.ok(!JSON.stringify(listed).includes(token));
+ assert.equal((await f.post('/api/mcp',{},{...authorization})).status,401);
+ const readerGrant=await f.portal.library.createGrant(f.own,{bookId:readingBook.bookId,scopes:['content']});
+ assert.equal((await f.post('/api/mcp/articles',{},{Authorization:'Bearer '+readerGrant.token})).status,401);
+ const client=new Client({name:'scheduled-fixture',version:'1'});t.after(()=>client.close());
+ await client.connect(new StreamableHTTPClientTransport(new URL(f.base+'/api/mcp/articles'),{requestInit:{headers:authorization}}));
+ assert.deepEqual((await client.listTools()).tools.map(tool=>tool.name),['reader_import_article']);
+ const call=url=>client.callTool({name:'reader_import_article',arguments:{url}});
+ const result=await call(source);assert.ok(!result.isError,result.content[0].text);
+ const receipt=result.structuredContent;assert.equal(receipt.status,'imported');assert.equal(receipt.sourceUrl,source);
+ const {bookId}=receipt;
+ assert.equal((await call(source)).structuredContent.status,'existing');
+ assert.equal((await f.portal.library.getBook(f.own,bookId)).source.url,source);
+ await assert.rejects(f.portal.library.getBook(f.other,bookId),{status:404});
+ const web=await f.post('/api/library/articles/import',{url:source},headers);assert.equal(web.status,200);assert.equal((await web.json()).bookId,bookId);
+ const records=await f.portal.library.records(f.own,bookId);
+ assert.equal(records.position,null);assert.equal(records.readingSessions.length,0);
+ assert.equal((await f.post('/api/library/grants/'+id+'/revoke',{},headers)).status,200);
+ await assert.rejects(call(source),error=>error.code===401);
 });
