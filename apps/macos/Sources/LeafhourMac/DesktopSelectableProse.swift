@@ -21,6 +21,9 @@ struct DesktopSelectableProse: NSViewRepresentable {
     var onOriginal: (() -> Void)? = nil
     var translationDetails: String? = nil
     var status: String? = nil
+    var onPassageClick: (() -> Void)? = nil
+    var onClearPassage: (() -> Void)? = nil
+    var copyPassage: (() -> Void)? = nil
 
     func makeNSView(context: Context) -> DesktopProseTextView {
         let storage = NSTextStorage()
@@ -50,6 +53,9 @@ struct DesktopSelectableProse: NSViewRepresentable {
         view.originalTitle = originalTitle
         view.onOriginal = onOriginal
         view.translationDetails = translationDetails
+        view.onPassageClick = onPassageClick
+        view.onClearPassage = onClearPassage
+        view.copyPassage = copyPassage
         view.setAccessibilityLabel(status)
         if let storage = view.textStorage, !storage.isEqual(to: text) {
             let selection = view.selectedRange()
@@ -91,9 +97,13 @@ final class DesktopProseTextView: NSTextView {
     var originalTitle = ""
     var onOriginal: (() -> Void)?
     var translationDetails: String?
+    var onPassageClick: (() -> Void)?
+    var onClearPassage: (() -> Void)?
+    var copyPassage: (() -> Void)?
     private var layoutReportPending = false
     private var reportedPlaybackLine: CGRect?
     private var trackingMouse = false
+    private var trackingTextAction = false
     private var clearingSelection = false
 
     override func menu(for event: NSEvent) -> NSMenu? {
@@ -118,15 +128,37 @@ final class DesktopProseTextView: NSTextView {
 
     override func mouseDown(with event: NSEvent) {
         trackingMouse = true
+        trackingTextAction = false
         onSelection?(nil)
         super.mouseDown(with: event)
         trackingMouse = false
         reportSelection()
+        guard !trackingTextAction, selectedRange().length == 0, event.clickCount == 1,
+              event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty,
+              let end = window?.mouseLocationOutsideOfEventStream,
+              hypot(end.x - event.locationInWindow.x, end.y - event.locationInWindow.y) <= 4 else { return }
+        onPassageClick?()
     }
 
     override func setSelectedRanges(_ ranges: [NSValue], affinity: NSSelectionAffinity, stillSelecting: Bool) {
         super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelecting)
+        if trackingMouse && ranges.contains(where: { $0.rangeValue.length > 0 }) { trackingTextAction = true }
         if !trackingMouse && !clearingSelection && !stillSelecting { reportSelection() }
+    }
+
+    override func clicked(onLink link: Any, at charIndex: Int) {
+        trackingTextAction = true
+        super.clicked(onLink: link, at: charIndex)
+    }
+
+    override func copy(_ sender: Any?) {
+        if selectedRange().length == 0, let copyPassage { copyPassage() }
+        else { super.copy(sender) }
+    }
+
+    override func validateUserInterfaceItem(_ item: NSValidatedUserInterfaceItem) -> Bool {
+        if item.action == #selector(copy(_:)), copyPassage != nil { return true }
+        return super.validateUserInterfaceItem(item)
     }
 
     override func resignFirstResponder() -> Bool {
@@ -146,7 +178,8 @@ final class DesktopProseTextView: NSTextView {
         if selectedRange().length > 0 {
             clearSelection()
             onSelection?(nil)
-        } else { super.cancelOperation(sender) }
+        } else if let onClearPassage { onClearPassage() }
+        else { super.cancelOperation(sender) }
     }
 
     func clearSelection() {
@@ -243,8 +276,7 @@ struct DesktopProseDocument {
     let text: NSAttributedString
 
     init(narration: DesktopNarrationText, font: NSFont, lineSpacing: CGFloat, color: NSColor) {
-        let displayed = narration.markdown != nil && narration.text.hasSuffix("\n")
-            ? String(narration.text.dropLast()) : narration.text
+        let displayed = narration.displayedText
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineSpacing = lineSpacing
         paragraph.lineBreakMode = .byWordWrapping

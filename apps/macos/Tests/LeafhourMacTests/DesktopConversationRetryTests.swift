@@ -47,6 +47,42 @@ final class DesktopConversationRetryTests: XCTestCase {
         XCTAssertTrue(stopped.error?.contains("couldn’t confirm") == true)
     }
 
+    func testSwitchingPassagesKeepsTheDraftAndSubmitsTheLatestPassage() async throws {
+        let first = "The ferry crossed the river."
+        let second = "They followed the lanterns up the hill."
+        let (conversation, root) = try await makeConversation(source: first + "\n\n" + second)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let session = try XCTUnwrap(conversation.session)
+        let passages = session.chapter.passages
+        XCTAssertEqual(passages.count, 2)
+        let firstPassage = try XCTUnwrap(passages.first)
+        let secondPassage = try XCTUnwrap(passages.last)
+        let firstAnchor = ReadingAnchor(chapterID: session.chapter.id, passageID: firstPassage.id)
+        let secondAnchor = ReadingAnchor(chapterID: session.chapter.id, passageID: secondPassage.id)
+        let readingPosition = session.currentAnchor
+        let question = "Ask about the selected paragraph."
+        XCTAssertTrue(conversation.attachSentence(firstAnchor, quote: first))
+        conversation.draft = question
+
+        conversation.attachPassage(secondAnchor)
+        XCTAssertEqual(conversation.attachedText, second)
+        XCTAssertNil(conversation.attachedSentence)
+        XCTAssertEqual(conversation.draft, question)
+        XCTAssertEqual(session.currentAnchor, readingPosition)
+        conversation.send()
+        try await waitForReply(conversation)
+
+        let completed = try XCTUnwrap(conversation.turns.first)
+        XCTAssertEqual(completed.passageID, secondAnchor.passageID)
+        XCTAssertEqual(completed.answer, "The selected paragraph reached the reading agent.", completed.error ?? "")
+        XCTAssertEqual(conversation.quotedText(for: completed), second)
+        XCTAssertNil(conversation.attachment)
+        let reopened = DesktopConversation(session: session,
+                                           cloud: CloudLibraryClient(baseURL: URL(string: "https://billing-retry.invalid")!),
+                                           settings: conversation.settings, ownerID: nil)
+        XCTAssertEqual(reopened.quotedText(for: try XCTUnwrap(reopened.turns.first)), second)
+    }
+
     func testSentenceAttachmentPersistsAndUsesItsOriginalUTF16Range() async throws {
         let selected = "A sentence worth asking about."
         let prefix = "🎯 Read this first. "
@@ -201,6 +237,12 @@ private final class RetryProtocol: URLProtocol {
                                     "passageId": input["passageId"], "text": input["text"],
                                     "quote": mismatched ? .null : input["quote"], "status": .string("completed"),
                                     "answer": .object(["summary": .string("This answer has an exact source sentence.")])]))
+        case "/api/library/local-chat" where input["text"].string == "Ask about the selected paragraph.":
+            XCTAssertEqual(input["localBook"]["original"].string, "They followed the lanterns up the hill.")
+            XCTAssertEqual(input["localBook"]["passageId"], input["passageId"])
+            response = (200, .object(["id": input["id"], "contentVersion": input["contentVersion"],
+                                    "passageId": input["passageId"], "text": input["text"], "status": .string("completed"),
+                                    "answer": .object(["summary": .string("The selected paragraph reached the reading agent.")])]))
         case "/api/library/local-chat" where input["billing"]["quoteId"].string == "fresh":
             XCTAssertEqual(input["billing"]["idempotencyKey"].string, "question-one")
             response = (200, .object(["id": input["id"], "contentVersion": input["contentVersion"], "status": .string("completed"),

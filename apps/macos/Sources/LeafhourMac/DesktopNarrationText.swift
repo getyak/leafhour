@@ -23,6 +23,10 @@ struct DesktopNarrationText {
     let sentences: [DesktopSpokenSentence]
     let markdown: MarkdownDocument?
 
+    var displayedText: String {
+        markdown != nil && text.hasSuffix("\n") ? String(text.dropLast()) : text
+    }
+
     init(_ source: String, usesMarkdown: Bool) {
         let projection = usesMarkdown ? MarkdownDocument(source: source) : nil
         let text = projection?.text ?? source
