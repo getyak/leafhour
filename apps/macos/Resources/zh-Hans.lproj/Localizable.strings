@@ -265,7 +265,7 @@
 "Leafhour can use this book to answer." = "Leafhour 可以查阅这本书来回答。";
 "Stop" = "停止";
 "Send" = "发送";
-"Send question (⌘↩)" = "发送问题（⌘↩）";
+"Send question (↩ or ⌘↩). New line (⇧↩)." = "发送问题（↩ 或 ⌘↩），换行（⇧↩）。";
 "Enable Leafhour Reading AI?" = "开启 Leafhour 阅读 AI？";
 "Enable and Send" = "开启并发送";
 "Leafhour and its model providers may process your question and relevant excerpts. This account choice also applies on the web and iOS. Your private notes are outside the reading conversation’s scope." = "Leafhour 及其模型服务商可能处理你的问题和相关摘录。此账号设置也适用于网页和 iOS。阅读对话不会读取你的私人笔记。";
