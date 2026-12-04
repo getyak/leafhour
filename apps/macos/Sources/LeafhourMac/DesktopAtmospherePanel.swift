@@ -36,24 +36,35 @@ struct DesktopAtmospherePanel: View {
                 volume("Music", value: $atmosphere.musicVolume, identifier: "mac-atmosphere-music-volume")
             }
 
-            HStack(spacing: 8) {
-                Button(action: atmosphere.togglePlayback) {
-                    Label(atmosphere.wantsPlayback ? "Pause Background Sound" : "Play Background Sound",
-                          systemImage: atmosphere.wantsPlayback ? "pause.fill" : "play.fill")
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(spacing: 8) {
+                    Button(action: atmosphere.togglePlayback) {
+                        Label(atmosphere.wantsPlayback ? "Pause Background Sound" : "Play Background Sound",
+                              systemImage: atmosphere.wantsPlayback ? "pause.fill" : "play.fill")
+                    }
+                    .disabled(atmosphere.narrationActive)
+                    .accessibilityIdentifier("mac-atmosphere-playback")
+                    if atmosphere.phase == .loading {
+                        ProgressView().controlSize(.small).accessibilityLabel("Preparing Background Sound…")
+                    }
                 }
-                .accessibilityIdentifier("mac-atmosphere-playback")
-                if atmosphere.phase == .loading {
-                    ProgressView().controlSize(.small).accessibilityLabel("Preparing Background Sound…")
+                .frame(height: 22)
+                ZStack(alignment: .topLeading) {
+                    if atmosphere.narrationActive {
+                        Text("Background sound is off during narration.")
+                    } else if atmosphere.phase == .unavailable {
+                        Label("Background sound is unavailable. Try playing again.", systemImage: "exclamationmark.circle")
+                    }
                 }
-            }
-            if atmosphere.phase == .unavailable {
-                Label("Background sound is unavailable. Try playing again.", systemImage: "exclamationmark.circle")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // Avoid resizing the native popover while it is opening or closing.
+                .frame(height: 29, alignment: .topLeading)
             }
         }
         .padding(18)
-        .frame(width: 350)
+        .frame(width: 350, height: 445, alignment: .topLeading)
         .tint(palette.accent)
     }
 

@@ -68,6 +68,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
     private(set) var usingPreviousDownload = false
     private(set) var needsSpeechPermission = false
     private(set) var spokenClip: DesktopSpokenClip?
+    private var playbackUTF16Offset: Int?
     struct ChapterPreparation {
         enum State { case preparing, ready, failed(String) }
         let reader: ReaderSession
@@ -297,6 +298,12 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         let originalOffset = activeSource?.variant == nil ? spokenOffset : 0
         return ReadingAnchor(chapterID: chapter.id, passageID: passageID,
                              characterOffset: SourceTextOffsets(source).scalarOffset(forUTF16Offset: sentenceStart ?? originalClipStart ?? originalOffset))
+    }
+
+    func playbackOffset(in text: String, variant: ReaderTranslationVariant?) -> Int? {
+        guard let playbackUTF16Offset, let activeSource, activeSource.variant == variant,
+              activeSource.source.utf8.elementsEqual(text.utf8) else { return nil }
+        return playbackUTF16Offset
     }
 
     func locationRequest() -> DesktopSourceLine.Request? {
@@ -532,6 +539,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         utterance.voice = selectedMacVoice ?? AVSpeechSynthesisVoice(language: speechLanguage)
         current = utterance
         passageID = passage.id
+        playbackUTF16Offset = narration.sourceOffset(baseOffset)
         showMacSentence(at: baseOffset, in: narration)
         phase = .playing
         persistPosition()
@@ -561,6 +569,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     private func clearPassagePosition() {
+        playbackUTF16Offset = nil
         activeSource = nil
         spokenClip = nil
         narration = nil
@@ -578,6 +587,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
             spokenOffset = 0
         }
         if changed {
+            playbackUTF16Offset = nil
             sentence = nil
             narration = nil
             spokenClip = nil
@@ -850,6 +860,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
                 timedStart = displayedStart
                 preview = clip.text
                 spokenOffset = source.sourceOffset(displayedStart)
+                playbackUTF16Offset = spokenOffset
                 spokenClip = nil
                 let raw = source.source as NSString
                 if displayedStart < NSMaxRange(range), NSMaxRange(range) <= source.text.length {
@@ -864,6 +875,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
                 persistPosition()
             case .timed(let clip, let timing):
                 spokenOffset = source.sourceOffset(timing.range.location)
+                playbackUTF16Offset = spokenOffset
                 timedStart = min(timedStart ?? timing.range.location, timing.range.location)
                 if let sentence = timedClipText?.sentence(at: timing.range.location - clip.range.location) {
                     let lower = max(clip.range.location + sentence.displayRange.location, timedStart ?? 0)
@@ -1075,6 +1087,7 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
             guard self.phase == .playing, let narration = self.narration else { return }
             let offset = self.baseOffset + characterRange.location
             self.spokenOffset = narration.sourceOffset(offset)
+            self.playbackUTF16Offset = self.spokenOffset
             self.showMacSentence(at: offset, in: narration)
             self.persistPosition(save: false)
         }

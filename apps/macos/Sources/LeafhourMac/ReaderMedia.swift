@@ -169,6 +169,7 @@ struct ListeningBar: View {
 
     private var locateTitle: LocalizedStringKey {
         if detached { return "Return to Listening" }
+        if !listening.followAlong { return "Resume Following" }
         return listening.sentence == nil ? "Locate Playback" : "Locate Spoken Sentence"
     }
 

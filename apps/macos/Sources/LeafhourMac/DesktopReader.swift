@@ -25,6 +25,7 @@ struct DesktopReader: View {
     @State private var toolbarVisibility = DesktopReaderToolbarVisibility()
     @State private var pdfMode: Bool?
     @State private var showListeningTranslation = true
+    @State private var playbackScrollDeferred = false
     @State private var listeningRestore: DesktopSourceLine.Request?
     @State private var translation = DesktopReadingTranslation()
     private var readPDF: Bool { pdfMode ?? (session.book.kind == .pdf) }
@@ -39,6 +40,11 @@ struct DesktopReader: View {
     private var author: String { library.readerClassic?.author ?? session.displayAuthor }
     private var windowActive: Bool { scenePhase == .active && keyWindow }
     private var listeningHere: Bool { library.listening.reader === session }
+    private var followedListeningChapter: String? {
+        guard listeningHere, !readPDF, !playbackScrollDeferred, library.listening.followAlong else { return nil }
+        return library.listening.anchor?.chapterID
+    }
+
     private var readingActive: Bool {
         windowActive && library.listening.phase != .playing
             && sidebar == nil && !showType && !showAtmosphere && !showFind && !showReadingTime
@@ -71,7 +77,8 @@ struct DesktopReader: View {
                                 conversation: conversation, listening: library.listening, library: library,
                                 translation: translation, translationActive: windowActive, contentsVisible: showContents,
                                 contentsChapters: visibleContentsChapters, toolbarVisibility: toolbarVisibility,
-                                showListeningTranslation: showListeningTranslation, listeningRestore: listeningRestore,
+                                showListeningTranslation: showListeningTranslation,
+                                playbackScrollDeferred: $playbackScrollDeferred, listeningRestore: listeningRestore,
                                 onAsk: attachPassage, onAskSentence: attachSentence,
                                 onListen: { anchor, offset in
                                     library.listening.play(session, passageID: anchor.passageID, sourceOffset: offset)
@@ -168,10 +175,9 @@ struct DesktopReader: View {
         .task(id: library.listeningLocationRequest) {
             if let position = library.listeningLocationRequest { locateListening(at: position) }
         }
-        .onChange(of: library.listening.anchor) { _, anchor in
-            guard listeningHere, !readPDF, library.listening.followAlong, let anchor,
-                  session.chapter.id != anchor.chapterID else { return }
-            move(to: anchor, listening: true)
+        .onChange(of: followedListeningChapter, initial: true) { _, chapter in
+            guard let chapter, chapter != session.chapter.id, let anchor = library.listening.anchor else { return }
+            openListeningChapter(at: anchor)
         }
     }
 
@@ -179,7 +185,10 @@ struct DesktopReader: View {
         switch tab {
         case .conversation:
             ConversationPane(conversation: conversation, palette: palette, isActive: windowActive,
-                             pauseBookAudio: { library.listening.pause() }, openSource: { anchor in
+                             pauseBookAudio: {
+                                 library.listening.pause()
+                                 library.atmosphere.stop()
+                             }, openSource: { anchor in
                 if listeningHere { library.listening.followAlong = false }
                 conversation.openSourceInReader(anchor)
             }, close: { sidebar = nil }, readerSidebarTab: sidebarTab)
@@ -269,7 +278,9 @@ struct DesktopReader: View {
             Button {
                 showFind = false
                 showType = false
-                showAtmosphere.toggle()
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) { showAtmosphere.toggle() }
             } label: {
                 Label("Reading Atmosphere", systemImage: library.atmosphere.wantsPlayback ? "waveform.circle.fill" : "waveform.circle")
                     .readerToolbarLabel(dimToolbar)
@@ -278,6 +289,7 @@ struct DesktopReader: View {
             .accessibilityIdentifier("mac-reading-atmosphere")
             .popover(isPresented: $showAtmosphere, arrowEdge: .bottom) {
                 DesktopAtmospherePanel(atmosphere: library.atmosphere, palette: palette)
+                    .transaction { $0.disablesAnimations = true }
             }
             if session.book.cloud != nil {
                 Menu {
@@ -437,6 +449,7 @@ struct DesktopReader: View {
     private func locateListening(at position: DesktopSourceLine.Request) {
         guard listeningHere, let index = session.book.chapters.firstIndex(where: { $0.id == position.anchor.chapterID }) else { return }
         pdfMode = false
+        playbackScrollDeferred = false
         library.listening.followAlong = true
         navigate(to: index, anchor: position.anchor, userDriven: false)
         listeningRestore = DesktopSourceLine.Request(navigationID: session.navigationID, anchor: position.anchor,
@@ -460,10 +473,14 @@ struct DesktopReader: View {
         }
     }
 
-    private func move(to anchor: ReadingAnchor, listening: Bool = false) {
+    private func openListeningChapter(at anchor: ReadingAnchor) {
         guard let index = session.book.chapters.firstIndex(where: { $0.id == anchor.chapterID }) else { return }
-        if listening, session.currentAnchor?.passageID == anchor.passageID { return }
-        navigate(to: index, anchor: anchor, userDriven: !listening)
+        navigate(to: index, anchor: anchor, userDriven: false)
+    }
+
+    private func move(to anchor: ReadingAnchor) {
+        guard let index = session.book.chapters.firstIndex(where: { $0.id == anchor.chapterID }) else { return }
+        navigate(to: index, anchor: anchor)
     }
 
     private func navigate(to index: Int, anchor: ReadingAnchor? = nil, userDriven: Bool = true) {
@@ -496,6 +513,7 @@ private struct ChapterPage: View {
     var contentsChapters: Set<String>
     let toolbarVisibility: DesktopReaderToolbarVisibility
     var showListeningTranslation: Bool
+    @Binding var playbackScrollDeferred: Bool
     var listeningRestore: DesktopSourceLine.Request?
     var onAsk: (ReadingAnchor) -> Void
     var onAskSentence: (ReadingAnchor, String) -> Void
@@ -517,15 +535,12 @@ private struct ChapterPage: View {
     private var revealedOriginal: ReadingAnchor? { conversation.revealedOriginal }
     private var spokenAnchor: ReadingAnchor? { listening.reader === session ? listening.anchor : nil }
 
-    private struct SpokenPosition: Equatable {
-        let anchor: ReadingAnchor
-        let translatedUTF16Offset: Int?
-    }
+    private var canResumeFollowing: Bool { !userScrolling && listening.phase == .playing }
 
-    private var spokenPosition: SpokenPosition? {
-        guard let anchor = spokenAnchor else { return nil }
-        let translatedOffset = listening.spokenClip.flatMap { $0.variant == nil ? nil : $0.sourceRange.location }
-        return SpokenPosition(anchor: anchor, translatedUTF16Offset: translatedOffset)
+    private var followedPassage: String? {
+        guard listening.followAlong, !playbackScrollDeferred, pendingRestore == nil,
+              let anchor = spokenAnchor, anchor.chapterID == session.chapter.id else { return nil }
+        return anchor.passageID
     }
 
     private var pagePassages: ArraySlice<Passage> {
@@ -560,10 +575,8 @@ private struct ChapterPage: View {
                         PassageRow(session: session, passage: passage, palette: palette,
                                    revealsOriginal: revealedOriginal?.passageID == passage.id,
                                    sourceRestore: sourceRestore?.anchor.passageID == passage.id ? sourceRestore : nil,
-                                   spokenSentence: spokenAnchor?.passageID == passage.id ? listening.sentence : nil,
-                                   spokenClip: spokenAnchor?.passageID == passage.id ? listening.spokenClip : nil,
-                                   listeningHere: spokenAnchor?.passageID == passage.id,
-                                   speaking: listening.phase == .playing,
+                                   listening: spokenAnchor?.passageID == passage.id ? listening : nil,
+                                   followsPlayback: followedPassage == passage.id,
                                    showListeningTranslation: showListeningTranslation,
                                    translating: translation.pending.contains(passage.id),
                                    revealTranslation: translation.revealed.contains(passage.id),
@@ -620,17 +633,12 @@ private struct ChapterPage: View {
                 translation.invalidateWindow()
                 requestTranslation()
             }
-            .onChange(of: spokenPosition) { _, position in
-                guard !userScrolling, pendingRestore == nil, listening.followAlong, let position,
-                      position.anchor.chapterID == session.chapter.id else { return }
-                let anchor = position.anchor
-                let frames = passageFrames
-                let frame = frames[anchor.passageID]
-                let visible = frame.map { $0.maxY > 30 && $0.minY < viewportHeight - 48 } == true
-                if !visible { proxy.scrollTo(anchor.passageID, anchor: .center) }
-                if #available(macOS 15, *) {
-                    sourceRestore = DesktopSourceLine.Request(navigationID: UUID(), anchor: anchor, followIfOffscreen: true,
-                                                              translatedUTF16Offset: position.translatedUTF16Offset)
+            .onChange(of: followedPassage, initial: true) { _, passage in
+                guard let passage else { return }
+                let visible = passageFrames[passage].map { $0.maxY > 0 && $0.minY < viewportHeight } == true
+                if !visible {
+                    let target = pagePassages.contains { $0.id == passage } ? passage : "chapter-heading"
+                    proxy.scrollTo(target, anchor: .top)
                 }
             }
             .onPreferenceChange(PassageBounds.self) { frames in
@@ -646,7 +654,11 @@ private struct ChapterPage: View {
                       visible.key != lastTracked else { return }
                 // Geometry callbacks also report reflows. With scroll phases,
                 // only a gesture or its momentum owns checkpoints.
-                if #available(macOS 15, *), !userScrolling { return }
+                if #available(macOS 15, *) {
+                    guard userScrolling else { return }
+                } else if followedPassage != nil {
+                    return
+                }
                 lastTracked = visible.key
                 session.protectOpeningPosition()
                 session.recordVisible(ReadingAnchor(chapterID: session.chapter.id, passageID: visible.key), navigationID: session.navigationID)
@@ -735,13 +747,21 @@ private struct ChapterPage: View {
                 userScrolling = phase == .interacting || (phase == .decelerating && userScrolling)
                 if phase == .interacting {
                     translation.invalidateWindow()
-                    if listening.reader === session { listening.followAlong = false }
+                    if listening.reader === session, listening.phase != .stopped { playbackScrollDeferred = true }
                     sourceRestore = nil
                     session.protectOpeningPosition()
                     session.recordReadingInteraction()
                 }
                 if phase == .idle { requestTranslation() }
             }
+            .task(id: canResumeFollowing) {
+                guard canResumeFollowing, playbackScrollDeferred else { return }
+                do {
+                    try await Task.sleep(for: .seconds(2))
+                    playbackScrollDeferred = false
+                } catch {}
+            }
+            .onDisappear { playbackScrollDeferred = false }
         } else {
             view
         }
@@ -777,10 +797,8 @@ private struct PassageRow: View {
     var palette: ReadingPalette
     var revealsOriginal: Bool
     var sourceRestore: DesktopSourceLine.Request?
-    var spokenSentence: DesktopSpokenSentence?
-    var spokenClip: DesktopSpokenClip?
-    var listeningHere: Bool
-    var speaking: Bool
+    var listening: DesktopListening?
+    var followsPlayback: Bool
     var showListeningTranslation: Bool
     var translating: Bool
     var revealTranslation: Bool
@@ -790,6 +808,8 @@ private struct PassageRow: View {
     var listen: (Int?) -> Void
     var addNote: () -> Void
     private var preferences: ReaderPreferences { session.state.preferences }
+    private var listeningHere: Bool { listening != nil }
+    private var spokenClip: DesktopSpokenClip? { listening?.spokenClip }
     @State private var sourceExpanded = false
 
     var body: some View {
@@ -860,16 +880,9 @@ private struct PassageRow: View {
         }
         let displayOffset = sourceOffset.map { min(narration.displayOffset($0), max(0, document.text.length - 1)) }
         let variant = segment.isTranslation ? (spokenClip?.variant ?? preferences.translationVariant) : nil
-        let range = spokenClip?.displayRange(in: narration, source: segment.text, variant: variant)
-            ?? (segment.isTranslation ? nil : spokenSentence?.displayRange)
-        let highlight = range.flatMap {
-            let visible = NSIntersectionRange($0, NSRange(location: 0, length: document.text.length))
-            return visible.length > 0 ? visible : nil
-        }
         return SelectablePassageProse(
             document: document, narration: narration, original: segment.isTranslation ? nil : passage.text,
-            highlight: highlight,
-            highlightColor: NSColor(palette.accent).withAlphaComponent(speaking ? 0.19 : 0.10),
+            listening: listening, playbackSource: segment.text, playbackVariant: variant, followsPlayback: followsPlayback,
             palette: palette, sourceRestore: request, displayOffset: displayOffset,
             onSelect: onSelect, listen: listen, ask: ask, askSelection: askSentence
         )
@@ -891,8 +904,10 @@ private struct SelectablePassageProse: View {
     var document: DesktopProseDocument
     var narration: DesktopNarrationText
     var original: String?
-    var highlight: NSRange?
-    var highlightColor: NSColor
+    var listening: DesktopListening?
+    var playbackSource: String
+    var playbackVariant: ReaderTranslationVariant?
+    var followsPlayback: Bool
     var palette: ReadingPalette
     var sourceRestore: DesktopSourceLine.Request?
     var displayOffset: Int?
@@ -903,17 +918,31 @@ private struct SelectablePassageProse: View {
     @State private var selection: DesktopProseSelection?
     @State private var selectionReset = UUID()
     @State private var sourceLine: DesktopSourceLine.Position?
+    @State private var playbackLine: CGRect?
 
     var body: some View {
-        DesktopSelectableProse(text: document.text, highlight: highlight, highlightColor: highlightColor,
-                               sourcePoint: displayOffset, selectionReset: selectionReset, onSelection: { value in
+        let playbackPoint = listening?.playbackOffset(in: playbackSource, variant: playbackVariant).map(narration.displayOffset)
+        DesktopSelectableProse(text: document.text, sourcePoint: displayOffset, playbackPoint: playbackPoint,
+                               followsPlayback: followsPlayback, selectionReset: selectionReset, onSelection: { value in
             selection = value
             if value != nil { onSelect() }
         }, onSourceLine: { y in
             if let sourceRestore, let y {
                 sourceLine = DesktopSourceLine.Position(request: sourceRestore, y: y)
             }
+        }, onPlaybackLine: { line in
+            if playbackLine != line { playbackLine = line }
         })
+        .overlay(alignment: .topLeading) {
+            if playbackPoint != nil, let line = playbackLine {
+                Capsule()
+                    .fill(palette.accent.opacity(listening?.phase == .playing ? 0.85 : 0.43))
+                    .frame(width: 2, height: min(24, line.height * 0.68))
+                    .offset(x: -12, y: line.midY - min(24, line.height * 0.68) / 2)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             GeometryReader { geometry in

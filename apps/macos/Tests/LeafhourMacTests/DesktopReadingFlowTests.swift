@@ -888,20 +888,12 @@ final class DesktopReadingFlowTests: XCTestCase {
         let translatedFrame = translated.convert(translated.bounds, to: host)
         XCTAssertTrue(host.isFlipped ? originalFrame.midY < translatedFrame.midY : originalFrame.midY > translatedFrame.midY)
         XCTAssertNil(original.layoutManager?.temporaryAttribute(.backgroundColor, atCharacterIndex: 0, effectiveRange: nil))
-        XCTAssertNotNil(original.layoutManager?.temporaryAttribute(.backgroundColor, atCharacterIndex: 4, effectiveRange: nil))
+        XCTAssertEqual(original.playbackPoint, 4)
+        XCTAssertNil(translated.playbackPoint)
+        XCTAssertNil(original.layoutManager?.temporaryAttribute(.backgroundColor, atCharacterIndex: 4, effectiveRange: nil))
         XCTAssertNil(translated.layoutManager?.temporaryAttribute(.backgroundColor, atCharacterIndex: 4, effectiveRange: nil))
         XCTAssertEqual(library.listening.anchor?.characterOffset, 4)
         XCTAssertEqual(reader.state.preferences.viewMode, .source)
-    }
-
-    func testOnlineClipHighlightsOnlyItsVerifiedTranslationLayer() throws {
-        let translated = "码头的灯亮了。夜班船靠岸。"
-        let range = (translated as NSString).range(of: "夜班船靠岸。")
-        let clip = DesktopSpokenClip(source: translated, variant: .interpretive, sourceRange: range)
-        let narration = DesktopNarrationText(translated, usesMarkdown: false)
-        XCTAssertEqual(clip.displayRange(in: narration, source: translated, variant: .interpretive), range)
-        XCTAssertNil(clip.displayRange(in: narration, source: translated, variant: nil))
-        XCTAssertNil(clip.displayRange(in: narration, source: translated + " ", variant: .interpretive))
     }
 
     func testSelectedOriginalUsesTheSecondOccurrenceAndTheExactStartingOffset() throws {
@@ -933,12 +925,12 @@ final class DesktopReadingFlowTests: XCTestCase {
         let loaded = expectation(description: "Native layout supplies the marked line")
         loaded.assertForOverFulfill = false
         let text = NSAttributedString(string: source, attributes: [.font: NSFont.systemFont(ofSize: 20)])
-        let content = DesktopSelectableProse(text: text, highlight: nil, highlightColor: .clear,
-                                             sourcePoint: prefix.utf16.count, onSelection: { _ in }, onSourceLine: { y in
+        let content = DesktopSelectableProse(text: text, sourcePoint: prefix.utf16.count, playbackPoint: nil,
+                                             followsPlayback: false, onSelection: { _ in }, onSourceLine: { y in
             guard let y else { return }
             XCTAssertGreaterThan(y, 200)
             loaded.fulfill()
-        }).frame(width: 390)
+        }, onPlaybackLine: { _ in }).frame(width: 390)
         _ = NSApplication.shared
         let window = NSWindow(contentRect: NSRect(x: 100, y: 100, width: 400, height: 500), styleMask: [.titled],
                               backing: .buffered, defer: false)
@@ -948,6 +940,44 @@ final class DesktopReadingFlowTests: XCTestCase {
         window.orderBack(nil)
         defer { window.close() }
         await fulfillment(of: [loaded], timeout: 3)
+    }
+
+    func testPlaybackFollowsALaterLineInTheSamePassage() async throws {
+        let sentence = "They followed the train along the north bank. "
+        let prefix = String(repeating: sentence, count: 26)
+        let text = NSAttributedString(string: prefix + "SPOKEN LINE. " + prefix, attributes: [.font: NSFont.systemFont(ofSize: 20)])
+        let point = prefix.utf16.count
+
+        func page(point: Int, follow: Bool) -> some View {
+            ScrollView {
+                DesktopSelectableProse(text: text, sourcePoint: nil, playbackPoint: point,
+                                        followsPlayback: follow, onSelection: { _ in }, onSourceLine: { _ in },
+                                        onPlaybackLine: { _ in })
+                    .frame(width: 390)
+            }
+        }
+
+        _ = NSApplication.shared
+        let window = NSWindow(contentRect: NSRect(x: 100, y: 100, width: 420, height: 500), styleMask: [.titled],
+                              backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let host = NSHostingView(rootView: page(point: 0, follow: true))
+        window.contentView = host
+        window.display()
+        window.orderBack(nil)
+        defer { window.close() }
+        let scroll = try XCTUnwrap(Self.scrollView(in: host))
+        let original = scroll.documentVisibleRect.minY
+
+        host.rootView = page(point: point, follow: false)
+        try await Task.sleep(for: .milliseconds(150))
+        XCTAssertEqual(scroll.documentVisibleRect.minY, original, accuracy: 1)
+
+        host.rootView = page(point: point, follow: true)
+        for _ in 0..<30 where scroll.documentVisibleRect.minY < original + 200 {
+            try await Task.sleep(for: .milliseconds(35))
+        }
+        XCTAssertGreaterThan(scroll.documentVisibleRect.minY, original + 200)
     }
 
     func testMacReaderOpensAtTheSavedLineInsideOneLongPassage() async throws {

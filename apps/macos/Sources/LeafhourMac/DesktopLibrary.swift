@@ -108,6 +108,7 @@ final class DesktopLibrary {
                                           localNarrator: DesktopLocalNarrator(modelDirectory: root.appendingPathComponent("ListeningModels", isDirectory: true)))
         listening.willPlay = { [weak self] session in
             guard let self else { return }
+            self.atmosphere.stop()
             self.conversation?.stopAnswerAudio()
             self.shelfConversation?.stopAnswerAudio()
             if let detached = self.detachedListening, detached.session !== session {
