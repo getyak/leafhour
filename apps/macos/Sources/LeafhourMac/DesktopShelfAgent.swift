@@ -33,7 +33,7 @@ struct DesktopShelfAgent: View {
                 ConversationPane(conversation: conversation, palette: palette, isActive: scenePhase == .active,
                                  pauseBookAudio: { library.listening.pause() },
                                  librarySourceAction: sourceAction(for:), openSource: { _ in },
-                                 close: { presented = false })
+                                 requestSignIn: signIn, close: { presented = false })
                     .frame(width: 398, height: 456)
                     .background(palette.panel)
                     .id(library.account?.id)

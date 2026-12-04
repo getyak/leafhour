@@ -189,11 +189,21 @@ final class DesktopConversation {
         let sentence: DesktopSentenceQuote?
     }
 
-    var unavailableReason: String? {
-        if selectedEngine == .leafhour {
-            return ownerID == nil ? String(localized: "Sign in to use Leafhour AI, or connect a local engine in Settings.") : nil
+    enum EngineBlocker: Equatable {
+        case signIn
+        case reconnect(Harness)
+
+        var message: String? {
+            guard case .reconnect(let engine) = self else { return nil }
+            return String(localized: "Reconnect \(engine.name) in Settings.")
         }
-        return settings.connected(selectedEngine) == nil ? String(localized: "Reconnect \(selectedEngine.name) in Settings.") : nil
+    }
+
+    var engineBlocker: EngineBlocker? {
+        if selectedEngine == .leafhour {
+            return ownerID == nil ? .signIn : nil
+        }
+        return settings.connected(selectedEngine) == nil ? .reconnect(selectedEngine) : nil
     }
 
     var attachedText: String? {
@@ -391,7 +401,7 @@ final class DesktopConversation {
         guard activeID == nil, !stopping else { return }
         let engine = selectedEngine
         // A replaced CLI must not redirect this click to a different provider.
-        guard unavailableReason == nil else { settings.refreshConnections(); return }
+        guard engineBlocker == nil else { settings.refreshConnections(); return }
         let question = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         let anchor = attachment ?? session?.currentAnchor
         guard !question.isEmpty else { return }
