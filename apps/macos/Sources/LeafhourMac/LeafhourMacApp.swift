@@ -136,7 +136,8 @@ struct DesktopRoom: View {
         .onChange(of: isNarrating, initial: true) { _, narrating in
             library.atmosphere.setNarrating(narrating)
         }
-        .onReceive(NotificationCenter.default.publisher(for: .AVAudioEngineConfigurationChange)) { event in
+        // AVAudioEngine posts on its own queue and must be torn down after that callback returns.
+        .onReceive(NotificationCenter.default.publisher(for: .AVAudioEngineConfigurationChange).receive(on: DispatchQueue.main)) { event in
             library.atmosphere.audioConfigurationChanged(event.object)
         }
         .onChange(of: library.account?.id) { _, _ in
