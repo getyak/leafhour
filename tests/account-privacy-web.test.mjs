@@ -29,3 +29,26 @@ test('the browser saves reading records separately and disables the choice when 
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(writes[1].readingRecords,false);assert.equal(readingRecords.disabled,true);
 });
+
+test('registered readers see an off-by-default Langfuse switch only when available',async()=>{
+ const {AGENT_TRACE_DISCLOSURE}=await import('../app/privacy-contract.mjs');
+ const {document,window}=parseHTML('<html><body><main></main></body></html>');
+ let state={revision:'2026-11-10',stateVersion:0,grants:{readingAI:true,speech:false,transcription:false}};
+ const writes=[];
+ const settings=mountAccountPrivacy({root:document.querySelector('main'),document,getSession:()=>({user:{id:'reader'}}),
+  api:async(_path,value)=>{if(value){writes.push(value);state={...state,...value,stateVersion:state.stateVersion+1};}return state;}});
+ settings.update();
+ await new Promise(resolve=>setImmediate(resolve));
+ const trace=document.querySelector('#account-privacy-agentTraceContent');
+ assert.ok(trace.closest('[hidden]'));
+ state={...state,agentTraceContent:false,agentTraceDisclosure:AGENT_TRACE_DISCLOSURE};
+ await settings.refresh();
+ assert.equal(trace.closest('[hidden]'),null);
+ assert.equal(trace.checked,false);
+ trace.checked=true;
+ trace.dispatchEvent(new window.Event('change'));
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(writes.at(-1).agentTraceDisclosure,AGENT_TRACE_DISCLOSURE);
+ assert.equal(writes.at(-1).agentTraceContent,true);
+ assert.equal(writes.at(-1).grants.readingAI,true);
+});

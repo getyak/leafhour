@@ -1,10 +1,11 @@
+import {langfuseConfig} from './agent-tracing.mjs';
 import {createContinuousTranslation} from './continuous-translation.mjs';
 import {CREDIT_UNITS} from './billing-service.mjs';
 import {createWebSearch} from './reading-agent-search.mjs';
 import {createAccountPrivacy,aiRequestScopes} from './account-privacy.mjs';
 import {createAccountDeletion} from './account-deletion.mjs';
 import {createLockedJsonStore} from './locked-json-store.mjs';
-import {withBackendExecutionAuthority} from '../packages/domain/execution-authority.mjs';
+import {executionAuthority,withBackendExecutionAuthority} from '../packages/domain/execution-authority.mjs';
 import {LOCAL_CHAT_ID} from './local-reader-chat.mjs';
 import {sendStaticAudio} from './static-audio.mjs';
 import {sessionCookie,sessionClient} from './auth-session-policy.mjs';
@@ -75,7 +76,7 @@ import {authFailureReturn} from '../app/auth-return.mjs';
 import {createAccountProfile} from './account-profile.mjs';
 import {createAccountUiPreferences} from './account-ui-preferences.mjs';
 import {createObservability} from './observability.mjs';
-import {randomUUID,createHash} from 'node:crypto';
+import {randomUUID,createHash,createHmac} from 'node:crypto';
 import {createPaddleProvider} from './paddleocr.mjs';
 import {createBookIngestion} from './book-ingestion.mjs';
 import {createIngestionStorage} from './ingestion-storage.mjs';
@@ -119,7 +120,9 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
   const accountDeletion=createAccountDeletion({store:privacyStore});
   // A local self-hosted instance supplies its own model configuration; the
   // official hosted instance always requires recorded end-user permission.
-  const privacy=createAccountPrivacy({store:privacyStore,deletion:{view:user=>user.kind==='local'?null:accountDeletion.view(user)},required:!!publicOrigin||env.VERCEL==='1',volcengineSpeech:env.READER_BOOK_AUDIO_PROVIDER==='volcengine-seed-tts-3.0'});
+  const traceIdSecret=env.OBSERVABILITY_ID_SECRET;
+  const agentTraceContentAvailable=!!publicOrigin&&env.LEAFHOUR_LANGFUSE_CONTENT_ENABLED==='true'&&!!langfuseConfig(env)&&typeof traceIdSecret==='string'&&traceIdSecret.length>=32;
+  const privacy=createAccountPrivacy({agentTraceContentAvailable,store:privacyStore,deletion:{view:user=>user.kind==='local'?null:accountDeletion.view(user)},required:!!publicOrigin||env.VERCEL==='1',volcengineSpeech:env.READER_BOOK_AUDIO_PROVIDER==='volcengine-seed-tts-3.0'});
   const privateFunction=(value,scope='readingAI')=>privacy.guard(value,scope);
   const privateSpeech=value=>privacy.provider(value,{synthesize:'speech'});
   let translationDiagnosticsPending=0;
@@ -166,7 +169,12 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     throw fail('书架正在另一处更新，请稍后刷新',409);
   }
   const readingWorkspace=createReadingWorkspaceService({library,readSavedAnnotations:(user,id)=>chat.annotations.savedForNotebook(user,id),dataDir:path.join(dataDir,'library'),dataStore,env,generator:privateFunction(notebookGenerator===undefined?createReaderChatGenerator({env,makeGenerator:createNotebookGenerator}):notebookGenerator)});
-  const readingGenerator=privateFunction(chatGenerator===undefined?createReaderChatGenerator({env}):chatGenerator);
+  const resolveTraceContent=agentTraceContentAvailable?async()=>{
+    const ownerId=executionAuthority()?.ownerId;
+    const permit=await privacy.agentTracePermit(ownerId?{id:ownerId}:null);
+    if(permit)return {permit,actor:createHmac('sha256',traceIdSecret).update('langfuse-agent:'+ownerId).digest('hex')};
+  }:undefined;
+  const readingGenerator=privateFunction(chatGenerator===undefined?createReaderChatGenerator({env,resolveTraceContent,traceSchedule:schedule}):chatGenerator);
   const readingGuides=createReadingGuideService({dataDir:path.join(dataDir,'library','reading-guides'),dataStore,library,generator:privateFunction(readingGuideGenerator===undefined?createReaderChatGenerator({env,makeGenerator:createReadingGuideGenerator}):readingGuideGenerator)});
   const bookFeedTurn=createBookFeedAgent({
     dataDir:path.join(dataDir,'book-feed-agent'),dataStore,signingKey:env.SUPABASE_SECRET_KEY||undefined,
@@ -785,7 +793,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
         res.write(JSON.stringify(value)+'\n');
       };
       try{
-        const result=await creditGate.run({user,action:'conversation',bookId:LIBRARY_CHAT_ID,input:body,execute:input=>chat.sendLibrary(user,input,{clientPlatform:recordPlatform,readingRecordTimeZone:req.headers['x-leafhour-time-zone'],authorizeReadingRecords,...(streaming?{onProgress:frame}:{}),authorizeImage:async()=>(await auth.userFor(token))?.id===user.id,authorizePeople:async()=>(await auth.userFor(token))?.id===user.id})});
+        const result=await creditGate.run({user,action:'conversation',bookId:LIBRARY_CHAT_ID,input:body,execute:input=>chat.sendLibrary(user,input,{clientPlatform:recordPlatform,operationId:requestState.operationId,readingRecordTimeZone:req.headers['x-leafhour-time-zone'],authorizeReadingRecords,...(streaming?{onProgress:frame}:{}),authorizeImage:async()=>(await auth.userFor(token))?.id===user.id,authorizePeople:async()=>(await auth.userFor(token))?.id===user.id})});
         if(result?.status==='failed')domainOutcome(user,{name:'chat_failed',properties:{page:'library',stage:'chat',outcome:'failure',errorKind:'internal'}},{operationId:requestState.operationId,dedupKey:'library-chat-failed:'+result.id});
         if(streaming){frame({type:'result',turn:result});res.end();}else await sendChat(200,result);
       }catch(error){
@@ -964,7 +972,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
           res.write(JSON.stringify(value)+'\n');
         };
         try{
-          const result=await creditGate.run({user,action:'conversation',bookId:id,input:body,execute:input=>chat.send(user,id,input,{clientPlatform:recordPlatform,readingRecordTimeZone:req.headers['x-leafhour-time-zone'],authorizeReadingRecords,...(streaming?{onProgress:frame}:{}),authorizeImage:async()=>(await auth.userFor(token))?.id===user.id,authorizePeople:async()=> (await auth.userFor(token))?.id===user.id})});
+          const result=await creditGate.run({user,action:'conversation',bookId:id,input:body,execute:input=>chat.send(user,id,input,{clientPlatform:recordPlatform,operationId:requestState.operationId,readingRecordTimeZone:req.headers['x-leafhour-time-zone'],authorizeReadingRecords,...(streaming?{onProgress:frame}:{}),authorizeImage:async()=>(await auth.userFor(token))?.id===user.id,authorizePeople:async()=> (await auth.userFor(token))?.id===user.id})});
           if(result?.status==='failed')domainOutcome(user,{name:'chat_failed',properties:{page:'reader',stage:'chat',outcome:'failure',errorKind:'internal'}},{operationId:requestState.operationId,dedupKey:'chat-failed:'+result.id});
           if(streaming){frame({type:'result',turn:result});res.end();}else await sendChat(200,result);
         }catch(error){

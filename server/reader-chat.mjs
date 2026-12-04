@@ -194,7 +194,7 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
   async function finish(user,bookId,id,runId,changes){
     return mutateBook(user,bookId,data=>{const turn=data.turns.find(t=>t.id===id);if(!turn)throw invalid('找不到这次提问',404);if(turn.status==='running'&&turn.runId===runId)Object.assign(turn,changes);return publicTurn(turn);});
   }
-  async function sendSubject(user,bookId,input,{onProgress,authorizePeople,authorizeImage,authorizeReadingRecords,readingRecordTimeZone,clientPlatform}={}){
+  async function sendSubject(user,bookId,input,{onProgress,authorizePeople,authorizeImage,authorizeReadingRecords,readingRecordTimeZone,clientPlatform,operationId}={}){
     const libraryChat=bookId===null;
     const book=libraryChat?(identity(user),null):await bookFor(user,bookId);
     if(!input||Object.keys(input).some(k=>!['id','text','passageId','contentVersion','scopeRevision','quote','selectionOnly','replyTo','guideContext','reactions','preferenceWrites','peopleWrites','voice','billing'].includes(k))||!safeId(input.id)||!text(input.text,Number.MAX_SAFE_INTEGER)||!text(input.contentVersion,256)||!text(input.passageId,128))throw invalid('请提交有效消息');
@@ -239,7 +239,7 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
       const previousImage=!!(previousTurn?.images||previousTurn?.answer?.images)?.length;
       data.turns.push(turn);return {created:true,turn:publicTurn(turn),history,scope,paused,location,imageRequested:!input.selectionOnly&&chatImageIntent(input.text,{previousImage})};
     });
-    if(claimed.archiveNeeded){await archiveLibraryWindow(user,bookId);return sendSubject(user,bookId,input,{onProgress,authorizePeople,authorizeImage,authorizeReadingRecords,readingRecordTimeZone,clientPlatform});}
+    if(claimed.archiveNeeded){await archiveLibraryWindow(user,bookId);return sendSubject(user,bookId,input,{onProgress,authorizePeople,authorizeImage,authorizeReadingRecords,readingRecordTimeZone,clientPlatform,operationId});}
     if(!claimed.created)return claimed.turn;
     for(const run of active.values())if(run.user.id===user.id&&run.bookId===bookId&&claimed.paused.includes(run.id))run.controller.abort();
     const controller=new AbortController(),key=runId;
@@ -297,7 +297,7 @@ export async function createReaderChatService({statisticsOnly=false,library,peop
         // not add a cloud-storage read per chunk or persist provisional text.
         sequence=value.sequence;await onProgress({type:'progress',id:input.id,sequence,text:value.text});
       }:undefined;
-      phase='generation';const candidate=await Promise.race([Promise.resolve().then(()=>withBackendExecutionAuthority(user,async()=>{await tools.assertReadingRecords();return !controller.signal.aborted;},()=>generator({kind:'conversation',...claimed.location,history:claimed.history,readingRecordAccess:!!authorizeReadingRecords&&!input.selectionOnly,runId,requestId:input.id,signal:controller.signal,tools:agentTools,...(progress?{onProgress:progress}:{})}))),abort]);
+      phase='generation';const candidate=await Promise.race([Promise.resolve().then(()=>withBackendExecutionAuthority(user,async()=>{await tools.assertReadingRecords();return !controller.signal.aborted;},()=>generator({kind:'conversation',...claimed.location,history:claimed.history,readingRecordAccess:!!authorizeReadingRecords&&!input.selectionOnly,runId,requestId:input.id,...(operationId?{operationId}:{}),signal:controller.signal,tools:agentTools,...(progress?{onProgress:progress}:{})}))),abort]);
       phase='verify-source';
       if(candidate?.kind!=='conversation'||!text(candidate.summary,Number.MAX_SAFE_INTEGER))throw invalid('回答内容无效');
       await tools.verify();

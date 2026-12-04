@@ -12,6 +12,10 @@ const initial=()=>({kind:'leafhour-observability',schemaVersion:1,revision:0,ana
 function identity(user){if(typeof user?.id!=='string'||!user.id||user.id.length>512||/[\x00-\x1f\x7f]/.test(user.id))throw fail(401);return user.id;}
 function parseConsent(value){if(value?.excluded!==undefined&&typeof value.excluded!=='boolean')throw fail(409);if(!value||value.kind!=='leafhour-observability'||value.schemaVersion!==1||!Number.isSafeInteger(value.revision)||value.revision<0||typeof value.analytics!=='boolean'||typeof value.diagnostics!=='boolean')throw fail(409);return value;}
 function releaseOf(env){const value=env.VERCEL_GIT_COMMIT_SHA||env.GITHUB_SHA||env.SOURCE_VERSION;return typeof value==='string'&&/^[a-f0-9]{7,64}$/i.test(value)?value.toLowerCase():null;}
+export function observabilityEnvironment(env){
+  if(/^[a-f0-9]{40}$/i.test(env.LEAFHOUR_SOURCE_COMMIT||''))return env.LEAFHOUR_CANDIDATE_READONLY==='1'?'preview':'production';
+  return ['production','preview','development'].includes(env.VERCEL_ENV)?env.VERCEL_ENV:'development';
+}
 function secureOrigin(value){try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password&&url.pathname==='/'&&!url.search&&!url.hash?url.origin:null;}catch{return null;}}
 function sentryDsn(value){try{const url=new URL(value);return url.protocol==='https:'&&/^\w+$/.test(url.username)&&!url.password&&/^\/[0-9]+$/.test(url.pathname)&&!url.search&&!url.hash?url.href:null;}catch{return null;}}
 function suppressed(properties){return properties?.errorKind==='aborted'||properties?.outcome==='cancelled'||properties?.status>=400&&properties.status<500;}
@@ -20,7 +24,7 @@ export function createObservability({dataDir,dataStore=null,env=process.env,sche
   const release=releaseOf(env),secret=typeof env.OBSERVABILITY_ID_SECRET==='string'&&env.OBSERVABILITY_ID_SECRET.length>=32?env.OBSERVABILITY_ID_SECRET:null;
   const posthogHost=secureOrigin(env.POSTHOG_HOST||'https://us.i.posthog.com'),projectKey=typeof env.POSTHOG_PROJECT_KEY==='string'&&env.POSTHOG_PROJECT_KEY.length<=512?env.POSTHOG_PROJECT_KEY:null,dsn=sentryDsn(env.SENTRY_DSN);
   const globallyEnabled=['1','true'].includes(env.LEAFHOUR_OBSERVABILITY_ENABLED),enabled=globallyEnabled&&!!secret&&!!(projectKey&&posthogHost||dsn);
-  const environment=['production','preview','development'].includes(env.VERCEL_ENV)?env.VERCEL_ENV:'development';
+  const environment=observabilityEnvironment(env);
   const excludedIds=new Set(String(env.OBSERVABILITY_EXCLUDED_USER_IDS||'').split(',').map(value=>value.trim()).filter(Boolean));
   let pending=0,systemSeen=[];
   const excluded=(user,record)=>String(user?.email||'').trim().toLowerCase()==='test@cubxxw.com'||excludedIds.has(user?.id)||record?.excluded===true;

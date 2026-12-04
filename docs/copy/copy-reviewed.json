@@ -3,10 +3,10 @@
   "scope": "One agent source-inspected English data-settings action. The removed content return action is retired with evidence; shared-header and footer literals remain unknown. No human review or whole-page review.",
   "reviews": [
     {
-      "candidateId": "candidate:app/en/privacy.html:21:6714",
+      "candidateId": "candidate:app/en/privacy.html:21:7096",
       "locale": "en",
       "valueSha256": "ad95c620f939414cbc1aecf7ca5141b9bf9cb2b8e835e2800c9c342cb0790f9b",
-      "sourceSha256": "69e47368e43ea4e68dc3cff73153da55f986916741800a6a06b7dcdb5fa9e089",
+      "sourceSha256": "44c3ee8b46118bcd440a512f56d627df20dc0af89c92a8a510f0c1ac26ad7e45",
       "by": "agent",
       "surface": "privacy-page content data-settings link",
       "trigger": "reach the end of the privacy notice; open the existing Settings Data panel",

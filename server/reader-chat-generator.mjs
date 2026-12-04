@@ -47,11 +47,11 @@ function failure(error){
   const reason=signals.includes('missing-package')?'missing-runtime-package':signals.some(s=>['native-binding','native-probe','node-internals','shared-library'].includes(s))?'native-runtime':signals.includes('sandbox-host')?'sandbox-preparation':signals.includes('host-preparation')?'host-preparation':signals.includes('read-only-filesystem')?'read-only-filesystem':/initializ(?:e|ation)|handshake|transport closed/i.test(message)?'runtime-initialization':/pricing|费用参照/i.test(message)?'pricing-reference':/budget|额度/i.test(message)?'generation-budget':errorTypes.includes('TransportClosedError')?'transport-closed':errorTypes.includes('RequestTimeoutError')?'runtime-timeout':'runtime-failure';
   return {code,reason:terminal?'response-validation':reason,signals,errorTypes,...(rpcCode===undefined?{}:{rpcCode}),...(causeLimitReached?{causeLimitReached:true}:{}),...(terminal?{terminal}:{})};
 }
-export function createReaderChatGenerator({env=process.env,makeGenerator=createChatGenerator,logger=diagnostic=>console.error(JSON.stringify(diagnostic)),inputLabel,systemPrompt}={}){
+export function createReaderChatGenerator({env=process.env,makeGenerator=createChatGenerator,logger=diagnostic=>console.error(JSON.stringify(diagnostic)),inputLabel,systemPrompt,resolveTraceContent,traceSchedule}={}){
   if(!env.DEEPSEEK_API_KEY)return null;
   // Optional prompt/label forwarding only; runtime diagnostics and credential
   // handling stay in this one factory. Existing callers keep their defaults.
-  const generate=makeGenerator({runRoot:env.VERCEL?path.join(tmpdir(),'marginalia-reading-chat'):undefined,timeoutMs:systemPrompt===undefined?chatRuntimeTimeout(env):75000,env,...(inputLabel!==undefined?{inputLabel}:{}),...(systemPrompt!==undefined?{systemPrompt}:{})});
+  const generate=makeGenerator({runRoot:env.VERCEL?path.join(tmpdir(),'marginalia-reading-chat'):undefined,timeoutMs:systemPrompt===undefined?chatRuntimeTimeout(env):75000,env,...(resolveTraceContent?{resolveTraceContent}:{}),...(traceSchedule?{traceSchedule}:{}),...(inputLabel!==undefined?{inputLabel}:{}),...(systemPrompt!==undefined?{systemPrompt}:{})});
   const reported=new WeakSet();
   const phases=new Set(['record-question','quota','generation','verify-source','verify-version','save-answer','preparation','initialize','run','publish','cleanup']);
   const reportFailure=(error,{phase,requestId,runId}={})=>{

@@ -1,6 +1,6 @@
 import {digest,fail} from './document-import.mjs';
 import {executionAuthority,withExecutionAuthority} from '../packages/domain/execution-authority.mjs';
-import {VOLCENGINE_SPEECH_DISCLOSURE} from '../app/privacy-contract.mjs';
+import {VOLCENGINE_SPEECH_DISCLOSURE,AGENT_TRACE_DISCLOSURE} from '../app/privacy-contract.mjs';
 export const AI_PRIVACY_REVISION='2026-11-10';
 export const LIVE_VOICE_PRIVACY_REVISION='2026-11-25-live-voice-v1';
 export const AI_PRIVACY_SCOPES=Object.freeze(['readingAI','speech','transcription']);
@@ -9,24 +9,28 @@ const owner=user=>{if(!user?.id||user.is_anonymous)throw fail('请先登录自�
 const consentRequired=scope=>Object.assign(fail('请先在网页版书房的“设置 → 数据与迁移”或新版 App 的“账号 → 隐私与 AI 服务”中选择这项权限',428),{code:'ai_consent_required',scope,revision:AI_PRIVACY_REVISION,privacyRejected:true,submissionState:'rejected'});
 const transcriptionAllowed=row=>row.revision===AI_PRIVACY_REVISION&&row.grants?.transcription===true;
 const readingRecordsAllowed=row=>row.revision===AI_PRIVACY_REVISION&&row.grants?.readingAI===true&&row.readingRecords===true;
+const traceContentAllowed=row=>row.revision===AI_PRIVACY_REVISION&&row.grants?.readingAI===true&&row.agentTraceContent===AGENT_TRACE_DISCLOSURE;
 const liveVoiceAllowed=row=>transcriptionAllowed(row)&&row.liveVoice?.revision===LIVE_VOICE_PRIVACY_REVISION&&row.liveVoice.allowed===true&&row.liveVoice.stateVersion===row.stateVersion;
 export function privacyErrorDetails(error){
  if(!['ai_consent_required','account_deletion_pending'].includes(error?.code))return {};
  return {code:error.code,...(AI_PRIVACY_SCOPES.includes(error.scope)?{scope:error.scope}:{}),...(error.revision===AI_PRIVACY_REVISION?{revision:error.revision}:{})};
 }
-export function createAccountPrivacy({store,deletion=null,clock=Date.now,required=true,volcengineSpeech=false}){
+export function createAccountPrivacy({store,deletion=null,clock=Date.now,required=true,volcengineSpeech=false,agentTraceContentAvailable=false}){
  const key=user=>'privacy/ai/'+digest(owner(user).id);
  const speechDisclosure=volcengineSpeech?VOLCENGINE_SPEECH_DISCLOSURE:null;
  async function view(user){
   const row=await store.read(key(user),{}),grants=empty();
   if(row.revision===AI_PRIVACY_REVISION)for(const scope of AI_PRIVACY_SCOPES)grants[scope]=row.grants?.[scope]===true;
   if(speechDisclosure&&row.speechDisclosure!==speechDisclosure)grants.speech=false;
-  return {revision:AI_PRIVACY_REVISION,stateVersion:row.stateVersion??0,grants,readingRecords:readingRecordsAllowed(row),updatedAt:row.updatedAt??null,deletion:deletion?await deletion.view(user):null,...(speechDisclosure?{speechDisclosure}:{})};
+  return {revision:AI_PRIVACY_REVISION,stateVersion:row.stateVersion??0,grants,readingRecords:readingRecordsAllowed(row),...(agentTraceContentAvailable?{agentTraceContent:traceContentAllowed(row),agentTraceDisclosure:AGENT_TRACE_DISCLOSURE}:{}),updatedAt:row.updatedAt??null,deletion:deletion?await deletion.view(user):null,...(speechDisclosure?{speechDisclosure}:{})};
  }
  async function save(user,input){
   owner(user);
-  if(!input||Object.keys(input).some(k=>!['revision','grants','stateVersion','speechDisclosure','readingRecords'].includes(k))||!Object.hasOwn(input,'revision')||!Object.hasOwn(input,'grants')||!Object.hasOwn(input,'stateVersion')||!Number.isSafeInteger(input.stateVersion)||input.stateVersion<0||!input.grants||typeof input.grants!=='object'||Array.isArray(input.grants)||Object.keys(input.grants).length!==3||AI_PRIVACY_SCOPES.some(s=>typeof input.grants[s]!=='boolean'))throw fail('请分别选择三个 AI 数据授权范围',400);
+  if(!input||Object.keys(input).some(k=>!['revision','grants','stateVersion','speechDisclosure','readingRecords','agentTraceContent','agentTraceDisclosure'].includes(k))||!Object.hasOwn(input,'revision')||!Object.hasOwn(input,'grants')||!Object.hasOwn(input,'stateVersion')||!Number.isSafeInteger(input.stateVersion)||input.stateVersion<0||!input.grants||typeof input.grants!=='object'||Array.isArray(input.grants)||Object.keys(input.grants).length!==3||AI_PRIVACY_SCOPES.some(s=>typeof input.grants[s]!=='boolean'))throw fail('请分别选择三个 AI 数据授权范围',400);
   if(input.readingRecords!==undefined&&(typeof input.readingRecords!=='boolean'||input.readingRecords&&!input.grants.readingAI))throw fail('请先开启阅读 AI，再允许查阅阅读记录',400);
+  if(input.agentTraceContent!==undefined&&typeof input.agentTraceContent!=='boolean')throw fail('Agent diagnostic consent must be a boolean',400);
+  if(input.agentTraceContent===true&&(!agentTraceContentAvailable||input.agentTraceDisclosure!==AGENT_TRACE_DISCLOSURE))throw fail('Reload the current Langfuse Cloud disclosure',409);
+  if(input.agentTraceContent===true&&!input.grants.readingAI)throw consentRequired('readingAI');
   if(input.revision!==AI_PRIVACY_REVISION)throw fail('数据说明已更新，请重新阅读后选择',409);
   if(Object.hasOwn(input,'speechDisclosure')&&input.speechDisclosure!==speechDisclosure)throw fail('语音服务说明已更新，请重新阅读后选择',409);
   if(deletion&&await deletion.view(user)&&AI_PRIVACY_SCOPES.some(s=>input.grants[s]))throw Object.assign(fail('账户正在办理删除，不能开启新的 AI 处理',403),{code:'account_deletion_pending',privacyRejected:true,submissionState:'rejected'});
@@ -41,9 +45,20 @@ export function createAccountPrivacy({store,deletion=null,clock=Date.now,require
    else delete row.liveVoice;
    if(input.grants.readingAI&&(input.readingRecords??readingRecordsAllowed(row)))row.readingRecords=true;
    else delete row.readingRecords;
+   if(!input.grants.readingAI||input.agentTraceContent===false)delete row.agentTraceContent;
+   else if(input.agentTraceContent===true)row.agentTraceContent=AGENT_TRACE_DISCLOSURE;
    Object.assign(row,{revision:AI_PRIVACY_REVISION,stateVersion:input.stateVersion+1,grants:{...input.grants},updatedAt:new Date(clock()).toISOString()});
   });
   return view(user);
+ }
+ async function agentTracePermit(user){
+  if(!agentTraceContentAvailable||!user?.id||user.is_anonymous)return null;
+  const state=await view(user);
+  if(!state.agentTraceContent||state.deletion)return null;
+  return async()=>{
+   const current=await view(user);
+   return current.stateVersion===state.stateVersion&&current.agentTraceContent&&!current.deletion;
+  };
  }
  async function assert(user,scope){
   if(!required)return;
@@ -89,7 +104,7 @@ export function createAccountPrivacy({store,deletion=null,clock=Date.now,require
   if(!value||!required)return value;
   return Object.fromEntries(Object.entries(value).map(([key,value])=>[key,methods[key]&&typeof value==='function'?guard(value,methods[key]):value]));
  }
- return {view,save,assert,liveVoiceView,saveLiveVoice,assertLiveVoice,guard,provider};
+ return {view,save,assert,agentTracePermit,liveVoiceView,saveLiveVoice,assertLiveVoice,guard,provider};
 }
 // Only operations which may initiate new external AI work are gated here.
 // Reading cached results, recovery/cancellation and local records never imply consent.
