@@ -686,7 +686,15 @@ private struct ChapterPage: View {
                 }
                 .frame(maxWidth: pageWidth)
                 .padding(.horizontal, Self.pageInset).padding(.top, 43)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, minHeight: viewportHeight, alignment: .top)
+                .background {
+                    if let selectedPassage {
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .onTapGesture { onClearPassage(selectedPassage) }
+                            .accessibilityHidden(true)
+                    }
+                }
                 .coordinateSpace(name: DesktopSourceLine.contentSpace)
                 .modifier(LegacyReaderScrollOffset { offset in
                     toolbarVisibility.update(offset: offset, userDriven: laidOut && pendingRestore == nil)
