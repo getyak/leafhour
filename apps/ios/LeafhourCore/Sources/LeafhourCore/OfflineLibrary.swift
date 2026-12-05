@@ -446,6 +446,11 @@ public actor OfflineLibrary {
         }.sorted { $0.importedAt > $1.importedAt }
     }
 
+    /// Read one shelf index without rescanning the profile or opening a reader.
+    public func shelfBook(_ id: String) throws -> LocalBook {
+        try indexedBook(id, at: bookDirectory(id))
+    }
+
     /// Decode an unchanged index once for listing and frequent durable state
     /// and reading-time saves. Opening/verify keep their full integrity checks.
     func indexedBook(_ id: String, at folder: URL) throws -> LocalBook {

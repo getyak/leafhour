@@ -16,25 +16,27 @@ struct ShelfBookCover: View {
     var body: some View {
         let _ = interfaceLocale
         ZStack {
-            fallback
-            if loadedKey == resource?.key, let artwork {
+            if let image = (loadedKey == resource?.key ? artwork : nil) ?? resource?.cachedThumbnail {
                 GeometryReader { geometry in
-                    Image(uiImage: artwork).resizable().scaledToFit().frame(width: geometry.size.width, height: geometry.size.height)
+                    Image(uiImage: image).resizable().scaledToFit().frame(width: geometry.size.width, height: geometry.size.height)
                         .background(Color(uiColor: .secondarySystemGroupedBackground)).clipped()
                 }
+            } else {
+                fallback
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: compact ? 4 : 6))
         .accessibilityHidden(true)
         .task(id: (resource?.key ?? "") + ":" + String(retryRevision)) {
-            artwork = nil; loadedKey = nil
             let key = resource?.key
+            if loadedKey == key && artwork != nil { return }
             let image = await resource?.load()
             guard !Task.isCancelled, key == resource?.key else { return }
             artwork = image; loadedKey = key
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active && artwork == nil { retryRevision += 1 }
+            if phase == .active && resource != nil && resource?.cachedThumbnail == nil
+                && (loadedKey != resource?.key || artwork == nil) { retryRevision += 1 }
         }
     }
     private var fallback: some View {
@@ -229,11 +231,11 @@ struct LibraryShelfTile: View {
     var body: some View {
         let _ = interfaceLocale
         if dynamicTypeSize.isAccessibilitySize {
-            LibraryShelfRow(item: item, downloadUnavailable: downloadUnavailable, opening: opening, offline: offline, isActive: isActive, progress: progress, status: status, resource: resource, cancel: cancel, selecting: selecting, selected: selected, pinned: pinned, select: select, togglePin: togglePin, share: share, visibilityAction: visibilityAction, accountAction: accountAction, open: open, details: details)
+            LibraryShelfRow(item: item, downloadUnavailable: downloadUnavailable, opening: opening, offline: offline, isActive: isActive, progress: progress, status: status, resource: resource, cancel: cancel, selecting: selecting, selected: selected, pinned: pinned, select: select, togglePin: togglePin, share: share, visibilityAction: visibilityAction, accountAction: accountAction, open: open, details: details, ideas: ideas)
         } else {
             VStack(alignment: .leading, spacing: 8) {
                 Button(action: open) {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 7) {
                         ShelfBookCover(title: item.displayTitle, author: item.displayAuthor, resource: resource)
                             .aspectRatio(2.0 / 3, contentMode: .fit)
                             .shadow(color: .black.opacity(0.07), radius: 5, x: 0, y: 3)
@@ -248,8 +250,16 @@ struct LibraryShelfTile: View {
                             Text(item.displayTitle).font(.system(size: titleSize, weight: .medium)).foregroundStyle(.primary).lineLimit(2, reservesSpace: true)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        if !item.displayAuthor.isEmpty { Text(item.displayAuthor).font(.system(size: authorSize)).foregroundStyle(.secondary).lineLimit(1) }
-                    }.contentShape(Rectangle())
+                        Text(item.displayAuthor)
+                            .font(.system(size: authorSize))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1, reservesSpace: true)
+                    }
+                    .padding(7)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                    .background(Color.shelfTile, in: RoundedRectangle(cornerRadius: 13))
+                    .overlay { RoundedRectangle(cornerRadius: 13).strokeBorder(Color.leafInk.opacity(0.13)) }
+                    .contentShape(RoundedRectangle(cornerRadius: 13))
                 }
                 .buttonStyle(.plain)
                 .disabled(!selecting && (opening || (isActive && item.local?.cloud != nil) || (item.local == nil && downloadUnavailable)))

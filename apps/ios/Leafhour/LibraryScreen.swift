@@ -72,7 +72,7 @@ struct LibraryScreen: View {
     private var shelfColumns: [GridItem] {
         dynamicTypeSize.isAccessibilitySize
             ? [GridItem(.flexible(), alignment: .top)]
-            : Array(repeating: GridItem(.flexible(minimum: 0), spacing: 12, alignment: .top), count: 3)
+            : [GridItem(.adaptive(minimum: 101, maximum: 168), spacing: 10, alignment: .top)]
     }
     private var resumeItem: LibraryShelfItem? { model.continuingShelfItem }
     private var resumeLookupKey: String { (model.account?.id ?? "device") + ":" + (resumeItem?.id ?? "") + ":" + String(describing: resumeItem?.cloud?.activityAt) }
@@ -130,7 +130,8 @@ struct LibraryScreen: View {
             !Task.isCancelled && marker == model.importAccountContext && allowsArrival() && !interactedWithShelf &&
             path.isEmpty && !searching && !importing && !selecting && canPresentIncomingBook && model.incomingBookRequest == nil
         }
-        await model.loadCachedShelf()
+        await model.prepareCachedShelf()
+        guard !Task.isCancelled else { return }
         didLoad = true
         let attempted = firstAppearance ? await model.openReadingOnArrival(allowCloud: false, isCurrent: canOpenReading) : false
         await model.reload(loadShelf: false)
@@ -145,7 +146,7 @@ struct LibraryScreen: View {
     // minimum supported Xcode compiler can type-check each expression.
     private var shelfScaffold: some View {
         Group {
-            if !didLoad {
+            if !didLoad && !model.hasLoadedShelf {
                 ProgressView(L("正在打开书房…")).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if allItems.isEmpty && (model.accountShelf?.archivedBooks.isEmpty ?? true) && model.localArchivedIDs.isEmpty && model.jobs.isEmpty {
                 emptyLibrary
@@ -264,7 +265,9 @@ struct LibraryScreen: View {
     private var listShelf: some View {
         List {
             if let item = resumeItem, filter == .all, query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                Section(L("继续读")) { resumeCard(item) }
+                resumeCard(item)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
             }
             Section {
                 if visibleItems.isEmpty { filteredEmptyState.listRowBackground(Color.clear) }
@@ -292,14 +295,12 @@ struct LibraryScreen: View {
             VStack(alignment: .leading, spacing: 16) {
                 if let item = resumeItem, filter == .all, query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     resumeCard(item)
-                        .padding(16)
-                        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
                 }
                 shelfHeader
                 LibraryShelfSyncStatus(model: model)
                 if visibleItems.isEmpty { filteredEmptyState.frame(maxWidth: .infinity) }
                 else {
-                    LazyVGrid(columns: shelfColumns, alignment: .leading, spacing: 20) {
+                    LazyVGrid(columns: shelfColumns, alignment: .leading, spacing: 12) {
                         ForEach(visibleItems) { item in
                             LibraryShelfTile(item: item, downloadUnavailable: model.busy, opening: item.cloud?.id != nil && item.cloud?.id == model.openingCloudBookID, offline: offlineControl(item), isActive: isActive(item), progress: model.activityProgress, status: model.status, resource: model.coverResource(item), cancel: model.activityCanCancel ? { model.cancelImport() } : nil, selecting: selecting, selected: selectedIDs.contains(item.id), pinned: pinnedIDs.contains(item.id), select: { beginSelection(item) }, togglePin: { setPins([item.id], pinned: !pinnedIDs.contains(item.id)) }, share: { sharing = ShelfShareSelection(items: [item]) }, visibilityAction: { changeVisibility([item]) }, accountAction: model.accountShelf?.isAuthoritative == true ? { action in Task { await model.changeAccountShelf(action) } } : nil, open: { open(item) }, details: { details(item) }, ideas: ideas(item))
                         }
@@ -314,7 +315,7 @@ struct LibraryScreen: View {
                     .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
                 }
             }
-            .padding(20)
+            .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 20)
         }
         .accessibilityIdentifier("library-shelf-grid")
     }
@@ -408,28 +409,51 @@ struct LibraryScreen: View {
     }
 
     private func resumeCard(_ item: LibraryShelfItem) -> some View {
-        Button { open(item) } label: {
-            HStack(spacing: 14) {
-                if !dynamicTypeSize.isAccessibilitySize { ShelfBookCover(title: item.displayTitle, author: item.displayAuthor, compact: true, resource: model.coverResource(item)) }
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(L("继续读")).font(.caption.weight(.semibold)).foregroundStyle(Color.leafInk)
-                    Text(item.displayTitle).font(.headline).foregroundStyle(.primary)
-                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-                        .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
-                    if let label = item.cloud?.resume?.label ?? (item.local?.id == resumeBookID && resumeOwnerKey == pinOwner ? resumeChapter : nil) {
-                        Text(item.displayResumeLabel(label)).font(.subheadline).foregroundStyle(.secondary)
+        let chapter = item.cloud?.resume?.label ?? (item.local?.id == resumeBookID && resumeOwnerKey == pinOwner ? resumeChapter : nil)
+        return Button { open(item) } label: {
+            HStack(spacing: 17) {
+                VStack(alignment: .leading, spacing: 7) {
+                    Label(L("继续读"), systemImage: "bookmark.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color(red: 0.92, green: 0.82, blue: 0.61))
+                    Text(item.displayTitle)
+                        .font(.title3.weight(.semibold))
+                        .fontDesign(.serif)
+                        .foregroundStyle(Color.white)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let chapter {
+                        Text(item.displayResumeLabel(chapter)).font(.caption)
+                            .foregroundStyle(Color.white.opacity(0.78))
                             .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-                            .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if !dynamicTypeSize.isAccessibilitySize {
+                    ShelfBookCover(title: item.displayTitle, author: item.displayAuthor, compact: true, resource: model.coverResource(item))
+                        .environment(\.colorScheme, .dark)
+                        .frame(width: 65, height: 98)
+                        .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(.white.opacity(0.18)) }
+                        .shadow(color: .black.opacity(0.38), radius: 7, x: 2, y: 6)
+                }
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.white.opacity(0.75)).accessibilityHidden(true)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
+            .padding(16)
+            .frame(minHeight: 119)
+            .background {
+                RoundedRectangle(cornerRadius: 19).fill(
+                    LinearGradient(colors: [Color(red: 0.08, green: 0.17, blue: 0.14),
+                                            Color(red: 0.20, green: 0.34, blue: 0.27)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+                )
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 19))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(L("继续阅读，\(item.displayTitle)"))
+        .accessibilityValue(chapter.map { item.displayResumeLabel($0) } ?? "")
     }
 
     private func loadResume() async {
@@ -438,6 +462,7 @@ struct LibraryScreen: View {
         let owner = model.account?.id
         guard let library = model.library else { resumeBookID = nil; resumeChapter = nil; return }
         let savedID = resumeItem?.local?.id
+        guard resumeItem?.cloud?.resume?.label == nil else { return }
         guard !Task.isCancelled, owner == model.account?.id, resumeLoadID == requestID, savedID == resumeItem?.local?.id else { return }
         guard let savedID, let book = model.books.first(where: { $0.id == savedID }) else {
             resumeBookID = nil; resumeChapter = nil; return

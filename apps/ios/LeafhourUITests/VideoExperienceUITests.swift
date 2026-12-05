@@ -2776,8 +2776,15 @@ final class VideoExperienceUITests: XCTestCase {
         XCTAssertEqual(app.buttons["reader-contents"].value as? String, before, "Dismissing the system selection must not also advance the book")
     }
 
+    private func launchGridShelfFixture() {
+        app.launchArguments = ["--get317-acceptance", "--get317-reset", "--get344-cover-fixtures", "--get460-shelf",
+                               "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + GET328CurrentAcceptance.launchArguments
+        app.launch()
+        require(app.staticTexts["6 本书"], timeout: 25)
+    }
+
     func test90QuietShelfHasCompactMenusAndNoRestingDownloadCopy() {
-        launch(["--get344-cover-fixtures"]); setLayout("封面网格")
+        launchGridShelfFixture()
         XCTAssertFalse(app.segmentedControls.buttons["全部"].exists)
         XCTAssertFalse(app.staticTexts["尚未下载"].exists)
         XCTAssertFalse(app.staticTexts["下载并阅读"].exists)
@@ -2798,8 +2805,30 @@ final class VideoExperienceUITests: XCTestCase {
         },object:nil)
         XCTAssertEqual(XCTWaiter.wait(for:[ready],timeout:8),.completed,"The visible book must have actual remote artwork")
         capture("GET344-quiet-cover-shelf")
-        openAccountSheet(); capture("GET344-account-settings")
+        let profile = app.buttons["library-avatar"]
+        let accountSettings = app.buttons["settings-account"]
+        require(profile)
+        profile.tap()
+        if !accountSettings.waitForExistence(timeout: 3), profile.isHittable {
+            profile.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        require(accountSettings)
+        capture("GET344-account-settings")
     }
+
+    func testShelfContinuationOpensTheBookAfterReturningToTheGrid() {
+        launchGridShelfFixture()
+        openBook(textTitle)
+        shelf()
+        let cancelSearch = app.buttons["library-search-cancel"]
+        if cancelSearch.exists { cancelSearch.tap() }
+        let continuation = app.buttons["继续阅读，" + textTitle]
+        require(continuation)
+        capture("iOS reading room and featured cover")
+        continuation.tap()
+        require(reader)
+    }
+
     func test91ReadingModesUseIndependentTranslationsAndPersist() {
         launch(); openBook(translatedTitle)
         XCTAssertTrue((reader.value as? String)?.contains("GET317 SYNTHETIC") == true)
