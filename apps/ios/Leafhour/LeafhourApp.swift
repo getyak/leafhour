@@ -1199,17 +1199,14 @@ final class LibraryModel {
         let marker = contextID, intent = listening.intentRevision
         do {
             guard let resume = try await library.listeningResume(), listeningBookIsVisible(resume.bookID) else { return }
-            guard marker == contextID, intent == listening.intentRevision, reader == nil else { return }
-            let token = UUID(), sync = self.sync
-            if let sync { await sync.claimReadingBook(resume.bookID, token: token) }
-            var retained = false
-            defer { if !retained, let sync { Task { await sync.releaseReadingBook(resume.bookID, token: token) } } }
+            guard marker == contextID, intent == listening.intentRevision, reader == nil, openingBookID == nil else { return }
             let opening = try await library.readingOpening(resume.bookID)
             try await library.verifyReadingOpening(opening)
-            guard marker == contextID, intent == listening.intentRevision, reader == nil,
+            guard marker == contextID, intent == listening.intentRevision, reader == nil, openingBookID == nil,
                   listening.session == nil, listeningBookIsVisible(resume.bookID),
                   opening.book.sourceVersion == resume.sourceVersion,
                   opening.book.cloud?.ownerID == nil || opening.book.cloud?.ownerID == account?.id else { return }
+            let token = UUID(), sync = self.sync
             let store: any ReaderStateStore = opening.book.cloud != nil && sync != nil
                 ? CloudReaderStateStore(library: library, sync: sync!) : library
             let session = ReaderSession(book: opening.book, state: opening.state, original: opening.original,
@@ -1220,12 +1217,19 @@ final class LibraryModel {
             if let rows = try? await library.readingTranslations(bookID: opening.book.id, targetLanguage: session.translationSettings.targetLanguage) {
                 session.updateTranslations(rows)
             }
-            guard marker == contextID, intent == listening.intentRevision, reader == nil, listening.session == nil else { return }
+            guard !Task.isCancelled, marker == contextID, intent == listening.intentRevision,
+                  reader == nil, openingBookID == nil, listening.session == nil, listeningBookIsVisible(resume.bookID) else { return }
+            if let sync { await sync.claimReadingBook(resume.bookID, token: token) }
+            var retained = false
+            defer { if !retained, let sync { Task { await sync.releaseReadingBook(resume.bookID, token: token) } } }
+            guard !Task.isCancelled, marker == contextID, intent == listening.intentRevision,
+                  reader == nil, openingBookID == nil, listening.session == nil, listeningBookIsVisible(resume.bookID) else { return }
             if let sync { readerOwnerships[resume.bookID] = ReadingOwnership(bookID: resume.bookID, token: token, sync: sync) }
             retained = true
             listening.restore(session, speech: ReaderSpeech(), resume: resume, library: library)
         } catch {
-            if marker == contextID { message = L("上次听书入口暂时无法恢复，原来的书籍和听书位置仍保留。") }
+            // Optional startup work leaves the saved listening position available
+            // for a later open. An explicit open can surface an actionable failure.
         }
     }
 

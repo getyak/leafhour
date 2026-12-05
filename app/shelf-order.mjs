@@ -39,7 +39,7 @@ export function mountShelfDrag({grid,getBooks,getOwner,onReorder,onError=()=>{},
   grid.addEventListener('dragstart',event=>{
     if(!enabled()){event.preventDefault();reset();return;}
     const card=event.target.closest('.book-card[data-book-id]'),link=event.target.closest('a');
-    if(!card||!grid.contains(card)||event.target.closest('button,input,select,textarea')||link&&!link.matches('.book-art')||pending?.touch||drag?.touch){event.preventDefault();return;}
+    if(!card||!grid.contains(card)||event.target.closest('button,input,select,textarea')||link&&!link.matches('.book-card-link')||pending?.touch||drag?.touch){event.preventDefault();return;}
     begin(card);event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('application/x-page-by-page-book',drag.id);const cover=card.querySelector('.book-cover');event.dataTransfer.setDragImage(cover,cover.offsetWidth/2,cover.offsetHeight/2);
   });
   grid.addEventListener('dragover',event=>{if(!drag||drag.pointer!==undefined)return;event.preventDefault();event.dataTransfer.dropEffect='move';over(event.clientX,event.clientY);});
@@ -56,7 +56,7 @@ export function mountShelfDrag({grid,getBooks,getOwner,onReorder,onError=()=>{},
     blockedClick=null;
     if(event.isPrimary===false){reset();return;}
     const card=event.target.closest('.book-card[data-book-id]'),handle=event.target.closest('.book-drag-handle'),link=event.target.closest('a');
-    if(!card||!grid.contains(card)||event.button!==0||!handle&&(event.target.closest('button,input,select,textarea')||link&&!link.matches('.book-art')))return;
+    if(!card||!grid.contains(card)||event.button!==0||!handle&&(event.target.closest('button,input,select,textarea')||link&&!link.matches('.book-card-link')))return;
     if(handle){event.preventDefault();beginPointer(card,event,false);return;}
     if(event.pointerType!=='touch')return;
     reset();const hold={id:event.pointerId,x:event.clientX,y:event.clientY,owner:getOwner(),touch:true};
@@ -85,6 +85,6 @@ export function mountShelfDrag({grid,getBooks,getOwner,onReorder,onError=()=>{},
   grid.addEventListener('keydown',event=>{if(event.key==='Escape'&&(drag||pending)){event.preventDefault();reset();}});window.addEventListener('blur',reset);
   // The second finger can land outside this grid (sidebar or page margin).
   document.addEventListener('pointerdown',event=>{if(event.isPrimary===false&&(drag||pending))reset();},true);
-  function decorate(card){card.draggable=enabled();const art=card.querySelector('.book-art');if(art){art.draggable=false;art.setAttribute('aria-describedby','shelf-order-help');}const handle=card.querySelector('.book-drag-handle');if(handle&&labels.dragHint){handle.setAttribute('aria-label',labels.dragHint);handle.setAttribute('title',labels.dragHint);}}
+  function decorate(card){card.draggable=enabled();const link=card.querySelector('.book-card-link');if(link){link.draggable=false;link.setAttribute('aria-describedby','shelf-order-help');}const handle=card.querySelector('.book-drag-handle');if(handle&&labels.dragHint){handle.setAttribute('aria-label',labels.dragHint);handle.setAttribute('title',labels.dragHint);}}
   return {decorate,reset};
 }

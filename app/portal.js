@@ -250,16 +250,24 @@ function landingBookCard(book){
 }
 function bookCard(book){
   const identityLabel=(node,id)=>{const spec={attr:'aria-label',render:()=>t(id,{title:bookCoverLabel(book,getUiLocale()).title})};node.setAttribute(spec.attr,spec.render());if(typeof registerCardNode==='function')registerCardNode(node,spec);};
-  const card=make('article','book-card'),art=make('a','book-art '+(book.cover||'private')),readerTarget=readingBookUrl(book);art.href=readerTarget;ownedHref(art,readerTarget);identityLabel(art,book.resume?'portal.card.continueAria':'portal.card.readAria');
-  const cover=make('div','book-cover');paintBookCover(cover,book);art.append(cover);
-  const meta=make('div','book-meta'),heading=make('h3'),title=make('a','book-title-link'),author=make('p','book-author');paintBookIdentity(title,book);
+  const card=make('article','book-card'),link=make('a','book-card-link'),readerTarget=readingBookUrl(book);
+  link.href=readerTarget;ownedHref(link,readerTarget);identityLabel(link,book.resume?'portal.card.continueAria':'portal.card.readAria');
+  const art=make('div','book-art '+(book.cover||'private')),cover=make('div','book-cover');
+  paintBookCover(cover,book);art.append(cover);
+  const meta=make('div','book-meta'),heading=make('h3'),title=make('span','book-title-link'),author=make('p','book-author');
+  paintBookIdentity(title,book);
   // A source filename is literal fallback text, not an author to relocalize.
   if(bookCoverLabel(book,getUiLocale()).author)paintBookIdentity(author,book,'author');else{author.textContent=book.source?.filename||'';author.setAttribute('lang','und');author.setAttribute('title',author.textContent);}
-  title.href=readerTarget;ownedHref(title,readerTarget);heading.append(title);meta.append(heading,author);
+  heading.append(title);meta.append(heading,author);
+  link.append(art,meta);card.append(link);
   const label=make('p','book-label');
-  if(book.chineseSample){const sampleTarget=chineseTrialUrl(book);const trial=cardLabel(make('a','source-link'),'portal.card.sampleShort',{count:book.chineseSample.paragraphs});trial.href=sampleTarget;ownedHref(trial,sampleTarget);label.append(trial);}else cardLabel(label,book.visibility==='public'?'portal.card.public':'portal.card.private',book.visibility==='public'?null:{format:String(book.source?.format||'TEXT').toUpperCase()});meta.append(label);
-  const bottom=make('div','book-bottom'),read=cardLabel(make('a','book-read'),book.personalizationPending?'arrival.open':book.resume?'portal.card.continue':'portal.card.start');read.href=readerTarget;ownedHref(read,readerTarget);
-  bottom.append(read);meta.append(bottom);card.append(art,meta);bookActions?.decorate(card,book);
+  if(book.chineseSample){
+    const sampleTarget=chineseTrialUrl(book),trial=cardLabel(make('a','source-link'),'portal.card.sampleShort',{count:book.chineseSample.paragraphs});
+    trial.href=sampleTarget;ownedHref(trial,sampleTarget);label.append(trial);
+  }else{
+    cardLabel(label,book.visibility==='public'?'portal.card.public':'portal.card.private',book.visibility==='public'?null:{format:String(book.source?.format||'TEXT').toUpperCase()});
+  }
+  card.append(label);bookActions?.decorate(card,book);
   const grip=make('button','book-drag-handle');grip.type='button';cardLabel(grip,'portal.drag.hint',null,'data-drag-hint');grip.setAttribute('aria-describedby','shelf-order-help');const symbol=make('span');symbol.dataset.icon='grip-vertical';symbol.setAttribute('aria-hidden','true');grip.append(symbol);card.append(grip);mountCardLabels(card);identityLabel(grip,'portal.drag.aria');grip.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight'].includes(event.key))return;event.preventDefault();const ids=manualShelfBooks(books).map(b=>b.bookId),index=ids.indexOf(book.bookId),target=ids[index+(event.key==='ArrowLeft'?-1:1)];if(target)saveShelfOrder(moveShelfBook(ids,book.bookId,target,event.key==='ArrowLeft'?'before':'after')).catch(error=>status('library-status',{id:'ui.generic.error'},true));});grip.addEventListener('click',event=>{if(event.detail===0)card.querySelector('.book-action-trigger').click();});shelfDrag?.decorate(card);roomIcons(card);return card;
 }
 async function saveShelfOrder(ids){

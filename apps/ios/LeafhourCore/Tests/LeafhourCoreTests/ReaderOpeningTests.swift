@@ -57,6 +57,22 @@ final class ReaderOpeningTests: XCTestCase {
         do { try await library.verifyReadingOpening(opening); XCTFail("A receipt for old content must not verify a replacement") } catch { }
     }
 
+    func testOverlappingReaderAndListeningOpeningsVerifyTheSamePackage() async throws {
+        let (root, library, book, _) = try await fixture()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let reading = try await library.readingOpening(book.id)
+        var moved = reading.state
+        moved.anchor = ReadingAnchor(chapterID: book.chapters[0].id, passageID: book.chapters[0].passages[1].id)
+        try await library.saveState(moved, bookID: book.id)
+        let listening = try await library.readingOpening(book.id)
+        XCTAssertNotEqual(reading.state.anchor, listening.state.anchor)
+
+        async let readerCheck: Void = library.verifyReadingOpening(reading)
+        async let listeningCheck: Void = library.verifyReadingOpening(listening)
+        _ = try await (readerCheck, listeningCheck)
+        try await library.saveState(moved, bookID: book.id)
+    }
+
     func testReadingOpeningRetainsProfileAndCannotBeVerifiedByAnotherLibrary() async throws {
         let (root, library, book, _) = try await fixture()
         defer { try? FileManager.default.removeItem(at: root) }
