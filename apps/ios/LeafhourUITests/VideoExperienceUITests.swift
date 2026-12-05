@@ -2807,7 +2807,7 @@ final class VideoExperienceUITests: XCTestCase {
         capture("GET344-quiet-cover-shelf")
         let profile = app.buttons["library-avatar"]
         require(profile); profile.tap()
-        require(app.navigationBars["书房设置"])
+        require(app.buttons["settings-account"])
         capture("GET344-account-settings")
     }
 
