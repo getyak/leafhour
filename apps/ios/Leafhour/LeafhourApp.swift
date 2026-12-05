@@ -34,6 +34,11 @@ extension Color {
     static let shelfPaper = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark ? UIColor(white: 0.07, alpha: 1) : UIColor(red: 0.985, green: 0.981, blue: 0.965, alpha: 1)
     })
+    static let shelfTile = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.105, green: 0.122, blue: 0.11, alpha: 1)
+            : UIColor(red: 1, green: 0.998, blue: 0.986, alpha: 1)
+    })
     static let readingPaper = Color(red: 0.97, green: 0.96, blue: 0.92)
 }
 
@@ -104,7 +109,14 @@ final class LibraryModel {
     var reader: ReaderSession? {
         didSet {
             guard oldValue !== reader else { return }
-            if oldValue != nil && reader == nil {
+            if let closed = oldValue, reader == nil {
+                if closed.packageVerificationError == nil, closed.saveError == nil, !closed.saving,
+                   let activity = closed.state.lastActivityAt, activity > (localActivity[closed.book.id] ?? .distantPast) {
+                    localActivity[closed.book.id] = activity
+                }
+                if closed.book.usesChapterCache == true {
+                    refreshChapterAvailability(closed.book.id)
+                }
                 readerOpensFromAnswer = false
                 firstReadingGuideSessionID = nil
                 readingJournalRevision &+= 1
@@ -144,7 +156,9 @@ final class LibraryModel {
     private var downloadTask: Task<Void, Never>?
     private var downloadOperationID: UUID?
     private var didRestoreAccount = false
-    private var lastSuccessfulSync: (owner: String, date: Date)?
+    private var lastSuccessfulSync: ContinuousClock.Instant?
+    private var loadedShelfContext: UUID?
+    var hasLoadedShelf: Bool { loadedShelfContext == contextID }
     private let persistCredential: Bool
     private var contextID = UUID()
     private var openingBookID: String?
@@ -208,6 +222,7 @@ final class LibraryModel {
         listeningRestoreTask?.cancel(); listeningRestoreTask = nil
         listening.reset(); listeningRestoreAttempted = false
         shelfSyncTask?.cancel(); shelfSyncTask = nil; shelfSyncContext = nil; syncRequested = false
+        loadedShelfContext = nil; lastSuccessfulSync = nil; lastOpenedLocalID = nil
         resolveDuplicate(nil)
         importTask?.cancel(); downloadTask?.cancel()
         importTask = nil; downloadTask = nil; downloadOperationID = nil
@@ -254,6 +269,11 @@ final class LibraryModel {
         }
         if loadShelf || changedScope { await loadCachedShelf() }
     }
+    func prepareCachedShelf() async {
+        guard !hasLoadedShelf else { return }
+        await loadCachedShelf()
+    }
+
     /// Presents this profile's durable shelf without waiting on authentication.
     func loadCachedShelf() async {
         guard let library else { return }
@@ -287,6 +307,7 @@ final class LibraryModel {
             if accountActions != pending { accountActions = pending }
             if let snapshot, snapshotGeneration == shelfSnapshotGeneration { publishAccountShelf(snapshot, fromCache: true) }
             if let warning, message == nil { message = warning }
+            loadedShelfContext = marker
             reconcileListeningVisibility()
             if listeningRestoreTask == nil, !listeningRestoreAttempted {
                 listeningRestoreTask = Task { [weak self] in await self?.restoreListeningIfNeeded() }
@@ -461,8 +482,8 @@ final class LibraryModel {
             guard let activity = localActivity[book.id], book.cloud != nil else { return false }
             return activity > (syncIssues[book.id]?.lastSyncedActivityAt ?? .distantPast)
         }
-        if !force, !needsRetry, !hasNewActivity, let lastSuccessfulSync,
-           lastSuccessfulSync.owner == account.id, Date().timeIntervalSince(lastSuccessfulSync.date) < 30 { return }
+        if !force, !syncHasWarning, !needsRetry, !hasNewActivity, let lastSuccessfulSync,
+           lastSuccessfulSync.duration(to: .now) < .seconds(120) { return }
         let marker = contextID; syncing = true; syncHasWarning = false; syncStatus = L("正在同步书房…")
         defer {
             if marker == contextID {
@@ -491,7 +512,7 @@ final class LibraryModel {
             }
             syncHasWarning = !errors.isEmpty || !accountActions.isEmpty || syncIssues.values.contains { $0.lastError != nil }
             syncStatus = errors.first ?? accountActions.first?.error ?? syncIssues.values.compactMap(\.lastError).first ?? (accountActions.isEmpty ? L("书房已同步") : L("书架调整待同步"))
-            lastSuccessfulSync = (account.id, Date())
+            lastSuccessfulSync = .now
             readingJournalRevision &+= 1
             if reader == nil { await loadCachedShelf() }
         } catch { if marker == contextID { syncHasWarning = true; syncStatus = L("暂未同步：\(error.localizedDescription) 本机书籍与更改仍保留。") } }
@@ -545,6 +566,16 @@ final class LibraryModel {
         offlineSaves.save(remote, ownerID: owner, client: cloud, library: library) { [weak self] book in
             guard let self, self.contextID == marker else { return }
             self.publishLocalBook(book)
+        }
+    }
+
+    private func refreshChapterAvailability(_ id: String) {
+        guard let library, let listed = books.first(where: { $0.id == id }) else { return }
+        let marker = contextID
+        Task {
+            guard let updated = try? await library.shelfBook(id), updated != listed,
+                  contextID == marker, books.first(where: { $0.id == id }) == listed else { return }
+            publishLocalBook(updated)
         }
     }
 
@@ -1091,6 +1122,7 @@ final class LibraryModel {
             syncIssues[book.id] = metadata
             try await library.setLastOpenedBook(book.id)
             guard marker == contextID else { return }
+            lastOpenedLocalID = book.id
             let store: any ReaderStateStore = verified.cloud != nil && sync != nil ? CloudReaderStateStore(library: library, sync: sync!) : library
             guard marker == contextID, !Task.isCancelled, isCurrent() else { return }
             let session = ReaderSession(book: verified, state: opening.state, original: opening.original, directory: opening.directory,

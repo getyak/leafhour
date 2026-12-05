@@ -148,7 +148,7 @@ struct LeafhourRootScreen: View {
             if request != nil { tab = 0 }
         }
             .fullScreenCover(item: $model.reader, onDismiss: {
-                Task { await model.reload(); await model.synchronize() }
+                Task { await model.synchronize() }
             }) { session in
                 let readingFromAnswer = model.readerOpensFromAnswer
                 let syncIssue = model.syncIssues[session.book.id]

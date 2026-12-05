@@ -1,6 +1,7 @@
 import XCTest
 import Foundation
 import Observation
+import UIKit
 import LeafhourCore
 @testable import Leafhour
 
@@ -82,6 +83,75 @@ final class LibraryActivityTests: XCTestCase {
         await model.loadCachedShelf()
         XCTAssertEqual(model.books.map(\.id), [book.id]); XCTAssertNil(model.reader)
     }
+    func testShelfReentryReusesThePresentedSnapshotUntilExplicitReload() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://fixture.invalid")!)
+        let model = LibraryModel(root: root, cloud: cloud, monitorNetwork: false)
+        let library = try XCTUnwrap(model.library)
+        let first = root.appendingPathComponent("First.txt")
+        try Data("A first synthetic book.".utf8).write(to: first)
+        let book = try await library.importFile(first)
+        await model.prepareCachedShelf()
+        XCTAssertTrue(model.hasLoadedShelf)
+        XCTAssertEqual(model.books.map(\.id), [book.id])
+
+        let second = root.appendingPathComponent("Second.txt")
+        try Data("A second synthetic book.".utf8).write(to: second)
+        _ = try await library.importFile(second)
+        await model.prepareCachedShelf()
+        XCTAssertEqual(model.books.map(\.id), [book.id])
+        await model.loadCachedShelf()
+        XCTAssertEqual(model.books.count, 2)
+    }
+
+    func testAutomaticSyncReusesFreshShelfAndManualRefreshStillFetches() async {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root); ActivityURLProtocol.respond = nil }
+        let owner = "00000000-0000-4000-8000-000000000344"
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [ActivityURLProtocol.self]
+        let credential = CloudCredential(account: CloudAccount(id: owner, email: nil), token: "shelf-freshness-fixture")
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://fixture.invalid")!, credential: credential, configuration: configuration)
+        let model = LibraryModel(root: root, cloud: cloud, credential: credential, monitorNetwork: false)
+        let lock = NSLock()
+        var requests = 0
+        ActivityURLProtocol.respond = { _ in
+            lock.withLock { requests += 1 }
+            return (0, ["user": ["id": owner], "books": [["bookId": "saved", "title": "Saved", "contentVersion": "v1"]]])
+        }
+        await model.synchronize()
+        await model.prepareCachedShelf()
+        await model.synchronize()
+        XCTAssertEqual(lock.withLock { requests }, 1)
+        await model.synchronize(force: true)
+        XCTAssertEqual(lock.withLock { requests }, 2)
+    }
+
+    func testTwoCoverViewsShareTheDecodedThumbnailAndReadingItAgainReusesIt() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://fixture.invalid")!)
+        let model = LibraryModel(root: root, cloud: cloud, monitorNetwork: false)
+        let library = try XCTUnwrap(model.library)
+        let source = root.appendingPathComponent("Illustrated.pdf")
+        let renderer = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 300, height: 450))
+        try renderer.writePDF(to: source) { context in
+            context.beginPage()
+            ("Synthetic cover" as NSString).draw(at: CGPoint(x: 24, y: 24), withAttributes: [.font: UIFont.systemFont(ofSize: 20)])
+        }
+        let book = try await library.importFile(source)
+        let cover = model.coverResource(book)
+        async let first = cover.load()
+        async let second = cover.load()
+        let (firstImage, secondImage) = await (first, second)
+        let image = try XCTUnwrap(firstImage)
+        XCTAssertTrue(secondImage === image)
+        XCTAssertTrue(cover.cachedThumbnail === image)
+        let reloaded = await model.coverResource(book).load()
+        XCTAssertTrue(reloaded === image)
+    }
+
     func testTwentyFourMiBTXTUploadReachesDuplicateLookup() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root); ActivityURLProtocol.respond = nil }
