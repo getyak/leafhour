@@ -33,6 +33,8 @@ extension AVAudioSession: ReaderSpeechAudioSession { }
 @MainActor @Observable
 final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
     @ObservationIgnored var onPlaybackStarted: (() -> Void)?
+    @ObservationIgnored var onListeningEnded: (() -> Bool)?
+    @ObservationIgnored var flushListeningEnd: (() async -> Void)?
     private(set) var playing = false
     private(set) var paused = false
     private(set) var isOutputPlaying = false
@@ -552,6 +554,9 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         nowPlaying?.clear(); nowPlaying = nil
         deactivateAudioSession()
     }
+    private func endListening() {
+        if onListeningEnded?() != true { stop() }
+    }
     func move(_ delta: Int) {
         playbackCommandRevision &+= 1
         let next = position + delta
@@ -958,7 +963,10 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
                     self.toggle(session)
                 }, pause: { [weak self] in self?.pause() },
                 previousChapter: { [weak self] in self?.moveChapter(-1) }, nextChapter: { [weak self] in self?.moveChapter(1) },
-                stop: { [weak self] in self?.stop() })
+                stop: { [weak self] in self?.endListening() },
+                finishStopping: flushListeningEnd ?? { [weak session] in
+                    if let session { await session.flush() }
+                })
             nowPlaying = controller; controller.publish(snapshot)
         } else {
             nowPlaying?.update(snapshot)
@@ -1125,7 +1133,10 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
             if let missing = self.missingPlaybackChapter(after: self.position) {
                 await self.continueIntoChapter(missing, forward: true, continuing: true)
             } else if self.canNext { self.position += 1; self.content = nil; self.speakCurrent(sourceOffset: 0, continuing: true) }
-            else { self.stop() }
+            else {
+                if let content = self.content { self.spokenOffset = content.text.utf16.count }
+                self.endListening()
+            }
         }
     }
 }

@@ -28,6 +28,15 @@ import LeafhourCore
             guard self.scope == marker else { speech.stop(); return }
             self.adopt(session, speech: speech, library: library)
         }
+        speech.onListeningEnded = { [weak self, weak speech] in
+            guard let self, let speech, self.scope == marker, self.owns(speech) else { return false }
+            self.stop()
+            return true
+        }
+        speech.flushListeningEnd = { [weak self, weak session] in
+            if let session { await session.flush() }
+            await self?.flush()
+        }
     }
 
     private func adopt(_ session: ReaderSession, speech: ReaderSpeech, library: OfflineLibrary?) {

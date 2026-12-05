@@ -52,6 +52,7 @@ enum ReaderRemoteCommand: CaseIterable, Hashable {
     private let activities: (any ReaderListeningActivityPublishing)?
     private let intentCommands: ListeningPlaybackCommandCenter?
     private var owner: UUID?
+    private var hiddenActivityOwner: UUID?
     private var revokeOwner: (() -> Void)?
     private var outputClock = ListeningOutputClock()
 
@@ -62,6 +63,7 @@ enum ReaderRemoteCommand: CaseIterable, Hashable {
     }
 
     func reconcileActivities() { activities?.reconcile() }
+    func matchesListeningSession(_ sessionID: UUID) -> Bool { owner == sessionID }
 
     fileprivate func isOwner(_ candidate: UUID) -> Bool { owner == candidate }
 
@@ -73,6 +75,7 @@ enum ReaderRemoteCommand: CaseIterable, Hashable {
             intentCommands?.unbind(sessionID: owner.uuidString)
         }
         owner = candidate; revokeOwner = revoke
+        hiddenActivityOwner = nil
         outputClock = ListeningOutputClock()
         previous?()
     }
@@ -110,20 +113,33 @@ enum ReaderRemoteCommand: CaseIterable, Hashable {
         commands.setEnabled(true, for: .stop)
         commands.setEnabled(snapshot.canPreviousChapter, for: .previousChapter)
         commands.setEnabled(snapshot.canNextChapter, for: .nextChapter)
+        guard hiddenActivityOwner != candidate else { return }
         outputClock.setOutputPlaying(snapshot.isPlaying, at: Date(), uptime: ProcessInfo.processInfo.systemUptime)
         var state = ListeningActivityAttributes.ContentState(title: snapshot.title, chapter: snapshot.chapterTitle,
             phase: snapshot.isPlaying ? .playing : snapshot.isPreparing ? .preparing : .paused,
             speed: ReaderPreferences.normalizedSpeechSpeed(snapshot.playbackRate))
         state.passageProgress = snapshot.passageProgress
+        state.canPreviousChapter = snapshot.canPreviousChapter
+        state.canNextChapter = snapshot.canNextChapter
         state.interfaceLanguage = InterfaceLanguage.current().rawValue
         state.elapsedOutputSeconds = outputClock.elapsedSeconds
         state.outputTimerStartDate = outputClock.timerStartDate
         activities?.publish(sessionID: candidate.uuidString, state: state)
     }
 
-    fileprivate func bindIntents(owner: UUID, handler: @escaping (ListeningPlaybackAction) -> Bool) {
+    fileprivate func hideActivity(owner: UUID) {
+        guard isOwner(owner), hiddenActivityOwner != owner else { return }
+        hiddenActivityOwner = owner
+        activities?.end(sessionID: owner.uuidString)
+    }
+
+    fileprivate func bindIntents(owner: UUID, finishStopping: @escaping () async -> Void,
+                                 handler: @escaping (ListeningPlaybackAction) -> Bool) {
         guard isOwner(owner) else { return }
-        intentCommands?.bind(sessionID: owner.uuidString, completion: { [weak self] in await self?.activities?.flush() }, handler: handler)
+        intentCommands?.bind(sessionID: owner.uuidString, completion: { [weak self] action in
+            await self?.activities?.flush()
+            if action == .stop { await finishStopping() }
+        }, handler: handler)
     }
 
     fileprivate func register(_ command: ReaderRemoteCommand, handler: @escaping @MainActor () -> MPRemoteCommandHandlerStatus) -> UUID {
@@ -134,6 +150,7 @@ enum ReaderRemoteCommand: CaseIterable, Hashable {
     fileprivate func clear(owner candidate: UUID) {
         guard isOwner(candidate) else { return }
         owner = nil; revokeOwner = nil
+        hiddenActivityOwner = nil
         outputClock = ListeningOutputClock()
         activities?.end(sessionID: candidate.uuidString)
         intentCommands?.unbind(sessionID: candidate.uuidString)
@@ -154,16 +171,18 @@ enum ReaderRemoteCommand: CaseIterable, Hashable {
     private let previousChapter: () -> Void
     private let nextChapter: () -> Void
     private let stop: () -> Void
+    private let finishStopping: () async -> Void
     private var snapshot: ReaderNowPlayingSnapshot?
     private var registrations: [UUID] = []
     private var revoked = false
 
     init(identity: ReaderNowPlayingIdentity, center: ReaderNowPlayingCenter? = nil,
          play: @escaping () -> Void, pause: @escaping () -> Void,
-         previousChapter: @escaping () -> Void, nextChapter: @escaping () -> Void, stop: @escaping () -> Void = {}) {
+         previousChapter: @escaping () -> Void, nextChapter: @escaping () -> Void,
+         stop: @escaping () -> Void = {}, finishStopping: @escaping () async -> Void = {}) {
         self.identity = identity; self.center = center ?? .shared
         self.play = play; self.pause = pause; self.previousChapter = previousChapter; self.nextChapter = nextChapter
-        self.stop = stop
+        self.stop = stop; self.finishStopping = finishStopping
     }
 
     @discardableResult func publish(_ value: ReaderNowPlayingSnapshot) -> Bool {
@@ -171,8 +190,8 @@ enum ReaderRemoteCommand: CaseIterable, Hashable {
         center.claim(owner) { [weak self] in self?.revoke() }
         snapshot = value
         if registrations.isEmpty {
-            center.bindIntents(owner: owner) { [weak self] action in
-                self?.handle(action == .stop ? .stop : .togglePlayback) == .success
+            center.bindIntents(owner: owner, finishStopping: finishStopping) { [weak self] action in
+                self?.handleIntent(action) ?? false
             }
             registrations = ReaderRemoteCommand.allCases.map { command in
                 center.register(command) { [weak self] in self?.handle(command) ?? .commandFailed }
@@ -197,6 +216,19 @@ enum ReaderRemoteCommand: CaseIterable, Hashable {
     private func revoke() {
         revoked = true; snapshot = nil
         center.remove(registrations); registrations.removeAll()
+    }
+
+    private func handleIntent(_ action: ListeningPlaybackAction) -> Bool {
+        guard isCurrentOwner, let snapshot else { return false }
+        switch action {
+        case .togglePlayback: return handle(.togglePlayback) == .success
+        case .pause: return !(snapshot.isPlaying || snapshot.isPreparing) || handle(.pause) == .success
+        case .resume: return snapshot.isPlaying || snapshot.isPreparing || handle(.play) == .success
+        case .previousChapter: return handle(.previousChapter) == .success
+        case .nextChapter: return handle(.nextChapter) == .success
+        case .hide: center.hideActivity(owner: owner); return true
+        case .stop: return handle(.stop) == .success
+        }
     }
 
     private func handle(_ command: ReaderRemoteCommand) -> MPRemoteCommandHandlerStatus {

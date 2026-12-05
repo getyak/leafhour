@@ -107,6 +107,42 @@ import MediaPlayer
         XCTAssertTrue(returned)
         XCTAssertFalse(ListeningPlaybackCommandCenter.shared.perform(.togglePlayback, sessionID: token))
     }
+
+    func testIslandCommandsRespectChapterBoundariesAndHidingKeepsMediaOwnership() throws {
+        let sink = SystemControlMetadataProbe(), registrar = SystemControlCommandsProbe()
+        let activities = SystemActivityProbe(), intents = ListeningPlaybackCommandCenter()
+        let center = ReaderNowPlayingCenter(sink: sink, commands: registrar, activities: activities, intentCommands: intents)
+        let identity = ReaderNowPlayingIdentity(accountID: nil, bookID: "synthetic", sourceVersion: "1")
+        var calls: [String] = []
+        let controller = ReaderNowPlayingController(identity: identity, center: center,
+            play: { calls.append("resume") }, pause: { calls.append("pause") },
+            previousChapter: { calls.append("previous") }, nextChapter: { calls.append("next") },
+            stop: { calls.append("stop") })
+        let value = ReaderNowPlayingSnapshot(identity: identity, title: "Book", author: nil, chapterTitle: "First",
+            isPlaying: false, playbackRate: 1, artwork: nil, canPreviousChapter: false, canNextChapter: true)
+        XCTAssertTrue(controller.publish(value))
+        let token = try XCTUnwrap(activities.sessionID)
+        XCTAssertEqual(activities.state?.canPreviousChapter, false)
+        XCTAssertEqual(activities.state?.canNextChapter, true)
+        XCTAssertTrue(intents.perform(.pause, sessionID: token))
+        XCTAssertFalse(intents.perform(.previousChapter, sessionID: token))
+        XCTAssertTrue(intents.perform(.nextChapter, sessionID: token))
+        XCTAssertTrue(intents.perform(.resume, sessionID: token))
+        let playing = ReaderNowPlayingSnapshot(identity: identity, title: "Book", author: nil, chapterTitle: "Second",
+            isPlaying: true, playbackRate: 1, artwork: nil, canPreviousChapter: true, canNextChapter: false)
+        XCTAssertTrue(controller.update(playing))
+        XCTAssertTrue(intents.perform(.resume, sessionID: token))
+        XCTAssertTrue(intents.perform(.hide, sessionID: token))
+        XCTAssertNil(activities.sessionID)
+        XCTAssertTrue(controller.isCurrentOwner)
+        XCTAssertNotNil(sink.nowPlayingInfo)
+        XCTAssertTrue(controller.update(playing))
+        XCTAssertNil(activities.sessionID, "Playback updates must not recreate an activity hidden by the listener")
+        XCTAssertEqual(try XCTUnwrap(registrar.handlers[.pause])(), .success)
+        XCTAssertEqual(calls, ["next", "resume", "pause"])
+        XCTAssertTrue(intents.perform(.stop, sessionID: token))
+        XCTAssertNil(sink.nowPlayingInfo)
+    }
 }
 
 @MainActor private final class DelayedActivityEndProbe: ReaderListeningActivityPublishing {

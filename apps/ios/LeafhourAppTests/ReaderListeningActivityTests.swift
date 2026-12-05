@@ -9,11 +9,18 @@ import LeafhourCore
         var state = ListeningActivityAttributes.ContentState(title: "Synthetic", chapter: "A page", phase: .paused, speed: 1)
         XCTAssertNil(state.normalizedPassageProgress)
         state.passageProgress = 0.42; XCTAssertEqual(state.normalizedPassageProgress, 0.42)
+        XCTAssertNil(state.compactProgress, "A paused activity shows pause even with a saved position")
+        state.phase = .preparing
+        XCTAssertNil(state.compactProgress)
+        state.phase = .playing
+        XCTAssertEqual(state.compactProgress, 0.42)
         state.passageProgress = .infinity; XCTAssertNil(state.normalizedPassageProgress)
         state.passageProgress = -0.1; XCTAssertNil(state.normalizedPassageProgress)
         state.passageProgress = 1.1; XCTAssertNil(state.normalizedPassageProgress)
         let legacy = Data(#"{"title":"Synthetic","phase":"paused","speed":1,"elapsedOutputSeconds":0}"#.utf8)
-        XCTAssertNil(try JSONDecoder().decode(ListeningActivityAttributes.ContentState.self, from: legacy).normalizedPassageProgress)
+        let restored = try JSONDecoder().decode(ListeningActivityAttributes.ContentState.self, from: legacy)
+        XCTAssertNil(restored.normalizedPassageProgress)
+        XCTAssertNil(restored.canNextChapter)
     }
 
     func testInterfaceLanguageIsOptionalForOldActivitiesAndPreservesBookIdentity() throws {
@@ -156,10 +163,27 @@ import LeafhourCore
         await publisher.flush()
         XCTAssertEqual(backend.starts, ["failed"])
     }
+
+    func testActivityCanStartWhenAStillPlayingSessionReturnsToTheForeground() async {
+        let backend = ActivityBackendProbe(), publisher = ReaderListeningActivityPublisher(backend: backend)
+        backend.canStartInCurrentState = false
+        publisher.publish(sessionID: "background", state: .init(title: "Book", phase: .playing, speed: 1))
+        await publisher.flush()
+        XCTAssertTrue(backend.starts.isEmpty)
+        backend.canStartInCurrentState = true
+        publisher.reconcile()
+        await publisher.flush()
+        XCTAssertEqual(backend.starts, ["background"])
+        backend.active.removeAll()
+        publisher.reconcile()
+        await publisher.flush()
+        XCTAssertEqual(backend.starts, ["background"], "Reconciliation must respect a person's dismissal")
+    }
 }
 
 @MainActor private final class ActivityBackendProbe: ReaderListeningActivityBackend {
     var areActivitiesEnabled = true
+    var canStartInCurrentState = true
     var active: Set<String> = []
     var starts: [String] = [], updates: [String] = [], ends: [String] = []
     var states: [String: ListeningActivityAttributes.ContentState] = [:]

@@ -1674,3 +1674,5 @@
 "导出登录前的本机书房" = "Export books saved before signing in";
 "书籍和阅读记录保存在此设备。可勾选「包含原文件」一并导出。" = "Books and reading records are stored on this device. Select Include Original Files to export those too.";
 "通过 Apple 继续" = "Continue with Apple";
+"隐藏听书实时活动" = "Hide listening activity";
+"保留当前播放状态" = "Keeps the current playback state";
