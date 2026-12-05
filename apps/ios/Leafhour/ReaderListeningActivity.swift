@@ -11,6 +11,7 @@ import UIKit
 
 @MainActor protocol ReaderListeningActivityBackend: AnyObject {
     var areActivitiesEnabled: Bool { get }
+    var canStartInCurrentState: Bool { get }
     func existingSessionIDs() -> [String]
     func isActive(sessionID: String) -> Bool
     func start(sessionID: String, state: ListeningActivityAttributes.ContentState) async throws
@@ -67,7 +68,7 @@ import UIKit
             sent = target
             return
         }
-        guard attemptedSessionID != target.sessionID else { return }
+        guard attemptedSessionID != target.sessionID, backend.canStartInCurrentState else { return }
         attemptedSessionID = target.sessionID
         guard backend.areActivitiesEnabled else { return }
         do { try await backend.start(sessionID: target.sessionID, state: target.state) }
@@ -85,15 +86,13 @@ import UIKit
 
 @MainActor private final class SystemListeningActivityBackend: ReaderListeningActivityBackend {
     var areActivitiesEnabled: Bool { ActivityAuthorizationInfo().areActivitiesEnabled }
+    var canStartInCurrentState: Bool { UIApplication.shared.applicationState == .active }
     private var activities: [Activity<ListeningActivityAttributes>] { Activity<ListeningActivityAttributes>.activities }
     func existingSessionIDs() -> [String] { activities.map { $0.attributes.sessionID } }
     func isActive(sessionID: String) -> Bool {
         activities.contains { $0.attributes.sessionID == sessionID && ($0.activityState == .active || $0.activityState == .stale) }
     }
     func start(sessionID: String, state: ListeningActivityAttributes.ContentState) async throws {
-        // Resuming from a background command may update an existing card, but
-        // must not work around a person's dismissal by creating another one.
-        guard UIApplication.shared.applicationState == .active else { return }
         _ = try Activity.request(attributes: ListeningActivityAttributes(sessionID: sessionID),
             content: ActivityContent(state: state, staleDate: nil), pushType: nil)
     }

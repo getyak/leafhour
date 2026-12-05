@@ -2,9 +2,9 @@ import SwiftUI
 import LeafhourCore
 
 extension LibraryModel {
-    func showListening(contents: Bool = false) {
+    func showListening(contents: Bool = false, preferListening: Bool = false) {
         guard let session = listening.session else { return }
-        readerSurfaceMode = !contents && listening.opensInReader ? .reading : .listening
+        readerSurfaceMode = !contents && !preferListening && listening.opensInReader ? .reading : .listening
         listeningOpensContents = contents
         if readerSurfaceMode == .reading { listening.speech?.following = true }
         reader = session

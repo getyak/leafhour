@@ -7,13 +7,15 @@ import WidgetKit
 }
 
 struct ListeningLiveActivity: Widget {
-    private let readerURL = URL(string: "leafhour://listening")!
+    private func readerURL(for sessionID: String) -> URL? {
+        URL(string: "leafhour://listening/\(sessionID)")
+    }
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: ListeningActivityAttributes.self) { context in
             ListeningReadingSummary(sessionID: context.attributes.sessionID, state: context.state)
                 .activityBackgroundTint(Color(uiColor: .systemBackground))
                 .activitySystemActionForegroundColor(.primary)
-                .widgetURL(readerURL)
+                .widgetURL(readerURL(for: context.attributes.sessionID))
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.bottom) {
@@ -24,9 +26,9 @@ struct ListeningLiveActivity: Widget {
             } compactTrailing: {
                 ListeningReadingCompactPosition(state: context.state)
             } minimal: {
-                ListeningReadingMark(phase: context.state.phase, progress: context.state.normalizedPassageProgress).frame(width: 28, height: 28)
+                ListeningReadingMinimal(state: context.state)
             }.keylineTint(ListeningReadingPalette.accent(island: true).opacity(0.55))
-                .widgetURL(readerURL)
+                .widgetURL(readerURL(for: context.attributes.sessionID))
         }
     }
 }

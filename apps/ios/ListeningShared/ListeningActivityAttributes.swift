@@ -15,10 +15,13 @@ struct ListeningActivityAttributes: ActivityAttributes {
         /// Actual position within the spoken paragraph; never a book-duration estimate.
         var passageProgress: Double? = nil
         var interfaceLanguage: String? = nil
+        var canPreviousChapter: Bool? = nil
+        var canNextChapter: Bool? = nil
         var normalizedPassageProgress: Double? {
             guard let passageProgress, passageProgress.isFinite, (0...1).contains(passageProgress) else { return nil }
             return passageProgress
         }
+        var compactProgress: Double? { phase == .playing ? normalizedPassageProgress : nil }
     }
     enum Phase: String, Codable, Hashable, Sendable {
         case preparing, playing, paused

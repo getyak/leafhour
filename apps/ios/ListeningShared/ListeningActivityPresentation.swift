@@ -50,40 +50,43 @@ enum ListeningReadingPalette {
     }
 }
 
-struct ListeningReadingToggle: View {
-    var interfaceLanguage: String? = nil
-    let sessionID: String
-    let phase: ListeningActivityAttributes.Phase
-    var body: some View {
-        Button(intent: ToggleListeningPlaybackIntent(sessionID: sessionID)) {
-            Image(systemName: phase == .paused ? "play.fill" : "pause.fill")
-                .font(.system(size: 17, weight: .medium))
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
-        }.buttonStyle(.plain)
-            .accessibilityLabel(ListeningCopy.text(phase == .paused ? "继续朗读" : "暂停朗读", language: interfaceLanguage))
-    }
-}
-
 /// Compact Live Activities support opening the app, not independent intent buttons.
 struct ListeningReadingCompactPosition: View {
     let state: ListeningActivityAttributes.ContentState
     var body: some View {
         Group {
-            if let progress = state.normalizedPassageProgress {
+            if let progress = state.compactProgress {
                 Circle().stroke(Color.primary.opacity(0.25), lineWidth: 1)
                     .overlay {
                         Circle().trim(from: 0, to: progress)
                             .stroke(ListeningReadingPalette.accent(island: true), style: StrokeStyle(lineWidth: 1, lineCap: .round))
                             .rotationEffect(.degrees(-90))
                     }
-                    .accessibilityLabel(ListeningCopy.text("本段朗读位置", language: state.interfaceLanguage))
+                    .accessibilityLabel(state.phase.localizedLabel(language: state.interfaceLanguage))
                     .accessibilityValue(Text(progress, format: .percent.precision(.fractionLength(0))))
             } else {
-                Image(systemName: state.phase == .paused ? "pause" : state.phase == .playing ? "speaker.wave.1" : "ellipsis")
+                Image(systemName: state.phase.symbol)
                     .font(.caption2).accessibilityLabel(state.phase.localizedLabel(language: state.interfaceLanguage))
             }
         }.frame(width: 17, height: 17).frame(width: 28, height: 28)
+    }
+}
+
+struct ListeningReadingMinimal: View {
+    let state: ListeningActivityAttributes.ContentState
+    var body: some View {
+        ListeningReadingMark(phase: state.phase, progress: state.compactProgress)
+            .frame(width: 28, height: 28)
+            .overlay(alignment: .bottomTrailing) {
+                if state.phase == .paused {
+                    Image(systemName: "pause.fill")
+                        .font(.system(size: 7, weight: .bold))
+                        .frame(width: 12, height: 12)
+                        .background(.black, in: Circle())
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(state.phase.localizedLabel(language: state.interfaceLanguage))
     }
 }
 
@@ -91,35 +94,86 @@ struct ListeningReadingSummary: View {
     let sessionID: String
     let state: ListeningActivityAttributes.ContentState
     var island = false
-    private var heading: String {
-        let chapter = state.chapter?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return chapter.isEmpty ? state.title : chapter
-    }
     var body: some View {
+        if island {
+            content.dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
-                ListeningReadingMark(phase: state.phase, island: island, progress: state.normalizedPassageProgress)
-                Text(heading).font(.callout.weight(.regular)).lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityLabel(heading)
-                ListeningReadingToggle(interfaceLanguage: state.interfaceLanguage, sessionID: sessionID, phase: state.phase)
-                Button(intent: StopListeningPlaybackIntent(sessionID: sessionID)) {
-                    Image(systemName: "xmark").font(.system(size: 13, weight: .medium))
-                        .frame(width: 44, height: 44).contentShape(Rectangle())
-                }.buttonStyle(.plain).foregroundStyle(.secondary).accessibilityLabel(ListeningCopy.text("结束朗读", language: state.interfaceLanguage))
+            HStack(spacing: 8) {
+                identity.frame(maxWidth: .infinity, alignment: .leading)
+                control(.hide, "eye.slash", label: "隐藏听书实时活动")
+                    .foregroundStyle(.secondary)
             }
             if let progress = state.normalizedPassageProgress {
                 GeometryReader { geometry in
-                    Rectangle().fill(Color.primary.opacity(0.12))
+                    Capsule().fill(Color.primary.opacity(0.14))
                         .overlay(alignment: .leading) {
-                            Rectangle().fill(ListeningReadingPalette.accent(island: island))
+                            Capsule().fill(ListeningReadingPalette.accent(island: island))
                                 .frame(width: geometry.size.width * progress)
                         }
-                }.frame(height: 0.75)
+                }.frame(height: 2)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(ListeningCopy.text("本段朗读位置", language: state.interfaceLanguage))
                     .accessibilityValue(Text(progress, format: .percent.precision(.fractionLength(0))))
             }
-        }.padding(.horizontal, island ? 4 : 16).padding(.vertical, island ? 4 : 12)
+            HStack(spacing: 4) {
+                control(.previousChapter, "backward.end.fill", label: "上一章", enabled: state.canPreviousChapter == true)
+                let paused = state.phase == .paused
+                control(paused ? .resume : .pause, paused ? "play.fill" : "pause.fill",
+                        label: paused ? "继续朗读" : "暂停朗读", prominent: true)
+                control(.nextChapter, "forward.end.fill", label: "下一章", enabled: state.canNextChapter == true)
+                control(.stop, "stop.fill", label: "结束朗读")
+                    .foregroundStyle(.secondary)
+            }
+        }.padding(.horizontal, island ? 6 : 16).padding(.vertical, island ? 4 : 12)
+    }
+
+    private var identity: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                Image(systemName: state.phase.symbol)
+                    .font(.caption2)
+                    .accessibilityHidden(true)
+                Text(state.phase.localizedLabel(language: state.interfaceLanguage))
+                    .lineLimit(1)
+                if state.speed != 1 {
+                    Text("\(state.speed, format: .number.precision(.fractionLength(0...2)))×").monospacedDigit()
+                }
+            }.font(.caption2.weight(.medium)).foregroundStyle(.secondary)
+            Text(state.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+            if let chapter = state.chapter?.trimmingCharacters(in: .whitespacesAndNewlines),
+               !chapter.isEmpty, chapter != state.title {
+                Text(chapter).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+        }.accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private func control(_ action: ListeningPlaybackAction, _ icon: String, label: String,
+                                      enabled: Bool = true, prominent: Bool = false) -> some View {
+        let target = Image(systemName: icon)
+            .font(.system(size: prominent ? 16 : 14, weight: .semibold))
+            .frame(minWidth: 44, minHeight: 44)
+            .frame(maxWidth: action == .hide ? nil : .infinity)
+        if enabled {
+            Button(intent: ListeningControlIntent(action, sessionID: sessionID)) {
+                target.background {
+                    if prominent {
+                        Capsule()
+                            .fill(ListeningReadingPalette.accent(island: island).opacity(island ? 0.25 : 0.14))
+                            .frame(height: 28)
+                    }
+                }.contentShape(Rectangle())
+            }.buttonStyle(.plain)
+                .accessibilityLabel(ListeningCopy.text(label, language: state.interfaceLanguage))
+                .accessibilityHint(action == .hide
+                    ? ListeningCopy.text("保留当前播放状态", language: state.interfaceLanguage) : "")
+        } else {
+            target.opacity(0.35).accessibilityHidden(true)
+        }
     }
 }
