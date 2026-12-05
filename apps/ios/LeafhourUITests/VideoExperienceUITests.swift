@@ -2806,8 +2806,13 @@ final class VideoExperienceUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for:[ready],timeout:8),.completed,"The visible book must have actual remote artwork")
         capture("GET344-quiet-cover-shelf")
         let profile = app.buttons["library-avatar"]
-        require(profile); profile.tap()
-        require(app.buttons["settings-account"])
+        let accountSettings = app.buttons["settings-account"]
+        require(profile)
+        profile.tap()
+        if !accountSettings.waitForExistence(timeout: 3), profile.isHittable {
+            profile.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        require(accountSettings)
         capture("GET344-account-settings")
     }
 
