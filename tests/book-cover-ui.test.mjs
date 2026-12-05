@@ -62,7 +62,21 @@ test('actual home and library queries find the displayed Japanese cover and pres
 test('real shelf titles and accessible action names distinguish public volumes in every committed language',async()=>{
   await requestUiRoute('en');const f=publicShelfFixture(),books=[1,2].map(volume=>({bookId:'gutenberg-dream-red-chamber-'+volume,visibility:'public',title:{zh:'原始书名 '+volume},author:'Source author',source:{format:'txt'}})),original=JSON.stringify(books),cards=books.map(f.makeCard);
   const expected={en:['Dream of the Red Chamber · Volume 1 · Chapters 1–40 · Chinese text','Dream of the Red Chamber · Volume 2 · Chapters 41–80 · Chinese text'],'zh-Hans':['红楼梦 · 第 1 册 · 第 1—40 回 · 中文原典','红楼梦 · 第 2 册 · 第 41—80 回 · 中文原典'],'zh-Hant':['紅樓夢 · 第 1 冊 · 第 1—40 回 · 中文原典','紅樓夢 · 第 2 冊 · 第 41—80 回 · 中文原典'],ja:['紅楼夢 · 第 1 冊 · 第 1–40 回 · 中国語本文','紅楼夢 · 第 2 冊 · 第 41–80 回 · 中国語本文']};
-  try{for(const locale of ['en','ja','zh-Hans','zh-Hant']){await requestUiRoute(locale);cards.forEach((card,index)=>{const title=card.querySelector('.book-title-link');assert.equal(title.textContent,expected[locale][index]);assert.equal(card.querySelector('.book-art').getAttribute('aria-label'),t('portal.card.readAria',{title:title.textContent}));assert.equal(card.querySelector('.book-drag-handle').getAttribute('aria-label'),t('portal.drag.aria',{title:title.textContent}));});}assert.equal(JSON.stringify(books),original);}finally{f.dispose();await requestUiRoute('en');}
+  try {
+    for (const locale of ['en','ja','zh-Hans','zh-Hant']) {
+      await requestUiRoute(locale);
+      cards.forEach((card,index)=>{
+        const link=card.querySelector('a.book-card-link');
+        const title=link.querySelector('.book-title-link');
+        assert.equal(title.textContent,expected[locale][index]);
+        assert.equal(link.getAttribute('aria-label'),t('portal.card.readAria',{title:title.textContent}));
+        assert.ok(link.querySelector('.book-art .book-cover'),'the same link owns the cover and title');
+        assert.equal(card.querySelectorAll('a').length,1,'no duplicate reading link');
+        assert.equal(card.querySelector('.book-drag-handle').getAttribute('aria-label'),t('portal.drag.aria',{title:title.textContent}));
+      });
+    }
+    assert.equal(JSON.stringify(books),original);
+  } finally { f.dispose(); await requestUiRoute('en'); }
 });
 
 test('real Chinese-original shelf cards carry a neutral public-edition badge in all four languages',async()=>{
