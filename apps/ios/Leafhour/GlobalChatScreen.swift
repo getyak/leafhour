@@ -118,6 +118,7 @@ struct LeafhourRootScreen: View {
     @Bindable var model: LibraryModel
     @Environment(\.colorScheme) private var systemColorScheme
     @State private var tab = 0
+    @State private var selectedAnotherTab = false
     @State private var navigationDepth = [false, false, false]
     @State private var shelfReturnID = UUID()
     @State private var companionBookID: String?
@@ -126,7 +127,8 @@ struct LeafhourRootScreen: View {
     var body: some View {
         let _ = interfaceLocale
         RootTabPager(selection: $tab, pages: [
-            AnyView(LibraryScreen(model: model, rootReturnID: shelfReturnID).environment(\.rootNavigationDepthChanged, { navigationDepth[0] = $0 })),
+            AnyView(LibraryScreen(model: model, rootReturnID: shelfReturnID, allowsArrival: { tab == 0 && !selectedAnotherTab })
+                .environment(\.rootNavigationDepthChanged, { navigationDepth[0] = $0 })),
             AnyView(GlobalChatScreen(model: model, bookID: $companionBookID, composerFocused: $chatComposerFocused)
                 .id(model.importAccountContext)),
             AnyView(MyReadingScreen(model: model).id(model.importAccountContext).environment(\.rootNavigationDepthChanged, { navigationDepth[2] = $0 }))
@@ -139,11 +141,11 @@ struct LeafhourRootScreen: View {
             model.shelfBookFeedContinuation = nil
             model.shelfBookFeed = nil
         }
-        .onOpenURL { url in
-            // The account scanner is the only entry point for pairing QR codes.
-            guard url.scheme != "leafhour" || url.host != "pair" else { return }
-            tab = 0
-            model.receiveIncomingURL(url)
+        .onChange(of: tab) { _, value in
+            if value != 0 { selectedAnotherTab = true }
+        }
+        .onChange(of: model.incomingBookRequest?.id) { _, request in
+            if request != nil { tab = 0 }
         }
             .fullScreenCover(item: $model.reader, onDismiss: {
                 Task { await model.reload(); await model.synchronize() }
@@ -160,7 +162,8 @@ struct LeafhourRootScreen: View {
                     onReturnToShelf: {
                         if readingFromAnswer { tab = 1 }
                         else { tab = 0; shelfReturnID = UUID() }
-                    }, feedOwner: model.account?.id ?? "device")
+                    }, feedOwner: model.account?.id ?? "device",
+                    introducesReading: model.firstReadingGuideSessionID == session.id)
             }
             .fullScreenCover(item: $model.shelfBookFeed, onDismiss: continueFromShelfFeed) { request in
                 BookFeedScreen(book: request.book, owner: request.owner, entry: request.entry, cloud: model.cloud,

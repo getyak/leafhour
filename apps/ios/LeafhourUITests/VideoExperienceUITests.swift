@@ -3059,18 +3059,28 @@ final class VideoExperienceUITests: XCTestCase {
         capture("GET352-gift-copy-cold-resume")
     }
 
-    func testGiftLoginPreservesTheOpenedLetterThroughVerifiedSignup() {
+    func testAppleFirstEntryKeepsAGiftPendingThroughEmailSignup() {
         app.launchArguments = ["--get317-acceptance", "--get317-reset", "--get352-gift", "--gift-login-fixture",
                                "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + GET328CurrentAcceptance.launchArguments
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15))
+        let apple = app.buttons["leafhour-login-apple"]
+        require(apple)
+        XCTAssertTrue(apple.isHittable)
+        XCTAssertFalse(app.textFields["leafhour-login-email"].exists)
+        XCTAssertFalse(app.buttons["library-avatar"].exists)
+        apple.tap()
+        let appleUnavailable = app.staticTexts["leafhour-entry-error"]
+        require(appleUnavailable)
+        XCTAssertEqual(appleUnavailable.label, "合成验收：Apple 暂不可用")
+
         app.open(URL(string: "leafhour://gift/" + String(repeating: "a", count: 43))!)
         let openLetter = app.buttons["shared-book-open-letter"]
-        require(openLetter, timeout: 15)
-        openLetter.tap()
         let add = app.buttons["shared-book-import-confirm"]
-        require(add)
-        add.tap()
+        require(apple)
+        XCTAssertFalse(openLetter.exists)
+        capture("leafhour-apple-first-entry")
+        app.buttons["leafhour-entry-other-sign-in"].tap()
 
         require(app.staticTexts["回到你的书房"])
         let forgot = app.buttons["忘记密码？"]
@@ -3099,11 +3109,32 @@ final class VideoExperienceUITests: XCTestCase {
         capture("leafhour-verified-password-setup")
         submit.tap()
 
+        require(openLetter, timeout: 15)
+        XCTAssertFalse(apple.exists)
+        openLetter.tap()
         require(add, timeout: 15)
-        XCTAssertFalse(openLetter.exists, "The opened letter survives the sign-in sheet")
         XCTAssertFalse(app.staticTexts["shared-book-added"].exists, "Sign-in must not silently accept the gift")
         add.tap()
         require(app.staticTexts["shared-book-added"])
+    }
+
+    func testFirstReadingOpensTheSampleAndResumesWithoutRepeatingTheTip() {
+        app.launchArguments = ["--get317-acceptance", "--get317-reset", "--ios-first-reading",
+                               "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + GET328CurrentAcceptance.launchArguments
+        app.launch()
+        require(reader, timeout: 25)
+        XCTAssertFalse(app.buttons["leafhour-login-apple"].exists)
+        let dismissTip = app.buttons["关闭首次阅读提示"]
+        require(dismissTip)
+        capture("leafhour-first-reading")
+        dismissTip.tap()
+        XCTAssertFalse(dismissTip.exists)
+        shelf()
+
+        coldRelaunch()
+        require(reader, timeout: 25)
+        XCTAssertFalse(dismissTip.exists)
+        XCTAssertFalse(app.buttons["leafhour-login-apple"].exists)
     }
 
     func testGiftComposerWritesPreviewsSealsAndShowsSentHistory() {

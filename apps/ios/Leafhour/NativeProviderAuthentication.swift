@@ -81,20 +81,39 @@ struct NativeAuthenticationAnchor: UIViewRepresentable {
     }
 }
 
-struct NativeAppleAuthenticationButton: UIViewRepresentable {
+struct NativeAppleAuthenticationButton: View {
     let enabled: Bool
+    var prominent = false
     let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Color.clear
+                .overlay {
+                    AppleButtonArtwork(prominent: prominent)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.45)
+        .accessibilityLabel(L("通过 Apple 继续"))
+        .accessibilityIdentifier("leafhour-login-apple")
+    }
+}
+
+private struct AppleButtonArtwork: UIViewRepresentable {
+    let prominent: Bool
     @Environment(\.colorScheme) private var colorScheme
-    func makeCoordinator() -> Coordinator { Coordinator(action) }
+
     func makeUIView(context: Context) -> ASAuthorizationAppleIDButton {
-        let view = ASAuthorizationAppleIDButton(type: .continue, style: colorScheme == .dark ? .white : .whiteOutline)
-        view.cornerRadius = 10; view.addTarget(context.coordinator, action: #selector(Coordinator.activate), for: .touchUpInside)
-        view.accessibilityIdentifier = "leafhour-login-apple"; return view
+        let style: ASAuthorizationAppleIDButton.Style = colorScheme == .dark ? .white : prominent ? .black : .whiteOutline
+        let view = ASAuthorizationAppleIDButton(type: .continue, style: style)
+        view.cornerRadius = 10
+        return view
     }
-    func updateUIView(_ view: ASAuthorizationAppleIDButton, context: Context) { context.coordinator.action = action; view.isEnabled = enabled; view.alpha = enabled ? 1 : 0.45 }
-    final class Coordinator: NSObject {
-        var action: () -> Void
-        init(_ action: @escaping () -> Void) { self.action = action }
-        @objc func activate() { action() }
-    }
+
+    func updateUIView(_ view: ASAuthorizationAppleIDButton, context: Context) {}
 }

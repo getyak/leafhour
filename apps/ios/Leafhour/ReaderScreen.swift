@@ -76,6 +76,7 @@ struct ReaderScreen: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .caption2) private var quietProgressHeight: CGFloat = 16
     @State private var chrome: ReaderChrome = .asleep
+    @State private var showsFirstReadingTip: Bool
     @State private var returningToLibrary = false
     @State private var resolvingPosition = false
     @State private var panel: ReaderPanel?
@@ -152,7 +153,8 @@ struct ReaderScreen: View {
          positionConflict: Bool = false, cloudPosition: ReadingAnchor? = nil, resolvePosition: ((Bool) async -> Void)? = nil,
          conversationTools: ReaderCloudTools? = nil,
          playback: ListeningPlayback? = nil, initialMode: ReaderSurfaceMode = .reading, opensContents: Bool = false,
-         returnToConversation: Bool = false, onReturnToShelf: (() -> Void)? = nil, feedOwner: String = "device") {
+         returnToConversation: Bool = false, onReturnToShelf: (() -> Void)? = nil, feedOwner: String = "device",
+         introducesReading: Bool = false) {
         self.session = session; self.systemColorScheme = systemColorScheme; self.cloud = cloud; self.library = library
         self.loadAccountNotes = loadAccountNotes
         self.positionConflict = positionConflict
@@ -163,6 +165,7 @@ struct ReaderScreen: View {
         self.feedOwner = feedOwner
         _speech = State(initialValue: playback?.speech(for: session) ?? ReaderSpeech())
         _surfaceMode = State(initialValue: initialMode)
+        _showsFirstReadingTip = State(initialValue: introducesReading)
         _hasOpenedListening = State(initialValue: initialMode == .listening)
         _panel = State(initialValue: opensContents ? .contents : nil)
         _tools = State(initialValue: conversationTools ?? ReaderCloudTools())
@@ -224,7 +227,15 @@ struct ReaderScreen: View {
                     }
                 }
                 .overlay(alignment: .bottomTrailing) {
-                    if surfaceMode == .reading && !showingBottom { floatingProgress }
+                    if surfaceMode == .reading && !showingBottom && !showsFirstReadingTip { floatingProgress }
+                }
+                .overlay(alignment: .bottom) {
+                    if showsFirstReadingTip, surfaceMode == .reading, chrome == .asleep,
+                       session.selection == nil, panel == nil {
+                        firstReadingTip
+                            .padding(.horizontal, 16)
+                            .padding(.bottom, 10)
+                    }
                 }
                 .overlay(alignment: .top) {
                     if surfaceMode == .reading { chapterLoadingNotice.padding(.top, showingTop ? headerHeight + 6 : 12) }
@@ -235,6 +246,44 @@ struct ReaderScreen: View {
                 }
                 .onChange(of: dynamicTypeSize) { _, _ in autoPage.pause(.layout) }
         }
+    }
+
+    private var firstReadingTip: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Image(systemName: "hand.tap")
+                .font(.title3)
+                .foregroundStyle(Color.leafInk)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(L("轻点页面，打开阅读工具")).font(.subheadline.weight(.semibold))
+                Text(L("长按选中文字，可写笔记或问松鼠。"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 0)
+            Button {
+                showsFirstReadingTip = false
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L("关闭首次阅读提示"))
+        }
+        .padding(.leading, 16)
+        .padding(.vertical, 8)
+        .frame(maxWidth: 460, alignment: .leading)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
+        .overlay {
+            RoundedRectangle(cornerRadius: 18).strokeBorder(.primary.opacity(0.10))
+                .allowsHitTesting(false)
+        }
+        .accessibilityIdentifier("leafhour-first-reading-tip")
     }
 
     @ViewBuilder private var chapterLoadingNotice: some View {
@@ -1071,10 +1120,12 @@ struct ReaderScreen: View {
     private func readingDidScroll() { guard !returningToLibrary else { return }; reading.suspendForUserNavigation(); readingNavigationID = UUID(); revealProgress(); autoPage.pause(.interaction); session.recordReadingInteraction(); speech.userNavigated(); hasNativeTextSelection = false; session.clearTransientSelection(); selectionDismissalID = UUID(); sleepChrome() }
     private func wake(_: ReaderChrome) {
         guard paragraphBatch == nil else { return }
+        showsFirstReadingTip = false
         session.recordReadingInteraction()
         chrome = chrome == .tools ? .asleep : .tools
     }
     private func revealTools() {
+        showsFirstReadingTip = false
         autoPage.pause(.interaction)
         chrome = .tools
         clockID = UUID()

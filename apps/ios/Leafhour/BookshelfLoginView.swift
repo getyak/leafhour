@@ -1,6 +1,125 @@
 import SwiftUI
 import LeafhourCore
 
+struct LeafhourEntryScreen: View {
+    @Bindable var model: LibraryModel
+
+    var body: some View {
+        Group {
+            if model.account != nil {
+                LeafhourRootScreen(model: model)
+                    .id(model.importAccountContext)
+                    .simultaneousGesture(TapGesture().onEnded { model.recordSessionActivity() })
+                    .simultaneousGesture(DragGesture(minimumDistance: 12).onEnded { _ in model.recordSessionActivity() })
+            } else {
+                LeafhourWelcomeScreen(model: model)
+            }
+        }
+        .onOpenURL { url in
+            guard url.scheme != "leafhour" || url.host != "pair" else { return }
+            model.receiveIncomingURL(url)
+        }
+    }
+}
+
+private struct LeafhourWelcomeScreen: View {
+    @Bindable var model: LibraryModel
+    @Environment(\.locale) private var locale
+    @Environment(\.scenePhase) private var scenePhase
+    @ScaledMetric(relativeTo: .largeTitle) private var wordmarkSize = 52.0
+    @State private var authentication = NativeProviderAuthentication()
+    @State private var otherMethods = false
+    @State private var working = false
+    @State private var error: String?
+
+    var body: some View {
+        let _ = locale
+        GeometryReader { geometry in
+            ScrollView {
+                VStack(spacing: 0) {
+                    LeafhourLetterMark()
+                        .stroke(Color.leafInk, style: StrokeStyle(lineWidth: 1.2, lineCap: .round, lineJoin: .round))
+                        .frame(width: 37, height: 42)
+                        .padding(.bottom, 14)
+                        .accessibilityHidden(true)
+                    Text("Leafhour")
+                        .font(.system(size: wordmarkSize, weight: .regular, design: .serif))
+                        .tracking(-2)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(L("留一点时间，读进一本书。"))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.top, 10)
+                    Rectangle().fill(Color.leafInk.opacity(0.27))
+                        .frame(width: 30, height: 1)
+                        .padding(.vertical, 31)
+                        .accessibilityHidden(true)
+                    NativeAppleAuthenticationButton(enabled: !working && !model.signingOut, prominent: true, action: continueWithApple)
+                        .frame(height: 52)
+                    if working {
+                        ProgressView(L("正在连接 Apple…"))
+                            .font(.footnote)
+                            .padding(.top, 12)
+                            .accessibilityIdentifier("leafhour-entry-progress")
+                    }
+                    if let error {
+                        Text(error)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.top, 12)
+                            .accessibilityAddTraits(.updatesFrequently)
+                            .accessibilityIdentifier("leafhour-entry-error")
+                    }
+                    Button {
+                        otherMethods = true
+                    } label: {
+                        Text(L("其他登录方式"))
+                            .font(.subheadline)
+                            .frame(minHeight: 44)
+                            .padding(.horizontal, 12)
+                            .contentShape(Rectangle())
+                    }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Color.leafInk)
+                        .disabled(working || model.signingOut)
+                        .accessibilityIdentifier("leafhour-entry-other-sign-in")
+                }
+                .frame(maxWidth: 340)
+                .padding(.horizontal, 32)
+                .padding(.vertical, 28)
+                .frame(maxWidth: .infinity, minHeight: geometry.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .background(Color.shelfPaper.ignoresSafeArea())
+        .background(NativeAuthenticationAnchor(onWindow: authentication.setAnchor).frame(width: 0, height: 0))
+        .task(id: model.signingOut) {
+            if !model.signingOut { await model.loadAuthenticationOptions() }
+        }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { authentication.checkExpiry() } }
+        .sheet(isPresented: $otherMethods) {
+            BookshelfLoginView(model: model, authentication: authentication, offersApple: false, offersSample: false)
+                .presentationBackground(.regularMaterial)
+        }
+    }
+
+    private func continueWithApple() {
+        guard !working, !model.signingOut else { return }
+        error = nil; working = true
+        Task {
+            defer { working = false }
+            if model.nativeAuthStatus?.providers.contains(.apple) != true {
+                await model.loadAuthenticationOptions()
+            }
+            do { try await model.authenticate(provider: .apple, browser: authentication) }
+            catch is CancellationError {}
+            catch { self.error = model.nativeAuthMessage ?? error.localizedDescription }
+        }
+    }
+}
+
 @MainActor struct BookshelfLoginView: View {
     private enum Method: String {
         case password, login, signup, recovery
@@ -15,6 +134,8 @@ import LeafhourCore
     @FocusState private var focused: Field?
     let model: LibraryModel
     let authentication: NativeProviderAuthentication
+    var offersApple = true
+    var offersSample = true
 
     @State private var method: Method = .password
     @State private var step: Step = .email
@@ -102,7 +223,7 @@ import LeafhourCore
                     textAction(L("创建书房")) { select(.signup) }
                 }
                 Spacer(minLength: 8)
-                if step == .email {
+                if step == .email, offersSample {
                     Link(destination: model.cloud.baseURL.appendingPathComponent("read").appending(queryItems: [
                         URLQueryItem(name: "book", value: "gutenberg-alice")
                     ])) {
@@ -289,7 +410,7 @@ import LeafhourCore
             }
         }
         if method == .password || method == .login, status?.available == true {
-            let providers = status?.providers ?? []
+            let providers = (status?.providers ?? []).filter { offersApple || $0 != .apple }
             if !providers.isEmpty {
                 HStack(spacing: 12) {
                     Rectangle().fill(line).frame(height: 1)

@@ -6,6 +6,7 @@ struct LibraryScreen: View {
     @Environment(\.locale) private var interfaceLocale
     @Bindable var model: LibraryModel
     var rootReturnID: UUID? = nil
+    var allowsArrival: () -> Bool = { true }
     @Environment(\.rootNavigationDepthChanged) private var rootNavigationDepthChanged
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.scenePhase) private var scenePhase
@@ -26,6 +27,7 @@ struct LibraryScreen: View {
     @State private var path: [String] = []
     @State private var query = ""
     @State private var didLoad = false
+    @State private var interactedWithShelf = false
     @State private var resumeBookID: String?
     @State private var resumeChapter: String?
     @State private var resumeLoadID = UUID()
@@ -80,7 +82,9 @@ struct LibraryScreen: View {
         let _ = interfaceLocale
         NavigationStack(path: $path) {
             shelfScaffold
-            .task { await model.loadCachedShelf(); didLoad = true; await model.reload(loadShelf: false); await model.synchronize(); await migrateCloudPinsIfNeeded() }
+            .task { await openShelf() }
+            .simultaneousGesture(TapGesture().onEnded { interactedWithShelf = true })
+            .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { _ in interactedWithShelf = true })
             .onChange(of: path.isEmpty) { _, empty in rootNavigationDepthChanged(!empty) }
             .onAppear { rootNavigationDepthChanged(!path.isEmpty) }
             .task(id: resumeLookupKey) { await loadResume() }
@@ -117,6 +121,24 @@ struct LibraryScreen: View {
             } message: { Text(model.message ?? "") }
         }
         .onChange(of: rootReturnID) { _, _ in path = []; rootNavigationDepthChanged(false) }
+    }
+
+    private func openShelf() async {
+        let firstAppearance = !didLoad
+        let marker = model.importAccountContext
+        let canOpenReading = {
+            !Task.isCancelled && marker == model.importAccountContext && allowsArrival() && !interactedWithShelf &&
+            path.isEmpty && !searching && !importing && !selecting && canPresentIncomingBook && model.incomingBookRequest == nil
+        }
+        await model.loadCachedShelf()
+        didLoad = true
+        let attempted = firstAppearance ? await model.openReadingOnArrival(allowCloud: false, isCurrent: canOpenReading) : false
+        await model.reload(loadShelf: false)
+        await model.synchronize()
+        if firstAppearance, !attempted {
+            await model.openReadingOnArrival(allowCloud: true, isCurrent: canOpenReading)
+        }
+        await migrateCloudPinsIfNeeded()
     }
 
     // Keep the shelf structure separate from lifecycle modifiers so the
