@@ -188,6 +188,30 @@ import XCTest
         model.listening.reset()
     }
 
+    func testOpeningBookWhileRestoringListeningDoesNotInterruptReading() async throws {
+        let (model, book, root) = try await fixture()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let library = try XCTUnwrap(model.library)
+        try await library.saveListeningResume(ListeningResume(bookID: book.id, sourceVersion: book.sourceVersion,
+                                                               voiceID: "fixture", speed: 1))
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://synthetic.invalid")!)
+        let reopened = LibraryModel(root: root, cloud: cloud, monitorNetwork: false)
+        await reopened.loadCachedShelf()
+        await reopened.open(book)
+        await reopened.awaitListeningRestoration()
+
+        let reader = try XCTUnwrap(reopened.reader)
+        for _ in 0..<100 where reader.packageVerificationPending && reader.packageVerificationError == nil {
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        XCTAssertFalse(reader.packageVerificationPending)
+        XCTAssertNil(reader.packageVerificationError)
+        XCTAssertNil(reopened.message)
+        let reopenedLibrary = try XCTUnwrap(reopened.library)
+        let savedListening = try await reopenedLibrary.listeningResume()
+        XCTAssertEqual(savedListening?.bookID, book.id)
+    }
+
     func testResetInvalidatesOldReaderCallbacksAndClearsOnlyMemory() async throws {
         let (model, book, root) = try await fixture()
         defer { try? FileManager.default.removeItem(at: root) }

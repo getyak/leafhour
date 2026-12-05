@@ -20,7 +20,7 @@ struct DesktopShelf: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 32) {
+            VStack(alignment: .leading, spacing: 28) {
                 if let message = library.status {
                     HStack {
                         Image(systemName: "info.circle")
@@ -42,23 +42,26 @@ struct DesktopShelf: View {
                 if !shelves.isEmpty {
                     VStack(alignment: .leading, spacing: 16) {
                         if page == .library { Text("Your books").font(bookFont(25)) }
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 120, maximum: 164), spacing: 24)], alignment: .leading, spacing: 27) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 140, maximum: 184), spacing: 18)], alignment: .leading, spacing: 18) {
                             ForEach(shelves) { entry in
                                 VStack(alignment: .leading, spacing: 5) {
                                     Button { open(entry) } label: {
-                                        VStack(alignment: .leading, spacing: 8) {
+                                        VStack(alignment: .leading, spacing: 9) {
                                             ShelfCover(entry: entry, library: library, palette: palette)
-                                                .frame(height: 164)
-                                            Text(entry.title)
-                                                .font(.system(size: 13, weight: .semibold))
-                                                .lineLimit(2).multilineTextAlignment(.leading)
-                                            Text(entry.author).font(.system(size: 11))
-                                                .foregroundStyle(palette.muted).lineLimit(1)
+                                                .frame(width: 95, height: 142)
+                                                .shadow(color: .black.opacity(0.15), radius: 7, x: 2, y: 5)
+                                                .frame(maxWidth: .infinity, minHeight: 162)
+                                                .background(palette.accent.opacity(0.07), in: RoundedRectangle(cornerRadius: 8))
+                                            VStack(alignment: .leading, spacing: 3) {
+                                                Text(entry.title).font(.system(size: 13, weight: .semibold))
+                                                    .lineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
+                                                Text(entry.author).font(.system(size: 11))
+                                                    .foregroundStyle(palette.muted).lineLimit(1)
+                                            }
+                                            .padding(.horizontal, 4).padding(.bottom, 3)
                                         }
-                                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                                        .contentShape(Rectangle())
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(ShelfTileStyle(palette: palette))
                                     .accessibilityLabel(Text("Open \(entry.title)"))
                                     .accessibilityValue(entry.local?.hasOnlySomeChapters == false ? Text("Available offline") : Text(""))
                                     .contextMenu {
@@ -141,95 +144,154 @@ struct DesktopShelf: View {
 
     private var libraryOpening: some View {
         let recent = library.recentEntry
+        let featured = recent ?? .sample(.alice)
+        let stage = ShelfArtwork(entry: featured, library: library) { cover in
+            DesktopBookStage(entry: featured, cover: cover)
+                .contentShape(Rectangle())
+                .onTapGesture { openFeatured(recent) }
+                .accessibilityHidden(true)
+        }
+
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 0) {
-                openingCopy(recent)
-                    .frame(minWidth: 270, maxWidth: .infinity, alignment: .leading)
-                heroImage
-                    .frame(width: 300, height: 241)
+                openingCopy(recent).frame(minWidth: 280, idealWidth: 320, maxWidth: .infinity, alignment: .leading)
+                stage.frame(width: 312, height: 254)
             }
-            openingCopy(recent)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 0) {
+                openingCopy(recent).frame(maxWidth: .infinity, alignment: .leading)
+                stage.frame(height: 208)
+            }
         }
-        .background(palette.panel)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(palette.line))
+        .frame(maxWidth: .infinity)
+        .background {
+            RoundedRectangle(cornerRadius: 17).fill(
+                LinearGradient(colors: [Color(hex: 0x13251f), Color(hex: 0x233d32)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+            )
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 17))
+        .overlay { RoundedRectangle(cornerRadius: 17).strokeBorder(.white.opacity(0.15)) }
+        .shadow(color: .black.opacity(appearance == .dark ? 0.30 : 0.16), radius: 18, x: 0, y: 9)
     }
 
     private func openingCopy(_ recent: ShelfEntry?) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             if let recent {
-                Label("Continue reading", systemImage: "bookmark").font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(palette.accent)
-                Text(recent.title).font(bookFont(36)).lineLimit(3)
-                if !recent.author.isEmpty { Text(recent.author).foregroundStyle(palette.muted) }
+                Label("Continue reading", systemImage: "bookmark")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Color(hex: 0xe5cb8d))
+                Text(recent.title).font(bookFont(42)).lineLimit(3)
+                    .accessibilityAddTraits(.isHeader)
+                if !recent.author.isEmpty { Text(recent.author).foregroundStyle(ReadingPalette.dark.muted) }
                 let savedEdition = library.resumesSavedEdition(recent)
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 12) { continuationActions(recent, savedEdition: savedEdition) }
                     VStack(alignment: .leading, spacing: 8) { continuationActions(recent, savedEdition: savedEdition) }
-                }.padding(.top, 6)
+                }.padding(.top, 8)
             } else {
-                Text("A room for reading").font(bookFont(42))
+                Text("A room for reading").font(bookFont(48))
                     .accessibilityAddTraits(.isHeader)
-                Text("Open a classic or bring a book of your own.").foregroundStyle(palette.muted).font(.system(size: 14))
-                HStack(spacing: 9) {
-                    Button("Read Alice") { open(.sample(.alice)) }
-                        .buttonStyle(DesktopActionStyle(palette: palette))
-                    Button("Import a Book", action: openImporter)
-                        .buttonStyle(DesktopActionStyle(palette: palette, prominent: false))
+                Text("Open a classic or bring a book of your own.")
+                    .foregroundStyle(ReadingPalette.dark.muted).font(.system(size: 14))
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 9) { arrivalActions }
+                    VStack(alignment: .leading, spacing: 8) { arrivalActions }
                 }.padding(.top, 8)
             }
         }
+        .foregroundStyle(ReadingPalette.dark.ink)
         .fixedSize(horizontal: false, vertical: true)
-        .padding(26)
+        .padding(.horizontal, 28).padding(.vertical, 25)
+    }
+
+    @ViewBuilder private var arrivalActions: some View {
+        Button("Read Alice") { openFeatured(nil) }
+            .buttonStyle(DesktopActionStyle(palette: .dark))
+        Button("Import a Book", action: openImporter)
+            .buttonStyle(DesktopActionStyle(palette: .dark, prominent: false))
     }
 
     @ViewBuilder private func continuationActions(_ entry: ShelfEntry, savedEdition: Bool) -> some View {
-        Button { Task { await library.resume(entry) } } label: {
+        Button { openFeatured(entry) } label: {
             Label(savedEdition ? String(localized: "Resume saved edition") : String(localized: "Resume Reading"), systemImage: "arrow.right")
-        }.buttonStyle(DesktopActionStyle(palette: palette))
+        }.buttonStyle(DesktopActionStyle(palette: .dark))
         if savedEdition {
             Button("Open current edition") { Task { await library.openCurrentEdition(entry) } }
-                .buttonStyle(.link)
+                .buttonStyle(.link).tint(ReadingPalette.dark.accent)
         }
     }
 
-    @ViewBuilder private var heroImage: some View {
-        if let image = desktopImage("reading-window") {
-            GeometryReader { geometry in
-                Image(nsImage: image).resizable().scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height).clipped()
-            }.accessibilityHidden(true)
-        }
+    private func openFeatured(_ entry: ShelfEntry?) {
+        if let entry { Task { await library.resume(entry) } }
+        else { open(.sample(.alice)) }
     }
 
     private func open(_ entry: ShelfEntry) { Task { await library.open(entry) } }
 }
 
+private struct ShelfTileStyle: ButtonStyle {
+    let palette: ReadingPalette
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hovered = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .padding(7)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .background(palette.panel, in: RoundedRectangle(cornerRadius: 11))
+            .overlay { RoundedRectangle(cornerRadius: 11).strokeBorder(hovered ? palette.accent.opacity(0.55) : palette.line) }
+            .contentShape(RoundedRectangle(cornerRadius: 11))
+            .opacity(configuration.isPressed ? 0.8 : 1)
+            .offset(y: hovered && !reduceMotion ? -2 : 0)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: hovered)
+            .onHover { hovered = $0 }
+    }
+}
+
 private struct ShelfCover: View {
-    var entry: ShelfEntry
+    let entry: ShelfEntry
     let library: DesktopLibrary
-    var palette: ReadingPalette
-    @State private var remoteImage: NSImage?
+    let palette: ReadingPalette
 
     var body: some View {
-        GeometryReader { geometry in
-            let match = entry.bundledClassic
-            if let image = remoteImage ?? match.flatMap({ desktopImage($0.id + "-320") }) {
-                Image(nsImage: image).resizable().scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height).clipped()
-            } else {
-                CoverPlaceholder(title: entry.title, author: entry.author, palette: palette)
+        ShelfArtwork(entry: entry, library: library) { image in
+            GeometryReader { geometry in
+                if let image {
+                    Image(nsImage: image).resizable().scaledToFit()
+                        .frame(width: geometry.size.width, height: geometry.size.height)
+                } else {
+                    CoverPlaceholder(title: entry.title, author: entry.author, palette: palette)
+                }
             }
+            .clipShape(RoundedRectangle(cornerRadius: 4))
+            .accessibilityHidden(true)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 4))
-        .accessibilityHidden(true)
-        .task(id: (library.account?.id ?? "") + (entry.remote?.coverPath ?? "")) {
-            remoteImage = nil
-            guard let path = entry.remote?.coverPath, let owner = library.account?.id,
-                  let data = try? await library.covers.data(path: path, ownerID: owner, client: library.cloud),
-                  !Task.isCancelled else { return }
-            remoteImage = NSImage(data: data)
-        }
+    }
+}
+
+private struct ShelfArtwork<Content: View>: View {
+    let entry: ShelfEntry
+    let library: DesktopLibrary
+    @ViewBuilder var content: (NSImage?) -> Content
+    @State private var loaded: (Request, NSImage)?
+
+    private struct Request: Equatable {
+        let owner: String?
+        let path: String?
+        let classic: DesktopClassic?
+    }
+
+    var body: some View {
+        let request = Request(owner: library.account?.id, path: entry.remote?.coverPath, classic: entry.bundledClassic)
+        content(loaded?.0 == request ? loaded?.1 : nil)
+            .task(id: request) {
+                if let classic = request.classic, let image = desktopImage(classic.id + "-320") {
+                    loaded = (request, image)
+                } else if let path = request.path, let owner = request.owner,
+                          let data = try? await library.covers.data(path: path, ownerID: owner, client: library.cloud),
+                          let image = NSImage(data: data), !Task.isCancelled {
+                    loaded = (request, image)
+                }
+            }
     }
 }

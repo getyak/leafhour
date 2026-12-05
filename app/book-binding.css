@@ -34,10 +34,13 @@
 [data-cover-artwork="failed"] .cover-labels,
 [data-cover-artwork="missing"] .cover-labels { min-height: 100%; }
 
-/* Touch actions sit beside reading controls so they cannot hide cover titles. */
+/* Keep the touch menu clear of both the cover and the sample link. */
 @media (max-width: 980px), (any-hover: none), (any-pointer: coarse) {
-  body.library-page #library-books .book-card:has([data-cover-style="illustrated"]) .book-action-trigger {
-    top: auto; bottom: 0; right: 0; width: 44px; height: 44px;
+  body.library-page #library-books .book-card .book-action-trigger {
+    top: auto; bottom: 4px; right: 4px; width: 44px; height: 44px;
+  }
+  body.library-page #library-books .book-card .book-label {
+    box-sizing: border-box; min-height: 34px; padding-right: 40px;
   }
 }
 

@@ -48,7 +48,11 @@ public actor OfflineLibrary {
         let language: ReadingLanguage?
     }
     private var readingIndexes: [String: ReadingIndexCache] = [:]
-    private var readingOpenings: [String: UUID] = [:]
+    private struct ReadingPackageSnapshot {
+        let id: UUID
+        let stamps: [String: Disk.FileStamp]
+    }
+    private var readingPackages: [String: ReadingPackageSnapshot] = [:]
     private var cloudRewrites: [String: UUID] = [:]
     private var rejectedReadingPackages: Set<String> = []
     private var readingOwners: [String: UUID] = [:]
@@ -330,23 +334,27 @@ public actor OfflineLibrary {
             try Self.verifyFile(file, directory: directory)
         }
         guard try readingStamps(criticalPaths, directory: directory) == stamps else { throw LibraryError.invalid("书籍在打开时发生变化，请重新打开。") }
-        let marker = UUID(); readingOpenings[id] = marker
+        // Reading and listening can prepare the same files concurrently. Moving
+        // the viewport or requesting another session does not replace the package.
+        let snapshot = readingPackages[id].flatMap { $0.stamps == stamps ? $0 : nil }
+            ?? ReadingPackageSnapshot(id: UUID(), stamps: stamps)
+        readingPackages[id] = snapshot
         return LocalReadingOpening(book: prepared, state: saved, original: try Disk.url(directory, source.path), directory: directory,
-                                   preparation: ReaderOpeningPreparation(sourceLanguage: language, verifiedResourcePaths: resources, textWindow: textWindow), id: marker, profile: root, stamps: stamps, indexDigest: index.sha256, cloudRewrite: cloudRewrites[id])
+                                   preparation: ReaderOpeningPreparation(sourceLanguage: language, verifiedResourcePaths: resources, textWindow: textWindow), id: snapshot.id, profile: root, stamps: stamps, indexDigest: index.sha256, cloudRewrite: cloudRewrites[id])
     }
     /// Hashes every retained file off this actor so reading checkpoints do not
-    /// queue behind the full-book pass. The receipt is bound to one opening.
+    /// queue behind the full-book pass. The receipt is bound to the package snapshot.
     public func verifyReadingOpening(_ opening: LocalReadingOpening) async throws {
         let id = opening.book.id
-        guard opening.profile == root, readingOpenings[id] == opening.id else { throw LibraryError.invalid("阅读校验已过期，未更新当前书籍。") }
+        guard opening.profile == root, readingPackages[id]?.id == opening.id else { throw LibraryError.invalid("阅读校验已过期，未更新当前书籍。") }
         do {
             guard try readingStamps(Array(opening.stamps.keys), directory: opening.directory) == opening.stamps else { throw LibraryError.invalid("书籍原件或索引已变化，请重新打开。") }
             _ = try await Self.importWork { try Self.verifyPackage(opening.directory, id: id) }
-            guard readingOpenings[id] == opening.id,
+            guard readingPackages[id]?.id == opening.id,
                   try readingStamps(Array(opening.stamps.keys), directory: opening.directory) == opening.stamps else { throw LibraryError.invalid("书籍在校验时发生变化，请重新打开。") }
             rejectedReadingPackages.remove(id)
         } catch {
-            if !(error is CancellationError), readingOpenings[id] == opening.id {
+            if !(error is CancellationError), readingPackages[id]?.id == opening.id {
                 if opening.book.usesChapterCache == true, cloudRewrites[id] != opening.cloudRewrite,
                    let latest = try? book(id), compatibleCloudChapters(opening.book, in: latest) {
                     return
