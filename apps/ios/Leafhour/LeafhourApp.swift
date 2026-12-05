@@ -10,7 +10,7 @@ struct LeafhourApp: App {
     @Environment(\.scenePhase) private var scenePhase
     var body: some Scene {
         WindowGroup {
-            LeafhourRootScreen(model: model).tint(.leafInk)
+            LeafhourEntryScreen(model: model).tint(.leafInk)
                 .environment(\.locale, InterfaceLanguage.resolve(selection: interfaceLanguage, preferred: Locale.preferredLanguages).locale)
                 .onChange(of: InterfaceLanguage.resolve(selection: interfaceLanguage, preferred: Locale.preferredLanguages)) { _, _ in
                     // Listening can remain paused after its reader is dismissed.
@@ -20,8 +20,6 @@ struct LeafhourApp: App {
                     model.setSessionActivityForeground(phase == .active)
                     if phase == .active { ReaderNowPlayingCenter.shared.reconcileActivities() }
                 }
-                .simultaneousGesture(TapGesture().onEnded { model.recordSessionActivity() })
-                .simultaneousGesture(DragGesture(minimumDistance: 12).onEnded { _ in model.recordSessionActivity() })
         }
     }
 }
@@ -64,6 +62,8 @@ enum AccountRecordsState: Equatable {
 
 @MainActor @Observable
 final class LibraryModel {
+    let opensReadingOnArrival: Bool
+    private(set) var firstReadingGuideSessionID: ReaderSession.ID?
     @ObservationIgnored private var chatWorkspaces: [String: ReaderCloudTools] = [:]
     func conversationTools(bookID: String) -> ReaderCloudTools {
         let key = (account?.id ?? "device") + ":" + bookID
@@ -106,6 +106,7 @@ final class LibraryModel {
             guard oldValue !== reader else { return }
             if oldValue != nil && reader == nil {
                 readerOpensFromAnswer = false
+                firstReadingGuideSessionID = nil
                 readingJournalRevision &+= 1
             }
             if let oldValue, !listening.retains(oldValue) {
@@ -130,6 +131,7 @@ final class LibraryModel {
     private var notebookIncomplete = false
     var syncIssues: [String: CloudSyncMetadata] = [:]
     var nativeAuthenticating = false
+    private(set) var signingOut = false
     var nativeAuthStatus: NativeAuthenticationStatus?
     var linkedIdentities: [CloudLinkedIdentity] = []
     var nativeAuthMessage: String?
@@ -159,7 +161,9 @@ final class LibraryModel {
     @ObservationIgnored private weak var activeNativeBrowser: NativeProviderAuthentication?
     @ObservationIgnored private var networkMonitor: NWPathMonitor?
 
-    init(root: URL? = nil, cloud: CloudLibraryClient? = nil, credential: CloudCredential? = nil, monitorNetwork: Bool = true) {
+    init(root: URL? = nil, cloud: CloudLibraryClient? = nil, credential: CloudCredential? = nil, monitorNetwork: Bool = true,
+         opensReadingOnArrival: Bool = true) {
+        self.opensReadingOnArrival = opensReadingOnArrival
         persistCredential = cloud == nil
         let saved = credential ?? (cloud == nil ? AccountCredentialStore.read() : nil)
         let base = root ?? URL.applicationSupportDirectory.appendingPathComponent(NativeBackendConfiguration.supportDirectoryName, isDirectory: true)
@@ -198,6 +202,7 @@ final class LibraryModel {
     }
     private func resetBookActivity() {
         reader?.stopLoadingChapters()
+        reader = nil; firstReadingGuideSessionID = nil
         offlineSaves.reset()
         openingCloudBookID = nil
         listeningRestoreTask?.cancel(); listeningRestoreTask = nil
@@ -220,6 +225,10 @@ final class LibraryModel {
         } else { scope = .device }
         let value = try OfflineLibrary(root: root, scope: scope)
         library = value; sync = CloudBookSync(client: cloud, library: value)
+    }
+    func legacyDeviceLibrary() throws -> OfflineLibrary? {
+        guard let root, account != nil else { return nil }
+        return try OfflineLibrary.existingDeviceLibrary(root: root)
     }
     func reload(loadShelf: Bool = true) async {
         var changedScope = false
@@ -305,14 +314,14 @@ final class LibraryModel {
         })
     }
     func signIn(email: String, password: String, code: String? = nil) async throws {
-        guard !nativeAuthenticating, !busy, reader == nil, openingBookID == nil else { throw LibraryError.invalid(L("请先回到书房，再切换账号。")) }
+        guard !signingOut, !nativeAuthenticating, !busy, reader == nil, openingBookID == nil else { throw LibraryError.invalid(L("请先回到书房，再切换账号。")) }
         let user: CloudAccount
         if let code { user = try await cloud.verifyCode(email: email, code: code) }
         else { user = try await cloud.signIn(email: email, password: password) }
         try await adoptSignedInAccount(user)
     }
     func finishPasswordSetup(_ password: String, verificationID: UUID) async throws {
-        guard account == nil, !nativeAuthenticating, !busy, reader == nil, openingBookID == nil else {
+        guard account == nil, !signingOut, !nativeAuthenticating, !busy, reader == nil, openingBookID == nil else {
             throw LibraryError.invalid(L("请先回到书房，再切换账号。"))
         }
         let user = try await cloud.saveVerifiedPassword(password, verificationID: verificationID)
@@ -364,7 +373,7 @@ final class LibraryModel {
         } catch { if marker == contextID { nativeAuthMessage = L("暂时无法核对登录方式，请联网后刷新。") } }
     }
     func authenticate(provider: NativeOAuthProvider, browser: NativeProviderAuthentication) async throws {
-        guard !nativeAuthenticating, !busy, openingBookID == nil,
+        guard !signingOut, !nativeAuthenticating, !busy, openingBookID == nil,
               nativeAuthStatus?.available == true, nativeAuthStatus?.providers.contains(provider) == true else { throw LibraryError.invalid(L("这个登录方式暂不可用，请稍后重试或使用邮箱。")) }
         let mode: NativeOAuthMode = account == nil ? .signIn : .link
         guard mode == .link || reader == nil else { throw LibraryError.invalid(L("请先回到书房再登录。")) }
@@ -394,8 +403,8 @@ final class LibraryModel {
                 if persistCredential { try AccountCredentialStore.write(credential) }
                 account = canonical // Preserve the account profile rather than replacing it with provider metadata.
                 nativeAuthMessage = L("登录方式已关联到这间书房。")
+                await loadAuthenticationOptions()
             } else { try await adoptSignedInAccount(user) }
-            await loadAuthenticationOptions()
         } catch {
             if let flowID { await cloud.cancelNativeOAuth(flowID: flowID) }
             else if nativeOperationID == operation { await cloud.cancelNativeOAuth() }
@@ -411,7 +420,9 @@ final class LibraryModel {
         await cloud.cancelNativeOAuth()
     }
     func signOut() async {
-        guard !busy, reader == nil, openingBookID == nil else { message = L("正在打开书籍，请先回到书房，等待本机保存完成后再退出。"); return }
+        guard !signingOut, !busy, reader == nil, openingBookID == nil else { message = L("正在打开书籍，请先回到书房，等待本机保存完成后再退出。"); return }
+        signingOut = true
+        defer { signingOut = false }
         do {
             await cancelNativeAuthentication()
             if persistCredential { try AccountCredentialStore.write(nil) }
@@ -495,7 +506,7 @@ final class LibraryModel {
     }
 
     private func openCloudBook(_ remote: CloudShelfBook, destination: ReaderOpeningDestination?, passageID: String? = nil,
-                               isCurrent: () -> Bool = { true }) async {
+                               introducesReading: Bool = false, isCurrent: () -> Bool = { true }) async {
         guard openingCloudBookID == nil, openingBookID == nil, let owner = account?.id, let library else { return }
         let marker = contextID
         openingCloudBookID = remote.id
@@ -511,7 +522,7 @@ final class LibraryModel {
                 copy.chapters.first { chapter in chapter.passages.contains { $0.id == id } }
                     .map { ReaderOpeningDestination.passage(ReadingAnchor(chapterID: $0.id, passageID: id)) }
             }
-            await open(book, destination: target, isCurrent: isCurrent)
+            await open(book, destination: target, introducesReading: introducesReading, isCurrent: isCurrent)
         } catch is CancellationError { }
         catch { if marker == contextID, isCurrent() { message = L("暂时无法打开《\(remote.title)》：\(error.localizedDescription)") } }
     }
@@ -1033,8 +1044,9 @@ final class LibraryModel {
         await open(book, destination: nil)
     }
 
-    private func open(_ book: LocalBook, destination: ReaderOpeningDestination?, isCurrent: () -> Bool = { true }) async {
-        guard let library, openingBookID == nil, shelfBookFeed == nil,
+    private func open(_ book: LocalBook, destination: ReaderOpeningDestination?, introducesReading: Bool = false,
+                      isCurrent: () -> Bool = { true }) async {
+        guard isCurrent(), let library, openingBookID == nil, shelfBookFeed == nil,
               shelfBookFeedContinuation == nil || destination?.continuesShelfFeed == true else { return }
         guard !migratingBookIDs.contains(book.id) else { message = L("正在同步这本书的个人记录，完成后即可打开。其他书籍仍可阅读。"); return }
         readerSurfaceMode = .reading; listeningOpensContents = false
@@ -1067,14 +1079,16 @@ final class LibraryModel {
         defer { if !presented, let sync { Task { await sync.releaseReadingBook(book.id, token: token) } } }
         do {
             let opening = try await library.readingOpening(book.id), verified = opening.book
-            guard marker == contextID else { return }
+            guard marker == contextID, !Task.isCancelled, isCurrent() else { return }
             guard verified.cloud?.ownerID == nil || verified.cloud?.ownerID == account?.id else { throw LibraryError.invalid(L("这本书不属于当前账号。")) }
             if let destination {
                 guard verified.cloud == book.cloud,
                       verified.cloud != nil || verified.sourceVersion == book.sourceVersion,
                       destination.canOpen(verified) else { return }
             }
-            syncIssues[book.id] = try await library.cloudMetadata(book.id)
+            let metadata = try await library.cloudMetadata(book.id)
+            guard marker == contextID, !Task.isCancelled, isCurrent() else { return }
+            syncIssues[book.id] = metadata
             try await library.setLastOpenedBook(book.id)
             guard marker == contextID else { return }
             let store: any ReaderStateStore = verified.cloud != nil && sync != nil ? CloudReaderStateStore(library: library, sync: sync!) : library
@@ -1088,6 +1102,10 @@ final class LibraryModel {
             configurePublicCatalogPresentation(session)
             let openingIntent = session.openingIntentRevision
             readerOpensFromAnswer = destination?.opensFromAnswer == true
+            if introducesReading, let owner = account?.id {
+                firstReadingGuideSessionID = session.id
+                UserDefaults.standard.set(true, forKey: Self.firstReadingGuideKey(owner))
+            }
             reader = session
             if let sync { readerOwnerships[book.id] = ReadingOwnership(bookID: book.id, token: token, sync: sync) }
             presented = true
@@ -1213,6 +1231,34 @@ final class LibraryModel {
 
     var recentShelfItem: LibraryShelfItem? { latestShelfItem(includingFinished: true) }
     var continuingShelfItem: LibraryShelfItem? { latestShelfItem(includingFinished: false) }
+
+    static func firstReadingGuideKey(_ owner: String) -> String { "leafhour.reading.arrival.v1." + owner }
+
+    /// Cached reading can resume before the network. An unopened sample requires a complete account shelf.
+    @discardableResult
+    func openReadingOnArrival(allowCloud: Bool, isCurrent: () -> Bool) async -> Bool {
+        guard opensReadingOnArrival, isCurrent(), let owner = account?.id, reader == nil, !busy,
+              incomingBookRequest == nil, openingBookID == nil, openingCloudBookID == nil else { return false }
+        if let recent = continuingShelfItem {
+            if let local = recent.local {
+                await open(local, destination: nil, isCurrent: isCurrent)
+                return true
+            }
+            if allowCloud, let remote = recent.cloud {
+                await openCloudBook(remote, isCurrent: isCurrent)
+                return true
+            }
+            return false
+        }
+        guard allowCloud, let shelf = accountShelf, shelf.ownerID == owner, shelf.isAuthoritative,
+              !UserDefaults.standard.bool(forKey: Self.firstReadingGuideKey(owner)),
+              books.isEmpty, jobs.isEmpty, shelf.archivedBooks.isEmpty,
+              shelf.books.allSatisfy({ $0.visibility == "public" && $0.readingStatus == .unread }),
+              let sample = shelf.books.first(where: { $0.id == "gutenberg-alice" }) else { return false }
+        await openCloudBook(sample, destination: nil, introducesReading: true, isCurrent: isCurrent)
+        return true
+    }
+
     private func latestShelfItem(includingFinished: Bool) -> LibraryShelfItem? {
         let items = LibraryPresentation.items(local: books, cloud: cloudBooks, snapshot: accountShelf, localArchivedIDs: localArchivedIDs, pendingActions: accountActions).filter { includingFinished || $0.readingStatus != .finished }
         let candidates = items.map { item in ReadingRecency.Candidate(id: item.id, activityAt: ReadingRecency.maximum([item.cloud?.activityAt, item.local.flatMap { localActivity[$0.id] }])) }

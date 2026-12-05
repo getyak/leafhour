@@ -1666,3 +1666,11 @@
 "配置的阅读模型会收到回答所需的阅读历史、计时统计或续读位置。" = "The configured reading model receives the reading history, recorded time, or progress needed to answer.";
 "阅读历史" = "Reading history";
 "续读位置" = "Saved reading position";
+"其他登录方式" = "Other sign-in methods";
+"正在连接 Apple…" = "Connecting to Apple…";
+"轻点页面，打开阅读工具" = "Tap the page to show the reading tools";
+"长按选中文字，可写笔记或问松鼠。" = "Touch and hold to select text, then write a note or ask Squirrel AI.";
+"关闭首次阅读提示" = "Dismiss the reading tip";
+"导出登录前的本机书房" = "Export books saved before signing in";
+"书籍和阅读记录保存在此设备。可勾选「包含原文件」一并导出。" = "Books and reading records are stored on this device. Select Include Original Files to export those too.";
+"通过 Apple 继续" = "Continue with Apple";

@@ -97,6 +97,7 @@ struct AccountDataScreen: View {
     @State private var exporting = false
     @State private var filename = "Leafhour-data"
     @State private var message: String?
+    @State private var legacyLibrary: OfflineLibrary?
     var body: some View {
         let _ = interfaceLocale
         Form {
@@ -109,23 +110,38 @@ struct AccountDataScreen: View {
             Section {
                 Button(L("导出设置")) { prepare(settingsOnly: true) }.accessibilityIdentifier("settings-export-preferences")
             } footer: { Text(L("JSON 格式，可直接阅读。不包含密码或访问令牌。")) }
+            if let legacyLibrary {
+                Section {
+                    Button(L("导出登录前的本机书房")) { prepare(settingsOnly: false, legacy: legacyLibrary) }
+                        .accessibilityIdentifier("settings-export-legacy-library")
+                } footer: { Text(L("书籍和阅读记录保存在此设备。可勾选「包含原文件」一并导出。")) }
+            }
             if let message { Section { Text(message).font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("settings-export-status") } }
         }.navigationTitle(L("导出数据")).navigationBarTitleDisplayMode(.inline).disabled(working)
+            .task(id: model.importAccountContext) {
+                legacyLibrary = nil
+                do {
+                    guard let device = try model.legacyDeviceLibrary(), try await device.hasExportableRecords(),
+                          !Task.isCancelled else { return }
+                    legacyLibrary = device
+                } catch { if !Task.isCancelled { message = error.localizedDescription } }
+            }
             .fileExporter(isPresented: $exporting, document: document, contentType: .json, defaultFilename: filename) { result in
                 if case .failure(let error) = result { message = error.localizedDescription }
                 document = nil
             }
     }
-    private func prepare(settingsOnly: Bool) {
+    private func prepare(settingsOnly: Bool, legacy: OfflineLibrary? = nil) {
         guard !working else { return }
-        working = true; message = L("正在读取并校验…"); let marker = model.importAccountContext, owner = model.account?.id, deviceLibrary = model.library
+        working = true; message = L("正在读取并校验…"); let marker = model.importAccountContext, owner = model.account?.id
+        let deviceLibrary = legacy ?? model.library
         let includeOriginals = originals, includeAudio = audio
         Task {
             defer { working = false }
             do {
                 let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
                 var value: [String: CloudJSON] = ["kind": .string(settingsOnly ? "leafhour-settings" : "leafhour-personal-data"), "schemaVersion": .number(1)]
-                if let owner {
+                if legacy == nil, let owner {
                     if settingsOnly { value["account"] = try await model.settingsRequest("/api/account/settings/export") }
                     else { value = try await model.cloud.exportPersonalData(ownerID: owner, includeOriginals: includeOriginals, includeAudio: includeAudio).object }
                 }
@@ -138,7 +154,9 @@ struct AccountDataScreen: View {
                 let payload = CloudJSON.object(value)
                 let bytes = try await Task.detached { let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]; return try encoder.encode(payload) }.value
                 guard marker == model.importAccountContext, owner == model.account?.id else { throw CancellationError() }
-                document = RecordsDocument(data: bytes); filename = settingsOnly ? "Leafhour-settings" : "Leafhour-data"; exporting = true; message = nil
+                document = RecordsDocument(data: bytes)
+                filename = legacy != nil ? "Leafhour-device-library" : settingsOnly ? "Leafhour-settings" : "Leafhour-data"
+                exporting = true; message = nil
             } catch is CancellationError { message = L("账号已变化，请重新导出。") }
             catch { message = error.localizedDescription }
         }

@@ -59,6 +59,12 @@ public actor OfflineLibrary {
         guard readingOwners[bookID] == nil else { return false }
         return try saveStateIfUnchanged(state, bookID: bookID, expected: expected)
     }
+    public static func existingDeviceLibrary(root: URL) throws -> OfflineLibrary? {
+        let device = root.appendingPathComponent(LibraryScope.device.folder, isDirectory: true)
+        guard FileManager.default.fileExists(atPath: device.path) else { return nil }
+        return try OfflineLibrary(root: root, scope: .device)
+    }
+
     public init(root: URL, scope: LibraryScope, limits: ImportLimits = ImportLimits()) throws {
         guard limits.maximumFileBytes > 0, limits.maximumExpandedBytes > 0, limits.maximumEntryBytes > 0, limits.maximumEntries > 0 else { throw LibraryError.invalid("导入上限必须大于零。") }
         self.root = root.appendingPathComponent(scope.folder, isDirectory: true); self.limits = limits

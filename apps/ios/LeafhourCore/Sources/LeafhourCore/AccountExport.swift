@@ -1,6 +1,13 @@
 import Foundation
 
 extension OfflineLibrary {
+    public func hasExportableRecords() throws -> Bool {
+        if try !books().isEmpty { return true }
+        return try FileManager.default.contentsOfDirectory(atPath: root.path).contains { name in
+            name.range(of: "^chat-[a-f0-9]{64}\\.json$", options: .regularExpression) != nil
+        }
+    }
+
     /// All saved conversation drafts belong to this library's account directory;
     /// credentials live in Keychain and are never part of this directory.
     public func exportDeviceRecords(includeOriginals: Bool = false, settingsOnly: Bool = false, maximumBytes: Int = 512 * 1024 * 1024) throws -> CloudJSON {

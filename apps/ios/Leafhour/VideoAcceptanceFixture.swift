@@ -90,14 +90,18 @@ enum VideoAcceptanceFixture {
             let configuration = URLSessionConfiguration.ephemeral
             configuration.protocolClasses = [GET317Transport.self]
             configuration.urlCache = nil
-            let credential = arguments.contains("--gift-login-fixture") ? nil :
+            let startsSignedOut = arguments.contains("--gift-login-fixture")
+            let testsReadingArrival = arguments.contains("--ios-first-reading")
+            let credential = startsSignedOut ? nil :
                 CloudCredential(account: CloudAccount(id: GET317Transport.owner, email: "get317-synthetic@example.invalid"), token: "get317-isolated-fixture")
             let cloud = CloudLibraryClient(baseURL: URL(string: "https://fixture.invalid")!, credential: credential, configuration: configuration)
             // Supplying both objects bypasses credential-store reads and writes.
-            let model = LibraryModel(root: root.appendingPathComponent("library", isDirectory: true), cloud: cloud, credential: credential, monitorNetwork: false)
-            // This guest opens a public letter before authenticating. Do not seed
-            // cloud-owned samples using the unrelated signed-in fixture account.
-            if arguments.contains("--gift-login-fixture") { return model }
+            let model = LibraryModel(root: root.appendingPathComponent("library", isDirectory: true), cloud: cloud, credential: credential,
+                                     monitorNetwork: false, opensReadingOnArrival: testsReadingArrival)
+            if testsReadingArrival, arguments.contains("--get317-reset") {
+                UserDefaults.standard.removeObject(forKey: LibraryModel.firstReadingGuideKey(GET317Transport.owner))
+            }
+            if startsSignedOut || testsReadingArrival { return model }
             if arguments.contains("--get317-gated-download") { observeReaderForDownloadGate(model) }
             if arguments.contains("--reader-account-notes") {
                 observeReaderForAccountNotes(model)
@@ -548,6 +552,10 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
                               "nativeOAuth": ["version": 1], "providers": ["apple": true, "google": true],
                               "otp": ["digits": 6]])
             }
+            if path == "/api/auth/native/start", method == "POST", cookie == nil,
+               body["provider"] as? String == "apple", body["mode"] as? String == "sign-in" {
+                return reply(["error": "合成验收：Apple 暂不可用"], status: 503)
+            }
             if path == "/api/auth/code", body["purpose"] as? String == "signup", cookie == nil {
                 return reply(["sent": true, "retryAfter": 60])
             }
@@ -689,7 +697,7 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
                 // copy and reading manifest retain their actual v1 identity.
                 catalog[index]["contentVersion"] = "get317-v2"
             }
-            if arguments.contains("--get460-shelf") {
+            if arguments.contains("--get460-shelf") || arguments.contains("--ios-first-reading") {
                 return reply(["kind": "leafhour-account-shelf-v1", "user": ["id": owner], "books": catalog, "archivedBooks": [],
                     "shelf": ["revision": syntheticShelfRevision, "order": [], "archived": [:], "pinned": syntheticPins.sorted(), "pinsInitialized": true]])
             }
@@ -822,6 +830,10 @@ private final class GET317Transport: URLProtocol, @unchecked Sendable {
     }
 
     private static var shelf: [[String: Any]] {
+        if arguments.contains("--ios-first-reading") {
+            return [["bookId": "gutenberg-alice", "title": "合成首次阅读样书", "author": "合成验收资料",
+                     "contentVersion": "get317-v1", "visibility": "public", "readingStateReady": true]]
+        }
         var rows: [[String: Any]] = [
             ["bookId": "get317-translated", "title": "GET317 合成验收 · 双译", "author": "GET317 合成作者甲", "contentVersion": "get317-v1"],
             ["bookId": "get317-cloud", "title": "GET317 合成验收 · 云端未下载", "author": "GET317 合成作者乙", "contentVersion": "get317-v1"],
