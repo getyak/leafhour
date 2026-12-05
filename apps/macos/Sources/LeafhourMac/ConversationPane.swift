@@ -207,6 +207,9 @@ struct ConversationPane: View {
     private func replyCard(_ turn: DesktopTurn) -> some View {
         let outline = RoundedRectangle(cornerRadius: 13)
         return VStack(alignment: .leading, spacing: 6) {
+            if conversation.activeID == turn.id, let tool = conversation.activeReadingTool {
+                readingToolProgress(tool)
+            }
             if !turn.replyText.isEmpty {
                 if turn.answer.isEmpty && conversation.activeID != turn.id {
                     Text("Partial Reply").font(.caption.weight(.medium)).foregroundStyle(palette.muted)
@@ -257,6 +260,29 @@ struct ConversationPane: View {
             if inside { hoveredReply = turn.id }
             else if hoveredReply == turn.id { hoveredReply = nil }
         }
+    }
+
+    private func readingToolProgress(_ tool: ReadingToolUpdate) -> some View {
+        let title: LocalizedStringKey = switch tool.kind {
+        case .questions: "Searching Reading Questions"
+        case .books: "Looking Up Books and Chapters"
+        case .sources: "Finding Original Passages"
+        case .citation: "Checking Citations"
+        case .plan: "Looking Up Reading Plans"
+        case .save: "Saving Reading Plan"
+        }
+        return HStack(spacing: 6) {
+            if tool.status.isRunning {
+                ProgressView().controlSize(.small).accessibilityHidden(true)
+            } else {
+                Image(systemName: tool.status == .failed ? "exclamationmark.circle" : "checkmark.circle")
+                    .accessibilityLabel(tool.status == .failed ? "Failed" : "Completed")
+            }
+            Text(title)
+        }
+        .font(.caption)
+        .foregroundStyle(palette.muted)
+        .accessibilityIdentifier("library-reading-tool-progress")
     }
 
     private func questionBubble(_ turn: DesktopTurn) -> some View {

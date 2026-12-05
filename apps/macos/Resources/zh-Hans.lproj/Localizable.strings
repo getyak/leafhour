@@ -529,3 +529,17 @@
 "Draft on This Mac" = "草稿保存在这台 Mac";
 "Expand Quotation" = "展开摘录";
 "Collapse Quotation" = "收起摘录";
+"Searching Reading Questions" = "查找阅读疑问";
+"Looking Up Books and Chapters" = "查找书籍和章节";
+"Finding Original Passages" = "查找原文";
+"Checking Citations" = "核对引文";
+"Looking Up Reading Plans" = "查找阅读计划";
+"Saving Reading Plan" = "保存阅读计划";
+"Couldn’t start the ACP adapter. Check its executable in Settings." = "无法启动 ACP 适配器。请在设置中检查可执行文件。";
+"The reading engine doesn’t support ACP v1." = "此阅读引擎不支持 ACP v1。";
+"This ACP adapter cannot connect to the library tools." = "此 ACP 适配器无法连接书房工具。";
+"The ACP engine ended without a complete reply. Check its model and sign-in in Terminal." = "ACP 引擎未返回完整回复。请在终端检查模型和登录状态。";
+"The reading engine returned an invalid ACP response." = "阅读引擎返回了无效的 ACP 响应。";
+"The ACP engine needs a model-provider sign-in. Check its sign-in in Terminal." = "ACP 引擎需要登录模型服务。请在终端检查登录状态。";
+"The ACP engine could not complete the request. Check its model and sign-in in Terminal." = "ACP 引擎未能完成请求。请在终端检查模型和登录状态。";
+"The ACP adapter closed before responding. Check its version and sign-in in Terminal." = "ACP 适配器在回复前退出。请在终端检查版本和登录状态。";

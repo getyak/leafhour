@@ -55,3 +55,11 @@ Node 22 上串行通过 137 项测试。端到端测试使用隔离书籍授权�
 The hosted conversation can use `reader_list_reading_history`, `reader_get_reading_stats`, and `reader_get_book_progress` after the signed-in reader enables reading records in the account AI settings. A book conversation can read progress and statistics for that book. Selection and recap tasks, proactive companionship, device relay, MCP and A2A keep their existing permissions.
 
 The service resolves the owner from the session and checks the grant before returning data. Results cover records synced to that account. History distinguishes saved positions, reading time, and explicit reader marks. Statistics merge overlapping intervals and use the submitting device’s time zone, with UTC for clients that omit it. Reading records are projected to summary fields before model delivery. The account's reading calendar and resume links appear in the answer’s tool sources.
+
+## Local reading engines on Mac
+
+The library conversation owns the user's turn, reading context, temporary MCP grant, and receipt. It uses Codex's existing provider ID for both Codex transports. Only the account API can confirm that a plan was written or supply a verified source that opens in the reader.
+
+The executable entry distinguishes how each engine runs. Codex (ACP) launches the adapter in an isolated working directory with a read-only Codex profile. The ACP connection negotiates v1 and HTTP MCP, sends the turn's scoped tool endpoint, and emits assistant text and reading tool status. Stop sends `session/cancel`, has a process termination fallback, and uses the same grant revocation and plan recovery as the CLI. Each turn has its own process and session. Leafhour supplies the relevant conversation history when the reader follows up.
+
+To add another ACP engine, give it an independent settings entry, an isolated launch and sign-in configuration, and a provider identity recognized by the library service. Reuse the ACP connection for prompt, progress and cancellation. Validate the MCP transport and effects with the same rereading fixture. Approval for local files and terminals is outside the reading client's capabilities. Consider session reuse when a tested engine can reliably replace the turn's MCP grant on resume and retain no access after revocation.
