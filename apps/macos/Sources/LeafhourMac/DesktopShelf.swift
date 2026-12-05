@@ -147,7 +147,6 @@ struct DesktopShelf: View {
         let featured = recent ?? .sample(.alice)
         let stage = ShelfArtwork(entry: featured, library: library) { cover in
             DesktopBookStage(entry: featured, cover: cover)
-                .frame(height: 254)
                 .contentShape(Rectangle())
                 .onTapGesture { openFeatured(recent) }
                 .accessibilityHidden(true)
@@ -155,12 +154,12 @@ struct DesktopShelf: View {
 
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 0) {
-                openingCopy(recent).frame(minWidth: 280, maxWidth: .infinity, alignment: .leading)
-                stage.frame(width: 312)
+                openingCopy(recent).frame(minWidth: 280, idealWidth: 320, maxWidth: .infinity, alignment: .leading)
+                stage.frame(width: 312, height: 254)
             }
             VStack(alignment: .leading, spacing: 0) {
                 openingCopy(recent).frame(maxWidth: .infinity, alignment: .leading)
-                stage.frame(height: 206).clipped()
+                stage.frame(height: 208)
             }
         }
         .frame(maxWidth: .infinity)

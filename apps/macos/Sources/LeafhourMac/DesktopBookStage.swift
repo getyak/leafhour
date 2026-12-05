@@ -15,7 +15,7 @@ struct DesktopBookStage: View {
             let center = UnitPoint(x: 0.51 + (pointer?.x ?? 0) * 0.16, y: 0.32 + (pointer?.y ?? 0) * 0.18)
             ZStack {
                 RadialGradient(colors: [Color(hex: 0xceb273).opacity(0.55), Color(hex: 0x8d8759).opacity(0.16), .clear],
-                               center: center, startRadius: 12, endRadius: size.width * 0.63)
+                               center: center, startRadius: 12, endRadius: min(size.width * 0.63, size.height * 1.2))
                 displayLines
                 Ellipse()
                     .fill(.black.opacity(0.44))
