@@ -30,6 +30,8 @@ Open a book and press **⌘J** for the reading conversation. To add **Claude Cod
 
 In **My Library**, open **Reading Conversation** using the leaf button and choose Leafhour, Codex, Pi, or Claude Code from the composer. The library and book engine choices are saved separately. Local CLIs send the question and selected tool results to their configured providers. Enable reading records in account privacy settings to ask about past reading and questions. To save a rereading checklist, ask explicitly to save it. The saved card appears after the Mac reads the plan back from the account. Expand it to read the steps and minutes, or open it in Reading Plans.
 
+For **Codex (ACP)**, install the [Codex ACP adapter](https://github.com/agentclientprotocol/codex-acp#installation) and sign in to Codex using its file-backed login. In **Settings → Reading Engines**, choose **Codex (ACP)**, select the `codex-acp` executable, and select **Test and Connect**. Choose it in the library conversation footer. Tool activity appears as the engine searches reading questions, checks citations, and saves plans.
+
 The conversation panel displays available cloud citations and suggested follow-up questions. Source links for the current edition return to the cited passage. The app keeps local drafts and records the original request before a potentially billable cloud submission so recovery can use the same request.
 
 ## Verification on December 3, 2026

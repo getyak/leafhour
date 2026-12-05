@@ -40,15 +40,16 @@ final class AgentSettings {
     var selected: Harness {
         get { selection }
         set {
-            guard newValue == .leafhour || connected(newValue) != nil else { return }
+            guard availableEngines.contains(newValue) else { return }
             selection = newValue
             defaults.set(newValue.rawValue, forKey: "readingEngine")
         }
     }
 
-    var availableEngines: [Harness] { [.leafhour] + Harness.localEngines.filter { connected($0) != nil } }
+    private var connectedEngines: [Harness] { [.leafhour] + Harness.localEngines.filter { connected($0) != nil } }
 
-    var availableLibraryEngines: [Harness] { availableEngines.filter(\.supportsLibraryConversation) }
+    var availableEngines: [Harness] { connectedEngines.filter(\.supportsBookConversation) }
+    var availableLibraryEngines: [Harness] { connectedEngines.filter(\.supportsLibraryConversation) }
 
     var selectedForLibrary: Harness {
         get { librarySelection }
@@ -93,7 +94,7 @@ final class AgentSettings {
         for engine in Harness.localEngines where connections[engine.id] != nil && connected(engine) == nil {
             disconnect(engine)
         }
-        if selected != .leafhour, connections[selected.id] == nil { selected = .leafhour }
+        if !availableEngines.contains(selected) { selected = .leafhour }
         if !availableLibraryEngines.contains(librarySelection) { selectedForLibrary = .leafhour }
     }
 

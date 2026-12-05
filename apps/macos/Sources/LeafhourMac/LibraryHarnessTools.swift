@@ -8,7 +8,12 @@ struct LibraryHarnessTools: Sendable {
     let token: String
 
     private static let tokenKey = "LEAFHOUR_LIBRARY_TOOL_TOKEN"
-    private static let serverName = "leafhour"
+    static let serverName = "leafhour"
+
+    var acpServer: CloudJSON {
+        .object(["type": .string("http"), "name": .string(Self.serverName), "url": .string(url.absoluteString),
+                 "headers": .array([.object(["name": .string("Authorization"), "value": .string("Bearer " + token)])])])
+    }
 
     func arguments(for engine: Harness, model: String, directory: URL, environment: inout [String: String]) throws -> [String] {
         environment[Self.tokenKey] = token
@@ -32,7 +37,7 @@ struct LibraryHarnessTools: Sendable {
             try preparePi(directory: directory, environment: &environment)
             return ["--mode", "json", "--print", "--no-builtin-tools", "--no-extensions", "-e", "builtin:mcp",
                     "--no-skills", "--no-prompt-templates", "--no-context-files", "--no-session", "--no-approve"] + modelOption
-        case .leafhour, .opencode:
+        case .leafhour, .opencode, .codexACP:
             throw HarnessFailure(message: String(localized: "This engine is unavailable for library conversations."))
         }
     }

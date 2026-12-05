@@ -3,6 +3,80 @@ import XCTest
 @testable import LeafhourMac
 
 final class HarnessTransportTests: XCTestCase {
+    func testCodexACPUsesAnInteractiveSessionAndKeepsLibraryGrantOutOfLaunchArguments() async throws {
+        let executable = try fixture("""
+        #!/bin/sh
+        [ "$#" = 0 ] || exit 3
+        IFS= read -r frame
+        case "$frame" in *initialize*protocolVersion*|*protocolVersion*initialize*) ;; *) exit 4 ;; esac
+        printf '%s\\n' '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1,"agentCapabilities":{"mcpCapabilities":{"http":true}}}}'
+        IFS= read -r frame
+        case "$frame" in *mcpServers*|*session*) ;; *) exit 5 ;; esac
+        case "$frame" in *'Bearer fixture-only'*'leafhour'*|*'leafhour'*'Bearer fixture-only'*) ;; *) exit 6 ;; esac
+        printf '%s\\n' '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"reading"}}'
+        IFS= read -r frame
+        case "$frame" in *'Plan this reading.'*) ;; *) exit 7 ;; esac
+        printf '%s\\n' '{"jsonrpc":"2.0","id":100,"method":"session/request_permission","params":{"sessionId":"reading"}}'
+        IFS= read -r frame
+        case "$frame" in *cancelled*) ;; *) exit 8 ;; esac
+        printf '%s\\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"reading","update":{"sessionUpdate":"tool_call","toolCallId":"find","title":"leafhour: reader_search_study_questions","status":"in_progress"}}}'
+        printf '%s\\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"reading","update":{"sessionUpdate":"tool_call_update","toolCallId":"find","status":"completed"}}}'
+        printf '%s\\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"reading","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"A grounded plan."}}}}'
+        printf '%s\\n' '{"jsonrpc":"2.0","id":3,"result":{"stopReason":"end_turn"}}'
+        """)
+        defer { try? FileManager.default.removeItem(at: executable.deletingLastPathComponent()) }
+        let engine = try XCTUnwrap(Harness(rawValue: "codex-acp"))
+        XCTAssertFalse(engine.supportsBookConversation)
+        XCTAssertTrue(engine.supportsLibraryConversation)
+        XCTAssertEqual(engine.libraryProviderID, Harness.codex.id)
+        let tools = LibraryHarnessTools(url: URL(string: "https://leafhour.invalid/api/library/mac-harness/mcp")!,
+                                        token: "fixture-only")
+        let started = expectation(description: "Recognized a reading tool start")
+        let completed = expectation(description: "Matched the completion to that same tool")
+        let reply = try await LocalHarness.reply(using: engine, executable: executable, model: "", prompt: "Plan this reading.",
+            libraryTools: tools, timeout: .seconds(5), onTool: { event in
+                XCTAssertEqual(event.kind, .questions)
+                XCTAssertEqual(event.id, "find")
+                switch event.status {
+                case .inProgress: started.fulfill()
+                case .completed: completed.fulfill()
+                default: XCTFail("Unexpected reading tool state")
+                }
+            }, onText: { _ in })
+        XCTAssertEqual(reply, "A grounded plan.")
+        await fulfillment(of: [started, completed], timeout: 1, enforceOrder: true)
+    }
+
+    func testStoppingACPNotifiesItsSessionBeforeReturningCancellation() async throws {
+        let executable = try fixture("""
+        #!/bin/sh
+        IFS= read -r frame
+        printf '%s\\n' '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1,"agentCapabilities":{"mcpCapabilities":{"http":true}}}}'
+        IFS= read -r frame
+        printf '%s\\n' '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"reading"}}'
+        IFS= read -r frame
+        printf '%s\\n' '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"reading","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"Started."}}}}'
+        IFS= read -r frame
+        case "$frame" in *cancel*reading*|*reading*cancel*) ;; *) exit 9 ;; esac
+        /usr/bin/touch "$(/usr/bin/dirname "$0")/cancel-observed"
+        printf '%s\\n' '{"jsonrpc":"2.0","id":3,"result":{"stopReason":"cancelled"}}'
+        """)
+        let directory = executable.deletingLastPathComponent()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let started = expectation(description: "Adapter began the prompt")
+        let work = Task {
+            try await LocalHarness.reply(using: .codexACP, executable: executable, model: "",
+                                         prompt: "Read this.", timeout: .seconds(5)) { _ in started.fulfill() }
+        }
+        await fulfillment(of: [started], timeout: 4)
+        work.cancel()
+        do {
+            _ = try await work.value
+            XCTFail("Cancellation returned a completed answer")
+        } catch is CancellationError { }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: directory.appendingPathComponent("cancel-observed").path))
+    }
+
     func testDecoderKeepsOnlyAssistantText() throws {
         var claude = HarnessEventDecoder(harness: .claude)
         XCTAssertNil(claude.consume(Data(#"{"type":"system","subtype":"init"}"#.utf8)))

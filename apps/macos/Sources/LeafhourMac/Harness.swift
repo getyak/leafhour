@@ -3,14 +3,19 @@ import LeafhourCore
 
 enum Harness: String, Codable, CaseIterable, Identifiable, Sendable {
     case leafhour, claude, codex, pi, opencode
+    case codexACP = "codex-acp"
     var id: String { rawValue }
     static var localEngines: [Self] { allCases.filter { $0 != .leafhour } }
+    var supportsBookConversation: Bool { self != .codexACP }
     var supportsLibraryConversation: Bool { self != .opencode }
+    var libraryProviderID: String { self == .codexACP ? Self.codex.id : id }
+    var acpAgent: ACPReadingAgent? { self == .codexACP ? .codex : nil }
     var name: String {
         switch self {
         case .leafhour: "Leafhour"
         case .claude: "Claude Code"
         case .codex: "Codex"
+        case .codexACP: "Codex (ACP)"
         case .pi: "Pi"
         case .opencode: "OpenCode"
         }
@@ -21,6 +26,7 @@ enum Harness: String, Codable, CaseIterable, Identifiable, Sendable {
         case .leafhour: nil
         case .claude: URL(string: "https://code.claude.com/docs/en/setup")
         case .codex: URL(string: "https://developers.openai.com/codex/cli")
+        case .codexACP: URL(string: "https://github.com/agentclientprotocol/codex-acp#installation")
         case .pi: URL(string: "https://pi.dev")
         case .opencode: URL(string: "https://opencode.ai/docs/")
         }
@@ -59,7 +65,7 @@ enum Harness: String, Codable, CaseIterable, Identifiable, Sendable {
     func arguments(model: String, attachment: URL? = nil, openCodeMajor: Int? = nil) -> [String] {
         let modelOption = model.isEmpty ? [] : ["--model", model]
         switch self {
-        case .leafhour: return []
+        case .leafhour, .codexACP: return []
         case .claude:
             return ["--print", "--restricted", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
                     "--no-session-persistence", "--strict-mcp-config", "--mcp-config", #"{"mcpServers":{}}"#, "--tools", ""] + modelOption
@@ -140,13 +146,13 @@ struct HarnessEventDecoder {
                 failureHint = [value["error"]["name"].string, value["error"]["message"].string, value["error"]["data"]["message"].string]
                     .compactMap { $0 }.joined(separator: " ")
             }
-        case .leafhour: break
+        case .leafhour, .codexACP: break
         }
         return before == answer ? nil : answer
     }
 }
 
-private final class HarnessProcess: @unchecked Sendable {
+final class HarnessProcess: @unchecked Sendable {
     private let lock = NSLock()
     private var process: Process?
     private var cancelled = false
@@ -176,7 +182,13 @@ enum LocalHarness {
     static func reply(using harness: Harness, executable: URL, model: String, prompt: String,
                       libraryTools: LibraryHarnessTools? = nil,
                       environment: [String: String] = ProcessInfo.processInfo.environment, timeout: Duration = .seconds(180),
+                      onTool: @escaping @Sendable (ReadingToolUpdate) async -> Void = { _ in },
                       onText: @escaping @Sendable (String) async -> Void) async throws -> String {
+        if let agent = harness.acpAgent {
+            return try await agent.reply(executable: executable, model: model, prompt: prompt,
+                                         tools: libraryTools, inherited: environment, timeout: timeout,
+                                         onTool: onTool, onText: onText)
+        }
         let process = HarnessProcess()
         return try await withTaskCancellationHandler {
             try await withThrowingTaskGroup(of: String.self) { group in
@@ -210,7 +222,7 @@ enum LocalHarness {
                               "PI_CODING_AGENT_DIR", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME"])
         let providerPrefixes: [String] = switch harness {
         case .claude: ["ANTHROPIC_"]
-        case .codex: ["OPENAI_"]
+        case .codex, .codexACP: ["OPENAI_"]
         case .pi, .opencode: ["ANTHROPIC_", "OPENAI_", "OPENROUTER_", "OPENCODE_API_KEY", "GOOGLE_API_KEY",
                              "GEMINI_API_KEY", "MISTRAL_API_KEY", "GROQ_API_KEY", "DEEPSEEK_API_KEY"]
         case .leafhour: []
