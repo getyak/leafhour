@@ -72,7 +72,8 @@ final class DesktopShelfDownloadTests: XCTestCase {
         for compact in [false, true] {
             defaults.set(compact ? "list" : "grid", forKey: "libraryShelfLayout")
             let host = NSHostingView(rootView: DesktopShelf(library: model, page: .library,
-                scrollPosition: ShelfScrollPosition(), filter: .constant(.all), search: .constant(""), openImporter: {})
+                scrollPosition: ShelfScrollPosition(), filter: .constant(.all), search: .constant(""), openImporter: {},
+                showsConversation: .constant(false))
                 .defaultAppStorage(defaults))
             let tile = NSHostingView(rootView: ShelfBookTile(entry: entry, library: model, palette: .light,
                 compact: compact, pinned: false, removed: false, isInspected: false,

@@ -142,8 +142,8 @@ struct DesktopRoom: View {
     @State private var importer = false
     @State private var shelfPage: ShelfPage? = .library
     @State private var split: NavigationSplitViewVisibility = .all
-    @State private var showingShelfAgent = false
-    @State private var returnToShelfAgent = false
+    @State private var showingShelfConversation = false
+    @State private var returningToShelfConversation = false
     @State private var shelfScroll = ShelfScrollPosition()
     @State private var shelfFilter: ShelfFilter = .all
     @State private var shelfSearch = ""
@@ -172,32 +172,7 @@ struct DesktopRoom: View {
                               toggleListeningWindow: toggleListeningWindow)
                     .id(session.book.id + ":" + session.book.sourceVersion)
             } else {
-                NavigationSplitView(columnVisibility: $split) {
-                    shelfSidebar
-                } detail: {
-                    if shelfPage == .devices {
-                        DesktopDevices(library: library, requestSignIn: { signIn = true })
-                            .id(library.account?.id)
-                            .navigationTitle(String(localized: "Devices"))
-                    } else {
-                        DesktopShelf(library: library, page: shelfPage ?? .library,
-                                     scrollPosition: shelfScroll, filter: $shelfFilter, search: $shelfSearch,
-                                     openImporter: { importer = true })
-                            .navigationTitle(shelfPage == .classics ? String(localized: "Classics") : String(localized: "My Library"))
-                            .overlay(alignment: .bottomTrailing) {
-                                if shelfPage != .classics {
-                                    DesktopShelfAgent(library: library, presented: $showingShelfAgent, signIn: {
-                                        showingShelfAgent = false
-                                        signIn = true
-                                    }, onOpenSource: {
-                                        returnToShelfAgent = true
-                                        showingShelfAgent = false
-                                    })
-                                    .padding(20)
-                                }
-                            }
-                    }
-                }
+                shelfContent
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -212,12 +187,17 @@ struct DesktopRoom: View {
         .onChange(of: isLibraryInForeground) { _, visible in
             if visible { Task { await library.refreshIfNeeded() } }
         }
-        .onChange(of: shelfPage) { _, _ in resetShelfBrowseState() }
+        .onChange(of: shelfPage) { _, _ in
+            showingShelfConversation = false
+            resetShelfBrowseState()
+        }
         .onChange(of: library.reader == nil) { _, onShelf in
-            if onShelf { library.atmosphere.stop() }
-            if onShelf && returnToShelfAgent {
-                returnToShelfAgent = false
-                showingShelfAgent = true
+            if onShelf {
+                library.atmosphere.stop()
+                if returningToShelfConversation {
+                    showingShelfConversation = true
+                    returningToShelfConversation = false
+                }
             }
         }
         .onDisappear { library.atmosphere.stop() }
@@ -230,8 +210,8 @@ struct DesktopRoom: View {
         }
         .onChange(of: library.account?.id) { _, _ in
             resetShelfBrowseState()
-            showingShelfAgent = false
-            returnToShelfAgent = false
+            showingShelfConversation = false
+            returningToShelfConversation = false
             readingRecordPrivacy = false
         }
         .sheet(isPresented: $readingRecordPrivacy) {
@@ -252,6 +232,25 @@ struct DesktopRoom: View {
             Text(library.error ?? "")
         }
         .tint(appearance == .dark ? ReadingPalette.dark.accent : ReadingPalette.light.accent)
+    }
+
+    private var shelfContent: some View {
+        NavigationSplitView(columnVisibility: $split) {
+            shelfSidebar
+        } detail: {
+            if shelfPage == .devices {
+                DesktopDevices(library: library, requestSignIn: { signIn = true })
+                    .id(library.account?.id)
+                    .navigationTitle(String(localized: "Devices"))
+            } else {
+                DesktopShelf(library: library, page: shelfPage ?? .library,
+                             scrollPosition: shelfScroll, filter: $shelfFilter, search: $shelfSearch,
+                             openImporter: { importer = true }, showsConversation: $showingShelfConversation,
+                             requestSignIn: { signIn = true },
+                             onOpenConversationSource: { returningToShelfConversation = true })
+                    .navigationTitle(shelfPage == .classics ? String(localized: "Classics") : String(localized: "My Library"))
+            }
+        }
     }
 
     private func resetShelfBrowseState() {

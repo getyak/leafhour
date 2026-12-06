@@ -286,7 +286,6 @@ struct ShelfBookInspector: View {
     let library: DesktopLibrary
     let pinned: Bool
     let removed: Bool
-    let close: () -> Void
     let open: () -> Void
     let showOriginal: () -> Void
     let requestRemoval: () -> Void
@@ -294,32 +293,20 @@ struct ShelfBookInspector: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                header
                 ShelfCover(entry: entry, library: library, palette: palette)
                     .frame(width: 102, height: 151)
-                    .shadow(color: .black.opacity(0.20), radius: 9, x: 2, y: 5)
+                    .shadow(color: .black.opacity(0.18), radius: 10, x: 2, y: 7)
+                    .padding(.vertical, 19)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
+                    .background(palette.accent.opacity(0.055), in: .rect(cornerRadius: 12))
                 bookIdentity
                 metadata
                 actions
             }
-            .padding(16)
+            .padding(20)
         }
         .background(palette.paper)
         .foregroundStyle(palette.ink)
-    }
-
-    private var header: some View {
-        HStack {
-            Text("Book Details").font(.headline).accessibilityAddTraits(.isHeader)
-            Spacer()
-            Button(action: close) { Image(systemName: "xmark.circle.fill") }
-                .buttonStyle(.borderless)
-                .foregroundStyle(.secondary)
-                .accessibilityLabel("Close Book Details")
-                .keyboardShortcut(.cancelAction)
-        }
     }
 
     private var bookIdentity: some View {

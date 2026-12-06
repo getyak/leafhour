@@ -691,6 +691,19 @@ final class DesktopLibrary {
         return available.first { $0.id == newest.id }
     }
 
+    func localShelfDiscussion() async -> DesktopShelfDiscussion? {
+        let marker = scopeID
+        guard let entry = recentEntry, let book = entry.local, book.cloud == nil, let library,
+              let state = try? await library.state(book.id), let at = state.lastActivityAt,
+              let chapter = book.chapters.first(where: { $0.id == state.anchor?.chapterID }),
+              marker == scopeID else { return nil }
+        return DesktopShelfDiscussion(context: .init(bookId: entry.id, title: entry.presentation.title,
+                                                     chapter: chapter.title, readAt: at.ISO8601Format()),
+                                      questions: [String(localized: "What is worth revisiting in this chapter?"),
+                                                  String(localized: "What question does this chapter leave open?")],
+                                      generated: false)
+    }
+
     func resumesSavedEdition(_ entry: ShelfEntry) -> Bool {
         guard let local = entry.local, let identity = local.cloud, let remote = entry.remote,
               identity.ownerID == account?.id, identity.bookID == remote.id,

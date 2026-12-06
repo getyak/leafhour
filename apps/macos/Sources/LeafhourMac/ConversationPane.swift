@@ -14,9 +14,11 @@ struct ConversationPane: View {
     var readerSidebarTab: Binding<DesktopReaderSidebarTab>?
     var focusRequest: UUID?
     var onRemoveAttachment: () -> Void = {}
+    var shelfPresentation: ShelfConversationPresentation?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var focused: Bool
     @FocusState private var replyActionFocus: ReplyActionFocus?
     @State private var hoveredReply: String?
@@ -32,19 +34,13 @@ struct ConversationPane: View {
     var body: some View {
         ScrollViewReader { proxy in
             VStack(spacing: 0) {
-                if let readerSidebarTab {
-                    DesktopReaderSidebarHeader(tab: readerSidebarTab, palette: palette,
-                                               jumpToLatest: canJumpToLatest ? jumpToLatest : nil, close: close)
-                } else {
-                    header { jumpToLatest() }
-                    Rectangle().fill(palette.line).frame(height: 1)
-                }
-                transcript(proxy: proxy)
+                paneHeader
+                if !isShelfPreview { transcript(proxy: proxy) }
                 composer
             }
             .onChange(of: transcriptTail) { previous, current in
                 let sentHere = current.activeID != nil && current.activeID != previous.activeID
-                if sentHere || followsLatest { jumpToLatest() }
+                if !isShelfPreview, sentHere || followsLatest { jumpToLatest() }
             }
         }
         .foregroundStyle(palette.ink)
@@ -89,6 +85,35 @@ struct ConversationPane: View {
         }
     }
 
+    @ViewBuilder private var paneHeader: some View {
+        if let readerSidebarTab {
+            DesktopReaderSidebarHeader(tab: readerSidebarTab, palette: palette,
+                                       jumpToLatest: canJumpToLatest ? jumpToLatest : nil, close: close)
+        } else if case let .inspector(bookDetails) = shelfPresentation {
+            DesktopShelfInspectorHeader(palette: palette, conversationSelected: true, showBook: bookDetails,
+                                        showConversation: nil, jumpToLatest: canJumpToLatest ? jumpToLatest : nil,
+                                        close: close)
+        } else if case let .preview(discussion, loading, dock) = shelfPresentation {
+            ScrollView {
+                DesktopDiscussionPreview(discussion: discussion, loading: loading, palette: palette, select: selectDiscussion,
+                                         openConversation: conversation.turns.isEmpty ? nil : { dock(discussion?.context.bookId) }, close: close)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        } else {
+            header { jumpToLatest() }
+            Rectangle().fill(palette.line).frame(height: 1)
+        }
+    }
+
+    private func selectDiscussion(_ question: String) {
+        if conversation.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            conversation.draft = question
+        } else if conversation.draft != question {
+            conversation.draft += "\n" + question
+        }
+        focused = true
+    }
+
     private func header(jump: @escaping () -> Void) -> some View {
         HStack(spacing: 4) {
             Text(conversation.isLibrary ? "Reading Conversation" : "Conversation")
@@ -106,6 +131,21 @@ struct ConversationPane: View {
     }
 
     private var canJumpToLatest: Bool { !followsLatest && !conversation.turns.isEmpty }
+
+    private var isShelfPreview: Bool {
+        if case .preview = shelfPresentation { return true }
+        return false
+    }
+
+    private var isShelfInspector: Bool {
+        if case .inspector = shelfPresentation { return true }
+        return false
+    }
+
+    private func sendQuestion() {
+        guard conversation.send() else { return }
+        if case let .preview(discussion, _, dock) = shelfPresentation { dock(discussion?.context.bookId) }
+    }
 
     private func transcript(proxy: ScrollViewProxy) -> some View {
         anchoredTranscript(ScrollView {
@@ -158,12 +198,13 @@ struct ConversationPane: View {
     @ViewBuilder private func anchoredTranscript(_ content: some View, proxy: ScrollViewProxy) -> some View {
         if #available(macOS 15, *) {
             content.defaultScrollAnchor(.bottom, for: .initialOffset)
-                .defaultScrollAnchor(.bottom, for: .alignment)
+                .defaultScrollAnchor(isShelfInspector ? .top : .bottom, for: .alignment)
                 .defaultScrollAnchor(followsLatest ? .bottom : nil, for: .sizeChanges)
                 .modifier(ConversationLatestEdge(request: latestRequest))
         } else {
-            content.defaultScrollAnchor(followsLatest ? .bottom : .top)
+            content.defaultScrollAnchor(followsLatest && !isShelfInspector ? .bottom : .top)
                 .onChange(of: latestRequest) { _, _ in proxy.scrollTo("latest", anchor: .bottom) }
+                .onAppear { if isShelfInspector { jumpToLatest() } }
         }
     }
 
@@ -202,6 +243,7 @@ struct ConversationPane: View {
             questionBubble(turn)
             replyCard(turn)
         }
+        .animation(isShelfInspector && !reduceMotion ? .desktopSidebarFeedback : nil, value: turn.replyText.isEmpty)
     }
 
     private func replyCard(_ turn: DesktopTurn) -> some View {
@@ -250,7 +292,7 @@ struct ConversationPane: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(palette.accent.opacity(0.045), in: outline)
+        .background(isShelfInspector ? palette.panel : palette.accent.opacity(0.045), in: outline)
         .overlay {
             outline.strokeBorder(palette.accent.opacity(0.15))
                 .allowsHitTesting(false)
@@ -322,9 +364,9 @@ struct ConversationPane: View {
         let canListen = turn.error == nil && (active || !turn.answer.isEmpty)
         let hasSources = !turn.answer.isEmpty && !turn.sources.isEmpty
         if waiting {
-            HStack(spacing: 2) {
+            HStack(spacing: isShelfInspector ? 7 : 2) {
                 ProgressView().controlSize(.small).accessibilityHidden(true)
-                Text("Waiting for a reply…").font(.caption)
+                Text(isShelfInspector ? "Preparing a reply…" : "Waiting for a reply…").font(.caption)
             }
             .foregroundStyle(palette.muted)
         }
@@ -471,6 +513,7 @@ struct ConversationPane: View {
                     .font(.system(size: 13))
                     .lineLimit(1...6)
                     .focused($focused)
+                    .accessibilityIdentifier("reading-conversation-composer")
                     .onKeyPress(phases: [.down, .repeat], action: handleComposerKey)
                     .disabled(dictation.isActive)
                     .padding(.horizontal, 5)
@@ -506,7 +549,7 @@ struct ConversationPane: View {
         case .shift:
             editor.insertText("\n", replacementRange: editor.selectedRange())
         case []:
-            if press.phase == .down { conversation.send() }
+            if press.phase == .down { sendQuestion() }
         default:
             return .ignored
         }
@@ -659,7 +702,7 @@ struct ConversationPane: View {
                     }
                 }
             } else {
-                iconButton("Send", symbol: "return", prominent: true, action: conversation.send)
+                iconButton("Send", symbol: "return", prominent: true, action: sendQuestion)
                     .keyboardShortcut(.return, modifiers: .command)
                     .disabled(conversation.engineBlocker != nil)
                     .help("Send question (↩ or ⌘↩). New line (⇧↩).")
