@@ -57,7 +57,14 @@ const own=(n,spec)=>{if(!n)return n;chromeLabels.set(n,spec);applySpec(n,spec);r
 let cardPruneScheduled=false;
 function scheduleCardPrune(){if(cardPruneScheduled)return;cardPruneScheduled=true;queueMicrotask(()=>{cardPruneScheduled=false;for(const node of [...cardLabels.keys()])if(node.isConnected===false)cardLabels.delete(node);});}
 function registerCardNode(node,spec){cardLabels.set(node,spec);applySpec(node,spec);scheduleCardPrune();}
-function ownedHref(node,target){node.href=uiHref(target);node.setAttribute('data-ui-owned-href',target);ownedLinks.add(node);return node;}
+function ownedHref(node,target){
+  node.href=uiHref(target);
+  node.setAttribute('data-ui-owned-href',target);
+  // Only same-origin reader links carry the source needed by the reader's Back action.
+  if(target.startsWith('/read?'))node.setAttribute('referrerpolicy','same-origin');
+  ownedLinks.add(node);
+  return node;
+}
 function mountCardLabels(card){for(const node of card.querySelectorAll('[data-ui-message],[data-ui-aria],[data-ui-drag-hint]')){const id=node.getAttribute('data-ui-message')||node.getAttribute('data-ui-aria')||node.getAttribute('data-ui-drag-hint'),attrName=node.getAttribute('data-ui-aria')?'aria-label':node.getAttribute('data-ui-drag-hint')?'data-drag-hint':null;let params=null;try{params=node.getAttribute('data-ui-message-params')?JSON.parse(node.getAttribute('data-ui-message-params')):null;}catch{params=null;}registerCardNode(node,{id,params,attr:attrName});}scheduleCardPrune();}
 // Static card label stamping: kept self-contained so the real card factory can
 // also run in isolated extraction fixtures without module-scope references.
