@@ -20,7 +20,7 @@ function references(source,url,file=url){
    if(!node||typeof node!=='object')return;
    if(['ImportDeclaration','ExportNamedDeclaration','ExportAllDeclaration'].includes(node.type)&&node.source)values.push(node.source.value);
    if(node.type==='ImportExpression'&&typeof node.source?.value==='string')values.push(node.source.value);
-   if(node.type==='Literal'&&typeof node.value==='string'&&/^(?:\/|\.\/|\.\.\/)[^\s?#]*\.(?:css|svg|png|jpe?g|webp)$/.test(node.value))values.push(node.value);
+   if(node.type==='Literal'&&typeof node.value==='string'&&/^(?:\/|\.\/|\.\.\/)[^\s?#]*\.(?:css|svg|png|jpe?g|webp)(?:\?v=[a-f0-9]{16})?$/.test(node.value))values.push(node.value);
    for(const value of Object.values(node))if(Array.isArray(value))value.forEach(visit);else if(value&&typeof value==='object')visit(value);
   };
   visit(parse(source,{ecmaVersion:'latest',sourceType:'module'}));

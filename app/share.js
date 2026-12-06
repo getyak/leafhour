@@ -11,7 +11,7 @@ const preferenceKey='marginalia-share-preferences-v1';let saved={},snapshot=null
 try{saved=JSON.parse(localStorage.getItem(preferenceKey)||'{}')||{};if(typeof saved!=='object'||Array.isArray(saved))saved={};}catch{}
 const fields={language:'share-language',variant:'share-variant',theme:'share-theme',ratio:'share-ratio',layout:'share-layout',above:'share-above',below:'share-below',size:'share-size',source:'share-source'};
 const options=()=>normaliseShareOptions(Object.fromEntries(Object.entries(fields).map(([key,id])=>[key,key==='source'?$(id).checked:$(id).value])));
-let announcementLabel=null;
+let announcementLabel=null,giftHandoff=false;
 let statusIds=[],statusError=false,dimensions=null,sourceLanguage,artifactLocale=getUiLocale();
 let trialUrl=null,shareOwner=null,linkController=null,qrFactory=null,trialPending=false,trialFailed=false;
 function updateShareLabels(){
@@ -69,7 +69,7 @@ async function render(){
   if(version!==renderVersion||!validScope())return;
   layout=layoutShareCard(model,{...opts,trialUrl},(text,size,language,italic=false)=>{setFont(size,language,italic);return context.measureText(text).width;});draw();renderedVersion=version;controlsBusy(false);
   const counterpart=model.blocks.some(b=>b.primary.wholeCounterpart||b.secondary?.wholeCounterpart);
-  status([fontState?.fallback?'share.font.latinFallback':null,cjkState.failed?'share.font.cjkFallback':null,trialFailed?'share.linkUnavailable':'share.localPreview']);
+  status([fontState?.fallback?'share.font.latinFallback':null,cjkState.failed?'share.font.cjkFallback':null,trialFailed?'share.linkUnavailable':null]);
   saved={...opts};try{localStorage.setItem(preferenceKey,JSON.stringify(saved));}catch{}
  }catch(error){renderedVersion=0;dialog.setAttribute('aria-busy','false');status('share.renderFailed',true);}
 }
@@ -79,13 +79,13 @@ function openShare(intent){
   const book=bridge().getBook();
   if(dialog.open||intent.snapshot.bookId!==book.bookId||intent.snapshot.contentVersion!==book.contentVersion||intent.owner!==(bridge().getOwner?.()??'guest'))return;
   snapshot=intent.snapshot;
-  const source=snapshot.parts[0],onlyOriginal=chineseOriginalOnly(book),opts=normaliseShareOptions({...saved,language:onlyOriginal?'en':source.language,variant:source.variant,source:book.visibility==='public',above:'hide',below:'hide'});
+  const source=snapshot.parts[0],onlyOriginal=chineseOriginalOnly(book),opts=normaliseShareOptions({theme:'warm',...saved,language:onlyOriginal?'en':source.language,variant:source.variant,source:book.visibility==='public',above:'hide',below:'hide'});
   sourceLanguage=book.sourceLanguage;
   for(const choice of $('share-language').options)choice.disabled=onlyOriginal&&choice.value!=='en';updateShareLabels();
   for(const [key,id]of Object.entries(fields)){if(key==='source')$(id).checked=opts.source;else $(id).value=String(opts[key]);}
   shareOwner=bridge()?.getOwner?.()??'guest';trialUrl=null;trialFailed=false;trialPending=book.visibility==='public';linkController?.abort();$('share-trial').hidden=true;
   anchor=intent?.anchor??bridge().getAnchor();returnFocus=intent?.trigger??document.activeElement;bridge().dismissTools();document.body.classList.add('is-sharing');document.dispatchEvent(new CustomEvent('reader:sharing',{detail:{active:true}}));
-  $('share-settings').open=false;dialog.showModal();$('share-close').focus();render();void loadTrial(book);
+  $('share-gift').hidden=!bridge().canOpenBookGift?.();$('share-settings').open=false;dialog.showModal();$('share-close').focus();render();void loadTrial(book);
  }catch(error){announcementLabel=document.createElement('span');announcementLabel.textContent=t('share.chooseFirst');$('announcement').replaceChildren(announcementLabel);}
 }
 function png(){if(trialPending||!validScope()||!layout||renderedVersion!==renderVersion)return Promise.reject(Error('share.wait'));const capturedVersion=renderVersion,capturedSnapshot=snapshot;return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob&&validScope()&&renderVersion===capturedVersion&&snapshot===capturedSnapshot?resolve(blob):reject(Error('share.saveFailed')),'image/png'));}
@@ -98,7 +98,28 @@ $('share-system').hidden=!navigator.canShare||!navigator.canShare({files:[new Fi
 $('share-system').addEventListener('click',async()=>{if(pending)return;pending=true;controlsBusy(true);try{const file=new File([await png()],filename(),{type:'image/png'});if(!validScope())throw Error('share.wait');await navigator.share({files:[file],title:layout.options.source?model.title:t('share.artifact.title'),...(trialUrl?{url:trialUrl}:{})});status('share.shared');}catch(e){status(e.name==='AbortError'?'share.cancelled':'share.systemFailed',e.name!=='AbortError');}finally{pending=false;if(renderedVersion===renderVersion)controlsBusy(false);}});
 for(const id of Object.values(fields))$(id).addEventListener('input',render);
 $('share-close').addEventListener('click',()=>dialog.close());
-dialog.addEventListener('close',()=>{linkController?.abort();trialUrl=null;renderVersion++;document.body.classList.remove('is-sharing');document.dispatchEvent(new CustomEvent('reader:sharing',{detail:{active:false}}));bridge().restoreAnchor(anchor);if(returnFocus?.isConnected&&returnFocus.getClientRects().length)returnFocus.focus({preventScroll:true});else document.getElementById(snapshot?.parts[0]?.passageId)?.focus({preventScroll:true});});
+dialog.addEventListener('close',()=>{
+ linkController?.abort();trialUrl=null;renderVersion++;
+ document.body.classList.remove('is-sharing');
+ document.dispatchEvent(new CustomEvent('reader:sharing',{detail:{active:false}}));
+ bridge().restoreAnchor(anchor);
+ if(giftHandoff){giftHandoff=false;return;}
+ if(returnFocus?.isConnected&&returnFocus.getClientRects().length)returnFocus.focus({preventScroll:true});
+ else document.getElementById(snapshot?.parts[0]?.passageId)?.focus({preventScroll:true});
+});
+const giftButton=$('share-gift');
+giftButton.addEventListener('click',async()=>{
+ if(giftButton.getAttribute('aria-busy')==='true'||!validScope())return;
+ const original=snapshot;
+ giftButton.setAttribute('aria-busy','true');
+ try{
+  await bridge().openBookGift({trigger:giftButton,opener:returnFocus,isCurrent:()=>snapshot===original&&validScope(),beforeOpen(){
+   giftHandoff=true;dialog.close();
+  }});
+ }catch{
+  if(snapshot===original&&validScope())status('bookActions.giftFailure',true);
+ }finally{giftButton.setAttribute('aria-busy','false');}
+});
 
 async function loadTrial(book){
  if(book.visibility!=='public'||!snapshot?.parts?.length)return;

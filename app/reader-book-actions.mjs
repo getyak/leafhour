@@ -29,7 +29,7 @@ export function mountReaderBookActions({document,info,getBook,getReader=()=>null
   };
   const renderAuthor=(book=authorBook)=>{if(disposed)return;authorBook=book;authorEntry.replaceChildren();const current=authorBook,mapping=authorMap[current?.bookId]||((String(current?.author||'').toLowerCase().replace(/[^a-z]/g,'')==='jamespcarse'||String(current?.author||'').toLowerCase().replace(/[^a-z]/g,'')==='jamescarse')?{personId:'james-p-carse',...(/finite.*infinite|有限.*无限/i.test(JSON.stringify(current?.title||''))?{workId:'carse-finite-infinite'}:{})}:null),entry=make('a','',personCopy(getUiLocale(),mapping?'authorProfile':'browseAuthors'));entry.href=mapping?personHref({...mapping,locale:getUiLocale()}):'/people?ui='+getUiLocale();if(mapping){const context=make('a','',personCopy(getUiLocale(),'context'));context.href=entry.href;for(const link of [entry,context])link.addEventListener('click',event=>{if(event.button>0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;const reader=getReader(),anchor=reader?.getAnchor?.()?.passageId,selected=reader?.isSelectionActive?.()?reader.getSelectedId?.():null;let storage=null;try{storage=document.defaultView.sessionStorage;}catch{}capturePersonReturn({storage,owner:session?.user?.id||'guest',bookId:current.bookId,personId:mapping.personId,passageId:selected||anchor||null,contentVersion:current.contentVersion||null,locale:getUiLocale()});});authorEntry.append(entry,context);}else{entry.addEventListener('click',event=>{if(!current||event.button>0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;const reader=getReader();let storage=null;try{storage=document.defaultView.sessionStorage;}catch{}capturePersonReturn({storage,owner:session?.user?.id||'guest',bookId:current.bookId,passageId:reader?.getAnchor?.()?.passageId||null,contentVersion:current.contentVersion||null,personId:'pending-author',searchQuery:String(current.author||'').slice(0,500),locale:getUiLocale()});});authorEntry.append(entry);}};
   const signedIn=!!(bookId&&session?.user),loginUrl=()=>readerLoginUrl({bookId,ui:getUiLinkLocale()});
-  let disposed=false,unsubscribe=()=>{},sequence=0,activeBookId=null,activeVersion=null,composer=null,giftModule=null,openingTicket=null;
+  let disposed=false,unsubscribe=()=>{},sequence=0,activeBookId=null,activeVersion=null,composer=null,giftModule=null,openingTicket=null,returnTrigger=trigger;
   const labels=createUiLabels(),descriptionLabels=createUiLabels(),dialogLabels=createUiLabels();let descriptionFallback=false,descriptionView=null,loginPath=null;
   const text=(n,key,params)=>labels.text(n,'bookActions.'+key,params);
   function paintDescription(){if(!descriptionView)return;const {book,source,text}=descriptionView,value=source==='provided'&&text===book.description?bookPresentation(book,getUiLocale()).description:text,node=$('book-info-description');if(node.textContent!==value)node.textContent=value;node.setAttribute('lang',value!==text?getUiLocale():'und');}
@@ -76,9 +76,12 @@ export function mountReaderBookActions({document,info,getBook,getReader=()=>null
     show});
   const onRetry=()=>{if(!disposed&&info.isOpen()){if(document.activeElement===retry)info.element?.focus({preventScroll:true});void intro.open();}};
   const onGenerate=()=>{if(!disposed&&!generate.disabled&&!generate.hidden)intro.generate();};
-  const onShare=async()=>{
-    if(disposed||!bookId)return;if(!signedIn){document.defaultView.location.assign(loginUrl());return;}
-    const book=getBook();if(!book||openingTicket!==null&&current(openingTicket))return;
+  async function openGift({opener=trigger,beforeOpen=()=>{}}={}){
+    if(disposed||!bookId)return false;
+    if(!signedIn){document.defaultView.location.assign(loginUrl());return true;}
+    const book=getBook();if(!book||openingTicket!==null&&current(openingTicket))return false;
+    returnTrigger=opener||trigger;
+    beforeOpen();
     const ticket=show(book,{id:'bookActions.writeGift'});openingTicket=ticket;notice('openingGift');
     try{
       const module=await loadGiftModule();
@@ -89,9 +92,12 @@ export function mountReaderBookActions({document,info,getBook,getReader=()=>null
     }
     catch{if(!disposed&&current(ticket))notice('giftFailure',true);}
     finally{if(openingTicket===ticket)openingTicket=null;}
-  };
+    return true;
+  }
+  const onShare=()=>void openGift();
   const onExport=async()=>{
     if(disposed||!bookId)return;const book=getBook();if(!book)return;
+    returnTrigger=trigger;
     const ticket=show(book,{id:'export.title'});dialogLabels.attr(close,'aria-label','export.close');
     const notify=(id,params,error)=>giftMessage.set(id,params,error);
     try{const {mountBookExport}=await import('./book-export-ui.mjs');if(!current(ticket))return;await mountBookExport({document,body,book,api,current:()=>current(ticket),t,locale:getUiLocale,notice:notify,label:(el,id)=>dialogLabels.text(el,id)});}
@@ -102,7 +108,8 @@ export function mountReaderBookActions({document,info,getBook,getReader=()=>null
     // An old close never steals focus from a newer modal or an intentional
     // outside target; the connected visible title trigger takes it otherwise.
     const active=document.activeElement;
-    if((!active||active===document.body||dialog.contains(active))&&trigger&&trigger.isConnected!==false&&!trigger.hidden&&!trigger.closest?.('[inert]')&&trigger.getClientRects?.().length!==0)trigger.focus({preventScroll:true});
+    const target=returnTrigger;
+    if((!active||active===document.body||dialog.contains(active))&&target&&target.isConnected!==false&&!target.hidden&&!target.closest?.('[inert]')&&target.getClientRects?.().length!==0)target.focus({preventScroll:true});
   };
   const refresh=()=>{if(disposed)return;const value=intro.snapshot(),book=getBook();if(value.bookId!==book?.bookId||value.contentVersion!==book?.contentVersion){intro.close();render();if(signedIn&&info.isOpen())void intro.open();return;}render(value);};
   const staleDialog=()=>{if(dialog.open&&!current(sequence))dialog.close();};
@@ -148,5 +155,5 @@ export function mountReaderBookActions({document,info,getBook,getReader=()=>null
     dispose();
     throw error;
   }
-  return {render,clear:cancel,dispose};
+  return {render,clear:cancel,openGift,dispose};
 }
