@@ -417,3 +417,27 @@ test('an unusable opener leaves a visible recoverable reason instead of permanen
   const f=bootstrapFixture();t.after(f.restore);t.after(()=>f.bootstrap.dispose());f.open();f.trigger.style.visibility='hidden';await settle();
   assert.equal(f.retry.hidden,false);assert.equal(f.status.getAttribute('role'),'alert');assert.ok(!f.status.textContent.includes('Preparing'));
 });
+
+test('the excerpt dialog reuses the gift enhancement only while its request is current',async t=>{
+  let resolve,opened=0,mounted=0;
+  const f=bootstrapFixture({loadEnhancement:()=>new Promise(done=>{resolve=done;})});
+  t.after(f.restore);t.after(()=>f.bootstrap.dispose());
+  const dialog=f.document.make('dialog','share-dialog',{open:''});
+  const gift=f.document.createElement('button');dialog.append(gift);dialog.open=true;
+  let current=true;
+  const options={trigger:gift,opener:f.trigger,beforeOpen(){dialog.open=false;},isCurrent:()=>current};
+  const cancelled=f.bootstrap.openGift(options);
+  current=false;
+  resolve({mountReaderBookActions(){mounted++;return {dispose(){},openGift({opener,beforeOpen}){
+    assert.equal(opener,f.trigger);opened++;beforeOpen();return true;
+  }};}});
+  assert.equal(await cancelled,false);
+  assert.equal(mounted,0);
+  current=true;
+  assert.equal(await f.bootstrap.openGift(options),true);
+  assert.equal(dialog.open,false);
+  assert.equal(mounted,1);
+  assert.equal(opened,1);
+  assert.equal(f.calls.imports,1);
+  assert.equal(f.calls.introduction,0);
+});

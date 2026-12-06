@@ -464,7 +464,20 @@ export async function buildReaderWeb({root,outputDir,html}){
  // entry. No other query, importer or import kind is resolvable; those stay
  // rejected by policy instead of widening the fence.
  const paletteRetry='./command-palette.mjs?retry=1',accountRetry='./reader-account.mjs?retry=1',closeReadingRetry='./reader-close-reading.mjs?retry=1',selectionRetry='./reader-selection-original.mjs?retry=1';
+ let shareRevision;
+ async function shareAssetUrl(name){
+  const paths=['app/share.js','app/share.css'];
+  for(const file of paths)if(!allowed.has(file))throw Error('Non-public share asset: '+file);
+  shareRevision??=Promise.all(paths.map(file=>readFile(path.join(root,file)))).then(([script,style])=>
+   createHash('sha256').update(script).update('\0').update(style).digest('hex').slice(0,16));
+  return '/'+name+'?v='+await shareRevision;
+ }
  const publicModules={name:'public-reader-modules',setup(b){
+  b.onLoad({filter:/share-bootstrap\.mjs$/},async args=>{
+   if(args.path!==path.join(root,'app/share-bootstrap.mjs'))return undefined;
+   const source=await readFile(args.path,'utf8');
+   return {contents:source.replace("'/share.css'",JSON.stringify(await shareAssetUrl('share.css'))),resolveDir:path.dirname(args.path)};
+  });
   b.onResolve({filter:/.*/},args=>{
    const relative=path.relative(root,args.importer).replaceAll('\\','/'),target=targetFileOf(relative,args.path);
    if(toolFocusTarget(target)){
@@ -519,9 +532,9 @@ export async function buildReaderWeb({root,outputDir,html}){
    for(const file of UI_LOCALE_RELEASE_ENTRIES)if(!allowed.has(file))throw Error('Non-public ui-locale release backing: '+file);
    return {path:'/ui-locale.mjs',external:true};
   });
-  b.onResolve({filter:/^\.\/share\.js$/},args=>{
+  b.onResolve({filter:/^\.\/share\.js$/},async args=>{
    if(args.kind!=='dynamic-import'||path.resolve(args.importer)!==path.join(root,'app/share-bootstrap.mjs')||!allowed.has('app/share.js'))throw Error('Unauthorized share panel edge');
-   return {path:'/share.js',external:true};
+   return {path:await shareAssetUrl('share.js'),external:true};
   });
   b.onResolve({filter:/share-qr\.mjs/},args=>{
    if(args.kind!=='dynamic-import'||args.path!=='./vendor/share-qr.mjs'||path.resolve(args.importer)!==path.join(root,'app/share.js')||!allowed.has('app/vendor/share-qr.mjs'))throw Error('Unauthorized share QR edge');
