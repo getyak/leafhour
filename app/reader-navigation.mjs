@@ -1,3 +1,4 @@
+import {libraryViewParams,parseLibraryView} from './library-view-state.mjs';
 import {chineseSampleNotice} from './catalog-sample.mjs';
 import {introductionFor} from './book-introduction.mjs';
 import {bookPresentation,chapterDisplayTitle} from './book-presentation.mjs';
@@ -5,6 +6,20 @@ import {mountPopover} from './popover-controls.mjs';
 import {t,createUiLabels,onUiLocaleChange,getUiLocale} from './ui-locale.mjs';
 
 const legacyLabel=(id,params,fallback)=>fallback;
+
+export function readerBackTarget(referrer,origin){
+  const fallback='/library';
+  let source;
+  try{source=new URL(referrer);}catch{return fallback;}
+  if(source.origin!==origin||source.username||source.password)return fallback;
+  if(source.pathname==='/library'){
+    const {view}=parseLibraryView(source.search);
+    const query=new URLSearchParams(libraryViewParams({view})).toString();
+    return query?fallback+'?'+query:fallback;
+  }
+  if(source.pathname==='/'||/^\/(?:people(?:\/[A-Za-z0-9_-]{1,128})?|p\/[A-Za-z0-9_-]{1,128})$/.test(source.pathname))return source.pathname;
+  return fallback;
+}
 
 function sourceLink(value){
   try{const url=new URL(value);return ['https:','http:'].includes(url.protocol)&&!url.username&&!url.password?url.href:null;}catch{return null;}
@@ -87,7 +102,7 @@ export function mountBookIntroduction({document,getBook,getChapter,onOpen=()=>{}
     trigger.disabled=false;
   }
   function position(){
-    const rect=trigger.getBoundingClientRect(),width=Math.min(380,win.innerWidth-32),top=Math.max(rect.bottom+12,$('reading-header').getBoundingClientRect().bottom+10);
+    const rect=trigger.getBoundingClientRect(),width=Math.min(380,win.innerWidth-32),top=rect.bottom+12;
     popover.style.left=Math.max(16,Math.min(rect.left+rect.width/2-width/2,win.innerWidth-width-16))+'px';
     popover.style.top=top+'px';popover.style.setProperty('--book-info-top',top+'px');
   }

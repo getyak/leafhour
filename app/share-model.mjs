@@ -43,10 +43,19 @@ export function validateExcerpt(book,snapshot){
  return {passages,characters};
 }
 
+export function shareOriginalLabel(language,format){
+ if(language==='zh')return format('share.artifact.originalZh',null,'中文原文');
+ if(!language||language==='en')return format('share.artifact.originalEn',null,'英文原文');
+ return format('lo',null,'原文');
+}
+
 export function buildShareModel(book,snapshot,rawOptions={},format=(_id,_params,fallback)=>fallback){
  const {passages,characters}=validateExcerpt(book,snapshot);
+ const originalLabel=shareOriginalLabel(book.sourceLanguage,format);
+ const hasOtherSourceLanguage=book.sourceLanguage&&!['zh','en'].includes(book.sourceLanguage);
+ const title=(hasOtherSourceLanguage?book.title?.en:null)||book.title?.zh||book.title?.en;
  const blocks=passages.map(({passage:p,part,source})=>{
-  const originalLabel=book.sourceLanguage==='zh'?format('share.artifact.originalZh',null,'中文原文'):format('share.artifact.originalEn',null,'英文原文'),variantLabel=value=>value==='literal'?format('share.artifact.literal',null,'直译'):format('share.artifact.interpretive',null,'意译'),draftLabel=format('share.artifact.draftSuffix',null,' · 草稿');
+  const variantLabel=value=>value==='literal'?format('share.artifact.literal',null,'直译'):format('share.artifact.interpretive',null,'意译'),draftLabel=format('share.artifact.draftSuffix',null,' · 草稿');
   // Presentation only: full immutable source ranges for eligible originals.
   // The saved text fields above keep their raw UTF-16 characters and offsets.
   const emphasisOf=(language,text,start,end)=>language==='en'&&sourceEmphasisEligible(book)?{emphasis:sliceEmphasisRanges(sourceEmphasisRanges(text),start,end)}:{};
@@ -56,7 +65,7 @@ export function buildShareModel(book,snapshot,rawOptions={},format=(_id,_params,
  const first=blocks[0],last=blocks.at(-1),before='',after='';
  const includeSource=rawOptions.source===true||(book.visibility==='public'&&rawOptions.source!==false);
  const chapter=book.chapters.find(c=>c.id===snapshot.chapterId);
- return {bookId:book.bookId,contentVersion:book.contentVersion,title:includeSource?(book.title?.zh||book.title?.en||format('share.artifact.title',null,'书籍摘录')):'',author:includeSource&&typeof book.author==='string'?book.author:'',location:includeSource?((book.source?.structure==='automatic_groups'?format('share.artifact.segment',{number:chapter?.number||''},'阅读片段 '+(chapter?.number||'')):format('share.artifact.chapter',{number:chapter?.number||''},'第 '+(chapter?.number||'')+' 章'))+' · §'+first.section+(last.section!==first.section?'–'+last.section:'')+(first.page?format('share.artifact.pageSuffix',{page:first.page},' · 原书 '+first.page+' 页'):'')):'',blocks,before,after,contextLanguage:first.primary.language,attribution:first.primary.label,selectedCharacters:characters};
+ return {bookId:book.bookId,contentVersion:book.contentVersion,title:includeSource?(title||format('share.artifact.title',null,'书籍摘录')):'',author:includeSource&&typeof book.author==='string'?book.author:'',location:includeSource?((book.source?.structure==='automatic_groups'?format('share.artifact.segment',{number:chapter?.number||''},'阅读片段 '+(chapter?.number||'')):format('share.artifact.chapter',{number:chapter?.number||''},'第 '+(chapter?.number||'')+' 章'))+' · §'+first.section+(last.section!==first.section?'–'+last.section:'')+(first.page?format('share.artifact.pageSuffix',{page:first.page},' · 原书 '+first.page+' 页'):'')):'',blocks,before,after,contextLanguage:first.primary.language,attribution:first.primary.label,selectedCharacters:characters};
 }
 export function paragraphSnapshot(book,p,chapterId,language='zh',variant='interpretive'){
  const text=textFor(p,language,variant);if(!text?.trim())throw Error('这段文字尚未准备好。');

@@ -4,7 +4,7 @@ import {readingChatExcerptIsVisible} from './reading-chat-quote.mjs';
 import {mountReaderPresence} from './reader-presence.mjs';
 import {createReadingBook,createReadingNavigation} from './reading-book.mjs';
 import {appearanceDefaults,appearanceBounds,normalizeAppearance,openingReadingPreferences,preferredReadingMode} from './reading-preferences.mjs';
-import {captureDOMSelection,paragraphSnapshot} from './share-model.mjs';
+import {captureDOMSelection,paragraphSnapshot,validateExcerpt} from './share-model.mjs';
 import {placeFloatingToolbar,placeFloatingMenu} from './toolbar-placement.mjs';
 import {readerFetch,readerStorageKey,selectedBookId,readerSession,readerObservability,readerOffline} from './reader-api.mjs';
 import {chooseReadingPosition,resolveReadingPosition,resumeSummary,acknowledgePosition,recoveredPositionNeedsChoice} from './reading-progress.mjs';
@@ -23,7 +23,7 @@ import {formatNoteSaveReceipt as noteSaveReceipt,positionSaveState,formatDraftSa
 import {captureListeningCaret,createNarrationSelectionToolbar,mountReaderLiveListening,selectionRangeRect} from './reader-live-listening.mjs';
 import {mountReaderLoading} from './reader-loading.mjs';
 import {applySourceFormat,sourceResourcesNode,loadSourceStyles} from './source-resources.mjs';
-import {mountBookIntroduction,mountChapterEntry,mountContentsDialog} from './reader-navigation.mjs';
+import {mountBookIntroduction,mountChapterEntry,mountContentsDialog,readerBackTarget} from './reader-navigation.mjs';
 import {bookPresentation,chapterDisplayTitle} from './book-presentation.mjs';
 import {mountReaderBookActionsBootstrap} from './reader-book-actions-bootstrap.mjs';
 import {mountParallelSettings,applyParallelAppearance,createParallelPair} from './parallel-reading.mjs';
@@ -80,10 +80,19 @@ function refreshBookPresentation(){
   pruneLabels();for(const update of bookLabels.values())update();
   const chapter=currentChapter();if(chapter)document.title=chapterDisplayTitle(book,chapter,getUiLocale())+' · Leafhour';
 }
+const backLink=$('reader-back');
+if(backLink){
+  const target=readerBackTarget(document.referrer,location.origin);
+  backLink.dataset.readerUiLink=target;
+  if(!target.startsWith('/library'))backLink.setAttribute('data-ui-aria-label','reader.shell.back');
+}
 const unbindShell=bindUi(document.body);
 label(chapterText,READER_SHELL+'bookText',null,'aria-label');
 let syncLocaleChoice=()=>{};
 const localeControls=mountNativeUiLocaleControl({root:$('reader-ui-language'),getState:getUiLocaleState,setLocale:setUiLocale,retry:retryUiLocale,subscribeState:onUiLocaleStateChange,labels:t,onState:()=>syncLocaleChoice()});
+for(const [event,disabled] of [['reader:ready',false],['reader:failed',true],['reader:session-changed',true]]){
+  listen(document,event,()=>{const share=$('reader-share');if(share)share.disabled=disabled;});
+}
 listen(document,'reader:ready',()=>readerOffline.mount({document,getBook:()=>book,t,subscribe:onUiLocaleChange}));
 let readerDock=null;
 const offLocale=onUiLocaleChange(()=>{refreshLabels();refreshBookPresentation();closeReading?.refresh();readerDock?.updateLabels();for(const [link,params]of ownedLoginLinks){if(link.isConnected===false)ownedLoginLinks.delete(link);else link.href=readerLoginUrl({...params,ui:getUiLinkLocale()});}for(const link of document.querySelectorAll('[data-reader-ui-link]'))link.href=uiHref(link.dataset.readerUiLink);});
@@ -215,7 +224,11 @@ listen($('open-reader-account'),'click',async()=>{
   finally{accountLoad=null;trigger.removeAttribute('aria-busy');}
 });
 const bookActions=mountReaderBookActionsBootstrap({document,info:bookInfo,getBook:()=>book,getReader:()=>window.marginaliaReader,api,session:readerSession,bookId:selectedBookId,getOwner:()=>readerOwner()||'guest'});
-const readingThreshold=()=>document.body.classList.contains('is-focused')?24:80;
+const readingThreshold=()=>{
+  const focused=document.body.classList.contains('is-focused');
+  const base=focused?24:80;
+  return Math.max(base,(focused?$('reader-rail'):$('reading-header'))?.getBoundingClientRect().bottom+8||0);
+};
 function anchor(){
   if(pagination.active)return pagination.anchor();
   const threshold=readingThreshold();
@@ -427,7 +440,7 @@ function positionTools(){
   const node=document.getElementById(id);if(!node)return;
   const nodeRect=(pagination.active&&pagination.visibleRect(node))||node.getBoundingClientRect();tools.hidden=false;tools.inert=false;tools.style.visibility='hidden';tools.style.opacity='0';tools.style.maxWidth=Math.min(nodeRect.width,innerWidth-24)+'px';
   const rangeRect=tools.dataset.excerpt==='true'?selectionRangeRect(window,chapterText,narrationSelection.current||(selectionKind==='excerpt'?selectedExcerpt:null),proseForPart):null,anchorRect=rangeRect||nodeRect;
-  const header=$('reading-header').getBoundingClientRect().bottom;
+  const header=Math.max($('reader-rail')?.getBoundingClientRect().bottom||0,$('reading-header').getBoundingClientRect().bottom);
   const placement=placeFloatingToolbar({anchor:anchorRect,fallbackAnchor:rangeRect?nodeRect:anchorRect,toolbar:{width:tools.offsetWidth,height:tools.offsetHeight},viewport:{width:innerWidth,height:innerHeight},headerBottom:header,gap:rangeRect?10:24,preferBelow:tools.dataset.touch==='true'});
   tools.style.left=placement.left+'px';tools.style.top=placement.top+'px';tools.dataset.placement=placement.placement;tools.inert=!placement.visible;tools.setAttribute('aria-hidden',String(!placement.visible));tools.style.visibility=placement.visible?'visible':'hidden';tools.style.opacity=placement.visible?'1':'0';
   const menu=$('paragraph-more');if(!menu.hidden){menu.style.maxHeight='';const at=placeFloatingMenu({toolbar:tools.getBoundingClientRect(),menu:{width:menu.offsetWidth,height:menu.scrollHeight+2},viewport:{width:innerWidth,height:innerHeight},headerBottom:header});Object.assign(menu.style,{position:'absolute',left:(at.left-tools.getBoundingClientRect().left)+'px',top:(at.top-tools.getBoundingClientRect().top)+'px',right:'auto',bottom:'auto',maxHeight:at.maxHeight+'px'});}
@@ -741,7 +754,7 @@ function touchPassageClick(event){
 }
 listen(document,'click',e=>{
   if(e.isTrusted&&!document.hidden&&!restoringProgress&&e.target?.closest?.('#toc-list button,#previous-chapter,#next-chapter,[data-chapter-continue],[data-page-turn]'))progressActivity.interact(e);
-  if(e.target.closest('#note-panel,#paragraph-tools,#audio-bootstrap-status,#audio-import-input,#reading-session,.reader-dock,dialog,.library-chat-launcher,.reading-header,.focus-actions,.experience-surface,.source-evidence,.source-resource-links,.page-turner,.paper-turn-handle,.close-reading-return'))return;
+  if(e.target.closest('#note-panel,#paragraph-tools,#audio-bootstrap-status,#audio-import-input,#reading-session,.reader-dock,dialog,.library-chat-launcher,.reading-header,.reader-rail,.focus-actions,.experience-surface,.source-evidence,.source-resource-links,.page-turner,.paper-turn-handle,.close-reading-return'))return;
   const selection=getSelection();if(selection?.toString().trim()&&(selectedExcerpt||narrationSelection.current)&&$('paragraph-tools').dataset.excerpt==='true')return;
   const node=e.target.closest('.passage');if(node){
     if(!touchPassageClick(e)&&!selection?.toString()){
@@ -761,7 +774,7 @@ function captureExcerpt(y){
 }
 // Native long press/handle changes report selectionchange. Touch release can
 // still expose the selection from before a tap/scroll, so it must not recapture.
-listen(document,'pointerup',e=>{if(e.pointerType==='touch'||e.button!==0||e.target.closest('#note-panel,#paragraph-tools,#audio-bootstrap-status,#reading-session,.reader-dock,dialog,.library-chat-launcher,[popover],.experience-surface,.source-evidence,.source-resource-links,.page-turner,.paper-turn-handle,.close-reading-actions,.close-reading-return')||!book)return;captureExcerpt(e.clientY);});
+listen(document,'pointerup',e=>{if(e.pointerType==='touch'||e.button!==0||e.target.closest('#note-panel,#paragraph-tools,#audio-bootstrap-status,#reading-session,.reader-dock,.reader-rail,dialog,.library-chat-launcher,[popover],.experience-surface,.source-evidence,.source-resource-links,.page-turner,.paper-turn-handle,.close-reading-actions,.close-reading-return')||!book)return;captureExcerpt(e.clientY);});
 listen(document,'selectionchange',()=>{clearTimeout(excerptTimer);excerptTimer=undefined;if(book&&getSelection()?.toString().trim()&&chapterText.contains(getSelection().anchorNode))excerptTimer=setTimeout(()=>{excerptTimer=undefined;captureExcerpt();},120);});
 // Reading intent owns dismissal; layout restoration also emits scroll and
 // must not cancel the action that caused that restoration. Native text stays
@@ -975,7 +988,25 @@ const translationLayout=()=>({
   restore:place=>{pagination.sync();restoreAnchor(place);dispatchReaderEvent('reader:layout');},
   invalidate:()=>flow?.invalidatePrepared(), refreshTranslatedTitles
 });
-window.marginaliaReader={translationLayout,modeTranslationPassage:id=>paragraphMap.get(id),applyTranslationRun,formatChapterTitle:readingChapterTitle,getShareIntent:whole=>{if(!whole&&selectedExcerpt)return structuredClone(selectedExcerpt);const p=paragraphMap.get(selectedId);return paragraphSnapshot(book,p,p.chapterId,selectedExcerpt?.parts[0]?.language||selectedQuoteLanguage||(state.mode==='en'?'en':'zh'),selectedExcerpt?.parts[0]?.variant||state.variant);},getOwner:()=>readerOwner()||'guest',getBook:()=>book,captureLayout:()=>{const active=readingNavigation?.capture()||(()=>false),epoch=readerEpoch,chapter=state.chapterId;return ()=>!readerDisposed&&readerEpoch===epoch&&state.chapterId===chapter&&active();},restoreLayoutAnchor:a=>{if(a&&document.getElementById(a.passageId)){restoreAnchor(a);persist();}},closeNotes:()=>{if(!$('note-panel').hidden)closePanel();},retryPositionSave:()=>{if(recordsUnavailable||recordsPositionUnresolved||progressSync.paused)return Promise.resolve(null);progressAutosave.cancel();const position=captureProgress();if(!position?.observedAt)return Promise.resolve(null);cachePosition({...position,pending:true});return saveCurrentProgress(position);},getPositionSaveState:()=>positionSaveState(latestPositionAttempt,confirmedPosition||records?.position,{durable:latestPositionDurable,unresolved:recordsPositionUnresolved||progressSync.paused}),getPersonalRecords:()=>records,areRecordsAvailable:()=>!recordsUnavailable,getState:()=>({...state,translationTarget:activeTranslationTarget}),getAudioSelection,getNarrationSelection:()=>narrationSelection.snapshot(activeTranslationTarget,getAudioSelection,selectionKind==='excerpt'),getExcerpt:()=>selectedExcerpt?structuredClone(selectedExcerpt):null,isQuoteVisible:snapshot=>readingChatExcerptIsVisible(snapshot,part=>{const prose=proseForPart(part);return prose?{text:prose.textContent,visible:!!prose.getClientRects().length}:null;}),getChapterId:()=>state.chapterId,isPassageVisible:id=>{const node=document.getElementById(id);return !!node&&(pagination.active?!!pagination.visibleRect(node):node.getBoundingClientRect().bottom>0&&node.getBoundingClientRect().top<innerHeight);},getSelectedId:()=>selectedId,isSelectionActive:()=>!$('paragraph-tools').hidden||!$('note-panel').hidden,getAnchor:()=>{const a=anchor();return a?{...a,chapterId:paragraphMap.get(a.passageId)?.chapterId||state.chapterId}:null;},restoreAnchor:a=>{if(a&&document.getElementById(a.passageId)){readingNavigation.invalidate();restoreAnchor(a);persist();}},ensurePassages:async ids=>{for(const id of new Set(ids.map(id=>paragraphMap.get(id)?.chapterId).filter(Boolean)))await readingBook.ensure(id);},getLookup:()=>lookup,goToPassage:async(id,{validate,preserveSelection,lookup:destination,anchor,part,readingEvent}={})=>{
+function getPageShareIntent(position){
+  if(selectedExcerpt&&!$('paragraph-tools').hidden){
+    validateExcerpt(book,selectedExcerpt);
+    return selectedExcerpt;
+  }
+  const passage=paragraphMap.get(position?.passageId);
+  if(!passage)return null;
+  const view=passageView(passage);
+  const translationHidden=state.mode==='parallel'&&state.parallelStyle==='reveal'&&!revealedTranslations.has(passage.id+':'+view.variant);
+  const language=activeTranslationTarget==='zh'&&passage.kind!=='source_heading'?visibleQuoteLanguage(passage,{...view,translationHidden}):'en';
+  const snapshot=paragraphSnapshot(book,passage,passage.chapterId,language,view.variant);
+  const part=snapshot.parts[0];
+  if(part.end>4000){
+    part.text=part.text.slice(0,4000).replace(/[\uD800-\uDBFF]$/u,'');
+    part.end=part.text.length;
+  }
+  return snapshot;
+}
+window.marginaliaReader={translationLayout,modeTranslationPassage:id=>paragraphMap.get(id),applyTranslationRun,formatChapterTitle:readingChapterTitle,getPageShareIntent,announceShareStatus:announceUi,getShareIntent:whole=>{if(!whole&&selectedExcerpt)return structuredClone(selectedExcerpt);const p=paragraphMap.get(selectedId);return paragraphSnapshot(book,p,p.chapterId,selectedExcerpt?.parts[0]?.language||selectedQuoteLanguage||(state.mode==='en'?'en':'zh'),selectedExcerpt?.parts[0]?.variant||state.variant);},getOwner:()=>readerOwner()||'guest',getBook:()=>book,captureLayout:()=>{const active=readingNavigation?.capture()||(()=>false),epoch=readerEpoch,chapter=state.chapterId;return ()=>!readerDisposed&&readerEpoch===epoch&&state.chapterId===chapter&&active();},restoreLayoutAnchor:a=>{if(a&&document.getElementById(a.passageId)){restoreAnchor(a);persist();}},closeNotes:()=>{if(!$('note-panel').hidden)closePanel();},retryPositionSave:()=>{if(recordsUnavailable||recordsPositionUnresolved||progressSync.paused)return Promise.resolve(null);progressAutosave.cancel();const position=captureProgress();if(!position?.observedAt)return Promise.resolve(null);cachePosition({...position,pending:true});return saveCurrentProgress(position);},getPositionSaveState:()=>positionSaveState(latestPositionAttempt,confirmedPosition||records?.position,{durable:latestPositionDurable,unresolved:recordsPositionUnresolved||progressSync.paused}),getPersonalRecords:()=>records,areRecordsAvailable:()=>!recordsUnavailable,getState:()=>({...state,translationTarget:activeTranslationTarget}),getAudioSelection,getNarrationSelection:()=>narrationSelection.snapshot(activeTranslationTarget,getAudioSelection,selectionKind==='excerpt'),getExcerpt:()=>selectedExcerpt?structuredClone(selectedExcerpt):null,isQuoteVisible:snapshot=>readingChatExcerptIsVisible(snapshot,part=>{const prose=proseForPart(part);return prose?{text:prose.textContent,visible:!!prose.getClientRects().length}:null;}),getChapterId:()=>state.chapterId,isPassageVisible:id=>{const node=document.getElementById(id);return !!node&&(pagination.active?!!pagination.visibleRect(node):node.getBoundingClientRect().bottom>0&&node.getBoundingClientRect().top<innerHeight);},getSelectedId:()=>selectedId,isSelectionActive:()=>!$('paragraph-tools').hidden||!$('note-panel').hidden,getAnchor:()=>{const a=anchor();return a?{...a,chapterId:paragraphMap.get(a.passageId)?.chapterId||state.chapterId}:null;},restoreAnchor:a=>{if(a&&document.getElementById(a.passageId)){readingNavigation.invalidate();restoreAnchor(a);persist();}},ensurePassages:async ids=>{for(const id of new Set(ids.map(id=>paragraphMap.get(id)?.chapterId).filter(Boolean)))await readingBook.ensure(id);},getLookup:()=>lookup,goToPassage:async(id,{validate,preserveSelection,lookup:destination,anchor,part,readingEvent}={})=>{
  const selection=selectedId,p=paragraphMap.get(id);if(!p)return false;
  const reason=destination?.layer==='original'?'lookup-original':anchor&&anchor===lookup?.origin?'lookup-return':undefined;
  const event={passageId:id,reason},target=destination||anchor||readingEvent?{passageId:id,lookup:destination,anchor,part,readingEvent,event}:id;
