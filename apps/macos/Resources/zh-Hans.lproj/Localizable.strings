@@ -593,3 +593,14 @@
 "Shelf changed on another device" = "另一台设备已调整书架";
 "Shelf changes waiting to sync" = "书架调整等待同步";
 "Cancel Change" = "取消调整";
+"AI discussion points" = "AI 提议聊这些";
+"From your reading on this Mac" = "根据本机阅读位置";
+"What shall we discuss?" = "想聊些什么？";
+"Finding discussion points…" = "正在准备讨论点…";
+"Help me find a book worth discussing." = "帮我找一本值得聊的书。";
+"Open Conversation" = "打开对话";
+"Preparing a reply…" = "正在准备回复…";
+"What is worth revisiting in this chapter?" = "这一章有哪些地方值得重读？";
+"What question does this chapter leave open?" = "这一章留下了什么值得讨论的问题？";
+"In “%@”: %@" = "关于《%@》，%@";
+"About “%@” (%@): %@" = "关于《%@》的「%@」，%@";

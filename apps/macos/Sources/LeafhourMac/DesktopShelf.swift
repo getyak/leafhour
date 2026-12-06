@@ -61,8 +61,13 @@ struct DesktopShelf: View {
     @Binding var filter: ShelfFilter
     @Binding var search: String
     let openImporter: () -> Void
+    @Binding var showsConversation: Bool
+    var requestSignIn: () -> Void = {}
+    var onOpenConversationSource: () -> Void = {}
 
     @Environment(\.colorScheme) private var appearance
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("libraryShelfLayout") private var layout: ShelfLayout = .grid
     @AppStorage("libraryShelfSort") private var sort: ShelfSort = .shelf
     @State private var showingSearch = false
@@ -110,6 +115,8 @@ struct DesktopShelf: View {
         return allBooks.first { $0.id == inspectorBookID }
     }
 
+    private var conversationSelected: Bool { isLibrary && showsConversation && library.shelfConversation != nil }
+
     var body: some View {
         let books = results
         ScrollView {
@@ -139,6 +146,14 @@ struct DesktopShelf: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { libraryWork }
         .background(palette.paper)
         .foregroundStyle(palette.ink)
+        .overlay {
+            if isLibrary && !conversationSelected {
+                GeometryReader { geometry in
+                    DesktopShelfAgent(library: library, palette: palette, availableSize: geometry.size,
+                                      signIn: requestSignIn, dock: dockConversation)
+                }
+            }
+        }
         .searchable(text: $search, isPresented: $showingSearch, placement: .toolbar, prompt: "Find a book")
         .onChange(of: search) { _, _ in scrollPosition.reset() }
         .onChange(of: sort) { _, _ in scrollPosition.reset() }
@@ -159,15 +174,9 @@ struct DesktopShelf: View {
                     .help("Import a PDF, EPUB, text or Markdown file")
             }
         }
-        .inspector(isPresented: Binding(get: { inspectedBook != nil }, set: { if !$0 { inspectorBookID = nil } })) {
-            if let entry = inspectedBook {
-                ShelfBookInspector(entry: entry, palette: palette, library: library,
-                                   pinned: pins.contains(entry.id), removed: isRemoved,
-                                   close: { inspectorBookID = nil }, open: { open(entry) },
-                                   showOriginal: { preview(entry) }, requestRemoval: { removal = entry })
-                    .inspectorColumnWidth(min: 238, ideal: 286, max: 360)
-                    .id(entry.id)
-            }
+        .inspector(isPresented: Binding(get: { conversationSelected || inspectedBook != nil }, set: { if !$0 { closeInspector() } })) {
+            inspectorContent
+                .inspectorColumnWidth(min: 278, ideal: 369, max: 544)
         }
         .quickLookPreview($previewURL)
         .confirmationDialog("Remove from Shelf?", isPresented: Binding(
@@ -178,6 +187,54 @@ struct DesktopShelf: View {
             }
         } message: { entry in
             removalMessage(for: entry)
+        }
+    }
+
+    @ViewBuilder private var inspectorContent: some View {
+        if conversationSelected, let conversation = library.shelfConversation {
+            ConversationPane(conversation: conversation, palette: palette, isActive: scenePhase == .active,
+                             pauseBookAudio: { library.listening.pause() }, librarySourceAction: sourceAction,
+                             openSource: { _ in }, requestSignIn: requestSignIn, close: closeInspector,
+                             shelfPresentation: .inspector(bookDetails: inspectedBook == nil ? nil : showInspectedBook))
+                .desktopSidebarReveal(from: .trailing)
+                .background(palette.paper)
+                .id(library.account?.id)
+        } else if let entry = inspectedBook {
+            VStack(spacing: 0) {
+                DesktopShelfInspectorHeader(palette: palette, conversationSelected: false, showBook: nil,
+                                            showConversation: isLibrary && library.shelfConversation != nil
+                                            ? { dockConversation(nil) } : nil, close: closeInspector)
+                ShelfBookInspector(entry: entry, palette: palette, library: library,
+                                   pinned: pins.contains(entry.id), removed: isRemoved, open: { open(entry) },
+                                   showOriginal: { preview(entry) }, requestRemoval: { removal = entry })
+                    .id(entry.id)
+            }
+        }
+    }
+
+    private func dockConversation(_ bookID: String?) {
+        guard library.shelfConversation != nil else { return }
+        if inspectorBookID == nil, let bookID, allBooks.contains(where: { $0.id == bookID }) { inspectorBookID = bookID }
+        withAnimation(reduceMotion ? nil : .desktopSidebarReveal) { showsConversation = true }
+    }
+
+    private func closeInspector() {
+        showsConversation = false
+        inspectorBookID = nil
+    }
+
+    private func showInspectedBook() { showsConversation = false }
+
+    private func sourceAction(_ source: DesktopSource) -> (() -> Void)? {
+        guard library.openingEntryID == nil, library.canOpenShelfSource(source) else { return nil }
+        return {
+            Task {
+                if await library.openShelfSource(source) {
+                    onOpenConversationSource()
+                } else if !Task.isCancelled, library.error == nil {
+                    library.error = String(localized: "This source couldn’t be located in the book.")
+                }
+            }
         }
     }
 
@@ -317,6 +374,7 @@ struct DesktopShelf: View {
 
     private func showDetails(_ book: ShelfEntry) {
         inspectorBookID = book.id
+        showsConversation = false
     }
 
     private func preview(_ entry: ShelfEntry) {

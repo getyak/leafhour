@@ -114,7 +114,7 @@ export function aiRequestScopes(method,path,body){
  if(/^\/api\/library\/ingestion\/[a-f0-9-]{36}\/consent$/i.test(path)||['/api/library/pdf-upload/start','/api/library/upload'].includes(path)&&body?.consent===true)return ['readingAI'];
  if(path==='/api/library/reading-guide')return body?.action==='view'?[]:['readingAI'];
  if(/^\/api\/library\/chat-voice\/[a-f0-9-]{36}\/transcription$/i.test(path))return ['transcription'];
- if(['/api/library/chat','/api/library/local-chat','/api/library/notebook-workspace/analyze','/api/library/book-feed/turn'].includes(path))return ['readingAI'];
+ if(['/api/library/chat','/api/library/discussion','/api/library/local-chat','/api/library/notebook-workspace/analyze','/api/library/book-feed/turn'].includes(path))return ['readingAI'];
  if(/^\/api\/people\/[^/]+\/generate$/.test(path))return ['readingAI'];
  const match=path.match(/^\/api\/library\/books\/[^/]+\/(.+)$/);if(!match)return [];
  const action=match[1];

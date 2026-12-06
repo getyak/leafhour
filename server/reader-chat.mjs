@@ -17,6 +17,7 @@ import {sourceIndex,invalid} from './experience-validation.mjs';
 import {portableChatTurns,valueEqual,exportChatTurn,normalizeChatVoiceReceipt,normalizeChatImageReceipt,normalizeChatReplyTarget,resolveChatReplyReference} from '../app/portable-chat.mjs';
 
 import {createReaderCompanionService} from './reader-companion.mjs';
+import {createLibraryDiscussion} from './library-discussion.mjs';
 import {createReaderAnnotationsService} from './reader-annotations.mjs';
 import {createReadingAgentTools} from './reading-agent-tools.mjs';
 import {requestsReadingPlanWrite} from './reading-plans.mjs';
@@ -58,7 +59,7 @@ function conversationHistory(turns,scope={mode:'book'},contentVersion,bounded=fa
   return pairs.flat();
 }
 
-export async function createReaderChatService({statisticsOnly=false,library,readingPlans,people=null,dataDir,dataStore=null,generator=null,clock=Date.now,onError=()=>{},companionGenerator=null,searchWeb,annotationGenerator=null,onCompanionOutcome=()=>{},validateVoice=null,exportVoice=null,restoreVoice=null,resolveGuide=null,generateImage=null,exportImage=null,restoreImage=null,conversationTimeoutMs=chatRuntimeTimeout()+30000}){
+export async function createReaderChatService({statisticsOnly=false,library,readingPlans,people=null,dataDir,dataStore=null,generator=null,clock=Date.now,onError=()=>{},companionGenerator=null,discussionGenerator=null,searchWeb,annotationGenerator=null,onCompanionOutcome=()=>{},validateVoice=null,exportVoice=null,restoreVoice=null,resolveGuide=null,generateImage=null,exportImage=null,restoreImage=null,conversationTimeoutMs=chatRuntimeTimeout()+30000}){
   if(!library?.getBook||!library?.records||!library?.addComment||!dataDir)throw new TypeError('Reader chat requires a library and data directory');
   let closed=false;const queues=new Map(),active=new Map();
   const ownerDir=user=>path.join(dataDir,'users',digest(identity(user).id),'chat');
@@ -171,10 +172,11 @@ export async function createReaderChatService({statisticsOnly=false,library,read
   }
   async function quota(user,runId,{kind='conversation'}={}){
     const now=clock();
-    await mutate(path.join(ownerDir(user),'requests.json'),{requests:[]},data=>{
+    const requestsFile=kind==='discussion'?'discussion-requests.json':'requests.json';
+    await mutate(path.join(ownerDir(user),requestsFile),{requests:[]},data=>{
       data.requests=data.requests.filter(r=>Number.isFinite(r.at)&&r.at>now-HOUR_MS);
       if(data.requests.some(r=>r.id===runId))return null;
-      if(!statisticsOnly&&data.requests.length>=10)throw invalid('这一小时的提问次数已用完，请稍后继续',429);
+      if((!statisticsOnly||kind==='discussion')&&data.requests.length>=10)throw invalid(kind==='discussion'?'这一小时的讨论点请求次数已用完，请稍后继续':'这一小时的提问次数已用完，请稍后继续',429);
       if(!statisticsOnly&&kind==='companion'){const prior=data.requests.filter(r=>r.kind==='companion');if(prior.length>=3||prior.some(r=>now-r.at<300000))throw invalid('陪读稍后再来，先继续阅读',429);}
       data.requests.push({id:runId,at:now,kind});return null;
     });
@@ -453,6 +455,7 @@ export async function createReaderChatService({statisticsOnly=false,library,read
     return mutateBook(user,book.bookId,data=>{const added=mergeHistory({turns:[...archived,...data.turns]},turns,book,books,storedBook);data.turns.push(...added);return {restored:added.length};});
   }
   const local=createLocalReaderChatService({read,mutate,ownerDir,identity,generator,clock,timeoutMs:conversationTimeoutMs,onError,validateVoice,resolveGuide});
+  const discussion=createLibraryDiscussion({library,identity,generator:discussionGenerator,quota,reserveGlobal,releaseGlobal,getClosed:()=>closed});
   const companion=createReaderCompanionService({bookFor,mutateBook,clock,generator:companionGenerator,quota,reserveGlobal,releaseGlobal,watchRun,active,publicTurn,conversationHistory:(turns,scope,version)=>conversationHistory(turns,scope,version,true),cancel,getClosed:()=>closed,onOutcome:onCompanionOutcome});
   // GET-195: the child chat.annotations service reuses these exact closures for
   // identity, paths, transactions and quotas; it keeps its own active map.
@@ -462,5 +465,5 @@ export async function createReaderChatService({statisticsOnly=false,library,read
   // before the revocation is acknowledged, so a held external put CAS retries,
   // re-authorizes and fails instead of writing after the ACK.
   const unregisterGrantRevocation=typeof library.registerGrantRevocation==='function'?library.registerGrantRevocation((ownerId,grantId)=>annotations.grantRevoked(ownerId,grantId)):null;
-  return {get available(){return !closed&&typeof generator==='function';},view,viewLibrary,findTurn,findLibraryTurn,configureScope,send,sendLibrary,cancel,cancelLibrary:(user,id)=>cancelSubject(user,null,id),close,companion,annotations,exportHistory,exportLibraryHistory,validateHistory,restoreHistory,local};
+  return {get available(){return !closed&&typeof generator==='function';},view,viewLibrary,findTurn,findLibraryTurn,configureScope,send,sendLibrary,cancel,cancelLibrary:(user,id)=>cancelSubject(user,null,id),close,companion,discussion,annotations,exportHistory,exportLibraryHistory,validateHistory,restoreHistory,local};
 }

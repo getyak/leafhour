@@ -656,11 +656,27 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   async function setReadingGoal(user,id,input){
     requireUser(user);const book=await getBook(user,id),goal=normalizeReadingGoal({minutes:input?.minutes});return mutate(recordFile(user,id),emptyRecords(book),raw=>{const data=readingDefaults(raw);data.readingGoal=goal;guardRecordSize(data);return goal;});
   }
+  async function arrivalEntries(user){
+    const [rows,shelf]=await Promise.all([allShelfRows(user),read(shelfFile(user),emptyShelf())]);
+    return Promise.all(rows.filter(row=>!Object.hasOwn(shelf.archived,row.bookId)).map(async book=>({book,records:await read(recordFile(user,book.bookId),emptyRecords(book))})));
+  }
   async function arrival(user,query){
     requireUser(user);buildLibraryArrival([],query);
-    const [rows,shelf]=await Promise.all([allShelfRows(user),read(shelfFile(user),emptyShelf())]);
-    const entries=await Promise.all(rows.filter(row=>!Object.hasOwn(shelf.archived,row.bookId)).map(async book=>({book,records:await read(recordFile(user,book.bookId),emptyRecords(book))})));
-    return buildLibraryArrival(entries,query);
+    return buildLibraryArrival(await arrivalEntries(user),query);
+  }
+  async function discussionAnchor(user,query){
+    requireUser(user);buildLibraryArrival([],query);
+    const entries=await arrivalEntries(user),{lastRead}=buildLibraryArrival(entries,query),now=Date.now();
+    let latest=lastRead?.chapterId&&lastRead.passageId
+      ? {...lastRead,contentVersion:entries.find(row=>row.book.bookId===lastRead.bookId)?.book.contentVersion}:null;
+    for(const {book,records} of entries){
+      const {resume}=accountBookMetadata(book,records,{now});
+      if(!resume)continue;
+      const at=resume.observedAt||resume.updatedAt, time=Date.parse(at);
+      if(!Number.isFinite(time)||time>now||latest&&time<=Date.parse(latest.at))continue;
+      latest={bookId:book.bookId,contentVersion:book.contentVersion,chapterId:resume.chapterId,passageId:resume.passageId,at};
+    }
+    return latest;
   }
   async function readingActivity(user,query){
     requireUser(user);buildReadingCalendar([],query);const index=await read(path.join(userDir(user),'index.json'),{books:[]}),ids=[...new Set([...publicBooks.keys(),...index.books.map(b=>b.bookId)])];
@@ -1117,5 +1133,5 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     await chapterReads.manifest(user,incoming.bookId);
     return {bookId:incoming.bookId,alreadyOwned:!claim.created};
   }
-  return {publicExcerpt:input=>publicExcerpt(publicBooks,input),accountShelf,setShelfPins,nativeCopy:nativeCopies.prepare,nativeCopyPart:nativeCopies.part,verifyNativeCopy:nativeCopies.verify,getCover,introductions,sourceEvidence,sourceReview,createSourceRevision,resolveSourceAnchor,bookTransfer:async(user,id,offset,snapshot)=>transferBook(await getBook(user,id),offset,snapshot),list,shelfState,reorderShelf,archiveBook,restoreBook,trash,getBook,draftAnchors,readingView,readingManifest,readingChapter,findDuplicate,importDocument,importExtracted,importArticle,originalInfo,getOriginal,originalDownload,originalParts,originalRange,records,notebookPage,workspaceRecords,workspaceStateFile,readingSummary,accountReading,getReadingPreferences,saveReadingPreferences,getPreferenceMemory,changePreferenceMemory,addComment,editComment,addHighlight,addAgentHighlight,removeHighlight,saveProgress,saveReadingSession,recordReadingMilestone,setReadingGoal,readingActivity,arrival,translate,createGrant,createMcpGrant,createDailyGrant,createArticleGrant,authorize,authorizeDaily,authorizeArticleImport,isGrantActive,registerGrantRevocation:listener=>{grantRevocationListeners.add(listener);return()=>grantRevocationListeners.delete(listener);},registerSourceMutation:listener=>{sourceMutationListeners.add(listener);return()=>sourceMutationListeners.delete(listener);},grants,revokeGrant,exportLibrary,exportManifest,exportBookPart,exportBookEntry,restoreOriginal,validateRestore,previewRestoreBooks,restoreLibrary,receiveGift,translationUnit,translationAvailable:!!translator};
+  return {publicExcerpt:input=>publicExcerpt(publicBooks,input),accountShelf,setShelfPins,nativeCopy:nativeCopies.prepare,nativeCopyPart:nativeCopies.part,verifyNativeCopy:nativeCopies.verify,getCover,introductions,sourceEvidence,sourceReview,createSourceRevision,resolveSourceAnchor,bookTransfer:async(user,id,offset,snapshot)=>transferBook(await getBook(user,id),offset,snapshot),list,shelfState,reorderShelf,archiveBook,restoreBook,trash,getBook,draftAnchors,readingView,readingManifest,readingChapter,findDuplicate,importDocument,importExtracted,importArticle,originalInfo,getOriginal,originalDownload,originalParts,originalRange,records,notebookPage,workspaceRecords,workspaceStateFile,readingSummary,accountReading,getReadingPreferences,saveReadingPreferences,getPreferenceMemory,changePreferenceMemory,addComment,editComment,addHighlight,addAgentHighlight,removeHighlight,saveProgress,saveReadingSession,recordReadingMilestone,setReadingGoal,readingActivity,arrival,discussionAnchor,translate,createGrant,createMcpGrant,createDailyGrant,createArticleGrant,authorize,authorizeDaily,authorizeArticleImport,isGrantActive,registerGrantRevocation:listener=>{grantRevocationListeners.add(listener);return()=>grantRevocationListeners.delete(listener);},registerSourceMutation:listener=>{sourceMutationListeners.add(listener);return()=>sourceMutationListeners.delete(listener);},grants,revokeGrant,exportLibrary,exportManifest,exportBookPart,exportBookEntry,restoreOriginal,validateRestore,previewRestoreBooks,restoreLibrary,receiveGift,translationUnit,translationAvailable:!!translator};
 }

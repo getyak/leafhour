@@ -409,18 +409,19 @@ final class DesktopConversation {
         return response
     }
 
-    func send() {
-        guard activeID == nil, !stopping else { return }
+    @discardableResult
+    func send() -> Bool {
+        guard activeID == nil, !stopping else { return false }
         let engine = selectedEngine
         // A replaced CLI must not redirect this click to a different provider.
-        guard engineBlocker == nil else { settings.refreshConnections(); return }
+        guard engineBlocker == nil else { settings.refreshConnections(); return false }
         let question = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         let anchor = attachment ?? session?.currentAnchor
-        guard !question.isEmpty else { return }
+        guard !question.isEmpty else { return false }
         let passageID = isLibrary ? Self.libraryPassage : anchor?.passageID ?? session?.chapter.passages.first?.id
         guard let passageID else {
             error = String(localized: "Open a passage with text first.")
-            return
+            return false
         }
         let turn = DesktopTurn(engine: engine, question: question, passageID: passageID, createdAt: Date(),
                                sentence: attachedSentence, quotedPassage: attachment)
@@ -428,6 +429,7 @@ final class DesktopConversation {
         draft = ""
         attachment = nil
         start(turn)
+        return true
     }
 
     func enableReadingAI() async {
