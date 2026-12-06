@@ -68,7 +68,9 @@ export function mountContinuousTranslation({document,window,readerSession,select
    const suggested=chosenTarget;
    const pair=suggested==='zh'?source?.passage?.translations:source?.passage?.translationsByLanguage?.[suggested];
    shortcut.hidden=!body||(book.visibility==='public'&&targetMatchesSource(suggested,book.sourceLanguage))||!!pair?.[reading?.variant]?.text?.trim();
-   shortcut.textContent=label(active?'manage':'shortcut');
+   const shortcutLabel=label(active?'manage':'shortcut');
+   shortcut.setAttribute('aria-label',shortcutLabel);
+   shortcut.title=shortcutLabel;
   }
   if(viewNotice){
    const messageId=translationViewNotice({book,chapterId:source?.chapterId,passageId:source?.passageId,
