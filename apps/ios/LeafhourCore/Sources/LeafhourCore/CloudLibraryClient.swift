@@ -152,15 +152,25 @@ public actor CloudLibraryClient {
         return true
     }
     public func restore() async throws -> CloudAccount? {
-        let expected = credential?.account.id
+        let expected = credential?.account.id, marker = generation
         let value = try CloudJSON.decode(await data(path: "/api/auth/session"))
+        try Task.checkCancellation()
+        guard marker == generation else { throw Self.changed() }
         guard let account = Self.account(value["user"]), expected == nil || expected == account.id else {
-            if let owner = credential?.account.id { bookAudioDownloads.clear(ownerID: owner) }
-            credential = nil; generation = UUID(); return nil
+            if let expected { forgetRejectedSession(ownerID: expected) }
+            else { generation = UUID() }
+            return nil
         }
         guard UUID(uuidString: account.id) != nil else { throw CloudRequestError(status: 409, message: "这个账号暂不支持原生同步，请使用邮箱账号进入自己的书房。") }
         if let token = credential?.token { credential = CloudCredential(account: account, token: token) }
         return account
+    }
+    /// Retire a session the server has already rejected without making a logout request.
+    public func forgetRejectedSession(ownerID: String) {
+        guard credential?.account.id == ownerID else { return }
+        bookAudioDownloads.clear(ownerID: ownerID)
+        credential = nil
+        generation = UUID()
     }
     public func signIn(email: String, password: String) async throws -> CloudAccount {
         guard passwordSetup == nil else { throw Self.changed() }

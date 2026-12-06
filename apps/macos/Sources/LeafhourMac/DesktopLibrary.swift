@@ -87,7 +87,7 @@ final class DesktopLibrary {
     private var localReadingActivity: [String: Date] = [:]
     var status: String?
     var error: String?
-    private(set) var working: String? = "Opening library…"
+    private(set) var working: String? = String(localized: "Opening library…")
     private(set) var openingEntryID: String?
     private(set) var shelfActions: [PendingAccountShelfAction] = []
     private(set) var changingShelf = false
@@ -111,6 +111,9 @@ final class DesktopLibrary {
     @ObservationIgnored private var shelfRefresh: Task<Void, Never>?
     @ObservationIgnored private var lastShelfRefresh: Date?
     @ObservationIgnored private var didStart = false
+    @ObservationIgnored private var loadingInitialScope = true
+    @ObservationIgnored private var needsSessionVerification = false
+    @ObservationIgnored private var signingOut = false
 
     init(root: URL = URL.applicationSupportDirectory.appendingPathComponent("Leafhour", isDirectory: true),
          cloud: CloudLibraryClient? = nil, resources: Bundle = .main, defaults: UserDefaults = .standard) {
@@ -158,7 +161,7 @@ final class DesktopLibrary {
         return accountEntries(remote) + localBooks.filter {
             guard !localArchivedIDs.contains($0.id) else { return false }
             guard let identity = $0.cloud else { return true }
-            return shelf?.isAuthoritative != true && !cloudIDs.contains(identity.bookID)
+            return identity.ownerID == account?.id && shelf?.isAuthoritative != true && !cloudIDs.contains(identity.bookID)
         }.map { ShelfEntry(id: $0.id, local: $0, remote: nil, localActivityAt: localReadingActivity[$0.id]) }
     }
 
@@ -183,65 +186,65 @@ final class DesktopLibrary {
     func start() async {
         guard !didStart else { return }
         didStart = true
-        var selectedAccount: CloudAccount?
-        var verified = false
+        let knownAccount = await cloud.savedCredential()?.account
+        let saved = knownAccount.flatMap { UUID(uuidString: $0.id) == nil ? nil : $0 }
         var notice = status
-        if let saved = await cloud.savedCredential() {
-            do {
-                selectedAccount = try await cloud.restore()
-                verified = selectedAccount != nil
-            } catch let error as CloudRequestError where error.status == 401 || error.status == 403 {
-                await cloud.signOut()
-            } catch {
-                selectedAccount = saved.account
-                notice = "Couldn’t verify the session. Showing the saved library."
-            }
-            if selectedAccount == nil {
-                if persist { try? DesktopCredential.write(nil) }
-                notice = "Your session expired. Sign in to reconnect your library."
-            }
+        if let knownAccount, saved == nil {
+            await cloud.forgetRejectedSession(ownerID: knownAccount.id)
+            if persist { try? DesktopCredential.write(nil) }
+            notice = String(localized: "Your session expired. Sign in to reconnect your library.")
         }
         do {
-            try await setScope(selectedAccount)
+            // The saved login identifies the on-disk profile. Network requests still
+            // go through the server's account and session checks.
+            try await setScope(saved)
             try await loadDisk()
             status = notice
         } catch { status = error.localizedDescription }
+        needsSessionVerification = saved != nil
+        loadingInitialScope = false
         working = nil
-        if verified { await refresh() }
+        await refresh()
     }
 
     func signIn(email: String, password: String, code: String? = nil) async throws {
-        try checkSignInAvailability()
-        working = String(localized: "Signing in…")
-        defer { working = nil }
-        let email = email.trimmingCharacters(in: .whitespacesAndNewlines)
-        let user: CloudAccount
-        if let code { user = try await cloud.verifyCode(email: email, code: code) }
-        else { user = try await cloud.signIn(email: email, password: password) }
-        do {
-            if persist { try DesktopCredential.write(await cloud.savedCredential()) }
-        } catch {
-            await cloud.signOut()
-            if persist { try? DesktopCredential.write(nil) }
-            throw error
+        try await signIn {
+            let email = email.trimmingCharacters(in: .whitespacesAndNewlines)
+            let user: CloudAccount
+            if let code { user = try await cloud.verifyCode(email: email, code: code) }
+            else { user = try await cloud.signIn(email: email, password: password) }
+            do {
+                if persist { try DesktopCredential.write(await cloud.savedCredential()) }
+            } catch {
+                await cloud.signOut()
+                if persist { try? DesktopCredential.write(nil) }
+                throw error
+            }
+            return user
         }
-        try await openSignedInLibrary(user)
     }
 
     func completeProviderSignIn(flowID: UUID, callback: URL) async throws {
-        try checkSignInAvailability()
-        working = String(localized: "Signing in…")
-        defer { working = nil }
-        let user = try await cloud.completeNativeOAuth(flowID: flowID, callbackURL: callback, persist: persistSignIn)
-        try await openSignedInLibrary(user)
+        try await signIn {
+            try await cloud.completeNativeOAuth(flowID: flowID, callbackURL: callback, persist: persistSignIn)
+        }
     }
 
     func completePairingSignIn(flowID: UUID) async throws {
+        try await signIn {
+            try await cloud.completeDesktopPairing(flowID: flowID, persist: persistSignIn)
+        }
+    }
+
+    private func signIn(using authenticate: () async throws -> CloudAccount) async throws {
         try checkSignInAvailability()
-        working = String(localized: "Signing in…")
-        defer { working = nil }
-        let user = try await cloud.completeDesktopPairing(flowID: flowID, persist: persistSignIn)
-        try await openSignedInLibrary(user)
+        do {
+            working = String(localized: "Signing in…")
+            defer { working = nil }
+            let user = try await authenticate()
+            try await openSignedInLibrary(user)
+        }
+        await refresh()
     }
 
     private func checkSignInAvailability() throws {
@@ -266,13 +269,13 @@ final class DesktopLibrary {
         }
         do { try await loadDisk() }
         catch { status = error.localizedDescription }
-        await refresh()
     }
 
     func signOut() async throws {
         guard working == nil else { return }
+        signingOut = true
         working = String(localized: "Signing out…")
-        defer { working = nil }
+        defer { signingOut = false; working = nil }
         try await closeReader()
         if persist { try DesktopCredential.write(nil) }
         do { try await setScope(nil) }
@@ -284,7 +287,7 @@ final class DesktopLibrary {
         try await loadDisk()
     }
 
-    private func setScope(_ user: CloudAccount?) async throws {
+    private func setScope(_ user: CloudAccount?, rejectedOwner: String? = nil) async throws {
         let previousReader = reader, previousConversation = conversation, previousShelfConversation = shelfConversation
         let previousSync = sync, previousToken = readerToken
         scopeID = UUID()
@@ -296,11 +299,11 @@ final class DesktopLibrary {
         shelfRefresh?.cancel()
         shelfRefresh = nil
         lastShelfRefresh = nil
+        needsSessionVerification = false
         shelfActions = []
         changingShelf = false
         listening.stop()
         releaseDetachedListening()
-        await releasedListening?.value
         listeningLocationRequest = nil
         reader = nil
         readerPositionConflict = nil
@@ -318,6 +321,13 @@ final class DesktopLibrary {
         localReadingActivity = [:]
         status = nil
         error = nil
+        if let rejectedOwner { await cloud.forgetRejectedSession(ownerID: rejectedOwner) }
+        await releasedListening?.value
+        var saveError: String?
+        if rejectedOwner != nil, let previousReader {
+            do { try await saveReadingPosition(previousReader) }
+            catch { saveError = error.localizedDescription }
+        }
         await previousConversation?.stop()
         await previousShelfConversation?.stop()
         if let reader = previousReader, let sync = previousSync, let token = previousToken {
@@ -336,6 +346,7 @@ final class DesktopLibrary {
                                                     archive: await library.libraryConversationArchive())
         }
         account = user
+        error = saveError
     }
 
     private func loadDisk() async throws {
@@ -347,20 +358,53 @@ final class DesktopLibrary {
         for book in books {
             if let observedAt = try? await library.state(book.id).lastActivityAt { activity[book.id] = observedAt }
         }
-        let cached = try await library.cloudView("shelf")
         let archived = try await library.localArchivedBookIDs()
-        let actions: [PendingAccountShelfAction]
-        if let owner { actions = try await library.accountActions(ownerID: owner) }
-        else { actions = [] }
         guard marker == scopeID, owner == account?.id else { return }
         localBooks = books
         localArchivedIDs = archived
-        shelfActions = actions
         recentID = opened
         localReadingActivity = activity
-        if let owner, let cached, shelf == nil {
-            shelf = try CloudShelfSnapshot(cacheData: cached, ownerID: owner)
+        if let owner {
+            let cached = try? await library.cloudView("shelf")
+            let actions = try? await library.accountActions(ownerID: owner)
+            guard marker == scopeID else { return }
+            if let actions { shelfActions = actions }
+            if let cached, shelf == nil {
+                shelf = try? CloudShelfSnapshot(cacheData: cached, ownerID: owner)
+            }
         }
+    }
+
+    private func verifySavedSession(owner: String, marker: UUID) async -> Bool {
+        let restored: CloudAccount?
+        do { restored = try await cloud.restore() }
+        catch let error as CloudRequestError where error.status == 401 || error.status == 403 { restored = nil }
+        catch {
+            if marker == scopeID, !signingOut, !Task.isCancelled {
+                status = String(localized: "Couldn’t verify the session. Showing the saved library.")
+            }
+            return false
+        }
+        guard marker == scopeID, !signingOut, !Task.isCancelled else { return false }
+        if let restored, restored.id == owner {
+            account = restored
+            needsSessionVerification = false
+            return true
+        }
+
+        working = String(localized: "Opening library…")
+        defer { working = nil }
+        // The refresh that received the rejection owns this transition.
+        shelfRefresh = nil
+        var notice = String(localized: "Your session expired. Sign in to reconnect your library.")
+        do { if persist { try DesktopCredential.write(nil) } }
+        catch { notice = error.localizedDescription }
+        do {
+            try await setScope(nil, rejectedOwner: owner)
+            try await loadDisk()
+            status = notice
+        } catch { status = error.localizedDescription }
+        return false
     }
 
     func refreshIfNeeded() async {
@@ -368,7 +412,7 @@ final class DesktopLibrary {
     }
 
     func refresh(reuseRecentSnapshot: Bool = false) async {
-        guard let owner = account?.id, let library, let sync else { return }
+        guard !loadingInitialScope, !signingOut, let owner = account?.id, let library, let sync else { return }
         if let shelfRefresh {
             await shelfRefresh.value
             return
@@ -379,6 +423,7 @@ final class DesktopLibrary {
         let refresh = Task { [weak self] in
             guard let self else { return }
             defer { if marker == scopeID { shelfRefresh = nil } }
+            if needsSessionVerification, !(await verifySavedSession(owner: owner, marker: marker)) { return }
             do {
                 if !useCache {
                     var value = try await cloud.accountShelf(ownerID: owner)
@@ -511,16 +556,19 @@ final class DesktopLibrary {
     }
 
     func importFile(_ url: URL) async {
-        guard working == nil, let library else { return }
+        guard working == nil, openingEntryID == nil, let library else { return }
+        let marker = scopeID
         working = String(localized: "Importing book…")
-        defer { working = nil }
+        defer { if marker == scopeID { working = nil } }
         let accessing = url.startAccessingSecurityScopedResource()
         defer { if accessing { url.stopAccessingSecurityScopedResource() } }
         do {
             let book = try await library.importFile(url)
-            try await loadDisk()
+            guard marker == scopeID else { return }
+            publishLocalBook(book)
             try await openLocal(book)
-        } catch { self.error = error.localizedDescription }
+        } catch is CancellationError { }
+        catch { if marker == scopeID { self.error = error.localizedDescription } }
     }
 
     func open(_ entry: ShelfEntry, currentEdition: Bool = false, readingNotes: Bool = false) async {
@@ -540,17 +588,11 @@ final class DesktopLibrary {
                     throw LibraryError.invalid("The sample book is missing from this installation.")
                 }
                 let book = try await library.importFile(url)
-                try await loadDisk()
                 guard marker == scopeID else { return }
+                publishLocalBook(book)
                 try await openLocal(book, classic: classic)
             } else if let local = entry.local, !currentEdition || entry.remote == nil || local.cloud?.contentVersion == entry.remote?.contentVersion {
                 try await openLocal(local)
-                if let remote = entry.remote, let owner = account?.id, local.cloud?.contentVersion != remote.contentVersion {
-                    Task(priority: .utility) { [weak self] in
-                        guard let self, self.scopeID == marker else { return }
-                        _ = try? await self.prepareChapter(remote, owner: owner, library: library, scope: marker)
-                    }
-                }
             } else if let remote = entry.remote, let owner = account?.id {
                 let book = try await prepareChapter(remote, owner: owner, library: library, scope: marker)
                 try await openLocal(book)
@@ -831,27 +873,37 @@ final class DesktopLibrary {
         guard let session = reader else { return }
         let keepListening = listening.reader === session && listening.phase != .stopped
         if keepListening { listening.checkpoint() } else { session.stopLoadingChapters() }
-        session.finishReadingTime()
-        let timeSaved = await session.flushReadingTime()
-        let receipt = await session.flush()
-        guard timeSaved, session.isCurrent(receipt) else {
-            throw LibraryError.invalid(session.saveError ?? "Your place hasn’t been saved. Try returning to the library again.")
-        }
+        try await saveReadingPosition(session)
+        guard reader === session else { return }
         localReadingActivity[session.book.id] = session.state.lastActivityAt
         if session.book.usesChapterCache == true, let library,
-           let saved = try? await library.books().first(where: { $0.id == session.book.id }) { publishLocalBook(saved) }
+           let saved = try? await library.shelfBook(session.book.id), reader === session {
+            publishLocalBook(saved)
+        }
+        guard reader === session else { return }
         await conversation?.stop()
+        guard reader === session else { return }
         if keepListening {
             detachedListening = (session, readerToken)
         } else if let token = readerToken, let sync {
             await sync.releaseReadingBook(session.book.id, token: token)
         }
+        guard reader === session else { return }
         readerToken = nil
         listeningLocationRequest = nil
         conversation = nil
         reader = nil
         readerPositionConflict = nil
         resolvingReaderPosition = false
+    }
+
+    private func saveReadingPosition(_ session: ReaderSession) async throws {
+        session.finishReadingTime()
+        let timeSaved = await session.flushReadingTime()
+        let receipt = await session.flush()
+        guard timeSaved, session.isCurrent(receipt) else {
+            throw LibraryError.invalid(session.saveError ?? "Your place hasn’t been saved. Try returning to the library again.")
+        }
     }
 
     private func releaseDetachedListening() {
@@ -1000,10 +1052,11 @@ final class DesktopLibrary {
 
     func returnToShelf() async {
         guard working == nil else { return }
+        let marker = scopeID
         working = String(localized: "Saving reading position…")
-        defer { working = nil }
+        defer { if marker == scopeID { working = nil } }
         do { try await closeReader() }
-        catch { self.error = error.localizedDescription }
+        catch { if marker == scopeID { self.error = error.localizedDescription } }
     }
 }
 
