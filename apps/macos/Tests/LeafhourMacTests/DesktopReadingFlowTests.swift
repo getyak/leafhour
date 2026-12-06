@@ -7,6 +7,72 @@ import XCTest
 
 @MainActor
 final class DesktopReadingFlowTests: XCTestCase {
+    func testShelfActionsUseAccountRevisionsAndReadBackConfirmedChanges() async throws {
+        let directory = try testDirectory()
+        let server = ShelfMutationFixture()
+        DesktopFlowProtocol.shelfMutation = server
+        defer {
+            DesktopFlowProtocol.shelfMutation = nil
+            try? FileManager.default.removeItem(at: directory)
+        }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DesktopFlowProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://shelf-mutation-fixture.invalid")!, configuration: configuration)
+        let model = DesktopLibrary(root: directory, cloud: cloud)
+        await model.start()
+        try await model.signIn(email: "reader@example.invalid", password: "isolated-fixture")
+        let entry = try XCTUnwrap(model.entries.first)
+        XCTAssertEqual(model.shelf?.revision, 1)
+        await model.refreshIfNeeded()
+        XCTAssertEqual(server.readCount, 1, "An immediate re-entry reuses the confirmed shelf.")
+
+        server.advanceRevision()
+        await model.changeAccountShelf(.pin(bookID: entry.id, pinned: true))
+        XCTAssertEqual(model.shelf?.revision, 2)
+        XCTAssertFalse(model.shelf?.pinnedBookIDs.contains(entry.id) ?? false)
+        let conflict = try XCTUnwrap(model.shelfActions.first)
+        XCTAssertTrue(conflict.conflict)
+
+        await model.retryShelfAction(conflict)
+        XCTAssertTrue(model.shelf?.pinnedBookIDs.contains(entry.id) ?? false)
+        XCTAssertEqual(model.shelf?.revision, 3)
+        XCTAssertTrue(model.shelfActions.isEmpty)
+
+        await model.setShelfVisibility(entry, removed: true)
+        XCTAssertEqual(model.removedEntries.map(\.id), [entry.id])
+        XCTAssertTrue(model.entries.isEmpty)
+        await model.setShelfVisibility(try XCTUnwrap(model.removedEntries.first), removed: false)
+        XCTAssertEqual(model.entries.map(\.id), [entry.id])
+        XCTAssertEqual(model.shelf?.revision, 5)
+        XCTAssertTrue(model.shelf?.pinnedBookIDs.contains(entry.id) ?? false)
+        XCTAssertTrue(model.removedEntries.isEmpty)
+    }
+
+    func testRemoveLocalBookKeepsOriginalAndSurvivesRestart() async throws {
+        let directory = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://reader-fixture.invalid")!)
+        let model = DesktopLibrary(root: directory, cloud: cloud)
+        await model.start()
+        let original = directory.appendingPathComponent("lanterns.txt")
+        let text = Data("The lanterns lit the northern road.".utf8)
+        try text.write(to: original)
+        await model.importFile(original)
+        try await model.closeReader()
+        let entry = try XCTUnwrap(model.entries.first)
+        await model.setShelfVisibility(entry, removed: true)
+        XCTAssertTrue(model.entries.isEmpty)
+
+        let reopened = DesktopLibrary(root: directory, cloud: cloud)
+        await reopened.start()
+        let removed = try XCTUnwrap(reopened.removedEntries.first)
+        let book = try XCTUnwrap(removed.local)
+        let retained = await reopened.localBookFile(book, cover: false)
+        XCTAssertEqual(try Data(contentsOf: XCTUnwrap(retained)), text)
+        await reopened.setShelfVisibility(removed, removed: false)
+        XCTAssertEqual(reopened.entries.first?.id, entry.id)
+    }
+
     func testSignInFromAnOpenBookSavesTheDeviceConversationAndReadingPosition() async throws {
         let directory = try testDirectory()
         let domain = "leafhour-open-book-sign-in-" + UUID().uuidString
@@ -1206,6 +1272,7 @@ private final class DesktopFlowProtocol: URLProtocol {
     static var deviceTime: DeviceTimeFixture?
     static var onNoteUpload: ((CloudJSON) -> Void)?
     static var reconnectingProgress: ReconnectingProgress?
+    static var shelfMutation: ShelfMutationFixture?
     private static let mocks = NSLock()
     private static var sentTranslations: [String] = []
     static var translationRequests: [String] { mocks.withLock { sentTranslations } }
@@ -1222,7 +1289,8 @@ private final class DesktopFlowProtocol: URLProtocol {
     override class func canInit(with request: URLRequest) -> Bool {
         ["reader-fixture.invalid", "recency-fixture.invalid", "reconnect-fixture.invalid", "history-fixture.invalid",
          "note-fixture.invalid", "account-notes-fixture.invalid", "receipt-fixture.invalid", "partial-reply-fixture.invalid",
-         "edition-fixture.invalid", "shelf-chat-fixture.invalid", "translation-mode-fixture.invalid", "device-time-fixture.invalid"]
+         "edition-fixture.invalid", "shelf-chat-fixture.invalid", "translation-mode-fixture.invalid", "device-time-fixture.invalid",
+         "shelf-mutation-fixture.invalid"]
             .contains(request.url?.host ?? "")
     }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -1251,7 +1319,20 @@ private final class DesktopFlowProtocol: URLProtocol {
             if let release = Self.onShelfRequest?() { _ = release.wait(timeout: .now() + 5) }
             XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), Self.owner)
             XCTAssertEqual(request.value(forHTTPHeaderField: "Cookie"), "marginalia_session=isolated-fixture")
-            body = #"{"user":\#(user),"books":[\#(book)],"kind":"leafhour-account-shelf-v1","archivedBooks":[],"shelf":{"order":["fixture-novel"],"archived":{},"pinned":[],"pinsInitialized":true,"revision":1}}"#
+            if url.host == "shelf-mutation-fixture.invalid", let fixture = Self.shelfMutation {
+                body = fixture.snapshot(user: user, book: book)
+            } else {
+                body = #"{"user":\#(user),"books":[\#(book)],"kind":"leafhour-account-shelf-v1","archivedBooks":[],"shelf":{"order":["fixture-novel"],"archived":{},"pinned":[],"pinsInitialized":true,"revision":1}}"#
+            }
+        case "/api/library/pins", "/api/library/books/fixture-novel/archive", "/api/library/books/fixture-novel/restore":
+            XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), Self.owner)
+            XCTAssertEqual(request.httpMethod, "POST")
+            if let payload = requestBody(), let input = try? CloudJSON.decode(payload), let fixture = Self.shelfMutation {
+                (status, body) = fixture.change(url.lastPathComponent, input: input)
+            } else {
+                status = 400
+                body = "{}"
+            }
         case "/api/library/books/fixture-novel/reading-sessions" where url.host == "device-time-fixture.invalid":
             XCTAssertEqual(request.httpMethod, "POST")
             XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), Self.owner)
@@ -1495,6 +1576,47 @@ private final class ReconnectingProgress {
         lock.withLock {
             recordsRequests += 1
             return reachable
+        }
+    }
+}
+
+private final class ShelfMutationFixture {
+    private let lock = NSLock()
+    private var revision = 1
+    private var archived = false
+    private var pinned = false
+    private var reads = 0
+
+    var readCount: Int { lock.withLock { reads } }
+
+    func advanceRevision() { lock.withLock { revision += 1 } }
+
+    private var shelf: String {
+        let archives = archived ? #"{"fixture-novel":"2026-12-06T00:00:00Z"}"# : "{}"
+        let pins = pinned ? #"["fixture-novel"]"# : "[]"
+        return #"{"order":["fixture-novel"],"archived":\#(archives),"pinned":\#(pins),"pinsInitialized":true,"revision":\#(revision)}"#
+    }
+
+    func snapshot(user: String, book: String) -> String {
+        lock.withLock {
+            reads += 1
+            return #"{"user":\#(user),"kind":"leafhour-account-shelf-v1","books":[\#(archived ? "" : book)],"archivedBooks":[\#(archived ? book : "")],"shelf":\#(shelf)}"#
+        }
+    }
+
+    func change(_ operation: String, input: CloudJSON) -> (Int, String) {
+        lock.withLock {
+            guard input["baseRevision"].number == Double(revision) else { return (409, #"{"error":"Shelf revision changed"}"#) }
+            switch operation {
+            case "pins":
+                guard input["bookIds"].array == [.string("fixture-novel")], input["pinned"] == .bool(true) else { return (400, "{}") }
+                pinned = true
+            case "archive": archived = true
+            case "restore": archived = false
+            default: return (400, "{}")
+            }
+            revision += 1
+            return (200, shelf)
         }
     }
 }

@@ -306,7 +306,7 @@ jobs:
         if: always() && runner.environment != 'self-hosted'
         uses: actions/upload-artifact@v4
         with:
-          name: native-ios-evidence
+          name: ${{ github.run_attempt == '1' && 'native-ios-evidence' || format('native-ios-evidence-attempt-{0}', github.run_attempt) }}
           path: |
             ${{ runner.temp }}/leafhour-core.log
             ${{ runner.temp }}/leafhour-ios.log

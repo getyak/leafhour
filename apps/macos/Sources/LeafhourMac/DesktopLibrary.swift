@@ -37,11 +37,32 @@ struct ShelfEntry: Identifiable {
     let local: LocalBook?
     let remote: CloudShelfBook?
     var classic: DesktopClassic? = nil
+    var localActivityAt: Date? = nil
     var bundledClassic: DesktopClassic? {
         classic ?? (remote == nil ? DesktopClassic.matching(local) : nil)
     }
     var title: String { bundledClassic?.title ?? remote?.title ?? local?.title ?? "" }
     var author: String { bundledClassic?.author ?? remote?.author ?? local?.author ?? "" }
+    var presentation: PublicBookPresentation.Value {
+        PublicBookPresentation.project(bookID: remote?.id, visibility: remote?.visibility, title: title,
+            author: author, description: remote?.description ?? "", scopeNote: remote?.scopeNote ?? "")
+    }
+    var activityAt: Date? {
+        let addedAt = remote?.addedAt ?? (local?.cloud == nil ? local?.importedAt : nil)
+        return ReadingRecency.maximum([localActivityAt, remote?.activityAt, addedAt])
+    }
+    var isOffline: Bool { bundledClassic != nil || local?.hasOnlySomeChapters == false }
+    var readingStatus: CloudBookReadingStatus {
+        if remote?.readingStatus == .finished { return .finished }
+        if localActivityAt != nil { return .reading }
+        if let remote { return remote.readingStatus }
+        return local?.cloud == nil ? .unread : .pending
+    }
+    var isOlderEdition: Bool {
+        guard let local, let remote else { return false }
+        return local.cloud?.contentVersion != remote.contentVersion
+    }
+    var publicURL: URL? { remote?.publicReadingURL() }
     static func sample(_ classic: DesktopClassic) -> Self {
         Self(id: "classic-" + classic.id, local: nil, remote: nil, classic: classic)
     }
@@ -68,9 +89,13 @@ final class DesktopLibrary {
     var error: String?
     private(set) var working: String? = "Opening library…"
     private(set) var openingEntryID: String?
+    private(set) var shelfActions: [PendingAccountShelfAction] = []
+    private(set) var changingShelf = false
+    private var localArchivedIDs: Set<String> = []
     let offlineSaves = OfflineBookSaves()
     let agentSettings: AgentSettings
     let covers: CloudCoverCache
+    let shelfThumbnails = ShelfThumbnails()
     private let desktopTranslationCache: DesktopEditionTranslationCache
     @ObservationIgnored private var classicTranslationIndex: DesktopClassicAudio?
     @ObservationIgnored private let resources: Bundle
@@ -84,6 +109,7 @@ final class DesktopLibrary {
     @ObservationIgnored private var positionRefreshID = UUID()
     @ObservationIgnored private var scopeID = UUID()
     @ObservationIgnored private var shelfRefresh: Task<Void, Never>?
+    @ObservationIgnored private var lastShelfRefresh: Date?
     @ObservationIgnored private var didStart = false
 
     init(root: URL = URL.applicationSupportDirectory.appendingPathComponent("Leafhour", isDirectory: true),
@@ -129,17 +155,29 @@ final class DesktopLibrary {
     var entries: [ShelfEntry] {
         let remote = shelf?.books ?? []
         let cloudIDs = Set(remote.map(\.id)).union(shelf?.archivedBookIDs ?? [])
+        return accountEntries(remote) + localBooks.filter {
+            guard !localArchivedIDs.contains($0.id) else { return false }
+            guard let identity = $0.cloud else { return true }
+            return shelf?.isAuthoritative != true && !cloudIDs.contains(identity.bookID)
+        }.map { ShelfEntry(id: $0.id, local: $0, remote: nil, localActivityAt: localReadingActivity[$0.id]) }
+    }
+
+    var removedEntries: [ShelfEntry] {
+        accountEntries(shelf?.archivedBooks ?? []) + localBooks.filter {
+            $0.cloud == nil && localArchivedIDs.contains($0.id)
+        }.map { ShelfEntry(id: $0.id, local: $0, remote: nil, localActivityAt: localReadingActivity[$0.id]) }
+    }
+
+    private func accountEntries(_ remote: [CloudShelfBook]) -> [ShelfEntry] {
         let editions = downloadedEditions
         return remote.map {
             let book = $0
             let copies = editions[book.id] ?? []
             let saved = copies.first { $0.cloud?.contentVersion == book.contentVersion }
                 ?? copies.max { $0.importedAt < $1.importedAt }
-            return ShelfEntry(id: book.id, local: saved, remote: book)
-        } + localBooks.filter {
-            guard let identity = $0.cloud else { return true }
-            return shelf?.isAuthoritative != true && !cloudIDs.contains(identity.bookID)
-        }.map { ShelfEntry(id: $0.id, local: $0, remote: nil) }
+            return ShelfEntry(id: book.id, local: saved, remote: book,
+                              localActivityAt: saved.flatMap { localReadingActivity[$0.id] })
+        }
     }
 
     func start() async {
@@ -253,9 +291,13 @@ final class DesktopLibrary {
         openingEntryID = nil
         openReadingNotesOnEntry = false
         offlineSaves.reset()
+        shelfThumbnails.reset()
         previousReader?.stopLoadingChapters()
         shelfRefresh?.cancel()
         shelfRefresh = nil
+        lastShelfRefresh = nil
+        shelfActions = []
+        changingShelf = false
         listening.stop()
         releaseDetachedListening()
         await releasedListening?.value
@@ -271,6 +313,7 @@ final class DesktopLibrary {
         account = nil
         shelf = nil
         localBooks = []
+        localArchivedIDs = []
         recentID = nil
         localReadingActivity = [:]
         status = nil
@@ -305,8 +348,14 @@ final class DesktopLibrary {
             if let observedAt = try? await library.state(book.id).lastActivityAt { activity[book.id] = observedAt }
         }
         let cached = try await library.cloudView("shelf")
+        let archived = try await library.localArchivedBookIDs()
+        let actions: [PendingAccountShelfAction]
+        if let owner { actions = try await library.accountActions(ownerID: owner) }
+        else { actions = [] }
         guard marker == scopeID, owner == account?.id else { return }
         localBooks = books
+        localArchivedIDs = archived
+        shelfActions = actions
         recentID = opened
         localReadingActivity = activity
         if let owner, let cached, shelf == nil {
@@ -314,22 +363,35 @@ final class DesktopLibrary {
         }
     }
 
-    func refresh() async {
+    func refreshIfNeeded() async {
+        await refresh(reuseRecentSnapshot: true)
+    }
+
+    func refresh(reuseRecentSnapshot: Bool = false) async {
         guard let owner = account?.id, let library, let sync else { return }
         if let shelfRefresh {
             await shelfRefresh.value
             return
         }
         let marker = scopeID
+        let useCache = reuseRecentSnapshot && status == nil && shelfActions.isEmpty &&
+            lastShelfRefresh.map { (0..<90).contains(Date().timeIntervalSince($0)) } == true
         let refresh = Task { [weak self] in
             guard let self else { return }
             defer { if marker == scopeID { shelfRefresh = nil } }
             do {
-                let value = try await cloud.accountShelf(ownerID: owner)
-                guard marker == scopeID, owner == account?.id else { return }
-                shelf = value
-                status = nil
-                try await library.cacheCloudView("shelf", data: value.cacheData())
+                if !useCache {
+                    var value = try await cloud.accountShelf(ownerID: owner)
+                    guard marker == scopeID, owner == account?.id else { return }
+                    if value.isAuthoritative, try await syncShelfActions(owner: owner, library: library, marker: marker) {
+                        value = try await cloud.accountShelf(ownerID: owner)
+                    }
+                    guard marker == scopeID, owner == account?.id else { return }
+                    shelf = value
+                    lastShelfRefresh = Date()
+                    status = nil
+                    try await library.cacheCloudView("shelf", data: value.cacheData())
+                }
                 try await retryPendingReadingChanges(owner: owner, marker: marker, library: library, sync: sync)
             } catch {
                 guard marker == scopeID, owner == account?.id else { return }
@@ -338,6 +400,85 @@ final class DesktopLibrary {
         }
         shelfRefresh = refresh
         await refresh.value
+    }
+
+    private func syncShelfActions(owner: String, library: OfflineLibrary, marker: UUID) async throws -> Bool {
+        var changed = false
+        while let action = try await library.accountActions(ownerID: owner).first(where: { !$0.conflict }) {
+            guard marker == scopeID else { return changed }
+            do {
+                let revision = try await cloud.performAccountAction(action)
+                try await library.acknowledgeAccountAction(action, revision: revision)
+                changed = true
+            } catch {
+                let conflict = (error as? CloudRequestError)?.status == 409
+                try await library.failAccountAction(action, conflict: conflict, message: error.localizedDescription)
+                break
+            }
+        }
+        let pending = try await library.accountActions(ownerID: owner)
+        if marker == scopeID { shelfActions = pending }
+        return changed
+    }
+
+    func changeAccountShelf(_ action: AccountShelfAction) async {
+        guard !changingShelf, let owner = account?.id, let library,
+              let shelf, shelf.isAuthoritative, shelf.ownerID == owner else { return }
+        let marker = scopeID
+        changingShelf = true
+        defer { if marker == scopeID { changingShelf = false } }
+        do {
+            // Let any earlier snapshot finish before queuing a change against its revision.
+            await shelfRefresh?.value
+            guard marker == scopeID, let revision = self.shelf?.revision else { return }
+            try await library.enqueueAccountAction(ownerID: owner, action: action, baseRevision: revision)
+            let pending = try await library.accountActions(ownerID: owner)
+            guard marker == scopeID else { return }
+            shelfActions = pending
+            await refresh()
+        } catch { if marker == scopeID { status = error.localizedDescription } }
+    }
+
+    func retryShelfAction(_ action: PendingAccountShelfAction) async {
+        guard action.ownerID == account?.id, shelfActions.contains(where: { $0.id == action.id }) else { return }
+        if action.conflict { await changeAccountShelf(action.action) }
+        else { await refresh() }
+    }
+
+    func cancelShelfAction(_ action: PendingAccountShelfAction) async {
+        guard !changingShelf, let library, action.ownerID == account?.id else { return }
+        let marker = scopeID
+        changingShelf = true
+        defer { if marker == scopeID { changingShelf = false } }
+        do {
+            await shelfRefresh?.value
+            guard marker == scopeID else { return }
+            try await library.discardAccountAction(action.id, ownerID: action.ownerID)
+            let pending = try await library.accountActions(ownerID: action.ownerID)
+            if marker == scopeID { shelfActions = pending }
+        } catch { if marker == scopeID { status = error.localizedDescription } }
+    }
+
+    func setShelfVisibility(_ entry: ShelfEntry, removed: Bool) async {
+        if let remote = entry.remote {
+            await changeAccountShelf(removed ? .archive(bookID: remote.id) : .restore(bookID: remote.id))
+        } else if let book = entry.local, book.cloud == nil, let library {
+            let marker = scopeID
+            do {
+                try await library.setLocalArchived([book.id], archived: removed)
+                let archived = try await library.localArchivedBookIDs()
+                if marker == scopeID { localArchivedIDs = archived }
+            } catch { if marker == scopeID { status = error.localizedDescription } }
+        }
+    }
+
+    func localBookFile(_ book: LocalBook, cover: Bool) async -> URL? {
+        guard let library, book.cloud == nil else { return nil }
+        let marker = scopeID
+        let url: URL?
+        if cover { url = try? await library.localCoverURL(book.id) }
+        else { url = try? await library.originalURL(book.id, matching: book) }
+        return marker == scopeID ? url : nil
     }
 
     private func retryPendingReadingChanges(owner: String, marker: UUID, library: OfflineLibrary, sync: CloudBookSync) async throws {
@@ -362,6 +503,7 @@ final class DesktopLibrary {
             let updated = try await cloud.accountShelf(ownerID: owner)
             guard marker == scopeID, !Task.isCancelled else { return }
             shelf = updated
+            lastShelfRefresh = Date()
             try await library.cacheCloudView("shelf", data: updated.cacheData())
         }
         guard marker == scopeID, !Task.isCancelled, let syncProblem else { return }

@@ -13,16 +13,31 @@ struct DesktopBookStage: View {
         GeometryReader { geometry in
             let size = geometry.size
             let center = UnitPoint(x: 0.51 + (pointer?.x ?? 0) * 0.16, y: 0.32 + (pointer?.y ?? 0) * 0.18)
+            let display = entry.presentation
             ZStack {
-                RadialGradient(colors: [Color(hex: 0xceb273).opacity(0.55), Color(hex: 0x8d8759).opacity(0.16), .clear],
+                Color(hex: 0x1e352c)
+                if let cover {
+                    Image(nsImage: cover).resizable().scaledToFill()
+                        .frame(width: size.width, height: size.height, alignment: .bottom)
+                        .clipped()
+                        .saturation(0.62)
+                        .opacity(0.36)
+                        .accessibilityHidden(true)
+                }
+                LinearGradient(colors: [Color(hex: 0x0e211b).opacity(0.37), .clear, Color(hex: 0x12221b).opacity(0.83)],
+                               startPoint: .top, endPoint: .bottom)
+                RadialGradient(colors: [Color(hex: 0xeac78b).opacity(0.45), Color(hex: 0x8d8759).opacity(0.12), .clear],
                                center: center, startRadius: 12, endRadius: min(size.width * 0.63, size.height * 1.2))
-                displayLines
+                Rectangle().fill(Color(hex: 0xe6c98f).opacity(0.27))
+                    .frame(height: 1)
+                    .padding(.horizontal, 18)
+                    .position(x: size.width / 2, y: size.height * 0.83)
                 Ellipse()
                     .fill(.black.opacity(0.44))
                     .frame(width: size.width * 0.51, height: 23)
                     .blur(radius: 11)
-                    .position(x: size.width * 0.51, y: size.height * 0.87)
-                BookVolume(cover: cover, title: entry.title, author: entry.author,
+                    .position(x: size.width * 0.51, y: size.height * 0.84)
+                BookVolume(cover: cover, title: display.title, author: display.author,
                            letterArtwork: entry.bundledClassic != nil, pointer: pointer, reduceMotion: reduceMotion)
             }
             .contentShape(Rectangle())
@@ -40,23 +55,6 @@ struct DesktopBookStage: View {
         .onChange(of: reduceMotion) { _, reduced in if reduced { pointer = nil } }
     }
 
-    private var displayLines: some View {
-        Canvas { context, size in
-            let center = CGPoint(x: size.width * 0.50, y: size.height * 0.46)
-            let orbitColor = Color(hex: 0xe9d39c)
-            for radius in [0.34, 0.41] {
-                let r = min(size.width, size.height) * radius
-                let ring = CGRect(x: center.x - r, y: center.y - r, width: 2 * r, height: 2 * r)
-                context.stroke(Path(ellipseIn: ring), with: .color(orbitColor.opacity(0.16)), lineWidth: 0.75)
-            }
-            let rule = Path { path in
-                path.move(to: CGPoint(x: 14, y: size.height * 0.87))
-                path.addLine(to: CGPoint(x: size.width - 23, y: size.height * 0.87))
-            }
-            context.stroke(rule, with: .color(orbitColor.opacity(0.20)), lineWidth: 0.75)
-        }
-        .allowsHitTesting(false)
-    }
 }
 
 private struct BookVolume: NSViewRepresentable {
