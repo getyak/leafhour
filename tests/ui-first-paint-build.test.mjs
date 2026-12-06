@@ -5,10 +5,17 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {buildVercel} from '../tools/build-vercel.mjs';
 import {createUiEntryHandler} from '../api/ui-entry.js';
+import {betaChannels,macReleaseVersion} from '../app/beta-channel.mjs';
 test('hosted canonical pages cannot be shadowed by public HTML and use the compiled private reader',async t=>{
  const outputDir=await mkdtemp(path.join(tmpdir(),'leafhour-localized-build-'));let built;
  t.after(async()=>{await rm(outputDir,{recursive:true,force:true});if(built?.uiTemplateDir)await rm(built.uiTemplateDir,{recursive:true,force:true});});
  built=await buildVercel({outputDir});
+ const {sourceCommit,macOSVersion}=JSON.parse(await readFile(path.join(outputDir,'release.json'),'utf8'));
+ assert.match(sourceCommit,/^[a-f0-9]{40}$/);
+ assert.equal(macOSVersion,macReleaseVersion);
+ assert.equal(betaChannels.macDownloadUrl,'https://github.com/getyak/leafhour/releases/download/macos-v'+macOSVersion+'/Leafhour.dmg');
+ const downloads=await readFile(path.join(outputDir,'en/beta.html'),'utf8');
+ assert.ok(downloads.includes('href="'+betaChannels.macDownloadUrl+'"'));
  for(const name of ['index.html','library.html','read.html'])await assert.rejects(stat(path.join(outputDir,name)),{code:'ENOENT'},'filesystem routing must reach localized HTML for '+name);
  const source=await readFile(path.join(built.uiTemplateDir,'read.html'),'utf8');assert.match(source,/reader-web\/reader-[a-f0-9]+\.js/);assert.doesNotMatch(source,/<script type="module" src="\/reader\.js"/);
  const config=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'));for(const route of ['/','/library','/read'])assert.ok(config.rewrites.some(row=>row.source===route&&row.destination.startsWith('/api/ui-entry?')));

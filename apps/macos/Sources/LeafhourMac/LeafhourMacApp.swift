@@ -10,6 +10,7 @@ struct LeafhourMacApp: App {
     @State private var library = makeLibrary()
     @State private var listeningCompanion = DesktopListeningCompanion()
     @State private var sourceUpdater = DesktopSourceUpdater()
+    @State private var releaseUpdater = DesktopReleaseUpdater()
 
     private static func makeLibrary() -> DesktopLibrary {
         #if DEBUG
@@ -34,9 +35,11 @@ struct LeafhourMacApp: App {
 
     var body: some Scene {
         Window("Leafhour", id: "reading-room") {
-            DesktopRoom(library: library, listeningCompanion: listeningCompanion, sourceUpdater: sourceUpdater)
+            DesktopRoom(library: library, listeningCompanion: listeningCompanion,
+                        sourceUpdater: sourceUpdater, releaseUpdater: releaseUpdater)
                 .frame(minWidth: 760, minHeight: 590)
                 .task(id: sourceUpdater.directory) { await sourceUpdater.watch() }
+                .task { await releaseUpdater.watch() }
                 .task {
                     appDelegate.monitorPlaybackKeys(listening: library.listening, companion: listeningCompanion)
                     library.listening.enableSystemControls()
@@ -45,6 +48,7 @@ struct LeafhourMacApp: App {
         }
         .defaultSize(width: 1210, height: 790)
         .commands {
+            DesktopReleaseCommands(updater: releaseUpdater, downloadsURL: leafhourDownloadsURL)
             ListeningWindowCommands(library: library, presentation: listeningCompanion)
         }
 
@@ -121,10 +125,16 @@ private func showReadingRoom(using openWindow: OpenWindowAction) {
     NSApp.activate()
 }
 
+private var leafhourDownloadsURL: URL {
+    let language = Bundle.main.preferredLocalizations.first == "zh-Hans" ? "zh-hans" : "en"
+    return URL(string: "https://leafhour.com/\(language)/beta#macos")!
+}
+
 struct DesktopRoom: View {
     let library: DesktopLibrary
     let listeningCompanion: DesktopListeningCompanion
     let sourceUpdater: DesktopSourceUpdater
+    let releaseUpdater: DesktopReleaseUpdater
     @Environment(\.openWindow) private var openWindow
     @Environment(\.colorScheme) private var appearance
     @Environment(\.scenePhase) private var scenePhase
@@ -272,15 +282,24 @@ struct DesktopRoom: View {
             VStack(alignment: .leading, spacing: 3) {
                 Divider().padding(.bottom, 6)
                 DesktopSourceUpdateControl(updater: sourceUpdater)
-                Link(destination: downloadsURL) {
-                    Label("Download Leafhour", systemImage: "arrow.down.circle")
-                        .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
-                        .contentShape(Rectangle())
+                Link(destination: leafhourDownloadsURL) {
+                    Label {
+                        if let version = releaseUpdater.availableVersion {
+                            Text("Version \(version) available")
+                        } else {
+                            Text("Download Leafhour")
+                        }
+                    } icon: {
+                        Image(systemName: releaseUpdater.availableVersion == nil ? "arrow.down.circle" : "arrow.down.circle.fill")
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(.secondary)
-                .help("Download Leafhour")
+                .foregroundStyle(releaseUpdater.availableVersion == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(Color.accentColor))
+                .help("Open Downloads")
+                .accessibilityIdentifier("desktop-release-download")
                 accountButton
             }
             .padding(.horizontal, 15)
@@ -296,11 +315,6 @@ struct DesktopRoom: View {
         }
         .frame(minHeight: 26)
         .tag(page)
-    }
-
-    private var downloadsURL: URL {
-        let language = Bundle.main.preferredLocalizations.first == "zh-Hans" ? "zh-hans" : "en"
-        return URL(string: "https://leafhour.com/\(language)/beta#downloads")!
     }
 
     private var accountButton: some View {

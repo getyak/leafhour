@@ -407,6 +407,13 @@
 "Resume Timer" = "继续计时";
 "End Session" = "结束本次计时";
 "Download Leafhour" = "下载 Leafhour";
+"Check for Updates…" = "检查更新…";
+"Version %@ available" = "可更新至 %@";
+"Leafhour %@ is available." = "Leafhour %@ 已发布。";
+"Open Downloads" = "打开下载页";
+"Later" = "稍后";
+"Leafhour is up to date." = "Leafhour 已是最新版本。";
+"Couldn’t check for updates." = "暂时无法检查更新。";
 "Source Updates" = "源码更新";
 "Leafhour Checkout" = "Leafhour 源码目录";
 "Choose a local Leafhour Git checkout." = "请选择本机的 Leafhour Git 仓库。";

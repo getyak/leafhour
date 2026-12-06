@@ -43,6 +43,13 @@
 "Resume Timer" = "Resume Timer";
 "End Session" = "End Session";
 "Download Leafhour" = "Download Leafhour";
+"Check for Updates…" = "Check for Updates…";
+"Version %@ available" = "Version %@ available";
+"Leafhour %@ is available." = "Leafhour %@ is available.";
+"Open Downloads" = "Open Downloads";
+"Later" = "Later";
+"Leafhour is up to date." = "Leafhour is up to date.";
+"Couldn’t check for updates." = "Couldn’t check for updates.";
 "Source Updates" = "Source Updates";
 "Leafhour Checkout" = "Leafhour Checkout";
 "Choose a local Leafhour Git checkout." = "Choose a local Leafhour Git checkout.";
