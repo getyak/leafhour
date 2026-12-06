@@ -1,5 +1,5 @@
 import {t,getUiLocale,onUiLocaleChange,uiReady} from './ui-locale.mjs';
-import {buildShareModel,normaliseShareOptions,paragraphSnapshot,shareThemes,shareFonts,shareFontFallbacks,displayQuoteText} from './share-model.mjs';
+import {buildShareModel,normaliseShareOptions,shareOriginalLabel,shareThemes,shareFonts,shareFontFallbacks,displayQuoteText} from './share-model.mjs';
 import {verifiedExcerptUrl} from './share-link.mjs';
 import {chineseOriginalOnly} from './source-language.mjs';
 
@@ -12,11 +12,11 @@ try{saved=JSON.parse(localStorage.getItem(preferenceKey)||'{}')||{};if(typeof sa
 const fields={language:'share-language',variant:'share-variant',theme:'share-theme',ratio:'share-ratio',layout:'share-layout',above:'share-above',below:'share-below',size:'share-size',source:'share-source'};
 const options=()=>normaliseShareOptions(Object.fromEntries(Object.entries(fields).map(([key,id])=>[key,key==='source'?$(id).checked:$(id).value])));
 let announcementLabel=null;
-let statusIds=[],statusError=false,dimensions=null,originalLabelId='share.artifact.originalEn',artifactLocale=getUiLocale();
+let statusIds=[],statusError=false,dimensions=null,sourceLanguage,artifactLocale=getUiLocale();
 let trialUrl=null,shareOwner=null,linkController=null,qrFactory=null,trialPending=false,trialFailed=false;
 function updateShareLabels(){
  if(announcementLabel?.parentElement===$('announcement'))announcementLabel.textContent=t('share.chooseFirst');
- for(const option of $('share-language').options)if(option.value==='en')option.textContent=t(originalLabelId);
+ for(const option of $('share-language').options)if(option.value==='en')option.textContent=shareOriginalLabel(sourceLanguage,t);
  $('share-status').textContent=statusIds.map(id=>t(id)).join(' ');$('share-status').setAttribute('role',statusError?'alert':'status');
  if(dimensions)$('share-dimensions').textContent=dimensions.width+' × '+dimensions.height+' · PNG'+(dimensions.extended?t('share.extendedSuffix'):'');
 }
@@ -73,14 +73,14 @@ async function render(){
   saved={...opts};try{localStorage.setItem(preferenceKey,JSON.stringify(saved));}catch{}
  }catch(error){renderedVersion=0;dialog.setAttribute('aria-busy','false');status('share.renderFailed',true);}
 }
-function openShare(whole=false,intent=null){
+function openShare(intent){
  if(!bridge()?.getBook())return;
  try{
-  const selected=bridge().getExcerpt?.();const book=bridge().getBook(),state=bridge().getState(),p=book.sections.flatMap(s=>s.paragraphs).find(p=>p.id===bridge().getSelectedId());
-  if(intent&&(intent.snapshot?.bookId!==book.bookId||intent.snapshot?.contentVersion!==book.contentVersion||intent.owner!==(bridge()?.getOwner?.()??'guest')))throw Error('share.stale');
-  snapshot=intent?structuredClone(intent.snapshot):bridge().getShareIntent?bridge().getShareIntent(whole):!whole&&selected?selected:paragraphSnapshot(book,p,bridge().getChapterId(),selected?.parts[0]?.language||(state.mode==='en'?'en':'zh'),selected?.parts[0]?.variant||state.variant);
+  const book=bridge().getBook();
+  if(dialog.open||intent.snapshot.bookId!==book.bookId||intent.snapshot.contentVersion!==book.contentVersion||intent.owner!==(bridge().getOwner?.()??'guest'))return;
+  snapshot=intent.snapshot;
   const source=snapshot.parts[0],onlyOriginal=chineseOriginalOnly(book),opts=normaliseShareOptions({...saved,language:onlyOriginal?'en':source.language,variant:source.variant,source:book.visibility==='public',above:'hide',below:'hide'});
-  originalLabelId=book.sourceLanguage==='zh'?'share.artifact.originalZh':'share.artifact.originalEn';
+  sourceLanguage=book.sourceLanguage;
   for(const choice of $('share-language').options)choice.disabled=onlyOriginal&&choice.value!=='en';updateShareLabels();
   for(const [key,id]of Object.entries(fields)){if(key==='source')$(id).checked=opts.source;else $(id).value=String(opts[key]);}
   shareOwner=bridge()?.getOwner?.()??'guest';trialUrl=null;trialFailed=false;trialPending=book.visibility==='public';linkController?.abort();$('share-trial').hidden=true;
@@ -99,7 +99,6 @@ $('share-system').addEventListener('click',async()=>{if(pending)return;pending=t
 for(const id of Object.values(fields))$(id).addEventListener('input',render);
 $('share-close').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('close',()=>{linkController?.abort();trialUrl=null;renderVersion++;document.body.classList.remove('is-sharing');document.dispatchEvent(new CustomEvent('reader:sharing',{detail:{active:false}}));bridge().restoreAnchor(anchor);if(returnFocus?.isConnected&&returnFocus.getClientRects().length)returnFocus.focus({preventScroll:true});else document.getElementById(snapshot?.parts[0]?.passageId)?.focus({preventScroll:true});});
-$('show-share').addEventListener('click',()=>openShare());$('share-passage').addEventListener('click',()=>openShare(true));
 
 async function loadTrial(book){
  if(book.visibility!=='public'||!snapshot?.parts?.length)return;
@@ -120,5 +119,5 @@ $('share-link-copy').addEventListener('click',async()=>{if(!trialUrl||!validScop
 
 for(const event of ['reader:session-changed','reader:chapter'])document.addEventListener(event,()=>{if(dialog.open&&!validScope())dialog.close();});
 
-function openShareIntent(intent){openShare(false,intent);}
+function openShareIntent(intent){openShare(intent);}
 export {openShareIntent};

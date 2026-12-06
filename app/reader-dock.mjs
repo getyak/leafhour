@@ -6,7 +6,7 @@ export function mountGlobalReading({document,immersion,beforeLayout=immersion.ca
  const entry=document.getElementById('reader-dock-immersion'),exit=document.getElementById('reader-exit-fullscreen'),removers=[],pendingLayouts=new Set();
  let active=false,disposed=false,previousFocused=true,entering=false;
  const listen=(node,type,fn)=>{node?.addEventListener(type,fn);removers.push(()=>node?.removeEventListener(type,fn));};
- const refreshLabels=()=>{entry?.setAttribute('aria-pressed',String(active));const text=translate(active?'reader.immersion.exit':'reader.immersion.enter');if(typeof text==='string')entry?.setAttribute('aria-label',text);if(exit){const full=!!document.fullscreenElement,key=active&&!full?'reader.immersion.exit':'reader.fullscreen.exit',label=exit.querySelector?.('.quiet-label')||exit,value=translate(key);label.setAttribute('data-ui',key);if(typeof value==='string'){label.textContent=value;exit.setAttribute('aria-label',value);}}};
+ const refreshLabels=()=>{entry?.setAttribute('aria-pressed',String(active));const text=translate(active?'reader.immersion.exit':'reader.immersion.enter');if(typeof text==='string'&&entry){entry.setAttribute('aria-label',text);entry.title=text;}if(exit){const full=!!document.fullscreenElement,key=active&&!full?'reader.immersion.exit':'reader.fullscreen.exit',label=exit.querySelector?.('.quiet-label')||exit,value=translate(key);label.setAttribute('data-ui',key);if(typeof value==='string'){label.textContent=value;exit.setAttribute('aria-label',value);}}};
  const restore=()=>{
   if(disposed||!active)return;
   const anchor=beforeLayout();active=false;document.body.dataset.readingImmersive='false';onReadingChange(false);immersion.setFocused(previousFocused);afterLayout(anchor);refreshLabels();entry?.focus({preventScroll:true});
@@ -52,7 +52,7 @@ export function mountReaderDock({document=globalThis.document,window=document.de
  let disposed=false,frame=null,position,moving=false,login=null,loginReady=null;
  const toolbar=document.getElementById('reader-dock-toolbar')||root;if(trigger)toolbar.append(host);root.hidden=false;document.body.classList.add('has-reader-dock');
  const listen=(node,type,fn,options)=>{node?.addEventListener(type,fn,options);listeners.push(()=>node?.removeEventListener(type,fn,options));};
- const obstacleIds=new Set(['book-page','audio-player','note-panel','reading-header','reading-tools-panel']);
+ const obstacleIds=new Set(['book-page','audio-player','note-panel','reader-rail','reading-header','reading-tools-panel']);
  const obstacles=()=>[...obstacleIds].flatMap(id=>{
   const node=document.getElementById(id);if(!node||node.hidden||node.inert||id==='reading-header'&&node.getAttribute('aria-hidden')==='true'||id==='reading-tools-panel'&&node.getAttribute('aria-hidden')==='true')return [];
   if(id==='book-page'||root.contains(node))return [];const box=node.getBoundingClientRect();return box.width>0&&box.height>0?[box]:[];

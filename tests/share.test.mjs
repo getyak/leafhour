@@ -15,6 +15,15 @@ test('Chinese source excerpts keep their selected characters and original author
  assert.match(share.location,/^阅读片段 1/);
 });
 
+test('Vietnamese source excerpts use their source title and label the original accurately',async()=>{
+ const {buildShareModel,paragraphSnapshot}=await model();
+ const vietnamese={...book,sourceLanguage:'vi',title:{zh:'金云翘传',en:'Truyện Kiều'}};
+ const snap=paragraphSnapshot(vietnamese,vietnamese.sections[0].paragraphs[0],'c1','en');
+ const share=buildShareModel(vietnamese,snap,{},id=>id);
+ assert.equal(share.title,'Truyện Kiều');
+ assert.equal(share.attribution,'lo');
+});
+
 test('a shared excerpt preserves only selected words even with stale bilingual preferences',async()=>{
  const {buildShareModel}=await model();
  const share=buildShareModel(book,snapshot,{language:'bilingual',variant:'interpretive',above:'keep',below:'keep'});
