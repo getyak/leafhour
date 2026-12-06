@@ -46,7 +46,7 @@
   background:var(--paper);
   box-shadow:0 12px 36px #14231920;
 }
-.share-stage figcaption{font:11px/1.4 var(--interface);letter-spacing:.05em;color:var(--muted)}
+.share-stage figcaption{font:12px/1.4 var(--interface);letter-spacing:.05em;color:var(--muted)}
 .share-controls{display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0;padding:24px 26px}
 .share-trial{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 8px}
 .share-trial[hidden],.share-gift[hidden],.share-actions button[hidden]{display:none}
@@ -57,28 +57,14 @@
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  color:var(--accent);
-  background:transparent;
-  border:1px solid transparent;
-  border-radius:8px;
   text-decoration:none;
   font:500 12px/1.35 var(--interface);
   cursor:pointer;
 }
-.share-trial a{padding-inline:4px}
-.share-trial a:hover,.share-actions button:hover:enabled{background:var(--wash)}
+.share-trial a{padding-inline:4px;color:var(--accent)}
+.share-trial a:hover{text-decoration:underline;text-underline-offset:.2em}
 .share-actions{display:flex;flex-wrap:wrap;gap:4px}
-.share-actions button{border-color:var(--line)}
-.share-primary,.share-controls:has(.share-trial[hidden]) #share-download{
-  min-height:44px;
-  padding:9px 12px;
-  border:1px solid transparent;
-  border-radius:8px;
-  background:var(--accent);
-  color:var(--paper);
-  font:500 13px/1.35 var(--interface);
-  cursor:pointer;
-}
+.share-primary{min-height:44px;padding:9px 12px;font:500 13px/1.35 var(--interface);cursor:pointer}
 .share-controls button:disabled{opacity:.55;cursor:default}
 .share-controls #share-settings{border-top:1px solid var(--line-hairline)}
 #share-settings summary{
@@ -99,7 +85,7 @@
 .share-field select{min-width:0;min-height:36px;border:1px solid var(--line);border-radius:7px;padding:5px 8px;background:var(--panel);color:var(--ink);font:inherit}
 .share-field input,.share-check input{accent-color:var(--accent);min-width:0}
 .share-check input{justify-self:end;width:18px;height:18px}
-.share-status{margin:0;color:var(--muted);font:12px/1.5 var(--interface)}
+.share-status{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
 .share-status:empty{display:none}
 .share-status[role=alert]{color:var(--ink)}
 .share-gift{

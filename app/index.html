@@ -216,7 +216,7 @@
     </div>
     <footer class="settings-footer"><button id="settings-chapters" disabled data-ui="reader.shell.allContents">Book contents</button><button data-close-dialog="settings-dialog" data-ui="reader.shell.returnPage">Return to the page</button></footer>
   </dialog>
-  <dialog id="share-dialog" class="share-dialog" aria-labelledby="share-title">
+  <dialog autofocus id="share-dialog" class="share-dialog" aria-labelledby="share-title">
     <header class="share-heading">
       <h2 id="share-title" data-ui="reader.shell.shareExcerpt">Share excerpt</h2>
       <button id="share-close" class="quiet-button" type="button" data-ui="reader.shell.backReading">Back to reading</button>
@@ -234,7 +234,7 @@
           <span data-ui="share.publicTrial">Public-domain original · no account needed</span>
         </div>
         <div class="share-actions">
-          <button id="share-download" type="button" data-ui="reader.shell.saveImage">Save image</button>
+          <button id="share-download" class="share-primary" type="button" data-ui="reader.shell.saveImage">Save image</button>
           <button id="share-copy" type="button" data-ui="reader.shell.copyImage">Copy image</button>
           <button id="share-system" type="button" hidden data-ui="reader.shell.systemShare">System share</button>
         </div>

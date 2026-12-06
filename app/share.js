@@ -83,7 +83,7 @@ function openShare(intent){
   sourceLanguage=book.sourceLanguage;
   for(const choice of $('share-language').options)choice.disabled=onlyOriginal&&choice.value!=='en';updateShareLabels();
   for(const [key,id]of Object.entries(fields)){if(key==='source')$(id).checked=opts.source;else $(id).value=String(opts[key]);}
-  shareOwner=bridge()?.getOwner?.()??'guest';trialUrl=null;trialFailed=false;trialPending=book.visibility==='public';linkController?.abort();$('share-trial').hidden=true;
+  shareOwner=bridge()?.getOwner?.()??'guest';trialUrl=null;trialFailed=false;trialPending=book.visibility==='public';linkController?.abort();$('share-trial').hidden=true;$('share-download').classList.add('share-primary');
   anchor=intent?.anchor??bridge().getAnchor();returnFocus=intent?.trigger??document.activeElement;bridge().dismissTools();document.body.classList.add('is-sharing');document.dispatchEvent(new CustomEvent('reader:sharing',{detail:{active:true}}));
   $('share-gift').hidden=!bridge().canOpenBookGift?.();$('share-settings').open=false;dialog.showModal();$('share-close').focus();render();void loadTrial(book);
  }catch(error){announcementLabel=document.createElement('span');announcementLabel.textContent=t('share.chooseFirst');$('announcement').replaceChildren(announcementLabel);}
@@ -129,7 +129,7 @@ async function loadTrial(book){
   if(!response.ok)return;const url=verifiedExcerptUrl(await response.json(),captured);
   const qrModule=url?await import('./vendor/share-qr.mjs'):null;
   if(!url||controller.signal.aborted||linkController!==controller||!validScope()||snapshot.bookId!==captured.bookId||snapshot.contentVersion!==captured.contentVersion||snapshot.chapterId!==captured.chapterId||snapshot.parts[0].passageId!==captured.parts[0].passageId)return;
-  qrFactory=qrModule.default;trialUrl=url;$('share-trial-open').href=url;$('share-trial').hidden=false;await render();
+  qrFactory=qrModule.default;trialUrl=url;$('share-download').classList.remove('share-primary');$('share-trial-open').href=url;$('share-trial').hidden=false;await render();
  }catch{/* Offline local export remains available, without an unverified link. */}
  finally{
   clearTimeout(timer);
