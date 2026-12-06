@@ -145,6 +145,9 @@ struct DesktopRoom: View {
     @State private var split: NavigationSplitViewVisibility = .all
     @State private var showingShelfAgent = false
     @State private var returnToShelfAgent = false
+    @State private var shelfScrollEntryID: String?
+    @State private var shelfFilter: ShelfFilter = .all
+    @State private var shelfSearch = ""
 
     private func toggleListeningWindow() {
         listeningCompanion.toggle(library: library) { showReadingRoom(using: openWindow) }
@@ -182,7 +185,9 @@ struct DesktopRoom: View {
                             .id(library.account?.id)
                             .navigationTitle(String(localized: "Devices"))
                     } else {
-                        DesktopShelf(library: library, page: shelfPage ?? .library, openImporter: { importer = true })
+                        DesktopShelf(library: library, page: shelfPage ?? .library,
+                                     scrollEntryID: $shelfScrollEntryID, filter: $shelfFilter, search: $shelfSearch,
+                                     openImporter: { importer = true })
                             .navigationTitle(shelfPage == .classics ? String(localized: "Classics") : String(localized: "My Library"))
                             .overlay(alignment: .bottomTrailing) {
                                 if shelfPage != .classics {
@@ -226,8 +231,9 @@ struct DesktopRoom: View {
             }
         }
         .onChange(of: isLibraryInForeground) { _, visible in
-            if visible { Task { await library.refresh() } }
+            if visible { Task { await library.refreshIfNeeded() } }
         }
+        .onChange(of: shelfPage) { _, _ in resetShelfBrowseState() }
         .onChange(of: library.reader == nil) { _, onShelf in
             if onShelf { library.atmosphere.stop() }
             if onShelf && returnToShelfAgent {
@@ -244,6 +250,7 @@ struct DesktopRoom: View {
             library.atmosphere.audioConfigurationChanged(event.object)
         }
         .onChange(of: library.account?.id) { _, _ in
+            resetShelfBrowseState()
             showingShelfAgent = false
             returnToShelfAgent = false
             readingRecordPrivacy = false
@@ -266,6 +273,12 @@ struct DesktopRoom: View {
             Text(library.error ?? "")
         }
         .tint(appearance == .dark ? ReadingPalette.dark.accent : ReadingPalette.light.accent)
+    }
+
+    private func resetShelfBrowseState() {
+        shelfScrollEntryID = nil
+        shelfFilter = .all
+        shelfSearch = ""
     }
 
     private var shelfSidebar: some View {

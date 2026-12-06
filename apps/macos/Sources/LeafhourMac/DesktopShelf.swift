@@ -1,297 +1,328 @@
 import AppKit
+import LeafhourCore
+import QuickLook
 import SwiftUI
 
 enum ShelfPage: Hashable { case library, classics, devices }
 
+enum ShelfFilter: String, CaseIterable, Identifiable {
+    case all, reading, unread, finished, pinned, offline, removed
+    var id: Self { self }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .all: "All Books"
+        case .reading: "In Progress"
+        case .unread: "Unread"
+        case .finished: "Finished"
+        case .pinned: "Pinned"
+        case .offline: "Downloaded"
+        case .removed: "Removed Books"
+        }
+    }
+
+    func includes(_ book: ShelfEntry, pinned: Bool) -> Bool {
+        switch self {
+        case .all, .removed: true
+        case .reading: book.readingStatus == .reading
+        case .unread: book.readingStatus == .unread
+        case .finished: book.readingStatus == .finished
+        case .pinned: pinned
+        case .offline: book.isOffline
+        }
+    }
+}
+
+private enum ShelfSort: String, CaseIterable, Identifiable {
+    case shelf, recent, title, author
+    var id: Self { self }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .shelf: "Shelf Order"
+        case .recent: "Recent Activity"
+        case .title: "Title"
+        case .author: "Author"
+        }
+    }
+}
+
+private enum ShelfLayout: String, CaseIterable, Identifiable {
+    case grid, list
+    var id: Self { self }
+    var title: LocalizedStringKey { self == .grid ? "Grid" : "List" }
+    var symbol: String { self == .grid ? "square.grid.2x2" : "list.bullet" }
+}
+
 struct DesktopShelf: View {
     let library: DesktopLibrary
-    var page: ShelfPage
-    var openImporter: () -> Void
+    let page: ShelfPage
+    @Binding var scrollEntryID: String?
+    @Binding var filter: ShelfFilter
+    @Binding var search: String
+    let openImporter: () -> Void
+
     @Environment(\.colorScheme) private var appearance
-    @State private var search = ""
+    @AppStorage("libraryShelfLayout") private var layout: ShelfLayout = .grid
+    @AppStorage("libraryShelfSort") private var sort: ShelfSort = .shelf
     @State private var showingSearch = false
+    @State private var inspectorBookID: String?
+    @State private var removal: ShelfEntry?
+    @State private var previewURL: URL?
 
     private var palette: ReadingPalette { appearance == .dark ? .dark : .light }
-    private var shelves: [ShelfEntry] {
-        let items = page == .classics ? DesktopClassic.allCases.map(ShelfEntry.sample) : library.entries
-        let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
-        return query.isEmpty ? items : items.filter { ($0.title + " " + $0.author).localizedStandardContains(query) }
+    private var isLibrary: Bool { page == .library }
+    private var isRemoved: Bool { isLibrary && filter == .removed }
+    private var showsOpening: Bool { isLibrary && filter == .all && searchQuery.isEmpty }
+    private var searchQuery: String { search.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var allBooks: [ShelfEntry] {
+        if !isLibrary { return DesktopClassic.allCases.map(ShelfEntry.sample) }
+        return isRemoved ? library.removedEntries : library.entries
+    }
+    private var pins: Set<String> { isLibrary ? library.shelf?.pinnedBookIDs ?? [] : [] }
+
+    private var results: [ShelfEntry] {
+        // Compute localized labels once per shelf pass, not inside the sort comparator.
+        let query = searchQuery
+        let entries = allBooks.compactMap { entry -> (ShelfEntry, String, String)? in
+            guard !isLibrary || filter.includes(entry, pinned: pins.contains(entry.id)) else { return nil }
+            let display = entry.presentation
+            let searchText = [display.title, display.author, entry.title, entry.author, display.originalTitle].joined(separator: "\n")
+            guard query.isEmpty || searchText.localizedStandardContains(query) else { return nil }
+            return (entry, display.title, display.author)
+        }
+        let ordered = switch sort {
+        case .shelf: entries
+        case .recent: entries.sorted { ($0.0.activityAt ?? .distantPast) > ($1.0.activityAt ?? .distantPast) }
+        case .title: entries.sorted { $0.1.localizedStandardCompare($1.1) == .orderedAscending }
+        case .author: entries.sorted {
+            if $0.2.isEmpty != $1.2.isEmpty { return !$0.2.isEmpty }
+            let order = $0.2.localizedStandardCompare($1.2)
+            return order == .orderedSame ? $0.1.localizedStandardCompare($1.1) == .orderedAscending : order == .orderedAscending
+        }
+        }
+        let books = ordered.map(\.0)
+        return isRemoved || pins.isEmpty ? books : books.filter { pins.contains($0.id) } + books.filter { !pins.contains($0.id) }
+    }
+
+    private var inspectedBook: ShelfEntry? {
+        guard let inspectorBookID else { return nil }
+        return allBooks.first { $0.id == inspectorBookID }
     }
 
     var body: some View {
+        let books = results
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
-                if let message = library.status {
-                    HStack {
-                        Image(systemName: "info.circle")
-                        Text(message).frame(maxWidth: .infinity, alignment: .leading)
-                        if library.account != nil {
-                            Button("Retry") { Task { await library.refresh() } }
-                        }
-                    }
-                    .font(.callout).foregroundStyle(palette.muted)
+            VStack(alignment: .leading, spacing: 26) {
+                shelfNotice
+                if showsOpening {
+                    DesktopShelfOpening(library: library, palette: palette, openImporter: openImporter, showDetails: showDetails)
                 }
-                if page == .library, search.isEmpty { libraryOpening }
-                if page == .classics {
+                if !isLibrary {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Classics").font(bookFont(46))
+                        Text("Classics").font(bookFont(40)).accessibilityAddTraits(.isHeader)
                         Text("Public-domain editions ready to read or listen to on this Mac.")
-                            .foregroundStyle(palette.muted).font(.system(size: 14))
+                            .foregroundStyle(palette.muted)
                     }
                 }
-                if !shelves.isEmpty {
-                    VStack(alignment: .leading, spacing: 16) {
-                        if page == .library { Text("Your books").font(bookFont(25)) }
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 140, maximum: 184), spacing: 18)], alignment: .leading, spacing: 18) {
-                            ForEach(shelves) { entry in
-                                VStack(alignment: .leading, spacing: 5) {
-                                    Button { open(entry) } label: {
-                                        VStack(alignment: .leading, spacing: 9) {
-                                            ShelfCover(entry: entry, library: library, palette: palette)
-                                                .frame(width: 95, height: 142)
-                                                .shadow(color: .black.opacity(0.15), radius: 7, x: 2, y: 5)
-                                                .frame(maxWidth: .infinity, minHeight: 162)
-                                                .background(palette.accent.opacity(0.07), in: RoundedRectangle(cornerRadius: 8))
-                                            VStack(alignment: .leading, spacing: 3) {
-                                                Text(entry.title).font(.system(size: 13, weight: .semibold))
-                                                    .lineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
-                                                Text(entry.author).font(.system(size: 11))
-                                                    .foregroundStyle(palette.muted).lineLimit(1)
-                                            }
-                                            .padding(.horizontal, 4).padding(.bottom, 3)
-                                        }
-                                    }
-                                    .buttonStyle(ShelfTileStyle(palette: palette))
-                                    .accessibilityLabel(Text("Open \(entry.title)"))
-                                    .accessibilityValue(entry.local?.hasOnlySomeChapters == false ? Text("Available offline") : Text(""))
-                                    .contextMenu {
-                                        Button("Reading Notes", systemImage: "note.text") {
-                                            Task { await library.open(entry, readingNotes: true) }
-                                        }
-                                        if let remote = entry.remote {
-                                            if entry.local == nil || entry.local?.hasOnlySomeChapters == true || entry.local?.cloud?.contentVersion != remote.contentVersion {
-                                                Button("Save for Offline Reading") { library.saveOffline(remote) }
-                                            }
-                                            if entry.local?.cloud?.contentVersion != remote.contentVersion, entry.local != nil {
-                                                Button("Open current edition") { Task { await library.openCurrentEdition(entry) } }
-                                            }
-                                            let saved = library.savedEditions(for: entry)
-                                            if !saved.isEmpty {
-                                                Menu("Saved Editions") {
-                                                    ForEach(saved) { book in
-                                                        Button(book.importedAt.formatted(date: .abbreviated, time: .shortened)) {
-                                                            Task { await library.openSavedEdition(book) }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                    bookActivity(entry)
-                                }
-                            }
-                        }
-                    }
-                } else if !search.isEmpty {
-                    ContentUnavailableView.search(text: search)
-                }
+                if isLibrary { shelfHeader(count: books.count) }
+                else { shelfControls }
+                bookCollection(books)
             }
-            .frame(maxWidth: 1050, alignment: .leading)
-            .padding(.horizontal, 43)
-            .padding(.top, 38).padding(.bottom, 40)
+            .frame(maxWidth: 1260, alignment: .leading)
+            .padding(.horizontal, 30)
+            .padding(.top, 27)
+            .padding(.bottom, 66)
             .frame(maxWidth: .infinity)
-            .disabled(library.working != nil)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if let work = library.working {
-                HStack(spacing: 10) {
-                    ProgressView().controlSize(.small)
-                    Text(work)
-                    Spacer()
-                }.padding(13).background(.bar)
-            }
-        }
+        .scrollPosition(id: $scrollEntryID, anchor: .top)
+        .safeAreaInset(edge: .bottom, spacing: 0) { libraryWork }
         .background(palette.paper)
         .foregroundStyle(palette.ink)
         .searchable(text: $search, isPresented: $showingSearch, placement: .toolbar, prompt: "Find a book")
-        .onChange(of: page) { _, _ in search = "" }
+        .onChange(of: search) { _, _ in scrollEntryID = nil }
+        .onChange(of: sort) { _, _ in scrollEntryID = nil }
+        .onChange(of: filter) { _, _ in clearSelection() }
+        .onChange(of: page) { _, _ in clearSelection() }
+        .onChange(of: library.account?.id) { _, _ in clearSelection() }
         .toolbar {
-            ToolbarItem {
+            ToolbarItemGroup {
+                Picker("Library Layout", selection: $layout) {
+                    ForEach(ShelfLayout.allCases) { item in Label(item.title, systemImage: item.symbol).tag(item) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .help("Library Layout")
+
                 Button(action: openImporter) { Label("Import Book", systemImage: "plus") }
                     .keyboardShortcut("o", modifiers: .command).disabled(library.working != nil)
                     .help("Import a PDF, EPUB, text or Markdown file")
             }
         }
+        .inspector(isPresented: Binding(get: { inspectedBook != nil }, set: { if !$0 { inspectorBookID = nil } })) {
+            if let entry = inspectedBook {
+                ShelfBookInspector(entry: entry, palette: palette, library: library,
+                                   pinned: pins.contains(entry.id), removed: isRemoved,
+                                   close: { inspectorBookID = nil }, open: { open(entry) },
+                                   showOriginal: { preview(entry) }, requestRemoval: { removal = entry })
+                    .inspectorColumnWidth(min: 238, ideal: 286, max: 360)
+                    .id(entry.id)
+            }
+        }
+        .quickLookPreview($previewURL)
+        .confirmationDialog("Remove from Shelf?", isPresented: Binding(
+            get: { removal != nil }, set: { if !$0 { removal = nil } }
+        ), titleVisibility: .visible, presenting: removal) { entry in
+            Button("Remove from Shelf", role: .destructive) {
+                Task { await library.setShelfVisibility(entry, removed: true) }
+            }
+        } message: { entry in
+            removalMessage(for: entry)
+        }
     }
 
-    @ViewBuilder private func bookActivity(_ entry: ShelfEntry) -> some View {
-        if library.openingEntryID == entry.id {
-            ProgressView("Opening book…").controlSize(.small)
-        } else if let remote = entry.remote, let activity = library.offlineSaves.activities[remote.id] {
-            switch activity {
-            case .saving(let progress):
-                HStack {
-                    if let progress { ProgressView(value: progress) }
-                    else { ProgressView().controlSize(.small) }
-                    Button("Cancel") { library.offlineSaves.cancel(remote.id) }.buttonStyle(.link)
+    private func removalMessage(for entry: ShelfEntry) -> Text {
+        let title = entry.presentation.title
+        return Text("You can restore “\(title)” from Removed Books. Its reading records will be kept.")
+    }
+
+    private func clearSelection() {
+        scrollEntryID = nil
+        inspectorBookID = nil
+        previewURL = nil
+        removal = nil
+    }
+
+    @ViewBuilder private var libraryWork: some View {
+        if let work = library.working {
+            HStack(spacing: 10) {
+                ProgressView().controlSize(.small)
+                Text(work)
+                Spacer()
+            }.padding(13).background(.bar)
+        }
+    }
+
+    @ViewBuilder private var shelfNotice: some View {
+        if isLibrary, let message = library.status {
+            HStack(spacing: 10) {
+                Image(systemName: "info.circle")
+                Text(message).frame(maxWidth: .infinity, alignment: .leading)
+                if library.account != nil { Button("Retry") { Task { await library.refresh() } } }
+            }
+            .font(.callout).foregroundStyle(palette.muted)
+        }
+        if isLibrary, let pending = library.shelfActions.first {
+            pendingNotice(pending)
+        }
+    }
+
+    private func pendingNotice(_ pending: PendingAccountShelfAction) -> some View {
+        let title: LocalizedStringKey = pending.conflict ? "Shelf changed on another device" : "Shelf changes waiting to sync"
+        let symbol = pending.conflict ? "exclamationmark.circle" : "arrow.triangle.2.circlepath"
+        return HStack(spacing: 9) {
+            Label(title, systemImage: symbol).frame(maxWidth: .infinity, alignment: .leading)
+            Button("Retry") { Task { await library.retryShelfAction(pending) } }
+            Button("Cancel Change") { Task { await library.cancelShelfAction(pending) } }
+        }
+        .font(.callout)
+        .controlSize(.small)
+        .disabled(library.changingShelf)
+    }
+
+    private func shelfHeader(count: Int) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 16) {
+                shelfTitle(count)
+                Spacer(minLength: 0)
+                shelfControls
+            }
+            VStack(alignment: .leading, spacing: 11) {
+                shelfTitle(count)
+                shelfControls
+            }
+        }
+    }
+
+    private func shelfTitle(_ count: Int) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(isRemoved ? "Removed Books" : "Your books")
+                .font(bookFont(29)).accessibilityAddTraits(.isHeader)
+            Text(count, format: .number).font(.callout.monospacedDigit()).foregroundStyle(palette.muted)
+                .accessibilityLabel(Text("Book count"))
+                .accessibilityValue(Text(count, format: .number))
+        }
+        .fixedSize(horizontal: true, vertical: false)
+    }
+
+    private var shelfControls: some View {
+        HStack(spacing: 9) {
+            if isLibrary {
+                Menu {
+                    Picker("Filter Books", selection: $filter) {
+                        ForEach(ShelfFilter.allCases) { option in Text(option.title).tag(option) }
+                    }
+                } label: { Label(filter.title, systemImage: "line.3.horizontal.decrease") }
+                .help("Filter Books")
+                .accessibilityIdentifier("mac-shelf-filter")
+            }
+            Menu {
+                Picker("Sort Books", selection: $sort) {
+                    ForEach(ShelfSort.allCases) { option in Text(option.title).tag(option) }
                 }
-                .accessibilityLabel("Saving for offline reading")
-            case .failed:
-                Button("Retry Offline Save") { library.saveOffline(remote) }.buttonStyle(.link).font(.caption)
-            }
+            } label: { Label(sort.title, systemImage: "arrow.up.arrow.down") }
+            .help("Sort Books")
+            .accessibilityIdentifier("mac-shelf-sort")
         }
+        .controlSize(.small)
+        .fixedSize()
     }
 
-    private var libraryOpening: some View {
-        let recent = library.recentEntry
-        let featured = recent ?? .sample(.alice)
-        let stage = ShelfArtwork(entry: featured, library: library) { cover in
-            DesktopBookStage(entry: featured, cover: cover)
-                .contentShape(Rectangle())
-                .onTapGesture { openFeatured(recent) }
-                .accessibilityHidden(true)
-        }
-
-        return ViewThatFits(in: .horizontal) {
-            HStack(spacing: 0) {
-                openingCopy(recent).frame(minWidth: 280, idealWidth: 320, maxWidth: .infinity, alignment: .leading)
-                stage.frame(width: 312, height: 254)
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                openingCopy(recent).frame(maxWidth: .infinity, alignment: .leading)
-                stage.frame(height: 208)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .background {
-            RoundedRectangle(cornerRadius: 17).fill(
-                LinearGradient(colors: [Color(hex: 0x13251f), Color(hex: 0x233d32)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
-            )
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 17))
-        .overlay { RoundedRectangle(cornerRadius: 17).strokeBorder(.white.opacity(0.15)) }
-        .shadow(color: .black.opacity(appearance == .dark ? 0.30 : 0.16), radius: 18, x: 0, y: 9)
-    }
-
-    private func openingCopy(_ recent: ShelfEntry?) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if let recent {
-                Label("Continue reading", systemImage: "bookmark")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(Color(hex: 0xe5cb8d))
-                Text(recent.title).font(bookFont(42)).lineLimit(3)
-                    .accessibilityAddTraits(.isHeader)
-                if !recent.author.isEmpty { Text(recent.author).foregroundStyle(ReadingPalette.dark.muted) }
-                let savedEdition = library.resumesSavedEdition(recent)
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 12) { continuationActions(recent, savedEdition: savedEdition) }
-                    VStack(alignment: .leading, spacing: 8) { continuationActions(recent, savedEdition: savedEdition) }
-                }.padding(.top, 8)
+    @ViewBuilder private func bookCollection(_ books: [ShelfEntry]) -> some View {
+        if !books.isEmpty {
+            if layout == .grid {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 145, maximum: 237), spacing: 14)],
+                          alignment: .leading, spacing: 14) {
+                    ForEach(books) { book in tile(book, compact: false) }
+                }.scrollTargetLayout()
             } else {
-                Text("A room for reading").font(bookFont(48))
-                    .accessibilityAddTraits(.isHeader)
-                Text("Open a classic or bring a book of your own.")
-                    .foregroundStyle(ReadingPalette.dark.muted).font(.system(size: 14))
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 9) { arrivalActions }
-                    VStack(alignment: .leading, spacing: 8) { arrivalActions }
-                }.padding(.top, 8)
+                LazyVStack(spacing: 4) {
+                    ForEach(books) { book in tile(book, compact: true) }
+                }.scrollTargetLayout()
+            }
+        } else if !searchQuery.isEmpty {
+            ContentUnavailableView.search(text: searchQuery)
+        } else if filter != .all && isLibrary {
+            ContentUnavailableView {
+                Label("No Books Here", systemImage: "books.vertical")
+            } actions: {
+                Button("Show All Books") { filter = .all }
             }
         }
-        .foregroundStyle(ReadingPalette.dark.ink)
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, 28).padding(.vertical, 25)
     }
 
-    @ViewBuilder private var arrivalActions: some View {
-        Button("Read Alice") { openFeatured(nil) }
-            .buttonStyle(DesktopActionStyle(palette: .dark))
-        Button("Import a Book", action: openImporter)
-            .buttonStyle(DesktopActionStyle(palette: .dark, prominent: false))
+    private func tile(_ entry: ShelfEntry, compact: Bool) -> some View {
+        ShelfBookTile(entry: entry, library: library, palette: palette, compact: compact,
+                      pinned: pins.contains(entry.id), removed: isRemoved,
+                      isInspected: inspectorBookID == entry.id, open: { open(entry) },
+                      details: { showDetails(entry) },
+                      preview: { preview(entry) }, remove: { removal = entry })
+            .id(entry.id)
     }
 
-    @ViewBuilder private func continuationActions(_ entry: ShelfEntry, savedEdition: Bool) -> some View {
-        Button { openFeatured(entry) } label: {
-            Label(savedEdition ? String(localized: "Resume saved edition") : String(localized: "Resume Reading"), systemImage: "arrow.right")
-        }.buttonStyle(DesktopActionStyle(palette: .dark))
-        if savedEdition {
-            Button("Open current edition") { Task { await library.openCurrentEdition(entry) } }
-                .buttonStyle(.link).tint(ReadingPalette.dark.accent)
+    private func open(_ book: ShelfEntry) {
+        if isRemoved { showDetails(book); return }
+        Task { await library.open(book) }
+    }
+
+    private func showDetails(_ book: ShelfEntry) {
+        inspectorBookID = book.id
+    }
+
+    private func preview(_ entry: ShelfEntry) {
+        guard let book = entry.local else { return }
+        Task {
+            if let url = await library.localBookFile(book, cover: false) { previewURL = url }
         }
-    }
-
-    private func openFeatured(_ entry: ShelfEntry?) {
-        if let entry { Task { await library.resume(entry) } }
-        else { open(.sample(.alice)) }
-    }
-
-    private func open(_ entry: ShelfEntry) { Task { await library.open(entry) } }
-}
-
-private struct ShelfTileStyle: ButtonStyle {
-    let palette: ReadingPalette
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var hovered = false
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .padding(7)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-            .background(palette.panel, in: RoundedRectangle(cornerRadius: 11))
-            .overlay { RoundedRectangle(cornerRadius: 11).strokeBorder(hovered ? palette.accent.opacity(0.55) : palette.line) }
-            .contentShape(RoundedRectangle(cornerRadius: 11))
-            .opacity(configuration.isPressed ? 0.8 : 1)
-            .offset(y: hovered && !reduceMotion ? -2 : 0)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: hovered)
-            .onHover { hovered = $0 }
-    }
-}
-
-private struct ShelfCover: View {
-    let entry: ShelfEntry
-    let library: DesktopLibrary
-    let palette: ReadingPalette
-
-    var body: some View {
-        ShelfArtwork(entry: entry, library: library) { image in
-            GeometryReader { geometry in
-                if let image {
-                    Image(nsImage: image).resizable().scaledToFit()
-                        .frame(width: geometry.size.width, height: geometry.size.height)
-                } else {
-                    CoverPlaceholder(title: entry.title, author: entry.author, palette: palette)
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 4))
-            .accessibilityHidden(true)
-        }
-    }
-}
-
-private struct ShelfArtwork<Content: View>: View {
-    let entry: ShelfEntry
-    let library: DesktopLibrary
-    @ViewBuilder var content: (NSImage?) -> Content
-    @State private var loaded: (Request, NSImage)?
-
-    private struct Request: Equatable {
-        let owner: String?
-        let path: String?
-        let classic: DesktopClassic?
-    }
-
-    var body: some View {
-        let request = Request(owner: library.account?.id, path: entry.remote?.coverPath, classic: entry.bundledClassic)
-        content(loaded?.0 == request ? loaded?.1 : nil)
-            .task(id: request) {
-                if let classic = request.classic, let image = desktopImage(classic.id + "-320") {
-                    loaded = (request, image)
-                } else if let path = request.path, let owner = request.owner,
-                          let data = try? await library.covers.data(path: path, ownerID: owner, client: library.cloud),
-                          let image = NSImage(data: data), !Task.isCancelled {
-                    loaded = (request, image)
-                }
-            }
     }
 }
