@@ -14,6 +14,7 @@ struct ShelfBookTile: View {
     let isInspected: Bool
     let open: () -> Void
     let details: () -> Void
+    let sendGift: (() -> Void)?
     let preview: () -> Void
     let remove: () -> Void
 
@@ -140,7 +141,7 @@ struct ShelfBookTile: View {
 
     private var bookMenu: some View {
         ShelfBookActions(entry: entry, library: library, pinned: pinned, removed: removed,
-                         showDetails: details, showOriginal: preview, requestRemoval: remove)
+                         showDetails: details, sendGift: sendGift, showOriginal: preview, requestRemoval: remove)
     }
 }
 
@@ -213,6 +214,7 @@ private struct ShelfBookActions: View {
     let pinned: Bool
     let removed: Bool
     var showDetails: (() -> Void)? = nil
+    var sendGift: (() -> Void)? = nil
     let showOriginal: () -> Void
     let requestRemoval: () -> Void
 
@@ -230,6 +232,9 @@ private struct ShelfBookActions: View {
                 }.disabled(library.changingShelf)
             }
         } else {
+            if let sendGift {
+                Button("Send as a Gift", systemImage: "envelope", action: sendGift)
+            }
             Button("Reading Notes", systemImage: "note.text") {
                 Task { await library.open(entry, readingNotes: true) }
             }
@@ -287,6 +292,7 @@ struct ShelfBookInspector: View {
     let pinned: Bool
     let removed: Bool
     let open: () -> Void
+    let sendGift: (() -> Void)?
     let showOriginal: () -> Void
     let requestRemoval: () -> Void
 
@@ -300,8 +306,8 @@ struct ShelfBookInspector: View {
                     .frame(maxWidth: .infinity)
                     .background(palette.accent.opacity(0.055), in: .rect(cornerRadius: 12))
                 bookIdentity
-                metadata
                 actions
+                metadata
             }
             .padding(20)
         }
@@ -355,18 +361,72 @@ struct ShelfBookInspector: View {
     }
 
     private var actions: some View {
-        HStack {
-            if !removed {
-                Button(action: open) { Label("Open Book", systemImage: "book") }
-                    .buttonStyle(.borderedProminent)
+        VStack(alignment: .leading, spacing: 10) {
+            if let sendGift {
+                Button(action: sendGift) {
+                    HStack(spacing: 11) {
+                        Image(systemName: "envelope")
+                            .font(.system(size: 17, weight: .medium))
+                            .frame(width: 37, height: 39)
+                            .background(palette.accent.opacity(0.12), in: .rect(cornerRadius: 4))
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Send as a Gift").font(bookFont(17, weight: .medium))
+                            Text("Send this book with a personal note.")
+                                .font(.caption).foregroundStyle(palette.muted)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Image(systemName: "arrow.right").font(.caption.weight(.semibold))
+                            .accessibilityHidden(true)
+                    }
+                    .foregroundStyle(palette.accent)
+                    .padding(9)
+                }
+                .buttonStyle(ShelfGiftButtonStyle(palette: palette))
+                .accessibilityLabel("Send as a Gift")
+                .accessibilityHint("Send this book with a personal note.")
+                .accessibilityIdentifier("mac-shelf-send-gift")
             }
-            Menu {
-                ShelfBookActions(entry: entry, library: library, pinned: pinned, removed: removed,
-                                 showOriginal: showOriginal, requestRemoval: requestRemoval)
-            } label: { Label("More Book Actions", systemImage: "ellipsis.circle") }
-            .labelStyle(.iconOnly)
-            .help("More Book Actions")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { standardActions }
+                VStack(alignment: .leading, spacing: 8) { standardActions }
+            }
+            .controlSize(.large)
         }
+    }
+
+    @ViewBuilder private var standardActions: some View {
+        if !removed {
+            if sendGift == nil {
+                openButton.buttonStyle(.borderedProminent)
+            } else {
+                openButton.buttonStyle(.bordered)
+            }
+        }
+        Menu {
+            ShelfBookActions(entry: entry, library: library, pinned: pinned, removed: removed,
+                             showOriginal: showOriginal, requestRemoval: requestRemoval)
+        } label: { Text("More Actions") }
+        .help("More Book Actions")
+        .accessibilityIdentifier("mac-shelf-more-actions")
+    }
+
+    private var openButton: some View {
+        Button(action: open) { Label("Open Book", systemImage: "book") }
+    }
+}
+
+private struct ShelfGiftButtonStyle: ButtonStyle {
+    let palette: ReadingPalette
+    @State private var hovered = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 8)
+        configuration.label
+            .background(palette.accent.opacity(configuration.isPressed ? 0.18 : hovered ? 0.12 : 0.06), in: shape)
+            .overlay { shape.strokeBorder(palette.accent.opacity(0.28)).allowsHitTesting(false) }
+            .contentShape(shape)
+            .onHover { hovered = $0 }
     }
 }
 

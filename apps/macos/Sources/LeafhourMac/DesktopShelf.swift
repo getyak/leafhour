@@ -74,6 +74,7 @@ struct DesktopShelf: View {
     @State private var inspectorBookID: String?
     @State private var removal: ShelfEntry?
     @State private var previewURL: URL?
+    @State private var giftSelection: DesktopGiftSelection?
 
     private var palette: ReadingPalette { appearance == .dark ? .dark : .light }
     private var isLibrary: Bool { page == .library }
@@ -179,6 +180,9 @@ struct DesktopShelf: View {
                 .inspectorColumnWidth(min: 278, ideal: 369, max: 544)
         }
         .quickLookPreview($previewURL)
+        .sheet(item: $giftSelection) { selection in
+            DesktopBookGift(selection: selection, library: library, palette: palette)
+        }
         .confirmationDialog("Remove from Shelf?", isPresented: Binding(
             get: { removal != nil }, set: { if !$0 { removal = nil } }
         ), titleVisibility: .visible, presenting: removal) { entry in
@@ -206,6 +210,7 @@ struct DesktopShelf: View {
                                             ? { dockConversation(nil) } : nil, close: closeInspector)
                 ShelfBookInspector(entry: entry, palette: palette, library: library,
                                    pinned: pins.contains(entry.id), removed: isRemoved, open: { open(entry) },
+                                   sendGift: giftAction(for: entry),
                                    showOriginal: { preview(entry) }, requestRemoval: { removal = entry })
                     .id(entry.id)
             }
@@ -248,6 +253,7 @@ struct DesktopShelf: View {
         inspectorBookID = nil
         previewURL = nil
         removal = nil
+        giftSelection = nil
     }
 
     @ViewBuilder private var libraryWork: some View {
@@ -363,6 +369,7 @@ struct DesktopShelf: View {
                       pinned: pins.contains(entry.id), removed: isRemoved,
                       isInspected: inspectorBookID == entry.id, open: { open(entry) },
                       details: { showDetails(entry) },
+                      sendGift: giftAction(for: entry),
                       preview: { preview(entry) }, remove: { removal = entry })
             .id(entry.id)
     }
@@ -375,6 +382,14 @@ struct DesktopShelf: View {
     private func showDetails(_ book: ShelfEntry) {
         inspectorBookID = book.id
         showsConversation = false
+    }
+
+    private func giftAction(for entry: ShelfEntry) -> (() -> Void)? {
+        guard !isRemoved, let bookID = entry.giftBookID else { return nil }
+        return {
+            guard let account = library.account else { requestSignIn(); return }
+            giftSelection = DesktopGiftSelection(entry: entry, bookID: bookID, ownerID: account.id)
+        }
     }
 
     private func preview(_ entry: ShelfEntry) {

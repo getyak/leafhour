@@ -63,6 +63,12 @@ struct ShelfEntry: Identifiable {
         return local.cloud?.contentVersion != remote.contentVersion
     }
     var publicURL: URL? { remote?.publicReadingURL() }
+    var giftBookID: String? {
+        let catalogID = bundledClassic.map { "gutenberg-" + $0.id }
+        guard let id = remote?.id ?? catalogID, NativeBookLink.isContentID(id) else { return nil }
+        return id
+    }
+    var giftUsesPublicEdition: Bool { remote?.visibility == "public" || bundledClassic != nil }
     static func sample(_ classic: DesktopClassic) -> Self {
         Self(id: "classic-" + classic.id, local: nil, remote: nil, classic: classic)
     }
