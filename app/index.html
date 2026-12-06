@@ -14,7 +14,7 @@
       <span data-ui="reader.shell.back">Back</span>
     </a>
     <button id="open-book-info" class="running-title" type="button" popovertarget="book-info" aria-haspopup="dialog" aria-controls="book-info" aria-expanded="false" disabled><span id="running-book-title">Leafhour</span></button>
-    <button id="reader-share" class="reader-nav-item" type="button" disabled aria-haspopup="dialog" aria-controls="share-dialog" aria-label="Share this passage" data-ui-aria-label="reader.shell.sharePassage">
+    <button id="reader-share" class="reader-nav-item" type="button" disabled aria-haspopup="dialog" aria-controls="share-dialog" aria-label="Share" data-ui-aria-label="reader.shell.share">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12V2m-3 3 3-3 3 3M6 7H4v11h12V7h-2"/></svg>
       <span data-ui="reader.shell.share">Share</span>
     </button>
@@ -217,27 +217,47 @@
     <footer class="settings-footer"><button id="settings-chapters" disabled data-ui="reader.shell.allContents">Book contents</button><button data-close-dialog="settings-dialog" data-ui="reader.shell.returnPage">Return to the page</button></footer>
   </dialog>
   <dialog autofocus id="share-dialog" class="share-dialog" aria-labelledby="share-title">
-    <div class="share-shell">
-      <header class="share-heading"><h2 id="share-title"><span data-ui="reader.shell.keepQuote" class="ui-inline">Keep these words</span><span data-ui="reader.shell.excerptBrand">Leafhour · Excerpt</span></h2><button id="share-close" class="quiet-button" data-ui="reader.shell.backReading">Back to reading</button></header>
-      <div class="share-workspace">
-        <figure class="share-stage"><canvas id="share-canvas" width="1080" height="1350" role="img" aria-labelledby="share-preview-description"></canvas><figcaption id="share-dimensions"></figcaption><p id="share-preview-description" class="visually-hidden"></p></figure>
-        <section class="share-controls" aria-label="Share image settings" data-ui-aria-label="reader.shell.shareSettings">
-          <div class="share-options">
-            <div hidden><select id="share-language"><option value="en">Original</option><option value="zh">Translation</option></select><div id="share-layout-field"><select id="share-layout"><option value="stack">Stack</option></select></div><div id="share-variant-field"><select id="share-variant"><option value="interpretive">Interpretive</option><option value="literal">Literal</option></select></div></div>
-            <p class="share-privacy" data-ui="share.selectionOnly">Share the excerpt with optional source details.</p>
-            <div class="share-field"><label for="share-theme" data-ui="reader.shell.paper">Paper</label><select id="share-theme"><option value="paper" data-ui="prefs.paper.paper">Paper</option><option value="warm" data-ui="prefs.paper.warm">Warm</option><option value="night" data-ui="reader.shell.blackInk">Ink</option></select></div>
-            <div class="share-field"><label for="share-ratio" data-ui="reader.shell.ratio">Aspect ratio</label><select id="share-ratio"><option value="portrait">4 : 5</option><option value="square">1 : 1</option><option value="story">9 : 16</option></select></div>
+    <header class="share-heading">
+      <h2 id="share-title" data-ui="reader.shell.shareExcerpt">Share excerpt</h2>
+      <button id="share-close" class="quiet-button" type="button" data-ui="reader.shell.backReading">Back to reading</button>
+    </header>
+    <div class="share-workspace">
+      <figure class="share-stage">
+        <canvas id="share-canvas" width="1080" height="1350" role="img" aria-labelledby="share-preview-description"></canvas>
+        <figcaption id="share-dimensions"></figcaption>
+        <p id="share-preview-description" class="visually-hidden"></p>
+      </figure>
+      <section class="share-controls" aria-label="Sharing options" data-ui-aria-label="reader.shell.shareSettings">
+        <div id="share-trial" class="share-trial" hidden>
+          <button id="share-link-copy" class="share-primary" type="button" data-ui="share.copyLink">Copy reading link</button>
+          <a id="share-trial-open" target="_blank" rel="noopener" data-ui="share.readHere">Read from here ↗</a>
+          <span data-ui="share.publicTrial">Public-domain original · no account needed</span>
+        </div>
+        <div class="share-actions">
+          <button id="share-download" class="share-primary" type="button" data-ui="reader.shell.saveImage">Save image</button>
+          <button id="share-copy" type="button" data-ui="reader.shell.copyImage">Copy image</button>
+          <button id="share-system" type="button" hidden data-ui="reader.shell.systemShare">System share</button>
+        </div>
+        <details id="share-settings">
+          <summary data-ui="share.customizeImage">Customize image</summary>
+          <div hidden>
+            <select id="share-language"><option value="en">Original</option><option value="zh">Translation</option></select>
+            <div id="share-layout-field"><select id="share-layout"><option value="stack">Stack</option></select></div>
+            <div id="share-variant-field"><select id="share-variant"><option value="interpretive">Interpretive</option><option value="literal">Literal</option></select></div>
+            <select id="share-above"><option value="hide">Hide</option></select><select id="share-below"><option value="hide">Hide</option></select>
           </div>
-          <details id="share-settings"><summary data-ui="share.details">Typography and citation</summary>
-            <div hidden><select id="share-above"><option value="hide">Hide</option></select><select id="share-below"><option value="hide">Hide</option></select></div>
-            <div class="share-field"><label for="share-size"><span data-ui="reader.shell.fontSize" class="ui-inline">Font size</span> <output id="share-size-label">48</output></label><input id="share-size" type="range" min="32" max="56" value="48"></div>
-            <label class="share-check" for="share-source"><span data-ui="reader.shell.bookSource" class="ui-inline">Book source</span><input id="share-source" type="checkbox" checked></label>
-          </details>
-          <div id="share-trial" class="share-trial" hidden><span data-ui="share.publicTrial">Public-domain original · no account needed</span><a id="share-trial-open" target="_blank" rel="noopener" data-ui="share.readHere">Read from here ↗</a><button id="share-link-copy" data-ui="share.copyLink">Copy reading link</button></div>
-          <div class="share-actions"><button id="share-download" class="share-primary" data-ui="reader.shell.saveImage">Save image</button><button id="share-copy" data-ui="reader.shell.copyImage">Copy image</button><button id="share-system" hidden data-ui="reader.shell.systemShare">System share</button></div>
-          <p id="share-status" class="share-status" aria-live="polite"></p>
-        </section>
-      </div>
+          <div class="share-field"><label for="share-theme" data-ui="reader.shell.paper">Paper</label><select id="share-theme"><option value="paper" data-ui="prefs.paper.paper">Paper</option><option value="warm" data-ui="prefs.paper.warm">Warm</option><option value="night" data-ui="reader.shell.blackInk">Ink</option></select></div>
+          <div class="share-field"><label for="share-ratio" data-ui="reader.shell.ratio">Aspect ratio</label><select id="share-ratio"><option value="portrait">4 : 5</option><option value="square">1 : 1</option><option value="story">9 : 16</option></select></div>
+          <div class="share-field"><label for="share-size"><span data-ui="reader.shell.fontSize">Font size</span> <output id="share-size-label">48</output></label><input id="share-size" type="range" min="32" max="56" value="48"></div>
+          <label class="share-check" for="share-source"><span data-ui="reader.shell.bookSource">Book source</span><input id="share-source" type="checkbox" checked></label>
+        </details>
+        <p id="share-status" class="share-status" aria-live="polite"></p>
+        <button id="share-gift" class="share-gift" type="button" hidden aria-haspopup="dialog" aria-labelledby="share-gift-title" aria-describedby="share-gift-description">
+          <span class="share-envelope" aria-hidden="true"></span>
+          <span><strong id="share-gift-title" data-ui="share.giftBook">Give this book</strong><small id="share-gift-description" data-ui="share.giftHint">Write a letter to send with the whole book.</small></span>
+          <span class="share-gift-arrow" aria-hidden="true">→</span>
+        </button>
+      </section>
     </div>
   </dialog>
   <aside id="progress-notice" class="reading-progress-notice" role="status" hidden><p data-ui="reader.shell.positionReady">Your saved reading position is ready. Return there or keep reading here.</p><div><button id="progress-use-remote" data-ui="reader.shell.remotePosition">Return to saved position</button><button id="progress-keep-here" data-ui="reader.shell.keepPosition">Keep reading here</button></div></aside>

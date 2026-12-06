@@ -293,7 +293,7 @@ test('reader secondary hover uses its own night wash when no portal surface exis
 });
 test('share feedback styling targets its actual sibling status element', async () => {
   const source = stripComments(await cssFile('share.css'));
-  assert.match(source, /(?:^|})\.share-status\{[^}]*font-size:12px/);
+  assert.match(source, /(?:^|})\s*\.share-status\{[^}]*font-size:12px/);
   assert.doesNotMatch(source, /\.share-actions \.share-status/);
 });
 
