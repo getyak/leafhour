@@ -77,7 +77,7 @@ final class DesktopShelfDownloadTests: XCTestCase {
                 .defaultAppStorage(defaults))
             let tile = NSHostingView(rootView: ShelfBookTile(entry: entry, library: model, palette: .light,
                 compact: compact, pinned: false, removed: false, isInspected: false,
-                open: {}, details: {}, preview: {}, remove: {}))
+                open: {}, details: {}, sendGift: nil, preview: {}, remove: {}))
             tile.frame.size.width = compact ? 550 : 165
             let tileWindow = show(tile, width: compact ? 550 : 165, height: 280)
             let shelfWindow = show(host, width: 710, height: 520)
