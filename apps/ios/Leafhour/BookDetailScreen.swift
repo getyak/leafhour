@@ -53,13 +53,13 @@ struct BookDetailScreen: View {
                 Button(book.hasOnlySomeChapters ? L("校验已保存章节") : L("校验整本书"), systemImage: "checkmark.shield") { check(repair: false) }.disabled(checking)
                 if let identity = book.cloud {
                     let remote = CloudShelfBook(id: identity.bookID, title: book.title, author: book.author, contentVersion: identity.contentVersion)
-                    if case .saving(let value) = model.offlineSaves.activities[identity.bookID] {
+                    if case .saving(let value) = model.offlineSaves.activity(for: identity.bookID) {
                         ShelfBookActivity(progress: value, status: L("正在保存离线副本…"), cancel: { model.offlineSaves.cancel(identity.bookID) })
                     } else {
                         Button(book.hasOnlySomeChapters ? L("保存供离线阅读") : L("重新下载正文与已有译文"), systemImage: "icloud.and.arrow.down") {
                             model.saveOffline(remote)
                         }
-                        if case .failed(let message) = model.offlineSaves.activities[identity.bookID] {
+                        if case .failed(let message) = model.offlineSaves.activity(for: identity.bookID) {
                             Text(message).font(.footnote).foregroundStyle(.secondary)
                         }
                     }
