@@ -497,7 +497,7 @@ struct LibraryScreen: View {
 
     private func offlineControl(_ item: LibraryShelfItem) -> ShelfOfflineControl? {
         guard let remote = item.cloud, !item.isArchived, !item.isAdditionalVersion else { return nil }
-        let activity = model.offlineSaves.activities[remote.id]
+        let activity = model.offlineSaves.activity(for: remote.id)
         guard activity != nil || !item.isDownloaded || item.hasCloudUpdate else { return nil }
         return ShelfOfflineControl(activity: activity, save: { model.saveOffline(remote) },
                                    cancel: { model.offlineSaves.cancel(remote.id) },

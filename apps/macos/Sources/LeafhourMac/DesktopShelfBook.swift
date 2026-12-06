@@ -25,23 +25,31 @@ struct ShelfBookTile: View {
     private var highlighted: Bool { hovered || focus != nil || isInspected }
     private var opening: Bool { library.openingEntryID == entry.id }
     private var display: PublicBookPresentation.Value { entry.presentation }
+    private let actionsWidth: CGFloat = 90
+    private let statusHeight: CGFloat = 16
+    private let compactStatusWidth: CGFloat = 106
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            bookFace
-                .overlay(alignment: compact ? .trailing : .topTrailing) { actions }
-            activity
-        }
-        .background(highlighted ? palette.panel : palette.accent.opacity(0.045), in: .rect(cornerRadius: 13))
-        .overlay {
-            RoundedRectangle(cornerRadius: 13)
-                .strokeBorder(highlighted ? palette.accent.opacity(0.54) : palette.line, lineWidth: focus == nil ? 1 : 2)
-                .allowsHitTesting(false)
-        }
-        .contentShape(.rect(cornerRadius: 13))
-        .onHover { hovered = $0 }
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: highlighted)
-        .accessibilityElement(children: .contain)
+        bookFace
+            .overlay(alignment: compact ? .trailing : .bottomLeading) {
+                ShelfBookStatus(entry: entry, library: library, palette: palette, opening: opening, showPin: compact && pinned)
+                    .frame(width: compact ? compactStatusWidth : nil, height: statusHeight,
+                           alignment: compact ? .trailing : .leading)
+                    .padding(.trailing, compact ? actionsWidth : 12)
+                    .padding(.leading, compact ? 0 : 12)
+                    .padding(.bottom, compact ? 0 : 10)
+            }
+            .overlay(alignment: compact ? .trailing : .topTrailing) { actions }
+            .background(highlighted ? palette.panel : palette.accent.opacity(0.045), in: .rect(cornerRadius: 13))
+            .overlay {
+                RoundedRectangle(cornerRadius: 13)
+                    .strokeBorder(highlighted ? palette.accent.opacity(0.54) : palette.line, lineWidth: focus == nil ? 1 : 2)
+                    .allowsHitTesting(false)
+            }
+            .contentShape(.rect(cornerRadius: 13))
+            .onHover { hovered = $0 }
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: highlighted)
+            .accessibilityElement(children: .contain)
     }
 
     private var bookFace: some View {
@@ -51,16 +59,16 @@ struct ShelfBookTile: View {
                     HStack(spacing: 13) {
                         cover(width: 32, height: 46)
                         identity
-                        statusMarks
+                        Color.clear.frame(width: compactStatusWidth, height: statusHeight).accessibilityHidden(true)
                     }
-                    .padding(.leading, 10).padding(.trailing, 90)
+                    .padding(.leading, 10).padding(.trailing, actionsWidth)
                     .padding(.vertical, 7)
                 } else {
                     VStack(alignment: .leading, spacing: 9) {
                         cover(width: 96, height: 142)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 8).padding(.bottom, 4)
-                            .overlay(alignment: .topLeading) { if pinned { pin.padding(2) } }
+                            .overlay(alignment: .topLeading) { if pinned { ShelfBookPin(palette: palette).padding(2) } }
                         identity
                     }
                     .padding(.horizontal, 12).padding(.vertical, 10)
@@ -94,35 +102,9 @@ struct ShelfBookTile: View {
                 .foregroundStyle(palette.muted)
                 .lineLimit(1, reservesSpace: true)
             if !compact {
-                statusMarks.frame(height: 16, alignment: .leading)
+                Color.clear.frame(width: 1, height: statusHeight).accessibilityHidden(true)
             }
         }.frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var pin: some View {
-        Image(systemName: "pin.fill")
-            .font(.system(size: 9, weight: .semibold))
-            .foregroundStyle(palette.accent)
-            .frame(width: 22, height: 22)
-            .background(.thinMaterial, in: .circle)
-            .accessibilityLabel("Pinned")
-            .help("Pinned")
-    }
-
-    private var statusMarks: some View {
-        HStack(spacing: 7) {
-            if compact && pinned { pin }
-            if entry.readingStatus == .finished {
-                Label("Finished", systemImage: "checkmark.circle")
-            } else if entry.readingStatus == .reading {
-                Label("In Progress", systemImage: "bookmark")
-            } else if entry.isOffline && entry.bundledClassic == nil {
-                Label("Downloaded", systemImage: "arrow.down.circle")
-            }
-        }
-        .foregroundStyle(palette.muted)
-        .font(.caption2)
-        .lineLimit(1)
     }
 
     private func cover(width: CGFloat, height: CGFloat) -> some View {
@@ -156,29 +138,72 @@ struct ShelfBookTile: View {
         .allowsHitTesting(highlighted)
     }
 
-    @ViewBuilder private var activity: some View {
-        if opening {
-            ProgressView("Opening book…").controlSize(.small)
-                .padding(.horizontal, 11).padding(.bottom, 10)
-        } else if let remote = entry.remote, let activity = library.offlineSaves.activities[remote.id] {
-            Group {
-                switch activity {
-                case .saving(let progress):
-                    HStack {
-                        if let progress { ProgressView(value: progress) }
-                        else { ProgressView().controlSize(.small) }
-                        Button("Cancel") { library.offlineSaves.cancel(remote.id) }.buttonStyle(.link)
-                    }.accessibilityLabel("Saving for offline reading")
-                case .failed:
-                    Button("Retry Offline Save") { library.saveOffline(remote) }.buttonStyle(.link).font(.caption)
-                }
-            }.padding(.horizontal, 11).padding(.bottom, 10)
-        }
-    }
-
     private var bookMenu: some View {
         ShelfBookActions(entry: entry, library: library, pinned: pinned, removed: removed,
                          showDetails: details, showOriginal: preview, requestRemoval: remove)
+    }
+}
+
+private struct ShelfBookPin: View {
+    let palette: ReadingPalette
+
+    var body: some View {
+        Image(systemName: "pin.fill")
+            .font(.system(size: 9, weight: .semibold))
+            .foregroundStyle(palette.accent)
+            .frame(width: 22, height: 22)
+            .background(.thinMaterial, in: .circle)
+            .accessibilityLabel("Pinned")
+            .help("Pinned")
+    }
+}
+
+// The tile reserves this slot even when it has no status. Updating the
+// progress bar must not change the lazy grid or list's row heights.
+private struct ShelfBookStatus: View {
+    let entry: ShelfEntry
+    let library: DesktopLibrary
+    let palette: ReadingPalette
+    let opening: Bool
+    let showPin: Bool
+
+    var body: some View {
+        Group {
+            if opening {
+                HStack(spacing: 5) {
+                    ProgressView().accessibilityHidden(true)
+                    Text("Opening book…")
+                }
+                .allowsHitTesting(false)
+            } else if let remote = entry.remote, let activity = library.offlineSaves.activity(for: remote.id) {
+                switch activity {
+                case .saving(let progress):
+                    HStack(spacing: 7) {
+                        if let progress { ProgressView(value: progress).frame(minWidth: 24, maxWidth: 58) }
+                        else { ProgressView() }
+                        Button("Cancel") { library.offlineSaves.cancel(remote.id) }.buttonStyle(.link)
+                    }.accessibilityLabel("Saving for offline reading")
+                case .failed(let message):
+                    Button("Retry Offline Save") { library.saveOffline(remote) }.buttonStyle(.link).help(message)
+                }
+            } else {
+                HStack(spacing: 7) {
+                    if showPin { ShelfBookPin(palette: palette) }
+                    if entry.readingStatus == .finished {
+                        Label("Finished", systemImage: "checkmark.circle")
+                    } else if entry.readingStatus == .reading {
+                        Label("In Progress", systemImage: "bookmark")
+                    } else if entry.isOffline && entry.bundledClassic == nil {
+                        Label("Downloaded", systemImage: "arrow.down.circle")
+                    }
+                }
+                .allowsHitTesting(false)
+            }
+        }
+        .controlSize(.mini)
+        .foregroundStyle(palette.muted)
+        .font(.caption2)
+        .lineLimit(1)
     }
 }
 
