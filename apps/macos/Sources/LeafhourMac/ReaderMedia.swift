@@ -266,7 +266,7 @@ struct ListeningBar: View {
                 .accessibilityLabel(Text(locateTitle))
                 .help(locateTitle)
             if let toggleCompanion {
-                let showing = companion?.isVisible == true && companion?.isOffering == false
+                let showing = companion?.isVisible == true
                 let label: LocalizedStringKey = showing ? "Hide Listening Window" : "Show Listening Window"
                 Button(action: toggleCompanion) {
                     icon(showing ? "pip.fill" : "pip")

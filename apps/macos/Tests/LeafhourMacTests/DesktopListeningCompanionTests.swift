@@ -1,5 +1,6 @@
 import AppKit
 import LeafhourCore
+import SwiftUI
 import XCTest
 @testable import LeafhourMac
 
@@ -161,6 +162,7 @@ final class DesktopListeningCompanionTests: XCTestCase {
         XCTAssertTrue(panel.styleMask.contains(.nonactivatingPanel))
         XCTAssertEqual(panel.level, .floating)
         XCTAssertFalse(panel.hidesOnDeactivate)
+        XCTAssertFalse(panel.isRestorable)
         XCTAssertTrue(companion.isExpanded)
         let expandedTop = panel.frame.maxY
         companion.toggleExpansion()
@@ -208,42 +210,24 @@ final class DesktopListeningCompanionTests: XCTestCase {
         XCTAssertTrue(delegate.applicationShouldTerminateAfterLastWindowClosed(app))
     }
 
-    func testFirstDepartureOffersOnceThenSettingControlsAutomaticWindow() async throws {
+    func testLeavingTheReaderForTheFirstTimeKeepsThePlayerHidden() async throws {
         let (library, reader, root) = try await fixture()
         defer { clean(library, root) }
-        _ = NSApplication.shared
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: root.lastPathComponent))
-        let companion = DesktopListeningCompanion(defaults: defaults)
-        defer { companion.hide() }
-
-        companion.leftReader(library: library, openReader: {})
-        XCTAssertFalse(companion.isVisible)
+        let companion = DesktopListeningCompanion(defaults: try XCTUnwrap(UserDefaults(suiteName: root.lastPathComponent)))
         library.listening.play(reader)
         library.listening.pause()
-        companion.leftReader(library: library, openReader: {})
-        XCTAssertTrue(companion.isOffering)
-        companion.leftReader(library: library, openReader: {})
-        XCTAssertTrue(companion.isOffering)
-        companion.answerOffer(enable: false)
+        let window = showRoom(library, companion: companion)
+        defer {
+            window.close()
+            companion.hide()
+        }
+
+        await library.returnToShelf()
+        window.display()
+        NotificationCenter.default.post(name: NSApplication.didResignActiveNotification, object: NSApp)
+
+        XCTAssertNil(companion.window)
         XCTAssertEqual(library.listening.phase, .paused)
-
-        let reopened = DesktopListeningCompanion(defaults: defaults)
-        defer { reopened.hide() }
-        reopened.leftReader(library: library, openReader: {})
-        XCTAssertFalse(reopened.isVisible)
-        reopened.toggle(library: library, openReader: {})
-        XCTAssertTrue(reopened.isVisible)
-        reopened.returnedToReader()
-        XCTAssertTrue(reopened.isVisible)
-        reopened.hide()
-
-        reopened.automaticallyFloats = true
-        reopened.leftReader(library: library, openReader: {})
-        XCTAssertTrue(reopened.isVisible)
-        XCTAssertFalse(reopened.isOffering)
-        reopened.returnedToReader()
-        XCTAssertFalse(reopened.isVisible)
-        XCTAssertTrue(DesktopListeningCompanion(defaults: defaults).automaticallyFloats)
     }
 
     func testWarmPaperCanBeSavedBeforeReturningToLibraryWhileListening() async throws {
@@ -261,23 +245,34 @@ final class DesktopListeningCompanionTests: XCTestCase {
         XCTAssertEqual(library.reader?.state.preferences.theme, DesktopPaper.warm.rawValue)
     }
 
-    func testAcceptingOfferKeepsPlaybackAndTurnsPromptIntoPlayer() async throws {
+    func testClosingThePlayerKeepsItHiddenEvenWithALegacyAutomaticPreference() async throws {
         let (library, reader, root) = try await fixture()
         defer { clean(library, root) }
-        _ = NSApplication.shared
-        let companion = DesktopListeningCompanion(defaults: try XCTUnwrap(UserDefaults(suiteName: root.lastPathComponent)))
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: root.lastPathComponent))
+        defaults.set("enabled", forKey: "leafhour.listeningCompanionAutomatic")
+        let companion = DesktopListeningCompanion(defaults: defaults)
         defer { companion.hide() }
         library.listening.play(reader)
-        companion.leftReader(library: library, openReader: {})
+        library.listening.pause()
+        let window = showRoom(library, companion: companion)
+
+        companion.toggle(library: library, openReader: {})
         let panel = try XCTUnwrap(companion.window)
-        companion.answerOffer(enable: true)
-        XCTAssertTrue(companion.automaticallyFloats)
-        XCTAssertTrue(companion.isVisible)
-        XCTAssertFalse(companion.isOffering)
-        XCTAssertTrue(companion.window === panel)
-        XCTAssertEqual(panel.frame.height, 64, accuracy: 1)
-        XCTAssertEqual(library.listening.phase, .playing)
+        XCTAssertTrue(panel.isVisible)
+        companion.hide()
+        NotificationCenter.default.post(name: NSApplication.didResignActiveNotification, object: NSApp)
+        XCTAssertFalse(panel.isVisible)
+        companion.hide()
+        window.close()
+        XCTAssertFalse(panel.isVisible)
+        XCTAssertEqual(library.listening.phase, .paused)
         XCTAssertTrue(library.listening.reader === reader)
+
+        let nextLaunch = DesktopListeningCompanion(defaults: defaults)
+        defer { nextLaunch.hide() }
+        let reopenedRoom = showRoom(library, companion: nextLaunch)
+        reopenedRoom.close()
+        XCTAssertNil(nextLaunch.window)
     }
 
     func testSpaceLeavesTextEditingAndModifiedShortcutsAlone() throws {
@@ -318,6 +313,20 @@ final class DesktopListeningCompanionTests: XCTestCase {
             interpretive: "渡船正在港口等候。", targetLanguage: reader.translationSettings.targetLanguage
         )])
         return (library, reader, root)
+    }
+
+    private func showRoom(_ library: DesktopLibrary, companion: DesktopListeningCompanion) -> NSWindow {
+        _ = NSApplication.shared
+        let room = DesktopRoom(library: library, listeningCompanion: companion,
+                               sourceUpdater: DesktopSourceUpdater(), releaseUpdater: DesktopReleaseUpdater())
+        let window = NSWindow(contentRect: NSRect(x: 100, y: 100, width: 800, height: 600), styleMask: [.titled],
+                              backing: .buffered, defer: false)
+        window.identifier = NSUserInterfaceItemIdentifier("reading-room")
+        window.isReleasedWhenClosed = false
+        window.contentView = NSHostingView(rootView: room)
+        window.display()
+        window.orderBack(nil)
+        return window
     }
 
     private func clean(_ library: DesktopLibrary, _ root: URL) {

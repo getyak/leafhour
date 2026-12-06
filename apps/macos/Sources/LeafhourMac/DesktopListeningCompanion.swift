@@ -5,70 +5,38 @@ import SwiftUI
 /// The player and the reader room share a session. This controller owns only its presentation.
 @MainActor @Observable
 final class DesktopListeningCompanion {
-    private enum Automatic: String { case ask, enabled, disabled }
-
     private(set) var isVisible = false
-    private(set) var isOffering = false
-    private var automatic: Automatic {
-        didSet { defaults.set(automatic.rawValue, forKey: Self.automaticKey) }
-    }
-    var automaticallyFloats: Bool {
-        get { automatic == .enabled }
-        set { setAutomaticallyFloats(newValue) }
-    }
-    private var openedAutomatically = false
     private(set) var isExpanded = false
     @ObservationIgnored private(set) var window: NSPanel?
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private weak var listening: DesktopListening?
     @ObservationIgnored private var hasChosenExpansion = false
     private let width: CGFloat = 374
-    private static let automaticKey = "leafhour.listeningCompanionAutomatic"
     private let positionKey = "leafhour.listeningCompanionTopLeft"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        automatic = defaults.string(forKey: Self.automaticKey).flatMap(Automatic.init(rawValue:)) ?? .ask
-    }
-
-    private func setAutomaticallyFloats(_ enabled: Bool) {
-        automatic = enabled ? .enabled : .disabled
-        if enabled && isOffering {
-            isOffering = false
-            fitToContent()
-        } else if !enabled && openedAutomatically {
-            hide()
-        }
-    }
-
-    func leftReader(library: DesktopLibrary, openReader: @escaping () -> Void) {
-        guard !isVisible, automatic != .disabled, library.listening.phase != .stopped else { return }
-        show(library: library, openReader: openReader, automatically: true)
-    }
-
-    func returnedToReader() {
-        if openedAutomatically && !isOffering { hide() }
     }
 
     func toggle(library: DesktopLibrary, openReader: @escaping () -> Void) {
-        if isVisible && !isOffering { hide(); return }
-        show(library: library, openReader: openReader, automatically: false)
+        if isVisible {
+            hide()
+        } else {
+            show(library: library, openReader: openReader)
+        }
     }
 
-    private func show(library: DesktopLibrary, openReader: @escaping () -> Void, automatically: Bool) {
+    private func show(library: DesktopLibrary, openReader: @escaping () -> Void) {
         let listening = library.listening
         guard listening.phase != .stopped else { return }
         self.listening = listening
-        openedAutomatically = automatically
-        isOffering = automatically && automatic == .ask
         if !hasChosenExpansion { isExpanded = listening.companionShowsComparison }
 
         let panel = window ?? makeWindow()
         let host = ListeningCompanionHost(rootView: ListeningCompanionView(
-            listening: listening, presentation: self, openReader: { [weak self, weak library] in
+            listening: listening, presentation: self, openReader: { [weak library] in
                 guard let library, let reader = library.listening.reader,
                       let position = library.listening.locationRequest() else { return }
-                if self?.openedAutomatically == true { self?.hide() }
                 openReader()
                 Task {
                     guard library.listening.reader === reader else { return }
@@ -82,13 +50,6 @@ final class DesktopListeningCompanion {
         positionWindow(topLeft: savedTopLeft, on: panel)
         isVisible = true
         panel.orderFrontRegardless()
-    }
-
-    func answerOffer(enable: Bool) {
-        guard isOffering else { return }
-        setAutomaticallyFloats(enable)
-        isOffering = false
-        if enable { fitToContent() }
     }
 
     func toggleExpansion() {
@@ -106,8 +67,6 @@ final class DesktopListeningCompanion {
         guard let window else { return }
         savePosition(of: window)
         isVisible = false
-        isOffering = false
-        openedAutomatically = false
         window.orderOut(nil)
         window.contentView = nil
     }
@@ -131,6 +90,7 @@ final class DesktopListeningCompanion {
         panel.isMovable = true
         panel.isMovableByWindowBackground = true
         panel.isReleasedWhenClosed = false
+        panel.isRestorable = false
         panel.isExcludedFromWindowsMenu = true
         panel.isFloatingPanel = true
         panel.level = .floating
@@ -146,9 +106,7 @@ final class DesktopListeningCompanion {
 
     private func positionWindow(topLeft: NSPoint?, on panel: NSPanel) {
         let height: CGFloat
-        if isOffering {
-            height = 148
-        } else if isExpanded {
+        if isExpanded {
             height = listening?.companionShowsComparison == true ? 314 : 244
         } else {
             height = 64
@@ -194,14 +152,10 @@ private struct ListeningCompanionView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if presentation.isOffering {
-                offer
-            } else {
-                controls
-                if presentation.isExpanded {
-                    Rectangle().fill(palette.line).frame(height: 1).padding(.horizontal, 15).accessibilityHidden(true)
-                    excerpt
-                }
+            controls
+            if presentation.isExpanded {
+                Rectangle().fill(palette.line).frame(height: 1).padding(.horizontal, 15).accessibilityHidden(true)
+                excerpt
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -223,31 +177,6 @@ private struct ListeningCompanionView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didMoveNotification)) { event in
             if let window = event.object as? NSWindow { presentation.savePosition(of: window) }
         }
-    }
-
-    private var offer: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("Keep the listening player visible?", systemImage: "pip")
-                .font(.headline)
-                .foregroundStyle(palette.ink)
-                .accessibilityAddTraits(.isHeader)
-            Text("Float the player when you return to the library or switch apps. Change this anytime in Reading Appearance → Reading.")
-                .font(.callout)
-                .foregroundStyle(palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 2)
-            HStack(spacing: 8) {
-                Spacer()
-                Button("Keep Off") { presentation.answerOffer(enable: false) }
-                    .buttonStyle(.bordered)
-                Button("Enable Floating Player") { presentation.answerOffer(enable: true) }
-                    .buttonStyle(.borderedProminent)
-            }
-            .controlSize(.regular)
-        }
-        .padding(16)
-        .tint(palette.accent)
-        .accessibilityIdentifier("floating-player-offer")
     }
 
     private var controls: some View {

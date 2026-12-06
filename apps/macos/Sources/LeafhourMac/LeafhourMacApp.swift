@@ -76,8 +76,7 @@ final class LeafhourMacDelegate: NSObject, NSApplicationDelegate {
         playbackKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak listening, weak companion] event in
             let handled = MainActor.assumeIsolated {
                 guard let listening, listening.phase != .stopped, let window = event.window,
-                      window.identifier?.rawValue == "reading-room" ||
-                        (window === companion?.window && companion?.isOffering == false),
+                      window.identifier?.rawValue == "reading-room" || window === companion?.window,
                       window.attachedSheet == nil,
                       Self.isPlaybackSpace(event, responder: window.firstResponder) else { return false }
                 if !event.isARepeat { listening.togglePlayback() }
@@ -110,7 +109,7 @@ private struct ListeningWindowCommands: Commands {
 
     var body: some Commands {
         CommandGroup(after: .windowArrangement) {
-            Button(presentation.isVisible && !presentation.isOffering ? "Hide Listening Window" : "Show Listening Window") {
+            Button(presentation.isVisible ? "Hide Listening Window" : "Show Listening Window") {
                 presentation.toggle(library: library) { showReadingRoom(using: openWindow) }
             }
             .keyboardShortcut("l", modifiers: [.command, .option, .shift])
@@ -151,10 +150,6 @@ struct DesktopRoom: View {
 
     private func toggleListeningWindow() {
         listeningCompanion.toggle(library: library) { showReadingRoom(using: openWindow) }
-    }
-
-    private func leftReadingWindow() {
-        listeningCompanion.leftReader(library: library) { showReadingRoom(using: openWindow) }
     }
 
     private var showsListeningBook: Bool {
@@ -212,22 +207,6 @@ struct DesktopRoom: View {
                     Task { await library.returnToListening() }
                 }, requestSignIn: { signIn = true }, companion: listeningCompanion,
                    toggleCompanion: toggleListeningWindow)
-            }
-        }
-        .onChange(of: showsListeningBook) { wasReading, isReading in
-            if isReading { listeningCompanion.returnedToReader() }
-            else if wasReading { leftReadingWindow() }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
-            leftReadingWindow()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didMiniaturizeNotification)
-            .merge(with: NotificationCenter.default.publisher(for: NSWindow.willCloseNotification))) { event in
-            if (event.object as? NSWindow)?.identifier?.rawValue == "reading-room" { leftReadingWindow() }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { event in
-            if showsListeningBook, (event.object as? NSWindow)?.identifier?.rawValue == "reading-room" {
-                listeningCompanion.returnedToReader()
             }
         }
         .onChange(of: isLibraryInForeground) { _, visible in

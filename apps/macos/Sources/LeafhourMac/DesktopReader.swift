@@ -314,8 +314,7 @@ struct DesktopReader: View {
                 .popover(isPresented: $showType, arrowEdge: .bottom) {
                     DesktopReadingSettings(session: session, selectMode: selectLanguageMode,
                        selectTarget: selectTranslationTarget, selectLayout: selectLayout, columnsFit: usesColumns,
-                       translationProblem: translation.problem,
-                       floatingPlayer: listeningCompanion.map { Bindable($0).automaticallyFloats })
+                       translationProblem: translation.problem)
                         .transaction { $0.disablesAnimations = true }
                 }
             Button {

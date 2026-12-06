@@ -4,13 +4,12 @@ import SwiftUI
 
 struct DesktopReadingSettings: View {
     private enum Tab: CaseIterable {
-        case paper, typography, reading, translation
+        case paper, typography, translation
 
         var title: LocalizedStringKey {
             switch self {
             case .typography: "Text"
             case .paper: "Paper"
-            case .reading: "Reading"
             case .translation: "Translation"
             }
         }
@@ -22,7 +21,6 @@ struct DesktopReadingSettings: View {
     var selectLayout: (ReaderParallelLayout) -> Void
     var columnsFit: Bool
     var translationProblem: String?
-    var floatingPlayer: Binding<Bool>?
     @Environment(\.colorScheme) private var systemAppearance
     @State private var tab = Tab.paper
     @State private var previewRevealed = false
@@ -57,7 +55,6 @@ struct DesktopReadingSettings: View {
                 switch tab {
                 case .typography: typography
                 case .paper: papers
-                case .reading: reading
                 case .translation: translation
                 }
             }
@@ -264,22 +261,6 @@ struct DesktopReadingSettings: View {
         Text(verbatim: "At dawn, the street was still quiet.")
             .font(bookFont(15)).foregroundStyle(palette.ink)
             .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var reading: some View {
-        VStack(alignment: .leading, spacing: 15) {
-            if let floatingPlayer {
-                VStack(alignment: .leading, spacing: 5) {
-                    Toggle("Floating Listening Player", isOn: floatingPlayer)
-                        .toggleStyle(.switch)
-                        .font(.system(size: 12, weight: .medium))
-                        .accessibilityIdentifier("mac-reading-floating-player")
-                    Text("Show the player when you return to the library or switch apps.")
-                        .font(.caption)
-                        .foregroundStyle(palette.muted)
-                }
-            }
-        }
     }
 
     private func languageMode(_ mode: ReaderViewMode, title: LocalizedStringKey, icon: String) -> some View {
