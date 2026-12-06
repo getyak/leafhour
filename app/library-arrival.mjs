@@ -23,6 +23,7 @@ export function mountLibraryArrival({api,getOwner,getSession,surface,onOpenChat,
  const close=make('button','library-arrival-close');close.type='button';close.textContent='×';
  const copy=make('p','library-arrival-copy');copy.setAttribute('role','status');
  const actions=make('div','library-arrival-actions'),resume=make('a','library-arrival-resume'),talk=make('button','text-link');talk.type='button';
+ resume.setAttribute('referrerpolicy','same-origin');
  actions.append(resume,talk);bubble.append(heading,close,copy,actions);surface.root.after(bubble);
  const preference=make('label','library-arrival-preference'),enabled=make('input',''),preferenceText=make('span','');enabled.type='checkbox';preference.append(enabled,preferenceText);surface.preferenceHost.append(preference);
  let data=null,detach=null,ready=false,timer=null,disposed=false;
