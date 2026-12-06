@@ -17,10 +17,13 @@
 "Refresh Library" = "刷新书房";
 "Retry" = "重试";
 "Importing book…" = "正在导入书籍…";
+"Opening library…" = "正在打开本机书房…";
 "Opening book…" = "正在打开书籍…";
 "Downloading %@…" = "正在下载《%@》…";
 "Saving reading position…" = "正在保存阅读位置…";
 "Couldn’t refresh the cloud library. %@" = "暂时无法刷新云端书房。%@";
+"Couldn’t verify the session. Showing the saved library." = "暂时无法核验登录，已打开本机书房。";
+"Your session expired. Sign in to reconnect your library." = "登录已过期。请重新登录以连接账号书房。";
 "The current edition could not be downloaded. Opened your saved copy." = "暂时无法下载当前版本，已打开本机副本。";
 
 /* 账号 */
@@ -317,6 +320,8 @@
 /* Reading and offline availability */
 "Save for Offline Reading" = "保存供离线阅读";
 "Available offline" = "可离线阅读";
+"Saved chapters available offline" = "已缓存的章节可离线阅读";
+"Requires a connection" = "需要联网";
 "Saving for offline reading" = "正在保存离线副本";
 "Retry Offline Save" = "重试离线保存";
 "Opening chapter…" = "正在打开这一章…";

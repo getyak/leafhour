@@ -564,7 +564,7 @@ final class DesktopReadingFlowTests: XCTestCase {
         try await model.closeReader()
     }
 
-    func testRejectedSavedSessionKeepsCachedAccountBooksClosedAndRestoresDeviceShelf() async throws {
+    func testCachedShelfOpensBeforeVerificationAndClosesWhenSessionIsRejected() async throws {
         let directory = try testDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
         let privateFile = directory.appendingPathComponent("private-book.md")
@@ -593,11 +593,20 @@ final class DesktopReadingFlowTests: XCTestCase {
             try await Task.sleep(for: .milliseconds(20))
         }
         XCTAssertTrue(verifying)
-        XCTAssertFalse(model.entries.contains { $0.local?.id == cachedBook.id })
+        XCTAssertNil(model.working)
+        XCTAssertEqual(model.entries.compactMap(\.local?.id), [cachedBook.id])
         await model.open(ShelfEntry(id: cachedBook.id, local: cachedBook, remote: nil))
-        XCTAssertNil(model.reader)
+        XCTAssertEqual(model.reader?.book.id, cachedBook.id)
+        let importURL = directory.appendingPathComponent("offline-import.txt")
+        try Data("An import while the connection is stalled.".utf8).write(to: importURL)
+        await model.importFile(importURL)
+        let importedID = model.reader?.book.id
+        XCTAssertNotNil(importedID)
         DesktopFlowProtocol.finishExpiredRestore.signal()
         await startup.value
+
+        let savedBooks = try await privateLibrary.books()
+        XCTAssertTrue(savedBooks.contains { $0.id == importedID })
 
         let signedIn = await cloud.activeAccount()
         XCTAssertNil(signedIn)
@@ -608,6 +617,45 @@ final class DesktopReadingFlowTests: XCTestCase {
         let deviceEntry = try XCTUnwrap(model.entries.first)
         await model.open(deviceEntry)
         XCTAssertEqual(model.reader?.book.id, deviceBook.id)
+    }
+
+    func testSavedCloudBookReopensOfflineAndRefreshesWhenTheServerReturns() async throws {
+        let directory = try testDirectory()
+        defer {
+            DesktopFlowProtocol.savedSessionOffline = false
+            try? FileManager.default.removeItem(at: directory)
+        }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DesktopFlowProtocol.self]
+        let cloud = CloudLibraryClient(baseURL: URL(string: "https://saved-session-fixture.invalid")!, configuration: configuration)
+        let account = try await cloud.signIn(email: "reader@example.invalid", password: "isolated-fixture")
+        let owner = try XCTUnwrap(UUID(uuidString: account.id))
+        let store = try OfflineLibrary(root: directory, scope: .account(owner))
+        let snapshot = try await cloud.accountShelf(ownerID: account.id)
+        let remote = try XCTUnwrap(snapshot.books.first)
+        let copy = try await cloud.downloadReadingCopy(remote, ownerID: account.id)
+        let saved = try await store.importCloud(copy)
+        try await store.cacheCloudView("shelf", data: snapshot.cacheData())
+
+        DesktopFlowProtocol.savedSessionOffline = true
+        let model = DesktopLibrary(root: directory, cloud: cloud)
+        await model.start()
+        XCTAssertNil(model.working)
+        XCTAssertNotNil(model.status)
+        XCTAssertEqual(model.account?.id, account.id)
+        let entry = try XCTUnwrap(model.entries.first)
+        XCTAssertTrue(entry.isOffline)
+        XCTAssertEqual(entry.remote?.id, remote.id)
+        await model.open(entry)
+        let reader = try XCTUnwrap(model.reader)
+        XCTAssertEqual(reader.book.id, saved.id)
+        XCTAssertEqual(reader.chapter.passages.first?.text, "A brisk passage on the river.")
+
+        DesktopFlowProtocol.savedSessionOffline = false
+        await model.refresh()
+        XCTAssertNil(model.status)
+        XCTAssertTrue(model.reader === reader)
+        try await model.closeReader()
     }
 
     func testContinueReadingUsesCrossDeviceActivityAndIgnoresAnUntouchedLocalOpening() async throws {
@@ -1284,18 +1332,27 @@ private final class DesktopFlowProtocol: URLProtocol {
         get { mocks.withLock { recordStatus } }
         set { mocks.withLock { recordStatus = newValue } }
     }
+    private static var sessionUnavailable = false
+    static var savedSessionOffline: Bool {
+        get { mocks.withLock { sessionUnavailable } }
+        set { mocks.withLock { sessionUnavailable = newValue } }
+    }
     static let expiredRestoreStarted = DispatchSemaphore(value: 0)
     static let finishExpiredRestore = DispatchSemaphore(value: 0)
     override class func canInit(with request: URLRequest) -> Bool {
         ["reader-fixture.invalid", "recency-fixture.invalid", "reconnect-fixture.invalid", "history-fixture.invalid",
          "note-fixture.invalid", "account-notes-fixture.invalid", "receipt-fixture.invalid", "partial-reply-fixture.invalid",
          "edition-fixture.invalid", "shelf-chat-fixture.invalid", "translation-mode-fixture.invalid", "device-time-fixture.invalid",
-         "shelf-mutation-fixture.invalid"]
+         "shelf-mutation-fixture.invalid", "saved-session-fixture.invalid"]
             .contains(request.url?.host ?? "")
     }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
         guard let url = request.url, let client else { return }
+        if url.host == "saved-session-fixture.invalid", Self.savedSessionOffline {
+            client.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
+            return
+        }
         var status = 200
         var headers = ["Content-Type": "application/json"]
         let user = #"{"id":"\#(Self.owner)","email":"reader@example.invalid"}"#

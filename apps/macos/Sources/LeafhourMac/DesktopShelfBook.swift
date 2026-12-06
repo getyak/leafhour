@@ -318,7 +318,13 @@ struct ShelfBookInspector: View {
             if let count = entry.remote?.chapterCount ?? entry.local?.chapters.count, count > 0 {
                 Label { Text("Chapters: \(count)") } icon: { Image(systemName: "list.bullet") }
             }
-            if entry.isOffline { Label("Available offline", systemImage: "arrow.down.circle") }
+            if entry.isOffline {
+                Label("Available offline", systemImage: "arrow.down.circle")
+            } else if entry.local?.hasOnlySomeChapters == true {
+                Label("Saved chapters available offline", systemImage: "arrow.down.circle")
+            } else if entry.remote != nil {
+                Label("Requires a connection", systemImage: "wifi")
+            }
             if let kind = entry.local?.kind, entry.remote == nil, kind != .unknown {
                 Label(kind.rawValue.uppercased(), systemImage: "doc")
             }
