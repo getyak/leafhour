@@ -45,6 +45,8 @@ test('invalid or missing beta invitations leave the public channels usable',asyn
 
 test('all download platforms are named and available on the first render',async()=>{
  const {betaPage}=await import('../app/beta-page.mjs');
+ const {macReleaseVersion}=await import('../app/beta-channel.mjs');
+ const macDownloadUrl=`https://github.com/getyak/leafhour/releases/download/macos-v${macReleaseVersion}/Leafhour.dmg`;
  for(const [locale,slug] of [['en','en'],['zh-Hans','zh-hans'],['zh-Hant','zh-hant'],['ja','ja']]){
   const html=betaPage({locale,testflightUrl:null});
   const downloads=html.match(/<section[^>]*id="downloads"[\s\S]*?<\/section>/)?.[0];
@@ -54,7 +56,7 @@ test('all download platforms are named and available on the first render',async(
   assert.ok(downloads.includes(`href="/${slug}/mcp"`));
   assert.match(downloads,/href="https:\/\/github\.com\/getyak\/leafhour#running-locally"/);
   assert.match(downloads,/href="https:\/\/apps\.apple\.com\/app\/leafhour\/id6828101923"/);
-  assert.match(downloads,/href="https:\/\/github\.com\/getyak\/leafhour\/releases\/download\/macos-v0\.9\.0\/Leafhour\.dmg"/);
+  assert.ok(downloads.includes(`href="${macDownloadUrl}"`));
   assert.deepEqual([...downloads.matchAll(/<h2 lang="en">([^<]+)<\/h2>/g)].map(match=>match[1]),['macOS','iOS / iPadOS','Web']);
   assert.doesNotMatch(downloads,/TestFlight|\bundefined\b/);
  }
