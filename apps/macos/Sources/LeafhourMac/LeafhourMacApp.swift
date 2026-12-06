@@ -145,7 +145,7 @@ struct DesktopRoom: View {
     @State private var split: NavigationSplitViewVisibility = .all
     @State private var showingShelfAgent = false
     @State private var returnToShelfAgent = false
-    @State private var shelfScrollEntryID: String?
+    @State private var shelfScroll = ShelfScrollPosition()
     @State private var shelfFilter: ShelfFilter = .all
     @State private var shelfSearch = ""
 
@@ -186,7 +186,7 @@ struct DesktopRoom: View {
                             .navigationTitle(String(localized: "Devices"))
                     } else {
                         DesktopShelf(library: library, page: shelfPage ?? .library,
-                                     scrollEntryID: $shelfScrollEntryID, filter: $shelfFilter, search: $shelfSearch,
+                                     scrollPosition: shelfScroll, filter: $shelfFilter, search: $shelfSearch,
                                      openImporter: { importer = true })
                             .navigationTitle(shelfPage == .classics ? String(localized: "Classics") : String(localized: "My Library"))
                             .overlay(alignment: .bottomTrailing) {
@@ -276,7 +276,7 @@ struct DesktopRoom: View {
     }
 
     private func resetShelfBrowseState() {
-        shelfScrollEntryID = nil
+        shelfScroll.reset()
         shelfFilter = .all
         shelfSearch = ""
     }

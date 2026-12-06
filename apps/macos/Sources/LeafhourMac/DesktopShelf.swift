@@ -57,7 +57,7 @@ private enum ShelfLayout: String, CaseIterable, Identifiable {
 struct DesktopShelf: View {
     let library: DesktopLibrary
     let page: ShelfPage
-    @Binding var scrollEntryID: String?
+    let scrollPosition: ShelfScrollPosition
     @Binding var filter: ShelfFilter
     @Binding var search: String
     let openImporter: () -> Void
@@ -134,14 +134,14 @@ struct DesktopShelf: View {
             .padding(.top, 27)
             .padding(.bottom, 66)
             .frame(maxWidth: .infinity)
+            .background { ShelfScrollAnchor(position: scrollPosition).frame(width: 0, height: 0) }
         }
-        .scrollPosition(id: $scrollEntryID, anchor: .top)
         .safeAreaInset(edge: .bottom, spacing: 0) { libraryWork }
         .background(palette.paper)
         .foregroundStyle(palette.ink)
         .searchable(text: $search, isPresented: $showingSearch, placement: .toolbar, prompt: "Find a book")
-        .onChange(of: search) { _, _ in scrollEntryID = nil }
-        .onChange(of: sort) { _, _ in scrollEntryID = nil }
+        .onChange(of: search) { _, _ in scrollPosition.reset() }
+        .onChange(of: sort) { _, _ in scrollPosition.reset() }
         .onChange(of: filter) { _, _ in clearSelection() }
         .onChange(of: page) { _, _ in clearSelection() }
         .onChange(of: library.account?.id) { _, _ in clearSelection() }
@@ -187,7 +187,7 @@ struct DesktopShelf: View {
     }
 
     private func clearSelection() {
-        scrollEntryID = nil
+        scrollPosition.reset()
         inspectorBookID = nil
         previewURL = nil
         removal = nil
@@ -284,11 +284,11 @@ struct DesktopShelf: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 145, maximum: 237), spacing: 14)],
                           alignment: .leading, spacing: 14) {
                     ForEach(books) { book in tile(book, compact: false) }
-                }.scrollTargetLayout()
+                }
             } else {
                 LazyVStack(spacing: 4) {
                     ForEach(books) { book in tile(book, compact: true) }
-                }.scrollTargetLayout()
+                }
             }
         } else if !searchQuery.isEmpty {
             ContentUnavailableView.search(text: searchQuery)
@@ -323,6 +323,75 @@ struct DesktopShelf: View {
         guard let book = entry.local else { return }
         Task {
             if let url = await library.localBookFile(book, cover: false) { previewURL = url }
+        }
+    }
+}
+
+// The shelf view is recreated when the reader closes. Keep the clip view's
+// actual origin in the window so a rebuilt lazy grid can resume at that point.
+@MainActor
+final class ShelfScrollPosition {
+    fileprivate weak var anchor: ShelfScrollAnchor.AnchorView?
+    fileprivate var origin = CGPoint.zero
+
+    func reset() {
+        origin = .zero
+        anchor?.restore(.zero)
+    }
+}
+
+private struct ShelfScrollAnchor: NSViewRepresentable {
+    let position: ShelfScrollPosition
+
+    func makeNSView(context: Context) -> AnchorView { AnchorView(position: position) }
+    func updateNSView(_ view: AnchorView, context: Context) {}
+
+    final class AnchorView: NSView {
+        private let position: ShelfScrollPosition
+        private weak var scroll: NSScrollView?
+        private var restoring = false
+
+        init(position: ShelfScrollPosition) {
+            self.position = position
+            super.init(frame: .zero)
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            NotificationCenter.default.removeObserver(self)
+            scroll = nil
+            if position.anchor === self { position.anchor = nil }
+            guard window != nil else { return }
+            DispatchQueue.main.async { [weak self] in self?.attach() }
+        }
+
+        private func attach() {
+            guard window != nil, let scroll = enclosingScrollView else { return }
+            self.scroll = scroll
+            position.anchor = self
+            let clip = scroll.contentView
+            clip.postsBoundsChangedNotifications = true
+            NotificationCenter.default.addObserver(self, selector: #selector(clipMoved(_:)),
+                                                   name: NSView.boundsDidChangeNotification, object: clip)
+            restore(position.origin)
+        }
+
+        fileprivate func restore(_ target: CGPoint) {
+            guard let scroll else { return }
+            restoring = true
+            defer { restoring = false }
+            scroll.layoutSubtreeIfNeeded()
+            let clip = scroll.contentView
+            clip.scroll(to: target)
+            scroll.reflectScrolledClipView(clip)
+            position.origin = clip.bounds.origin
+        }
+
+        @objc private func clipMoved(_ notification: Notification) {
+            guard !restoring, window != nil, position.anchor === self, let scroll else { return }
+            position.origin = scroll.contentView.bounds.origin
         }
     }
 }
