@@ -11,6 +11,7 @@ import {homeLocales} from '../app/home-locale.mjs';
 import {releaseCommit} from './release-policy.mjs';
 import {commercePage} from '../app/commerce-pages.mjs';
 import {betaPage} from '../app/beta-page.mjs';
+import {macReleaseVersion} from '../app/beta-channel.mjs';
 import {readingGuidePage,readingGuideRoutes,sitemapWithReadingGuides} from '../server/reading-guides.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -118,7 +119,7 @@ await writeFile(
 );
 
 const sourceCommit=await releaseCommit(root,{sourceCommit:process.env.VERCEL_GIT_COMMIT_SHA||process.env.GITHUB_SHA});
-await writeFile(path.join(outputDir,'release.json'),JSON.stringify({sourceCommit})+'\n');
+await writeFile(path.join(outputDir,'release.json'),JSON.stringify({sourceCommit,macOSVersion:macReleaseVersion})+'\n');
 const offline=await buildOfflineReading({root,outputDir,readerHtml:readerWeb.html,readerFiles:readerWeb.files});
 
 console.log(`Built hosted library and reader at ${outputDir}; private content stays in Supabase.`);
