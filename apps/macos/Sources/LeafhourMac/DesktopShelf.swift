@@ -61,6 +61,7 @@ struct DesktopShelf: View {
     @Binding var filter: ShelfFilter
     @Binding var search: String
     let openImporter: () -> Void
+    let openLocalImporter: () -> Void
     @Binding var showsConversation: Bool
     var requestSignIn: () -> Void = {}
     var onOpenConversationSource: () -> Void = {}
@@ -170,9 +171,7 @@ struct DesktopShelf: View {
                 .labelsHidden()
                 .help("Library Layout")
 
-                Button(action: openImporter) { Label("Import Book", systemImage: "plus") }
-                    .keyboardShortcut("o", modifiers: .command).disabled(library.working != nil)
-                    .help("Import a PDF, EPUB, text or Markdown file")
+                importControl
             }
         }
         .inspector(isPresented: Binding(get: { conversationSelected || inspectedBook != nil }, set: { if !$0 { closeInspector() } })) {
@@ -256,6 +255,26 @@ struct DesktopShelf: View {
         giftSelection = nil
     }
 
+    @ViewBuilder private var importControl: some View {
+        Group {
+            if library.account != nil {
+                Menu {
+                    Button("Import on This Mac Only", action: openLocalImporter)
+                } label: {
+                    Label("Import and Sync Book", systemImage: "plus")
+                } primaryAction: {
+                    openImporter()
+                }
+                .help("Read on this Mac first and sync to your cloud library in the background")
+            } else {
+                Button(action: openImporter) { Label("Import Book", systemImage: "plus") }
+                    .help("Import a PDF, EPUB, text or Markdown file")
+            }
+        }
+        .keyboardShortcut("o", modifiers: .command)
+        .disabled(library.working != nil || library.bookImport != nil)
+    }
+
     @ViewBuilder private var libraryWork: some View {
         if let work = library.working {
             HStack(spacing: 10) {
@@ -263,6 +282,28 @@ struct DesktopShelf: View {
                 Text(work)
                 Spacer()
             }.padding(13).background(.bar)
+        } else if let activity = library.bookImport {
+            HStack(spacing: 10) {
+                if activity.progress.total > 0 {
+                    ProgressView(value: Double(activity.progress.completed), total: Double(activity.progress.total))
+                        .frame(width: 62)
+                } else {
+                    ProgressView().controlSize(.small)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(activity.filename).lineLimit(1)
+                    Text(importStage(activity.progress.stage)).font(.caption).foregroundStyle(palette.muted)
+                }
+                Spacer(minLength: 40)
+            }.padding(13).background(.bar)
+        }
+    }
+
+    private func importStage(_ stage: ImportProgress.Stage) -> LocalizedStringKey {
+        switch stage {
+        case .retaining: "Saving the original on this Mac…"
+        case .extracting: "Preparing the book for reading…"
+        case .verifying: "Checking the offline copy…"
         }
     }
 

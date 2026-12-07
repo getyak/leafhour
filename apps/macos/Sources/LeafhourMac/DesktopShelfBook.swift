@@ -176,6 +176,22 @@ private struct ShelfBookStatus: View {
                     Text("Opening book…")
                 }
                 .allowsHitTesting(false)
+            } else if let book = entry.local, let activity = library.bookUploads.activities[book.id],
+                      entry.remote == nil {
+                switch activity {
+                case .pending:
+                    Label("Sync Pending", systemImage: "arrow.triangle.2.circlepath")
+                case .uploading:
+                    HStack(spacing: 5) {
+                        ProgressView().accessibilityHidden(true)
+                        Text("Syncing…")
+                    }
+                case .failed(let message):
+                    Button("Retry Sync") { Task { await library.syncBookToShelf(book) } }
+                        .buttonStyle(.link).help(message)
+                case .synced:
+                    Label("Synced", systemImage: "checkmark.icloud")
+                }
             } else if let remote = entry.remote, let activity = library.offlineSaves.activity(for: remote.id) {
                 switch activity {
                 case .saving(let progress):
@@ -238,8 +254,13 @@ private struct ShelfBookActions: View {
             Button("Reading Notes", systemImage: "note.text") {
                 Task { await library.open(entry, readingNotes: true) }
             }
-            if hasLocalOriginal {
+            if hasLocalOriginal, let book = entry.local {
                 Button("Quick Look at Original", systemImage: "eye", action: showOriginal)
+                if entry.remote == nil, library.account != nil, library.bookUploads.activities[book.id] == nil {
+                    Button("Sync to Library", systemImage: "arrow.up.icloud") {
+                        Task { await library.syncBookToShelf(book) }
+                    }
+                }
             }
             if let url = entry.publicURL {
                 ShareLink(item: url) { Label("Share Book Link", systemImage: "square.and.arrow.up") }
@@ -279,7 +300,7 @@ private struct ShelfBookActions: View {
             if canChangeAccountShelf || hasLocalOriginal {
                 Divider()
                 Button("Remove from Shelf…", systemImage: "archivebox", role: .destructive, action: requestRemoval)
-                    .disabled(library.changingShelf)
+                    .disabled(library.changingShelf || entry.local.map { library.bookUploads.activities[$0.id] == .uploading } == true)
             }
         }
     }

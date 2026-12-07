@@ -194,7 +194,7 @@ public actor OfflineLibrary {
         defer { try? Disk.fm.removeItem(at: stage) }
         let limits = self.limits, kind = job.kind, filename = job.filename
         let parsed = try await Self.importWork {
-            try Self.buildPackage(source: original, kind: kind, filename: filename, id: id, destination: stage, limits: limits, progress: progress)
+            try Self.buildPackage(source: original, kind: kind, filename: filename, id: id, destination: stage, limits: limits, progress: progress, retainedSourceDigest: hash)
         }
         try Task.checkCancellation()
         // Another job may have published identical bytes while this worker ran.
@@ -221,11 +221,11 @@ public actor OfflineLibrary {
     private func build(source: URL, kind: BookKind, filename: String, id: String, destination: URL, preservedTextBook: LocalBook? = nil, translationDefaultsVersion: Int? = 1) throws -> LocalBook {
         try Self.buildPackage(source: source, kind: kind, filename: filename, id: id, destination: destination, limits: limits, preservedTextBook: preservedTextBook, translationDefaultsVersion: translationDefaultsVersion)
     }
-    private nonisolated static func buildPackage(source: URL, kind: BookKind, filename: String, id: String, destination: URL, limits: ImportLimits, progress: @Sendable (ImportProgress) -> Void = { _ in }, preservedTextBook: LocalBook? = nil, translationDefaultsVersion: Int? = 1) throws -> LocalBook {
+    private nonisolated static func buildPackage(source: URL, kind: BookKind, filename: String, id: String, destination: URL, limits: ImportLimits, progress: @Sendable (ImportProgress) -> Void = { _ in }, preservedTextBook: LocalBook? = nil, translationDefaultsVersion: Int? = 1, retainedSourceDigest: String? = nil) throws -> LocalBook {
         try Disk.directory(destination)
         let copy = destination.appendingPathComponent("source." + kind.rawValue)
         try Disk.fm.copyItem(at: source, to: copy)
-        let sourceDigest = try Disk.hashFile(source)
+        let sourceDigest = try retainedSourceDigest ?? Disk.hashFile(source)
         guard try Disk.hashFile(copy) == sourceDigest else { throw LibraryError.invalid("原件复制校验失败。") }
         var book = try preservedTextBook ?? BookParser.parse(source: copy, kind: kind, filename: filename, id: id, destination: destination, limits: limits, progress: progress)
         book.sourceVersion = "sha256-" + sourceDigest
@@ -241,7 +241,8 @@ public actor OfflineLibrary {
             let values = try file.resourceValues(forKeys: Set(keys))
             guard values.isSymbolicLink != true else { throw LibraryError.invalid("离线文件含符号链接。") }
             if values.isRegularFile == true {
-                digests.append(FileDigest(path: try Disk.safePath(path), sha256: try Disk.hashFile(file), bytes: try Disk.size(file)))
+                let digest = file == copy ? sourceDigest : try Disk.hashFile(file)
+                digests.append(FileDigest(path: try Disk.safePath(path), sha256: digest, bytes: try Disk.size(file)))
             }
         }
         let manifest = OfflineManifest(bookID: id, files: digests.sorted { $0.path < $1.path })
@@ -271,6 +272,29 @@ public actor OfflineLibrary {
             throw LibraryError.invalid("原件版本或归属已变更。")
         }
         return try Disk.url(bookDirectory(id), "source." + book.kind.rawValue)
+    }
+    /// Verify the retained original outside the profile actor so preparing an upload
+    /// cannot make a reader wait behind a full package verification.
+    public func originalUploadData(for expected: LocalBook) async throws -> Data {
+        let current = try shelfBook(expected.id)
+        guard current.cloud == nil, current.sourceVersion == expected.sourceVersion,
+              current.originalFilename == expected.originalFilename, current.kind == expected.kind else {
+            throw LibraryError.invalid("原件版本或归属已变更。")
+        }
+        let url = try Disk.url(bookDirectory(current.id), "source." + current.kind.rawValue)
+        let limit = CloudOriginalUploadPolicy.maximumBytes(filename: current.originalFilename)
+        return try await Self.importWork {
+            let size = try Disk.size(url)
+            guard size > 0, size <= limit else {
+                throw CloudRequestError(status: 413, message: "文件为空或超过此格式的云端上传上限（\(limit / 1024 / 1024) MB），仍可在此设备阅读。")
+            }
+            let bytes = try Data(contentsOf: url)
+            guard bytes.count == size, "sha256-" + Disk.hash(bytes) == current.sourceVersion else {
+                throw LibraryError.invalid("本机原件校验失败，请修复后重试上传。")
+            }
+            try Task.checkCancellation()
+            return bytes
+        }
     }
     public func readingOpening(_ id: String) throws -> LocalReadingOpening {
         let directory = try bookDirectory(id)

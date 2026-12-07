@@ -1,4 +1,5 @@
 import AppKit
+import CryptoKit
 import Foundation
 import SwiftUI
 import LeafhourCore
@@ -57,7 +58,7 @@ final class DesktopReadingFlowTests: XCTestCase {
         let original = directory.appendingPathComponent("lanterns.txt")
         let text = Data("The lanterns lit the northern road.".utf8)
         try text.write(to: original)
-        await model.importFile(original)
+        try await importAndOpen(original, in: model)
         try await model.closeReader()
         let entry = try XCTUnwrap(model.entries.first)
         await model.setShelfVisibility(entry, removed: true)
@@ -89,7 +90,7 @@ final class DesktopReadingFlowTests: XCTestCase {
 
         let original = directory.appendingPathComponent("device-book.md")
         try Data("# River\n\nThe ferry crossed the river.\n\n# Hill\n\nThey followed the lanterns up the hill.".utf8).write(to: original)
-        await model.importFile(original)
+        try await importAndOpen(original, in: model)
         let reader = try XCTUnwrap(model.reader)
         let conversation = try XCTUnwrap(model.conversation)
         XCTAssertEqual(conversation.engineBlocker, .signIn)
@@ -400,7 +401,7 @@ final class DesktopReadingFlowTests: XCTestCase {
         let model = DesktopLibrary(root: directory.appendingPathComponent("library"),
                                    cloud: CloudLibraryClient(baseURL: URL(string: "https://listening-fixture.invalid")!))
         await model.start()
-        await model.importFile(url)
+        try await importAndOpen(url, in: model)
         let reader = try XCTUnwrap(model.reader, model.error ?? "")
         let passage = try XCTUnwrap(reader.chapter.passages.first)
         let text = DesktopNarrationText(passage.text, usesMarkdown: false)
@@ -422,6 +423,89 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertEqual(model.listening.phase, .playing)
     }
 
+    func testImportAddsAnOfflineBookWithoutReplacingTheCurrentReader() async throws {
+        let directory = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let model = DesktopLibrary(root: directory.appendingPathComponent("library"),
+                                   cloud: CloudLibraryClient(baseURL: URL(string: "https://reader-fixture.invalid")!))
+        await model.start()
+        let first = directory.appendingPathComponent("river.txt")
+        try Data("The river passed below the bridge.".utf8).write(to: first)
+        await model.importFile(first)
+        await model.open(try XCTUnwrap(model.entries.first))
+        let currentReader = try XCTUnwrap(model.reader)
+
+        let second = directory.appendingPathComponent("hill.txt")
+        try Data("A light shone on the hill.".utf8).write(to: second)
+        await model.importFile(second)
+
+        XCTAssertTrue(model.reader === currentReader)
+        let imported = try XCTUnwrap(model.entries.first { $0.local?.originalFilename == "hill.txt" })
+        XCTAssertTrue(imported.isOffline)
+        await model.open(imported)
+        XCTAssertEqual(model.reader?.book.chapters.first?.passages.first?.text, "A light shone on the hill.")
+        try await model.closeReader()
+    }
+
+    func testBookRemainsReadableWhileCloudSyncFailsAndResumesAfterRestart() async throws {
+        let directory = try testDirectory()
+        let original = directory.appendingPathComponent("lanterns.txt")
+        let bytes = Data("The lanterns lit the northern road.".utf8)
+        try bytes.write(to: original)
+        let fixture = BookUploadFixture(bytes: bytes)
+        DesktopFlowProtocol.bookUpload = fixture
+        defer {
+            fixture.finishFirstUpload.signal()
+            DesktopFlowProtocol.bookUpload = nil
+            try? FileManager.default.removeItem(at: directory)
+        }
+        let account = CloudAccount(id: DesktopFlowProtocol.owner, email: "reader@example.invalid", displayName: nil)
+        let credential = CloudCredential(account: account, token: "isolated-fixture")
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DesktopFlowProtocol.self]
+        let base = try XCTUnwrap(URL(string: "https://book-upload-fixture.invalid"))
+        let cloud = CloudLibraryClient(baseURL: base, credential: credential, configuration: configuration)
+        let model = DesktopLibrary(root: directory, cloud: cloud)
+        await model.start()
+        await model.importFile(original, syncToShelf: true)
+
+        let local = try XCTUnwrap(model.entries.first { $0.local?.originalFilename == "lanterns.txt" })
+        let book = try XCTUnwrap(local.local)
+        XCTAssertTrue(local.isOffline)
+        let started = await waitForBookUpload { fixture.operations.count == 1 }
+        XCTAssertTrue(started, "The upload should be waiting for the server while the local book is already visible.")
+        await model.open(local)
+        let reader = try XCTUnwrap(model.reader)
+        XCTAssertEqual(reader.book.chapters.first?.passages.first?.text, "The lanterns lit the northern road.")
+
+        fixture.finishFirstUpload.signal()
+        let failed = await waitForBookUpload {
+            if case .failed = model.bookUploads.activities[book.id] { return true }
+            return false
+        }
+        XCTAssertTrue(failed)
+        XCTAssertTrue(model.reader === reader)
+        XCTAssertNil(model.error)
+        try await model.closeReader()
+
+        let restartedCloud = CloudLibraryClient(baseURL: base, credential: credential, configuration: configuration)
+        let restarted = DesktopLibrary(root: directory, cloud: restartedCloud)
+        await restarted.start()
+        let synced = await waitForBookUpload { restarted.entries.contains { $0.remote?.id == fixture.bookID } }
+        XCTAssertTrue(synced)
+        let operations = fixture.operations
+        XCTAssertEqual(operations.count, 2)
+        XCTAssertEqual(Set(operations).count, 1, "A restart must reuse the original operation.")
+        let entries = restarted.entries.filter { $0.local?.id == book.id || $0.remote?.id == fixture.bookID }
+        XCTAssertEqual(entries.count, 1, "The cloud receipt should join the same local book to the shelf.")
+        let joined = try XCTUnwrap(entries.first)
+        XCTAssertEqual(joined.local?.id, book.id)
+        XCTAssertTrue(joined.isOffline)
+        await restarted.open(joined)
+        XCTAssertEqual(restarted.reader?.book.id, book.id)
+        try await restarted.closeReader()
+    }
+
     func testOfflineImportAndNarrationCursorCanCrossChapterBoundaries() async throws {
         let directory = try testDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -430,7 +514,7 @@ final class DesktopReadingFlowTests: XCTestCase {
         let model = DesktopLibrary(root: directory.appendingPathComponent("library"),
                                    cloud: CloudLibraryClient(baseURL: URL(string: "https://reader-fixture.invalid")!))
         await model.start()
-        await model.importFile(bookURL)
+        try await importAndOpen(bookURL, in: model)
         let reader = try XCTUnwrap(model.reader, model.error ?? "")
         XCTAssertGreaterThanOrEqual(reader.book.chapters.count, 2)
         let chapter = reader.book.chapters[0]
@@ -599,7 +683,7 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertEqual(model.reader?.book.id, cachedBook.id)
         let importURL = directory.appendingPathComponent("offline-import.txt")
         try Data("An import while the connection is stalled.".utf8).write(to: importURL)
-        await model.importFile(importURL)
+        try await importAndOpen(importURL, in: model)
         let importedID = model.reader?.book.id
         XCTAssertNotNil(importedID)
         DesktopFlowProtocol.finishExpiredRestore.signal()
@@ -671,7 +755,7 @@ final class DesktopReadingFlowTests: XCTestCase {
 
         let file = directory.appendingPathComponent("paper.txt")
         try Data("A passage that was opened on this Mac.".utf8).write(to: file)
-        await model.importFile(file)
+        try await importAndOpen(file, in: model)
         let untouched = try XCTUnwrap(model.reader, model.error ?? "")
         XCTAssertNil(untouched.state.lastActivityAt)
         try await model.closeReader()
@@ -687,7 +771,7 @@ final class DesktopReadingFlowTests: XCTestCase {
 
         let second = directory.appendingPathComponent("unread.txt")
         try Data("An unread book opened after the real reading session.".utf8).write(to: second)
-        await model.importFile(second)
+        try await importAndOpen(second, in: model)
         let unread = try XCTUnwrap(model.reader, model.error ?? "")
         XCTAssertNil(unread.state.lastActivityAt)
         try await model.closeReader()
@@ -1007,7 +1091,7 @@ final class DesktopReadingFlowTests: XCTestCase {
         let cloud = CloudLibraryClient(baseURL: URL(string: "https://reader-fixture.invalid")!)
         let library = DesktopLibrary(root: root.appendingPathComponent("library"), cloud: cloud)
         await library.start()
-        await library.importFile(url)
+        try await importAndOpen(url, in: library)
         let reader = try XCTUnwrap(library.reader)
         let conversation = try XCTUnwrap(library.conversation)
         let passage = try XCTUnwrap(reader.chapter.passages.first)
@@ -1307,10 +1391,60 @@ final class DesktopReadingFlowTests: XCTestCase {
         }
     }
 
+    private func waitForBookUpload(_ condition: () -> Bool) async -> Bool {
+        for _ in 0..<250 {
+            if condition() { return true }
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        return false
+    }
+
+    private func importAndOpen(_ url: URL, in model: DesktopLibrary) async throws {
+        await model.importFile(url)
+        let entry = try XCTUnwrap(model.entries.first { $0.local?.originalFilename == url.lastPathComponent }, model.error ?? "")
+        await model.open(entry)
+    }
+
     private func testDirectory() throws -> URL {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
         return directory
+    }
+}
+
+private final class BookUploadFixture {
+    let bytes: Data
+    let bookID = "private-upload-fixture"
+    let finishFirstUpload = DispatchSemaphore(value: 0)
+    private let version: String
+    private let lock = NSLock()
+    private var received: [String] = []
+    private var published = false
+
+    init(bytes: Data) {
+        self.bytes = bytes
+        version = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+    }
+
+    var operations: [String] { lock.withLock { received } }
+
+    func complete(operationID: String) -> (Int, String) {
+        let attempt = lock.withLock {
+            received.append(operationID)
+            return received.count
+        }
+        if attempt == 1 {
+            _ = finishFirstUpload.wait(timeout: .now() + 8)
+            return (503, #"{"error":"The fixture could not finish the upload."}"#)
+        }
+        lock.withLock { published = true }
+        return (201, #"{"bookId":"\#(bookID)","contentVersion":"\#(version)"}"#)
+    }
+
+    func snapshot(user: String) -> String {
+        let visible = lock.withLock { published }
+        let book = #"{"bookId":"\#(bookID)","contentVersion":"\#(version)","title":"Lanterns","visibility":"private","source":{"format":"txt"}}"#
+        return #"{"user":\#(user),"books":[\#(visible ? book : "")],"kind":"leafhour-account-shelf-v1","archivedBooks":[],"shelf":{"order":[],"archived":{},"pinned":[],"pinsInitialized":true,"revision":1}}"#
     }
 }
 
@@ -1321,6 +1455,7 @@ private final class DesktopFlowProtocol: URLProtocol {
     static var onNoteUpload: ((CloudJSON) -> Void)?
     static var reconnectingProgress: ReconnectingProgress?
     static var shelfMutation: ShelfMutationFixture?
+    static var bookUpload: BookUploadFixture?
     private static let mocks = NSLock()
     private static var sentTranslations: [String] = []
     static var translationRequests: [String] { mocks.withLock { sentTranslations } }
@@ -1343,7 +1478,7 @@ private final class DesktopFlowProtocol: URLProtocol {
         ["reader-fixture.invalid", "recency-fixture.invalid", "reconnect-fixture.invalid", "history-fixture.invalid",
          "note-fixture.invalid", "account-notes-fixture.invalid", "receipt-fixture.invalid", "partial-reply-fixture.invalid",
          "edition-fixture.invalid", "shelf-chat-fixture.invalid", "translation-mode-fixture.invalid", "device-time-fixture.invalid",
-         "shelf-mutation-fixture.invalid", "saved-session-fixture.invalid"]
+         "shelf-mutation-fixture.invalid", "saved-session-fixture.invalid", "book-upload-fixture.invalid"]
             .contains(request.url?.host ?? "")
     }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -1364,7 +1499,8 @@ private final class DesktopFlowProtocol: URLProtocol {
         let book = #"{"bookId":"fixture-novel","title":"A Novel","author":"R. Reader","contentVersion":"\#(version)","source":{"format":"txt"},"visibility":"public"\#(activity)}"#
         let body: String
         switch url.path {
-        case "/api/auth/session" where url.host == "device-time-fixture.invalid":
+        case "/api/auth/session" where url.host == "book-upload-fixture.invalid",
+             "/api/auth/session" where url.host == "device-time-fixture.invalid":
             body = #"{"user":\#(user)}"#
         case "/api/auth/password":
             XCTAssertEqual(request.httpMethod, "POST")
@@ -1376,10 +1512,28 @@ private final class DesktopFlowProtocol: URLProtocol {
             if let release = Self.onShelfRequest?() { _ = release.wait(timeout: .now() + 5) }
             XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), Self.owner)
             XCTAssertEqual(request.value(forHTTPHeaderField: "Cookie"), "marginalia_session=isolated-fixture")
-            if url.host == "shelf-mutation-fixture.invalid", let fixture = Self.shelfMutation {
+            if let fixture = Self.bookUpload, url.host == "book-upload-fixture.invalid" {
+                body = fixture.snapshot(user: user)
+            } else if url.host == "shelf-mutation-fixture.invalid", let fixture = Self.shelfMutation {
                 body = fixture.snapshot(user: user, book: book)
             } else {
                 body = #"{"user":\#(user),"books":[\#(book)],"kind":"leafhour-account-shelf-v1","archivedBooks":[],"shelf":{"order":["fixture-novel"],"archived":{},"pinned":[],"pinsInitialized":true,"revision":1}}"#
+            }
+        case "/api/library/upload/start" where url.host == "book-upload-fixture.invalid":
+            body = #"{"id":"fixture","url":"https://book-upload-fixture.invalid/storage/v1/object/upload/sign/fixture"}"#
+        case "/storage/v1/object/upload/sign/fixture" where url.host == "book-upload-fixture.invalid":
+            XCTAssertEqual(request.httpMethod, "PUT")
+            XCTAssertNil(request.value(forHTTPHeaderField: "Cookie"))
+            XCTAssertNil(request.value(forHTTPHeaderField: "X-Reader-Owner"))
+            XCTAssertEqual(requestBody(), Self.bookUpload?.bytes)
+            body = "{}"
+        case "/api/library/upload/complete" where url.host == "book-upload-fixture.invalid":
+            if let payload = requestBody(), let operationID = try? CloudJSON.decode(payload)["operationId"].string,
+               let fixture = Self.bookUpload {
+                (status, body) = fixture.complete(operationID: operationID)
+            } else {
+                status = 400
+                body = "{}"
             }
         case "/api/library/pins", "/api/library/books/fixture-novel/archive", "/api/library/books/fixture-novel/restore":
             XCTAssertEqual(request.value(forHTTPHeaderField: "X-Reader-Owner"), Self.owner)

@@ -60,7 +60,8 @@ struct ShelfEntry: Identifiable {
     }
     var isOlderEdition: Bool {
         guard let local, let remote else { return false }
-        return local.cloud?.contentVersion != remote.contentVersion
+        if let identity = local.cloud { return identity.contentVersion != remote.contentVersion }
+        return local.sourceVersion != "sha256-" + remote.contentVersion
     }
     var publicURL: URL? { remote?.publicReadingURL() }
     var giftBookID: String? {
@@ -72,6 +73,12 @@ struct ShelfEntry: Identifiable {
     static func sample(_ classic: DesktopClassic) -> Self {
         Self(id: "classic-" + classic.id, local: nil, remote: nil, classic: classic)
     }
+}
+
+struct DesktopBookImport {
+    let id = UUID()
+    let filename: String
+    var progress = ImportProgress(stage: .retaining)
 }
 
 @MainActor @Observable
@@ -99,6 +106,8 @@ final class DesktopLibrary {
     private(set) var changingShelf = false
     private var localArchivedIDs: Set<String> = []
     let offlineSaves = OfflineBookSaves()
+    let bookUploads = DesktopBookUploads()
+    private(set) var bookImport: DesktopBookImport?
     let agentSettings: AgentSettings
     let covers: CloudCoverCache
     let shelfThumbnails = ShelfThumbnails()
@@ -163,26 +172,42 @@ final class DesktopLibrary {
 
     var entries: [ShelfEntry] {
         let remote = shelf?.books ?? []
+        let archived = shelf?.archivedBooks ?? []
+        let linked = linkedOriginals(for: remote + archived)
+        let linkedIDs = Set(linked.values.map(\.id))
         let cloudIDs = Set(remote.map(\.id)).union(shelf?.archivedBookIDs ?? [])
-        return accountEntries(remote) + localBooks.filter {
-            guard !localArchivedIDs.contains($0.id) else { return false }
+        let device = localBooks.filter {
+            guard !localArchivedIDs.contains($0.id), !linkedIDs.contains($0.id) else { return false }
             guard let identity = $0.cloud else { return true }
             return identity.ownerID == account?.id && shelf?.isAuthoritative != true && !cloudIDs.contains(identity.bookID)
         }.map { ShelfEntry(id: $0.id, local: $0, remote: nil, localActivityAt: localReadingActivity[$0.id]) }
+        return device + accountEntries(remote, linked: linked)
     }
 
     var removedEntries: [ShelfEntry] {
-        accountEntries(shelf?.archivedBooks ?? []) + localBooks.filter {
+        let archived = shelf?.archivedBooks ?? []
+        return accountEntries(archived, linked: linkedOriginals(for: archived)) + localBooks.filter {
             $0.cloud == nil && localArchivedIDs.contains($0.id)
         }.map { ShelfEntry(id: $0.id, local: $0, remote: nil, localActivityAt: localReadingActivity[$0.id]) }
     }
 
-    private func accountEntries(_ remote: [CloudShelfBook]) -> [ShelfEntry] {
+    private func linkedOriginals(for remote: [CloudShelfBook]) -> [String: LocalBook] {
+        let versions = Dictionary(remote.map { ($0.id, $0.contentVersion) }, uniquingKeysWith: { current, _ in current })
+        var linked: [String: LocalBook] = [:]
+        for book in localBooks where book.cloud == nil && !localArchivedIDs.contains(book.id) {
+            guard case .synced(let receipt) = bookUploads.activities[book.id], receipt.ownerID == account?.id,
+                  receipt.sourceVersion == book.sourceVersion, let id = receipt.bookID, let version = receipt.contentVersion,
+                  versions[id] == version, linked[id] == nil else { continue }
+            linked[id] = book
+        }
+        return linked
+    }
+
+    private func accountEntries(_ remote: [CloudShelfBook], linked: [String: LocalBook]) -> [ShelfEntry] {
         let editions = downloadedEditions
-        return remote.map {
-            let book = $0
+        return remote.map { book in
             let copies = editions[book.id] ?? []
-            let saved = copies.first { $0.cloud?.contentVersion == book.contentVersion }
+            let saved = linked[book.id] ?? copies.first { $0.cloud?.contentVersion == book.contentVersion }
                 ?? copies.max { $0.importedAt < $1.importedAt }
             return ShelfEntry(id: book.id, local: saved, remote: book,
                               localActivityAt: saved.flatMap { localReadingActivity[$0.id] })
@@ -300,6 +325,8 @@ final class DesktopLibrary {
         openingEntryID = nil
         openReadingNotesOnEntry = false
         offlineSaves.reset()
+        bookUploads.reset()
+        bookImport = nil
         shelfThumbnails.reset()
         previousReader?.stopLoadingChapters()
         shelfRefresh?.cancel()
@@ -371,6 +398,7 @@ final class DesktopLibrary {
         recentID = opened
         localReadingActivity = activity
         if let owner {
+            await bookUploads.restore(books, owner: owner, library: library)
             let cached = try? await library.cloudView("shelf")
             let actions = try? await library.accountActions(ownerID: owner)
             guard marker == scopeID else { return }
@@ -430,6 +458,7 @@ final class DesktopLibrary {
             guard let self else { return }
             defer { if marker == scopeID { shelfRefresh = nil } }
             if needsSessionVerification, !(await verifySavedSession(owner: owner, marker: marker)) { return }
+            resumeBookUploads()
             do {
                 if !useCache {
                     var value = try await cloud.accountShelf(ownerID: owner)
@@ -513,12 +542,16 @@ final class DesktopLibrary {
     func setShelfVisibility(_ entry: ShelfEntry, removed: Bool) async {
         if let remote = entry.remote {
             await changeAccountShelf(removed ? .archive(bookID: remote.id) : .restore(bookID: remote.id))
-        } else if let book = entry.local, book.cloud == nil, let library {
+        } else if let book = entry.local, book.cloud == nil, let library,
+                  bookUploads.activities[book.id] != .uploading {
             let marker = scopeID
             do {
                 try await library.setLocalArchived([book.id], archived: removed)
                 let archived = try await library.localArchivedBookIDs()
-                if marker == scopeID { localArchivedIDs = archived }
+                if marker == scopeID {
+                    localArchivedIDs = archived
+                    if !removed { resumeBookUploads() }
+                }
             } catch { if marker == scopeID { status = error.localizedDescription } }
         }
     }
@@ -561,20 +594,50 @@ final class DesktopLibrary {
         status = "Some reading changes haven’t synced. " + syncProblem
     }
 
-    func importFile(_ url: URL) async {
-        guard working == nil, openingEntryID == nil, let library else { return }
+    func importFile(_ url: URL, syncToShelf: Bool = false) async {
+        guard working == nil, bookImport == nil, let library else { return }
         let marker = scopeID
-        working = String(localized: "Importing book…")
-        defer { if marker == scopeID { working = nil } }
+        let activity = DesktopBookImport(filename: url.lastPathComponent)
+        bookImport = activity
+        defer { if bookImport?.id == activity.id { bookImport = nil } }
         let accessing = url.startAccessingSecurityScopedResource()
         defer { if accessing { url.stopAccessingSecurityScopedResource() } }
         do {
-            let book = try await library.importFile(url)
+            let book = try await library.importFile(url) { [weak self] progress in
+                Task { @MainActor in
+                    guard let self, let current = self.bookImport, current.id == activity.id,
+                          progress.stage.rawValue > current.progress.stage.rawValue ||
+                            (progress.stage == current.progress.stage && progress.completed >= current.progress.completed)
+                    else { return }
+                    self.bookImport?.progress = progress
+                }
+            }
             guard marker == scopeID else { return }
             publishLocalBook(book)
-            try await openLocal(book)
+            if syncToShelf { await syncBookToShelf(book) }
         } catch is CancellationError { }
         catch { if marker == scopeID { self.error = error.localizedDescription } }
+    }
+
+    func syncBookToShelf(_ book: LocalBook) async {
+        guard let owner = account?.id, let library, book.cloud == nil, DesktopClassic.matching(book) == nil,
+              localBooks.contains(where: { $0.id == book.id && $0.sourceVersion == book.sourceVersion }),
+              !localArchivedIDs.contains(book.id) else { return }
+        let marker = scopeID
+        await bookUploads.enqueue(book, owner: owner, library: library)
+        if marker == scopeID { resumeBookUploads() }
+    }
+
+    private func resumeBookUploads() {
+        guard !needsSessionVerification, !signingOut, let owner = account?.id, let library else { return }
+        let marker = scopeID
+        bookUploads.resume(owner: owner, library: library, cloud: cloud, archived: localArchivedIDs) { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                await self.shelfRefresh?.value
+                if marker == self.scopeID { await self.refresh() }
+            }
+        }
     }
 
     func open(_ entry: ShelfEntry, currentEdition: Bool = false, readingNotes: Bool = false) async {
@@ -597,7 +660,7 @@ final class DesktopLibrary {
                 guard marker == scopeID else { return }
                 publishLocalBook(book)
                 try await openLocal(book, classic: classic)
-            } else if let local = entry.local, !currentEdition || entry.remote == nil || local.cloud?.contentVersion == entry.remote?.contentVersion {
+            } else if let local = entry.local, !currentEdition || !entry.isOlderEdition {
                 try await openLocal(local)
             } else if let remote = entry.remote, let owner = account?.id {
                 let book = try await prepareChapter(remote, owner: owner, library: library, scope: marker)

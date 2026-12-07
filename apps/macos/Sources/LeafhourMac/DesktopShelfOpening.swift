@@ -71,7 +71,9 @@ struct DesktopShelfOpening: View {
                     .font(.callout).foregroundStyle(palette.muted)
                 HStack(spacing: 9) {
                     Button("Read Alice") { openFeatured(nil) }.buttonStyle(.borderedProminent)
-                    Button("Import a Book", action: openImporter).buttonStyle(.bordered)
+                    Button(library.account == nil ? "Import a Book" : "Import and Sync Book", action: openImporter)
+                        .buttonStyle(.bordered)
+                        .disabled(library.bookImport != nil)
                 }.padding(.top, 5)
             }
         }
