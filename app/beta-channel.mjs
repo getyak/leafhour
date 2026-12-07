@@ -1,5 +1,5 @@
 // Public destinations only. An Apple-processed build is not an installation link.
-export const macReleaseVersion='0.10.0';
+export const macReleaseVersion='0.11.0';
 
 export const betaChannels=Object.freeze({
  testflightUrl:'https://testflight.apple.com/join/b5vYwr4Z',
