@@ -151,7 +151,8 @@
 "Reveal Translation" = "查看译文";
 "Hide Translation" = "收起译文";
 "Parallel Style Preview" = "对照样式预览";
-"Translation sample: 清晨，街道还很安静。" = "译文示例：清晨，街道还很安静。";
+"The street was still quiet at daybreak." = "清晨，街道还很安静。";
+"Translation sample: The street was still quiet at daybreak." = "译文示例：清晨，街道还很安静。";
 "AI translations are drafts. Passages without a translation show the original." = "AI 译文为草稿，缺译处显示原文。";
 "Secondary-click a passage to check the original." = "右键点按段落可查看原文。";
 "Reading Order" = "对照顺序";

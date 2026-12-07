@@ -124,7 +124,7 @@ struct ReaderChineseFontChoices: View {
                 let selected = preferences.fontStyle == style
                 Button { preferences.fontStyle = style } label: {
                     VStack(spacing: 6) {
-                        Text(style == .rounded ? "Aa" : "永").font(Font(ReaderTypography.font(style: style, size: 28, traits: UITraitCollection(preferredContentSizeCategory: ReaderTypography.category(for: typeSize))) as CTFont))
+                        Text(verbatim: "Aa").font(Font(ReaderTypography.font(style: style, size: 28, traits: UITraitCollection(preferredContentSizeCategory: ReaderTypography.category(for: typeSize))) as CTFont))
                         Text(title).font(.caption)
                     }.padding(.vertical, 12).frame(maxWidth: .infinity)
                         .background(Color.primary.opacity(selected ? 0.07 : 0.025), in: RoundedRectangle(cornerRadius: 12))

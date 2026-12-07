@@ -171,10 +171,11 @@ test('actual public reader updates editorial names in place while source text an
 test('parallel settings preview follows the interface language without replacing controls or changing choices',async()=>{
  const {mountParallelSettings}=await import('../app/parallel-reading.mjs');await locale.requestUiRoute('en');const f=fixture(await readFile(new URL('../app/index.html',import.meta.url),'utf8')),effects=[],owner=mountParallelSettings({document:f.document,onChange:value=>effects.push(value)}),preview=f.document.getElementById('parallel-preview'),source=preview.querySelector('.parallel-original').querySelector('p'),translation=preview.querySelector('.parallel-translation').querySelector('p'),toggle=preview.querySelector('button');
  try{
-  assert.equal(source.lang,'zh-Hans');assert.equal(source.textContent,'我究竟是谁？');assert.equal(translation.lang,'en');assert.equal(translation.textContent,'Who in the world am I?');
+  assert.equal(source.lang,'en');assert.equal(source.textContent,'Who in the world am I?');assert.equal(translation.lang,'en');assert.equal(translation.textContent,'Who am I, really?');
   toggle.dispatchEvent(new Event('click'));const expanded=toggle.getAttribute('aria-expanded');toggle.focus();
   await locale.requestUiRoute('ja');assert.equal(source.lang,'en');assert.equal(translation.lang,'ja');assert.equal(translation.textContent,'いったい私は誰なの？');assert.equal(preview.querySelector('button'),toggle);assert.equal(toggle.getAttribute('aria-expanded'),expanded);assert.equal(f.document.activeElement,toggle);assert.deepEqual(effects,[]);
-  owner?.unmount?.();const final=translation.textContent;await locale.requestUiRoute('zh-Hans');assert.equal(translation.textContent,final,'disposed preview has no locale listener');
+  await locale.requestUiRoute('zh-Hans');assert.equal(translation.lang,'zh-Hans');assert.equal(translation.textContent,'我究竟是谁？');
+  owner?.unmount?.();const final=translation.textContent;await locale.requestUiRoute('en');assert.equal(translation.textContent,final,'disposed preview has no locale listener');
  }finally{owner?.unmount?.();await locale.requestUiRoute('en');}
 });
 

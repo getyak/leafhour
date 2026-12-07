@@ -30,7 +30,8 @@ struct AppSettingsScreen: View {
                     Picker(L("界面语言"), selection: $interfaceLanguage) {
                         Text(L("跟随系统")).tag("system")
                         ForEach(InterfaceLanguage.allCases, id: \.rawValue) { language in
-                            Text(verbatim: language.nativeName).tag(language.rawValue)
+                            Text(verbatim: interfaceLocale.localizedString(forIdentifier: language.rawValue) ?? language.nativeName)
+                                .tag(language.rawValue)
                         }
                     }.accessibilityIdentifier("settings-interface-language")
                 } footer: { Text(L("只改变界面语言，书籍原文、译文、笔记和朗读声音保持原样。")) }
