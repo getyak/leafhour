@@ -45,8 +45,7 @@ test('invalid or missing beta invitations leave the public channels usable',asyn
 
 test('all download platforms are named and available on the first render',async()=>{
  const {betaPage}=await import('../app/beta-page.mjs');
- const {macReleaseVersion}=await import('../app/beta-channel.mjs');
- const macDownloadUrl=`https://github.com/getyak/leafhour/releases/download/macos-v${macReleaseVersion}/Leafhour.dmg`;
+ const macDownloadUrl='https://leafhour.com/downloads/macos';
  for(const [locale,slug] of [['en','en'],['zh-Hans','zh-hans'],['zh-Hant','zh-hant'],['ja','ja']]){
   const html=betaPage({locale,testflightUrl:null});
   const downloads=html.match(/<section[^>]*id="downloads"[\s\S]*?<\/section>/)?.[0];

@@ -10,6 +10,7 @@ import {createHostedStore} from '../../deploy/hosted-store.mjs';
 import {createHostedAuth} from '../../deploy/hosted-auth.mjs';
 import {createUiEntryHandler} from '../../api/ui-entry.js';
 import {canonicalUiEntryPath} from '../../app/ui-first-paint-codec.mjs';
+import {createMacReleaseRoutes} from '../../server/macos-release-channel.mjs';
 import {contentSecurityPolicy} from '../../server/content-security.mjs';
 import {privacyErrorDetails} from '../../server/account-privacy.mjs';
 import {billingErrorDetails} from '../../server/billing-routes.mjs';
@@ -45,6 +46,7 @@ export async function startHostedServer({env=process.env,portalFactory=createPor
   ...(authAcceptance?{disableBackground:true,catalogDir:null,translator:null,coverGenerator:null,personGenerator:null,paddleProvider:null,chatGenerator:null,companionGenerator:null,introductionGenerator:null,readingGuideGenerator:null,bookFeedGenerator:null,voiceTranscriber:null,annotationGenerator:null,notebookGenerator:null}: {})});
  const entry=entryFactory({env,storeFactory:()=>store,authFactory:()=>auth,preferencesFactory:()=>portal.uiPreferences,readTemplate:surface=>readFile(path.join(env.LEAFHOUR_TEMPLATE_ROOT||'build/modules/web/templates',surface==='read'?'read.html':'home.html'),'utf8')});
  const version={module:'hosted',sourceCommit:env.LEAFHOUR_SOURCE_COMMIT,protocol:1};
+ const macReleaseRoutes=createMacReleaseRoutes({dataDir:env.LEAFHOUR_DATA_DIR,webDir:env.LEAFHOUR_WEB_ROOT||'build/modules/web/public',sourceCommit:version.sourceCommit});
  const server=http.createServer(async(req,res)=>{
   const send=(status,body,type='application/json')=>{if(res.writableEnded||res.destroyed)return;res.statusCode=status;res.setHeader('Content-Type',type+(/^(?:text\/|application\/(?:json|javascript))/.test(type)?'; charset=utf-8':''));res.setHeader('Cache-Control','private, no-store');res.end(req.method==='HEAD'?undefined:type==='application/json'?JSON.stringify(body):body);};
   try{
@@ -59,6 +61,7 @@ export async function startHostedServer({env=process.env,portalFactory=createPor
    // Even library/book GETs repair deferred import handoffs and may wake
    // paid audio work. A candidate admits only SSR and identity reads.
    if(authAcceptance&&!acceptanceRequestAllowed(req.method,url.pathname))return send(503,{error:'服务正在准备切换，请稍后重试'});
+   if(await macReleaseRoutes({req,res,pathname:url.pathname,send}))return;
    if(candidateReadOnly&&(!['GET','HEAD'].includes(req.method)||!(canonicalUiEntryPath(url.pathname)||['/api/ui-entry','/api/ui-entry.js','/api/auth/session'].includes(url.pathname))))return send(503,{error:'服务正在准备切换，请稍后重试'});
    if(canonicalUiEntryPath(url.pathname)||['/api/ui-entry','/api/ui-entry.js'].includes(url.pathname))return await entry(req,res);
    if(!await portal.handle({req,res,url,send}))send(404,{error:'找不到这个操作'});

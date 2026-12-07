@@ -28,6 +28,12 @@ Once playback starts, press **Space** in the reading room to pause or resume. Op
 
 Use **Voice** in the listening bar to choose a Mac voice, a local model, or an online model available for the current book and text language. Signed-in readers can choose online voices in cloud books and in the bundled classics. The classics request verified catalogue passages and keep their reading position in the local copy. Changing the voice keeps the text layer, the last verified playback position, and the current play or pause state. The page follows playback by default and marks the current line in the margin. Use **Follow Along** to browse independently, then choose **Resume Following** to return to playback. Online audio may need time to prepare. When a model provides only clip-level timing, the app resumes from the last verified clip position.
 
+## Publish an update
+
+Run `apps/macos/publish-release.sh /path/to/Leafhour.dmg [release-notes.md]` from the Git checkout after signing and notarizing the app and disk image. The image carries `LICENSE.txt` and `SOURCE.txt` with the build commit and source tree. The official publisher uses the existing GitHub and VPS operator access.
+
+The command checks the signing identity, notarization, signed bundle version and source tree. It verifies the published GitHub tag and re-downloads both assets before promoting the Mac channel. It then reads back the website download redirect and the legacy `/release.json` used by installed clients. Running the same command again reuses verified assets and resumes channel publication.
+
 ## AI engines
 
 Open a book and press **⌘J** for the reading conversation. To add **Claude Code**, **Codex**, **Pi**, or **OpenCode**, find it in **Settings → Reading Engines**, choose an executable and optional model, then select **Test and Connect**. This sends a short sample prompt to the configured provider. After a verified reply, the engine appears in the conversation footer. Changes to the executable or model require another connection test. Messages to a local engine include the current passage, question, and relevant turns from that engine. Usage depends on the CLI’s model provider.
