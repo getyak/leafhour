@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,rm,readFile,mkdir,chmod,readdir} from 'node:fs/promises';
+import {mkdtemp,rm,readFile,mkdir,chmod,readdir,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import {startHostedServer} from '../apps/hosted/server.mjs';
 import {createPortal} from '../server/portal.mjs';
+import {promoteMacRelease} from '../server/macos-release-channel.mjs';
 import {createHostedHandler} from '../api/[...path].js';
 import {acceptanceEnvironment} from '../apps/hosted/auth-acceptance-policy.mjs';
 
@@ -79,6 +80,34 @@ test('hosted runtime preserves the production domain composition and loopback bo
  for(const url of ['/.env','/.git/config','/internal/control','/node_modules/package.json'])assert.equal((await request(app,url)).status,404);
  assert.deepEqual(app.received,['/api/library']);
 });
+test('Mac channel changes update both legacy clients and downloads without a Web deployment',async t=>{
+ const dir=await mkdtemp(path.join(os.tmpdir(),'leafhour-mac-update-'));
+ t.after(()=>rm(dir,{recursive:true,force:true}));
+ const web=path.join(dir,'public');
+ await mkdir(web);
+ await writeFile(path.join(web,'release.json'),JSON.stringify({sourceCommit:sha,macOSVersion:'0.10.0'}));
+ const app=await fixture(t,{env:{READER_PUBLIC_ORIGIN:'https://leafhour.example',LEAFHOUR_DATA_DIR:dir,
+  LEAFHOUR_WEB_ROOT:web,LEAFHOUR_SOURCE_COMMIT:sha,LEAFHOUR_API_PORT:'0'}});
+ assert.deepEqual(JSON.parse((await request(app,'/release.json')).text),{sourceCommit:sha,macOSVersion:'0.10.0'});
+ assert.match((await request(app,'/downloads/macos')).headers.location,/macos-v0\.10\.0\/Leafhour\.dmg$/);
+
+ const record={version:'0.11.0',build:12,sha256:'b'.repeat(64),sourceCommit:'c'.repeat(40)};
+ await promoteMacRelease(dir,record);
+ const manifest=await request(app,'/release.json');
+ assert.deepEqual(JSON.parse(manifest.text),{sourceCommit:sha,macOSVersion:'0.11.0'});
+ assert.match(manifest.headers['cache-control'],/no-store/);
+ const download=await request(app,'/downloads/macos');
+ assert.equal(download.status,302);
+ assert.equal(download.headers.location,'https://github.com/getyak/leafhour/releases/download/macos-v0.11.0/Leafhour.dmg');
+ assert.deepEqual(JSON.parse((await request(app,'/api/public/macos-release')).text),{...record,downloadURL:download.headers.location});
+ await writeFile(path.join(dir,'macos-release.json'),'{');
+ assert.equal(JSON.parse((await request(app,'/release.json')).text).macOSVersion,'0.11.0');
+ const proxy=await readFile(new URL('../apps/web/Caddyfile',import.meta.url),'utf8');
+ const paths=proxy.match(/@dynamic path ([^\n]+)/)[1].split(/\s+/);
+ assert.ok(['/release.json','/downloads/macos','/api/*'].every(route=>paths.includes(route)));
+ assert.deepEqual(app.received,[]);
+});
+
 test('only the hosted gift preview can be framed by the same origin',async t=>{
  const app=await fixture(t,{portalFactory:async()=>({handle:async({url,send})=>{
   if(url.pathname!=='/gift-preview')return false;

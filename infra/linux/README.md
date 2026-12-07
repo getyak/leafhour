@@ -100,6 +100,8 @@ For each subsequent update:
 4. Atomically replace the root-owned `current` symlink and matching release identity, restart only the Leafhour application and Web units, then read back loopback and external HTTPS source/health, login/library and affected capabilities. Record `active` only after actual verification. Do not clear user caches, sessions, drafts or private data.
 5. On failure, preserve the failed phase and evidence. Restore the previous compatible application pointer/identity and proxy/DNS route as appropriate; restart only owned units and verify actual results. Never revert the shared database or private objects as an application rollback.
 
+The Mac update channel stores its verified release record in `/var/lib/leafhour/data/macos-release.json`. The official Mac publisher serializes promotions with `macos-release.lock` and replaces the record atomically. The public download redirect and legacy `/release.json` read the same record. The Web source commit still comes from the built Web manifest. Once this reader is deployed, publishing a Mac release changes the channel without a Web deployment or service restart.
+
 Useful read-only commands on the target:
 
 ```sh

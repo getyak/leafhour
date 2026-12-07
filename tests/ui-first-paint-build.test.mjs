@@ -13,7 +13,7 @@ test('hosted canonical pages cannot be shadowed by public HTML and use the compi
  const {sourceCommit,macOSVersion}=JSON.parse(await readFile(path.join(outputDir,'release.json'),'utf8'));
  assert.match(sourceCommit,/^[a-f0-9]{40}$/);
  assert.equal(macOSVersion,macReleaseVersion);
- assert.equal(betaChannels.macDownloadUrl,'https://github.com/getyak/leafhour/releases/download/macos-v'+macOSVersion+'/Leafhour.dmg');
+ assert.equal(betaChannels.macDownloadUrl,'https://leafhour.com/downloads/macos');
  const downloads=await readFile(path.join(outputDir,'en/beta.html'),'utf8');
  assert.ok(downloads.includes('href="'+betaChannels.macDownloadUrl+'"'));
  for(const name of ['index.html','library.html','read.html'])await assert.rejects(stat(path.join(outputDir,name)),{code:'ENOENT'},'filesystem routing must reach localized HTML for '+name);
