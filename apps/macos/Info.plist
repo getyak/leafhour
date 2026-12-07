@@ -11,7 +11,7 @@
     <key>CFBundleName</key><string>Leafhour</string>
     <key>CFBundleDisplayName</key><string>Leafhour</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>0.10.0</string>
+    <key>CFBundleShortVersionString</key><string>0.11.0</string>
     <key>CFBundleURLTypes</key>
     <array>
         <dict>
@@ -21,7 +21,7 @@
             <array><string>com.cubxxw.reader</string></array>
         </dict>
     </array>
-    <key>CFBundleVersion</key><string>11</string>
+    <key>CFBundleVersion</key><string>12</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSMicrophoneUsageDescription</key><string>Use the microphone to dictate a question into your reading conversation.</string>
