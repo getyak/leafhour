@@ -1,6 +1,7 @@
 import AppKit
 import AVFoundation
 import LeafhourCore
+import Network
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -140,6 +141,7 @@ struct DesktopRoom: View {
     @State private var signIn = false
     @State private var readingRecordPrivacy = false
     @State private var importer = false
+    @State private var syncImportedBook = true
     @State private var shelfPage: ShelfPage? = .library
     @State private var split: NavigationSplitViewVisibility = .all
     @State private var showingShelfConversation = false
@@ -184,6 +186,7 @@ struct DesktopRoom: View {
                    toggleCompanion: toggleListeningWindow)
             }
         }
+        .task { await retryUploadsAfterReconnect() }
         .onChange(of: isLibraryInForeground) { _, visible in
             if visible { Task { await library.refreshIfNeeded() } }
         }
@@ -222,7 +225,9 @@ struct DesktopRoom: View {
         .sheet(isPresented: $signIn) { DesktopSignIn(library: library) }
         .fileImporter(isPresented: $importer, allowedContentTypes: [.epub, .pdf, .plainText, UTType(filenameExtension: "md") ?? .plainText]) { result in
             switch result {
-            case .success(let url): Task { await library.importFile(url) }
+            case .success(let url):
+                let sync = syncImportedBook
+                Task { await library.importFile(url, syncToShelf: sync) }
             case .failure(let error): library.error = error.localizedDescription
             }
         }
@@ -232,6 +237,22 @@ struct DesktopRoom: View {
             Text(library.error ?? "")
         }
         .tint(appearance == .dark ? ReadingPalette.dark.accent : ReadingPalette.light.accent)
+    }
+
+    private func retryUploadsAfterReconnect() async {
+        let monitor = NWPathMonitor()
+        let (paths, continuation) = AsyncStream<Bool>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        monitor.pathUpdateHandler = { continuation.yield($0.status == .satisfied) }
+        monitor.start(queue: DispatchQueue(label: "Leafhour.BookUploadConnectivity"))
+        defer {
+            monitor.cancel()
+            continuation.finish()
+        }
+        var wasOffline = false
+        for await connected in paths {
+            if connected, wasOffline, library.bookUploads.hasPendingUploads { await library.refreshIfNeeded() }
+            wasOffline = !connected
+        }
     }
 
     private var shelfContent: some View {
@@ -245,7 +266,8 @@ struct DesktopRoom: View {
             } else {
                 DesktopShelf(library: library, page: shelfPage ?? .library,
                              scrollPosition: shelfScroll, filter: $shelfFilter, search: $shelfSearch,
-                             openImporter: { importer = true }, showsConversation: $showingShelfConversation,
+                             openImporter: { syncImportedBook = true; importer = true },
+                             openLocalImporter: { syncImportedBook = false; importer = true }, showsConversation: $showingShelfConversation,
                              requestSignIn: { signIn = true },
                              onOpenConversationSource: { returningToShelfConversation = true })
                     .navigationTitle(shelfPage == .classics ? String(localized: "Classics") : String(localized: "My Library"))

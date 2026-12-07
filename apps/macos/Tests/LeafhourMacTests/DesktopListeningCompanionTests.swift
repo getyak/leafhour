@@ -305,6 +305,7 @@ final class DesktopListeningCompanionTests: XCTestCase {
         let library = DesktopLibrary(root: root.appendingPathComponent("library"), cloud: cloud, defaults: defaults)
         await library.start()
         await library.importFile(source)
+        await library.open(try XCTUnwrap(library.entries.first))
         let reader = try XCTUnwrap(library.reader)
         XCTAssertEqual(reader.chapter.passages.count, 2)
         let passage = try XCTUnwrap(reader.chapter.passages.first)

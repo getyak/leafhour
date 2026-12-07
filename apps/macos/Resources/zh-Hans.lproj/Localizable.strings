@@ -16,7 +16,6 @@
 "Import a PDF, EPUB, text or Markdown file" = "导入 PDF、EPUB、文本或 Markdown 文件";
 "Refresh Library" = "刷新书房";
 "Retry" = "重试";
-"Importing book…" = "正在导入书籍…";
 "Opening library…" = "正在打开本机书房…";
 "Opening book…" = "正在打开书籍…";
 "Downloading %@…" = "正在下载《%@》…";
@@ -644,3 +643,16 @@
 "What question does this chapter leave open?" = "这一章留下了什么值得讨论的问题？";
 "In “%@”: %@" = "关于《%@》，%@";
 "About “%@” (%@): %@" = "关于《%@》的「%@」，%@";
+"Import on This Mac Only" = "仅导入到此 Mac";
+"Import and Sync Book" = "导入并同步书籍";
+"Read on this Mac first and sync to your cloud library in the background" = "先在此 Mac 阅读，再后台同步到书房";
+"Saving the original on this Mac…" = "正在保存原件到此 Mac…";
+"Preparing the book for reading…" = "正在整理书籍正文…";
+"Checking the offline copy…" = "正在校验离线副本…";
+"Sync Pending" = "等待同步";
+"Syncing…" = "正在同步…";
+"Retry Sync" = "重试同步";
+"Synced" = "已同步";
+"Sync to Library" = "同步到书房";
+"The book is no longer queued for sync." = "这本书已不在同步队列中。";
+"The cloud library did not confirm the upload." = "云端书房尚未确认上传。";
