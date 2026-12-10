@@ -40,7 +40,7 @@ export function mountParallelSettings({document,onChange}){
   const preview=document.getElementById('parallel-preview');
   const paragraphs=[];
   const pair=createParallelPair({document,passageId:'settings-preview',variant:'interpretive',example:true,layers:[{kind:'original'},{kind:'translation'}],prose:()=>{const p=document.createElement('p');paragraphs.push(p);return p;}});preview.append(pair);
-  const updatePreview=()=>{const locale=getUiLocale();for(const [index,id]of ['parallel.preview.source','parallel.preview.translation'].entries()){const node=paragraphs[index],value=t(id);if(node.textContent!==value)node.textContent=value;node.lang=index===0?(locale==='en'?'zh-Hans':'en'):locale;}for(const node of pair.querySelectorAll('[data-ui-aria-label]'))node.setAttribute('aria-label',t(node.getAttribute('data-ui-aria-label')));for(const node of pair.querySelectorAll('[data-ui]'))node.textContent=t(node.getAttribute('data-ui'));};
+  const updatePreview=()=>{const locale=getUiLocale();for(const [index,id]of ['parallel.preview.source','parallel.preview.translation'].entries()){const node=paragraphs[index],value=t(id);if(node.textContent!==value)node.textContent=value;node.lang=index===0?'en':locale;}for(const node of pair.querySelectorAll('[data-ui-aria-label]'))node.setAttribute('aria-label',t(node.getAttribute('data-ui-aria-label')));for(const node of pair.querySelectorAll('[data-ui]'))node.textContent=t(node.getAttribute('data-ui'));};
   updatePreview();const offLocale=onUiLocaleChange(updatePreview);
   return {unmount(){offLocale();for(const off of listeners.splice(0))off();}};
 }

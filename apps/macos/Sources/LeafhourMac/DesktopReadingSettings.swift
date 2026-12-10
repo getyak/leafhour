@@ -22,6 +22,7 @@ struct DesktopReadingSettings: View {
     var columnsFit: Bool
     var translationProblem: String?
     @Environment(\.colorScheme) private var systemAppearance
+    @Environment(\.locale) private var interfaceLocale
     @State private var tab = Tab.paper
     @State private var previewRevealed = false
     private var preferences: ReaderPreferences { session.state.preferences }
@@ -73,7 +74,7 @@ struct DesktopReadingSettings: View {
                     let selected = preferences.fontStyle == font
                     Button { update(\.fontStyle, to: font) } label: {
                         VStack(spacing: 4) {
-                            Text(verbatim: "Aa 永")
+                            Text(verbatim: "Aa")
                                 .font(Font(desktopReadingFont(font, size: 20)))
                                 .accessibilityHidden(true)
                             Text(fontTitle(font)).font(.caption)
@@ -163,7 +164,7 @@ struct DesktopReadingSettings: View {
                         Picker("Translate to", selection: Binding(get: { session.translationSettings.targetLanguage }, set: selectTarget)) {
                             let source = session.translationSettings.resolvedSource(detected: session.detectedSourceLanguage)
                             ForEach(ReadingLanguage.translationTargets.filter { $0 != source }, id: \.self) { language in
-                                Text(verbatim: language.title).tag(language)
+                                Text(verbatim: language.displayName(in: interfaceLocale)).tag(language)
                             }
                         }
                         .labelsHidden().pickerStyle(.menu)
@@ -241,9 +242,9 @@ struct DesktopReadingSettings: View {
                         .buttonStyle(.plain).font(.caption).foregroundStyle(palette.accent)
                 }
                 if style != .reveal || previewRevealed {
-                    Text(verbatim: "清晨，街道还很安静。")
+                    Text("The street was still quiet at daybreak.")
                         .font(bookFont(15)).foregroundStyle(style.ink(in: palette))
-                        .accessibilityLabel("Translation sample: 清晨，街道还很安静。")
+                        .accessibilityLabel("Translation sample: The street was still quiet at daybreak.")
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

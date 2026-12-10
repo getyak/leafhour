@@ -1203,7 +1203,11 @@ final class ReaderCloudTools {
             let billing = sessionValue["billing"] as? [String: Any] ?? [:]
             let accountConversation = identity.bookID == Self.libraryChatID && action == "conversation"
             var explanation = accountConversation ? L("发送当前问题与对话，可按需查阅自己的书房和公开网络。") : action == "translation" ? L("只处理当前段落及必要的相邻上下文。直译和意译独立保存为 AI 草稿。") : L("发送当前问题与书内位置，沿用本书的对话。")
-            if let languages { explanation += "\n" + (languages.resolvedSource(detected: detectedSource)?.title ?? L("待选择")) + " → " + languages.targetLanguage.title }
+            if let languages {
+                let locale = InterfaceLanguage.current().locale
+                let source = languages.resolvedSource(detected: detectedSource)?.displayName(in: locale) ?? L("待选择")
+                explanation += "\n" + source + " → " + languages.targetLanguage.displayName(in: locale)
+            }
             if !accountConversation { explanation += L("\n\n原文：") + String(original.prefix(120)) }
             if billing["usagePolicy"] as? String == "beta" {
                 explanation += L("\n\n内测期间不限制使用额度，不扣阅读点；仅统计实际用量。")

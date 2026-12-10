@@ -36,14 +36,21 @@ export function mountContinuousTranslation({document,window,readerSession,select
  if(!section||!readerSession?.continuousTranslationAvailable)return;
  const shortcut=document.getElementById('reader-dock-translate'),settings=document.getElementById('settings-dialog');
  const viewNotice=document.getElementById('translation-view-notice');
- const target=document.getElementById('continuous-target'),status=document.getElementById('continuous-translation-status');
+ const target=document.getElementById('continuous-target'),targetOptions=document.getElementById('continuous-languages'),status=document.getElementById('continuous-translation-status');
  const buttons=Object.fromEntries([...section.querySelectorAll('button')].map(button=>[button.value,button]));
  const teardown=new AbortController(),{signal}=teardown,base='/api/translation-run';
  let job=null,followJobTarget=true,busy=false,polling=false,refreshPending=false,notice=null,timer,cached=null,scrollTimer,offeredPosition=null,navigation=0;
  const reader=()=>window.marginaliaReader;
  const preferredTarget=()=>readerSession.readingPreferences?.preferences?.preferredLanguage==='zh'?'zh':getUiLocale().split('-')[0];
  let chosenTarget=preferredTarget(),targetEdited=false;
- target.value=translationTargetLabel(chosenTarget);
+ let displayLocale=getUiLocale();
+ const targetLabel=code=>translationTargetLabel(code,displayLocale);
+ const inputTarget=()=>target.value===targetLabel(chosenTarget)?chosenTarget:translationTargetFromInput(target.value);
+ const paintTargetOptions=()=>{
+  for(const option of targetOptions?.options||[])option.value=targetLabel(option.dataset.target);
+ };
+ paintTargetOptions();
+ target.value=targetLabel(chosenTarget);
  const context=(preferSelection=false)=>{
   const view=reader(),book=view?.getBook();
   if(!book)return null;
@@ -61,7 +68,7 @@ export function mountContinuousTranslation({document,window,readerSession,select
  function paint(){
   if(signal.aborted)return;
   const source=offeredPosition||context(true),view=reader(),book=view?.getBook(),chapter=book?.chapters.find(row=>row.id===source?.chapterId);
-  const targetLanguage=translationTargetFromInput(target.value),reading=view?.getState(),active=['running','paused'].includes(job?.state);
+  const targetLanguage=inputTarget(),reading=view?.getState(),active=['running','paused'].includes(job?.state);
   const body=!!source?.passageId&&!!chapter&&(!chapter.kind||chapter.kind==='body');
   const sameLanguage=book?.visibility==='public'&&targetMatchesSource(targetLanguage,book.sourceLanguage);
   if(shortcut){
@@ -119,7 +126,7 @@ export function mountContinuousTranslation({document,window,readerSession,select
    if(cached?.chapterId===receipt.chapterId)params.set('revision',cached.revision);
    const updated=await call('?'+params,null,true);
    if(!current(receipt)||busy)return;
-   if(updated&&job?.id!==updated.id&&!targetEdited){followJobTarget=true;chosenTarget=updated.targetLanguage;target.value=translationTargetLabel(chosenTarget);}
+   if(updated&&job?.id!==updated.id&&!targetEdited){followJobTarget=true;chosenTarget=updated.targetLanguage;target.value=targetLabel(chosenTarget);}
    job=updated;
    if(updated?.pairs){cached={chapterId:receipt.chapterId,revision:updated.revision};show(updated);}
    paint();
@@ -133,7 +140,7 @@ export function mountContinuousTranslation({document,window,readerSession,select
   const action=event.currentTarget.value,position=offeredPosition||context(true);
   if(!position?.chapterId||busy)return;
   const {chapterId,contentVersion,passageId}=position,receipt={chapterId,contentVersion,passageId};
-  const selectedTarget=translationTargetFromInput(target.value);
+  const selectedTarget=inputTarget();
   if(action==='show'){
    if(!selectedTarget)return;
    chosenTarget=selectedTarget;targetEdited=true;followJobTarget=false;
@@ -151,7 +158,7 @@ export function mountContinuousTranslation({document,window,readerSession,select
     if(!atOrigin())return;
     if(quote.maxUnits&&!window.confirm(label('confirm',{points:quote.maxUnits/(readerSession.billing?.unitsPerPoint||1000000)})))return;
     job=await call('',{...request,maxUnits:quote.maxUnits});
-    followJobTarget=true;chosenTarget=job.targetLanguage;target.value=translationTargetLabel(chosenTarget);
+    followJobTarget=true;chosenTarget=job.targetLanguage;target.value=targetLabel(chosenTarget);
     if(atOrigin()){show(job,true);settings?.close();}else followJobTarget=false;
    }else if(job){
     job=await call('/'+action,{id:job.id});
@@ -161,7 +168,7 @@ export function mountContinuousTranslation({document,window,readerSession,select
  }
  target.addEventListener('input',()=>{targetEdited=true;paint();},{signal});
  target.addEventListener('change',()=>{
-  const next=translationTargetFromInput(target.value);
+  const next=inputTarget();
   if(next)chosenTarget=next;
  },{signal});
  shortcut?.addEventListener('click',()=>{
@@ -174,7 +181,7 @@ export function mountContinuousTranslation({document,window,readerSession,select
  },{signal});
  settings?.addEventListener('close',()=>{offeredPosition=null;paint();},{signal});
  document.addEventListener('reader:translation',event=>{if(event.detail.reveal!==false){followJobTarget=false;targetEdited=true;
-  if(!target.disabled){chosenTarget=event.detail.targetLanguage||'zh';target.value=translationTargetLabel(chosenTarget);}
+  if(!target.disabled){chosenTarget=event.detail.targetLanguage||'zh';target.value=targetLabel(chosenTarget);}
  }},{signal});
  for(const button of Object.values(buttons))button.addEventListener('click',act,{signal});
  for(const name of ['reader:ready','reader:chapter','visibilitychange'])document.addEventListener(name,()=>{paint();schedule(0);},{signal});
@@ -186,7 +193,14 @@ export function mountContinuousTranslation({document,window,readerSession,select
   scrollTimer=setTimeout(()=>{scrollTimer=undefined;paint();},120);
  },{signal,passive:true});
  document.addEventListener('reader:session-changed',dispose,{signal,once:true});
- const offLocale=onUiLocaleChange(()=>{if(!targetEdited&&!job){chosenTarget=preferredTarget();target.value=translationTargetLabel(chosenTarget);}paint();});
+ const offLocale=onUiLocaleChange(locale=>{
+  const showingChoice=target.value===targetLabel(chosenTarget);
+  displayLocale=locale;
+  paintTargetOptions();
+  if(!targetEdited&&!job)chosenTarget=preferredTarget();
+  if(showingChoice)target.value=targetLabel(chosenTarget);
+  paint();
+ });
  function dispose(){teardown.abort();clearTimeout(timer);clearTimeout(scrollTimer);offLocale();}
  paint();schedule(0);
  return {dispose};

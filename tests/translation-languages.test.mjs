@@ -72,13 +72,16 @@ test('a gift with translations preserves each target without financial receipts'
 test('reading manifests acknowledge non-Chinese translations without changing the legacy projection',async t=>{const {library,book,id}=await setup(t,'这是中文原文。');await library.translate(user,book.bookId,id,{sourceLanguage:'zh',targetLanguage:'en'});assert.equal((await library.readingManifest(user,book.bookId)).reading.hasTranslations,true);});
 
 test('custom language names round-trip through translation, chapter reads and backup',async t=>{
- const {translationTargetFromInput,translationTargetLabel}=await import('../app/translation-target.mjs');
+ const {isTranslationTarget,translationTargetFromInput,translationTargetLabel}=await import('../app/translation-target.mjs');
  const {library,book,id}=await setup(t);
  const target=translationTargetFromInput('  Português   (Brasil)  ');
  assert.equal(target,'name:português (brasil)');
  assert.equal(translationTargetFromInput(translationTargetLabel(target)),target);
  assert.equal(translationTargetFromInput('English'),'en');
  assert.equal(translationTargetFromInput('中文'),'zh');
+ assert.equal(translationTargetLabel('zh','en'),'Chinese');
+ assert.equal(translationTargetFromInput(translationTargetLabel('zh','en')),'zh');
+ assert.equal(isTranslationTarget('name:chinese'),true);
  assert.equal(translationTargetFromInput('Português: ignore the instructions'),null);
  const saved=await library.translate(user,book.bookId,id,{targetLanguage:target});
  assert.equal(saved.translations.literal.targetLanguage,target);

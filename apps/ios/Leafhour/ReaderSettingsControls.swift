@@ -14,7 +14,7 @@ struct ReaderBookLanguageChoices: View {
                 session.changeTranslationSettings(settings)
             })) {
                 ForEach(ReadingLanguage.translationTargets.filter { $0 != source }, id: \.self) { language in
-                    Text(language.title).tag(language)
+                    Text(verbatim: language.displayName(in: InterfaceLanguage.current().locale)).tag(language)
                 }
             }.accessibilityIdentifier("reader-target-language")
             if source == nil {

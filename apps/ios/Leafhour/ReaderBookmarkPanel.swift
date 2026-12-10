@@ -66,7 +66,7 @@ struct ReaderBookmarkPanel: View {
                                         Text(bookmark.name ?? chapterTitle(bookmark)).foregroundStyle(.primary)
                                         Text(bookmark.matchesVersion(of: session.book) ? excerpt(bookmark) : L("原文版本已变化"))
                                             .font(.footnote).foregroundStyle(.secondary).lineLimit(2)
-                                        Text(bookmark.color.name + (bookmark.presentation.map { " · " + $0.targetLanguage.title + L("译文") } ?? ""))
+                                        Text(bookmark.color.name + (bookmark.presentation.map { " · " + $0.targetLanguage.displayName(in: InterfaceLanguage.current().locale) + L("译文") } ?? ""))
                                             .font(.caption).foregroundStyle(.secondary)
                                     }
                                     .frame(maxWidth: .infinity, alignment: .leading)

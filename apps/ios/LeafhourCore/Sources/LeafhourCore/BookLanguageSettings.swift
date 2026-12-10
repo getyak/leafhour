@@ -10,6 +10,10 @@ public enum ReadingLanguage: String, Codable, CaseIterable, Sendable {
         case .fr: "Français"; case .de: "Deutsch"; case .es: "Español"; case .vi: "Tiếng Việt"
         }
     }
+    public func displayName(in locale: Locale) -> String {
+        locale.localizedString(forLanguageCode: rawValue) ?? title
+    }
+
     public static func detect(in book: LocalBook) -> Self? {
         var sample = ""
         for chapter in book.chapters.prefix(4) {
