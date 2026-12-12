@@ -14,6 +14,13 @@
 #preview-macos:checked ~ .platform-options [for=preview-macos]::before {
   background: var(--accent); box-shadow: inset 0 0 0 3px var(--paper);
 }
+@media (forced-colors: active) {
+  #preview-web:checked ~ .platform-options [for=preview-web]::before,
+  #preview-ios:checked ~ .platform-options [for=preview-ios]::before,
+  #preview-macos:checked ~ .platform-options [for=preview-macos]::before {
+    border: 5px solid Highlight;
+  }
+}
 #preview-web:focus-visible ~ .platform-options [for=preview-web],
 #preview-ios:focus-visible ~ .platform-options [for=preview-ios],
 #preview-macos:focus-visible ~ .platform-options [for=preview-macos] {

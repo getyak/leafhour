@@ -1,6 +1,6 @@
 /* The public edition uses the reader's type families. Keep all page geometry
    scoped to the homepage, which shares its compiled CSS with downloads. */
-:root:has(#home-view:not([hidden])) {
+:is(#home-view, :root:has(#home-view:not([hidden]))) {
   --gutter: clamp(24px, 6vw, 96px);
   --measure: min(100% - 2 * var(--gutter), 1260px);
   --space: clamp(48px, 5.5vw, 84px);
@@ -60,7 +60,7 @@ body:not(.library-page) > #library-sidebar .home-menu-trigger svg { width: 24px;
   height: 100%;
   object-fit: cover;
   object-position: right center;
-  mask-image: linear-gradient(90deg, transparent, black 20%);
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 20%); mask-image: linear-gradient(90deg, transparent, black 20%);
 }
 .hero-copy {
   width: var(--measure);
@@ -114,14 +114,14 @@ html:has(#home-film[open]) { overflow: hidden; }
   body:not(.library-page) > #library-sidebar .home-navigation { font-size: 14px; gap: 4px; }
   .hero-copy a { font-size: 14px; gap: 8px; }
   .hero-copy .primary { padding-inline: 16px; gap: 12px; }
-  .riverbank { object-position: 76% center; mask-image: linear-gradient(90deg,transparent 8%,black 31%); }
+  .riverbank { object-position: 76% center; -webkit-mask-image: linear-gradient(90deg,transparent 8%,black 31%); mask-image: linear-gradient(90deg,transparent 8%,black 31%); }
   .hero-description { width: 36vw; }
 }
 @media (max-width:980px) {
   body:not(.library-page) > #library-sidebar #account-button { margin-left: auto; }
 }
 @media (min-width:741px) and (max-width:980px) {
-  .riverbank { mask-image: linear-gradient(90deg, transparent 24%, black 40%); }
+  .riverbank { -webkit-mask-image: linear-gradient(90deg, transparent 24%, black 40%); mask-image: linear-gradient(90deg, transparent 24%, black 40%); }
 }
 @media (max-width:850px) {
   .hero-actions { column-gap: 12px; }
@@ -130,7 +130,7 @@ html:has(#home-film[open]) { overflow: hidden; }
   .hero-copy a { font-size: 13px; }
 }
 @media (max-width:740px) {
-  :root:has(#home-view:not([hidden])) { --gutter: clamp(18px, 6vw, 36px); }
+  :is(#home-view, :root:has(#home-view:not([hidden]))) { --gutter: clamp(18px, 6vw, 36px); }
   body:not(.library-page):has(#home-view) > .site-header { height: 68px; gap: 8px; }
   body:not(.library-page) > #library-sidebar .brand-mark { width: 30px; height: 30px; }
   body:not(.library-page) > #library-sidebar .brand-name { font-size: 27px; }
@@ -138,7 +138,7 @@ html:has(#home-film[open]) { overflow: hidden; }
   .home-hero { display: flex; flex-direction: column; align-items: stretch; }
   .riverbank {
     order: 1; position: relative; width: 100%; height: auto; margin-top: -4vw;
-    mask-image: linear-gradient(transparent,black 24%); pointer-events: none;
+    -webkit-mask-image: linear-gradient(transparent,black 24%); mask-image: linear-gradient(transparent,black 24%); pointer-events: none;
   }
   .hero-copy { padding-block: 40px 0; }
   .hero-copy h1 { font-size: clamp(42px,12vw,66px); line-height: 1.17; }
