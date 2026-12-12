@@ -5,6 +5,7 @@ import {CREDIT_UNITS} from './billing-service.mjs';
 import {createWebSearch} from './reading-agent-search.mjs';
 import {createAccountPrivacy,aiRequestScopes} from './account-privacy.mjs';
 import {createAccountDeletion} from './account-deletion.mjs';
+import {createShelfProjects} from './shelf-projects.mjs';
 import {createLockedJsonStore} from './locked-json-store.mjs';
 import {executionAuthority,withBackendExecutionAuthority} from '../packages/domain/execution-authority.mjs';
 import {LOCAL_CHAT_ID} from './local-reader-chat.mjs';
@@ -143,6 +144,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
   },statisticsOnly,dataDir:path.join(dataDir,'library'),catalogDir,documentExtractor,documentMetadata,translator:privateFunction(translator===undefined?createTranslator(env):translator),dataStore,coverGenerator:privateFunction(coverGenerator===undefined?createCoverGenerator(env):coverGenerator),schedule});
   const personSeeds=catalogDir===null?[]:await loadPeopleSeeds();
   const publicBookIds=(await library.list(null)).map(book=>book.bookId);
+  const shelfProjects=createShelfProjects({store:privacyStore,publicBookIds,accountDeletion});
   const people=createPeopleService({dataDir:path.join(dataDir,'library'),dataStore,seeds:personSeeds,publicBookIds});
   const peopleRoutes=createPeopleRoutes({people});
   const peopleFunding=createPeopleFunding({store:people.store,statisticsOnly});
@@ -163,7 +165,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
   const uiPreferences=createAccountUiPreferences({dataDir:path.join(dataDir,'library'),dataStore});
   const gifts=createBookGifts({library,dataDir:path.join(dataDir,'library'),dataStore,getProfile:profile.get});
   const giftQuotes=createGiftQuoteService({library,gifts,generator:privateFunction(giftQuoteGenerator),authorizeGeneration:user=>privacy.assert(user,'readingAI'),env,onDiagnostic:env.VERCEL==='1'?event=>console.warn(JSON.stringify(event)):undefined});
-  const visibleUser=async user=>user?{id:user.id,email:user.email||null,kind:user.kind,...await profile.get(user)}:null;
+  const visibleUser=async user=>user?{id:user.id,...(user.is_anonymous===true?{is_anonymous:true}:{}),email:user.email||null,kind:user.kind,...await profile.get(user)}:null;
   async function shelfView(user,rows){
     for(let attempt=0;attempt<3;attempt++){
       const before=await library.shelfState(user),books=await rows(user),after=await library.shelfState(user);
@@ -283,8 +285,25 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
       else send(200,sitemapWithReadingGuides(await readFile(path.join(root,'app/sitemap.xml'),'utf8')),'application/xml');
       return true;
     }
-    const isAPI=p.startsWith('/api/public-excerpts/')||p==='/api/people'||p.startsWith('/api/people/')||p.startsWith('/api/billing/')||p==='/api/admin/billing/summary'||p.startsWith('/api/auth/')||p.startsWith('/api/library')||p.startsWith('/api/agent/')||p.startsWith('/api/account/')||p.startsWith('/api/book-gifts/');
+    const shelfRoute='/api/shelf-projects';
+    if(p.startsWith(shelfRoute+'/')){
+      res.setHeader('Cache-Control','no-store');
+      if(req.method!=='GET')throw fail('不支持这个请求',405);
+      // Only these uncredentialed public links are readable off-site. Do not
+      // resolve a session, even if a same-origin visitor sent their cookie.
+      res.setHeader('Access-Control-Allow-Origin','*');
+      res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive');
+      send(200,await shelfProjects.get(p.slice(shelfRoute.length+1)));return true;
+    }
+    if(p===shelfRoute)res.setHeader('Cache-Control','private, no-store');
+    const isAPI=p===shelfRoute||p.startsWith('/api/public-excerpts/')||p==='/api/people'||p.startsWith('/api/people/')||p.startsWith('/api/billing/')||p==='/api/admin/billing/summary'||p.startsWith('/api/auth/')||p.startsWith('/api/library')||p.startsWith('/api/agent/')||p.startsWith('/api/account/')||p.startsWith('/api/book-gifts/');
     const files={'/account-reading-drain.mjs':'account-reading-drain.mjs','/account-shelf-sync.mjs':'account-shelf-sync.mjs','/reading-activity-checkpoint.mjs':'reading-activity-checkpoint.mjs','/reading-recency.mjs':'reading-recency.mjs','/reader-progress-refresh.mjs':'reader-progress-refresh.mjs','/atmosphere-motion.mjs':'atmosphere-motion.mjs','/':'home.html','/library':'home.html','/en':'home.html','/zh-hans':'home.html','/zh-hant':'home.html','/ja':'home.html','/privacy':'en/privacy.html','/en/privacy':'en/privacy.html','/zh-hans/privacy':'zh-hans/privacy.html','/zh-hant/privacy':'zh-hant/privacy.html','/ja/privacy':'ja/privacy.html','/mcp':'en/mcp.html','/en/mcp':'en/mcp.html','/zh-hans/mcp':'zh-hans/mcp.html','/zh-hant/mcp':'zh-hant/mcp.html','/ja/mcp':'ja/mcp.html','/auth.css':'auth.css','/auth-dialog.mjs':'auth-dialog.mjs','/auth-flow.mjs':'auth-flow.mjs','/auth-errors.mjs':'auth-errors.mjs','/audio-errors.mjs':'audio-errors.mjs','/auth-return.mjs':'auth-return.mjs','/auth-assets/google.png':'auth-assets/google.png','/auth-assets/apple.svg':'auth-assets/apple.svg','/portal.css':'portal.css','/portal.js':'portal.js','/owner-scope.mjs':'owner-scope.mjs','/paragraph-anchor.mjs':'paragraph-anchor.mjs','/source-language.mjs':'source-language.mjs','/upload-state.mjs':'upload-state.mjs','/library-backup.mjs':'library-backup.mjs','/reader-api.mjs':'reader-api.mjs','/reading-progress.mjs':'reading-progress.mjs','/progress-sync.mjs':'progress-sync.mjs','/reader-translation.js':'reader-translation.js','/translation-first-use.mjs':'translation-first-use.mjs','/translation-first-use.css':'translation-first-use.css'};
+    for(const file of ['shelf.html','shelf-embed.html','shelf-links.mjs','public-shelf.mjs','public-shelf-catalog.mjs','public-shelf.css','shelf-publish.mjs','shelf-publish.css'])files['/'+file]=file;
+    if(p==='/shelf.html'||p==='/shelf-embed.html'){
+      res.setHeader('Referrer-Policy','no-referrer');
+      res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive');
+      if(p==='/shelf-embed.html')res.removeHeader('X-Frame-Options');
+    }
     if(p==='/people'||/^\/(?:people|p)\/[A-Za-z0-9_-]{1,128}$/.test(p))files[p]='people.html';
     if(p.startsWith('/p/')){res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive');res.setHeader('Referrer-Policy','no-referrer');}
     for(const file of ['people.css','person-entry.css','people.mjs','people-copy.mjs','person-share.mjs','person-motion.mjs','person-return.mjs','person-return-controller.mjs','reader-companion-loader.mjs','person-model.mjs'])files['/'+file]=file;
@@ -465,6 +484,20 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     }
     const user=req.method==='GET'&&p.startsWith('/api/book-gifts/')?null:await auth.userFor(token);
     requestState.user=user;
+    if(p===shelfRoute){
+      if(!user?.id||user.is_anonymous)throw fail('请先登录自己的书房',401);
+      const expected=req.headers['x-reader-owner'];
+      if((req.method==='POST'||expected!==undefined)&&expected!==user.id){
+        res.setHeader('X-Reader-Session-Changed','1');throw fail('账户已切换，请重新进入书房',409);
+      }
+      if(req.method==='GET')send(200,await shelfProjects.list(user));
+      else{
+        const input=await jsonBody(req,8192);
+        const result=await shelfProjects.save(user,input);
+        send(Object.hasOwn(input,'id')?200:201,result);
+      }
+      return true;
+    }
     if(p==='/api/account/live-voice-privacy'){
       if(!['GET','POST'].includes(req.method))throw fail('不支持这个语音操作',405);
       if(!originAllowed)throw fail('请求来源未授权',403);
@@ -601,7 +634,9 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
         if(req.method==='GET')send(200,await accountDeletion.view(user));
         else if(req.method==='POST'){
           const result=await accountDeletion.request(user,body);
-          liveVoice?.cancelOwner(user.id);send(202,result);
+          liveVoice?.cancelOwner(user.id);
+          await shelfProjects.revokeAll(user);
+          send(202,result);
         }
         else throw fail('不支持这个请求',405);
       }

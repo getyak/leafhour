@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>Shared shelf · Leafhour</title>
+  <link rel="icon" href="/brand-assets/leafhour-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/typography.css">
+  <link rel="stylesheet" href="/interface-tokens.css">
+  <link rel="stylesheet" href="/book-binding.css">
+  <link rel="stylesheet" href="/public-shelf.css">
+  <script type="module" src="/public-shelf.mjs"></script>
+</head>
+<body data-shelf-view="public">
+  <header>
+    <a class="brand" href="/" rel="noreferrer" aria-label="Leafhour"><img aria-hidden="true" alt="" src="/brand-assets/leafhour-mark.svg" width="32" height="32"><span lang="en">Leafhour</span></a>
+    <select id="language" aria-label="Language" data-aria="language">
+      <option value="en" lang="en">English</option>
+      <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+      <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+      <option value="ja" lang="ja">日本語</option>
+    </select>
+  </header>
+  <main>
+    <section id="notice" aria-live="polite">
+      <p id="message" role="status"></p>
+      <button type="button" id="retry" data-label="retry" hidden>Try again</button>
+      <noscript>Enable JavaScript to open this shelf.</noscript>
+    </section>
+    <section id="shelf" aria-labelledby="shelf-title" hidden>
+      <h1 id="shelf-title" dir="auto" tabindex="-1"></h1>
+      <p class="description"><bdi id="byline"></bdi><span id="count"></span></p>
+      <div class="actions">
+        <button type="button" id="copy-link"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span data-label="copy">Copy link</span></button>
+        <button type="button" id="copy-embed"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 4l-4 16"/></svg><span data-label="embed">Copy embed code</span></button>
+        <button type="button" id="share"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-4 4 4-4 4 4M6 9H4v12h16V9h-2"/></svg><span data-label="share">Share</span></button>
+      </div>
+      <p id="feedback" role="status" aria-live="polite"></p>
+      <div id="manual" hidden>
+        <textarea id="copy-value" readonly rows="3" aria-labelledby="feedback" spellcheck="false"></textarea>
+        <button type="button" id="close" data-aria="close" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <ol id="books" aria-labelledby="shelf-title" role="list"></ol>
+    </section>
+  </main>
+</body>
+</html>

@@ -27,7 +27,7 @@ export function createHostedAuth({store,env=process.env,fetcher=fetch,clock=Date
     catch{return true;}
   }
   const sessionKey=token=>'auth/sessions/'+digest(token);
-  const visible=user=>({id:user.id,email:user.email||null,kind:['google','apple'].includes(user.app_metadata?.provider)?user.app_metadata.provider:'email',...providerProfile(user)});
+  const visible=user=>({id:user.id,...(user.is_anonymous===true?{is_anonymous:true}:{}),email:user.email||null,kind:['google','apple'].includes(user.app_metadata?.provider)?user.app_metadata.provider:'email',...providerProfile(user)});
   let settingsPromise,settingsExpire=0;
   async function request(route,body,access,method){
     let response,data;

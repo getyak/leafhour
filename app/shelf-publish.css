@@ -1,0 +1,119 @@
+#shelf-publish {
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: auto;
+  gap: 8px;
+  min-height: var(--action-target);
+  padding: 6px 10px;
+  color: var(--accent);
+  font-size: 14px;
+  border-radius: var(--radius-control);
+}
+#shelf-publish:active { background: var(--interaction-pressed); }
+dialog.shelf-publish-dialog {
+  --inset: 26px;
+  width: min(640px, calc(100vw - 36px));
+  max-width: none;
+  max-height: min(790px, calc(100dvh - 48px));
+  padding: 0;
+  border-radius: var(--radius-dialog);
+  background: var(--surface-raised);
+  overflow: hidden;
+  font: 14px/1.55 var(--sans);
+  overflow-wrap: anywhere;
+}
+.shelf-publish-dialog[open] { display: flex; flex-direction: column; }
+.shelf-publish-dialog :is(header,footer,.sp-caption,.sp-edition,.sp-choice,.sp-actions,.sp-move,li) { display: flex; align-items: center; }
+.shelf-publish-dialog header, .shelf-publish-dialog footer {
+  flex: none;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px var(--inset);
+}
+.shelf-publish-dialog header { border-bottom: 1px solid var(--line-hairline); }
+.shelf-publish-dialog h2 { font: 500 20px/1.4 var(--sans); letter-spacing: normal; outline: none; }
+.shelf-publish-dialog header button { margin-inline-end: -10px; }
+.shelf-publish-dialog button { min-height: 44px; min-width: 44px; padding: 7px 10px; font-size: 14px; }
+.shelf-publish-dialog button:not(.primary,.outline) { color: var(--accent); }
+.shelf-publish-dialog :is(.sp-icon,.sp-actions button,footer button:not(.outline):not([class])) { border-radius: var(--radius-control); }
+.shelf-publish-dialog button.sp-danger { color: var(--danger); }
+.shelf-publish-dialog button.sp-icon { font: 21px/1 var(--sans); padding: 0; }
+.shelf-publish-dialog button:disabled { cursor: not-allowed; }
+.shelf-publish-dialog[aria-busy] :is(.sp-body,footer) button { cursor: progress; opacity: .6; }
+.shelf-publish-dialog footer { justify-content: flex-end; flex-wrap: wrap; border-top: 1px solid var(--line-hairline); }
+.shelf-publish-dialog footer:empty, .sp-notice:empty { display: none; }
+.shelf-publish-dialog footer :is(.primary,.outline) { padding-inline: 19px; }
+.sp-body { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 20px var(--inset); scroll-padding: 20px; }
+.sp-body:empty { display: none; }
+.sp-hint, .sp-notice, .sp-counter, .sp-number, .sp-count { color: var(--muted); font-size: 13px; }
+.sp-hint { margin-block: 7px 14px; }
+.sp-notice { margin: 12px var(--inset); }
+.sp-manual { margin: 0 var(--inset) 18px; }
+.sp-error, .sp-caption:has(+ [aria-invalid=true]) .sp-counter { color: var(--danger); }
+.sp-count { margin-inline-end: auto; color: var(--accent); }
+.sp-count, .sp-number, .sp-counter { font-variant-numeric: tabular-nums; }
+.sp-name { font: 500 23px/1.4 var(--serif); }
+a.sp-name { display: flex; align-items: center; gap: 8px; min-height: 44px; width: fit-content; }
+a.sp-name::after { content: "↗"; font: 16px var(--sans); color: var(--accent); }
+.sp-project + .sp-project { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--line-hairline); }
+.sp-project .sp-hint { margin: 0 0 5px; }
+.sp-project .sp-hint span + span::before { content: " · "; }
+.sp-actions { flex-wrap: wrap; gap: 0 4px; margin-inline: -10px; }
+.sp-actions .sp-danger { margin-inline-start: auto; }
+.sp-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 12px; }
+.sp-fields label, .sp-identity, .sp-edition { min-width: 0; }
+.sp-caption { gap: 5px; justify-content: space-between; flex-wrap: wrap; }
+.sp-counter { font-size: 12px; }
+.shelf-publish-dialog :is(input:not([type=checkbox]),textarea) {
+  display: block;
+  min-width: 0;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 7px 11px;
+  font: 16px/1.4 var(--sans);
+  background: var(--paper);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-control);
+}
+.shelf-publish-dialog input:not([type=checkbox]) { width: 100%; }
+.shelf-publish-dialog input[aria-invalid=true] { border-color: var(--danger); }
+.sp-find { display: block; margin-block: 16px 10px; }
+.sp-choice { min-height: 58px; gap: 14px; margin-inline: -9px; padding: 8px 9px; border-radius: var(--radius-control); cursor: pointer; }
+.sp-choice input { flex: none; margin: 0; width: 18px; height: 18px; accent-color: var(--accent); }
+.sp-choice:has(input:checked) { background: var(--interaction-fill); }
+.sp-choice:has(input:disabled) { cursor: not-allowed; color: var(--muted); }
+.sp-edition { flex: 1; gap: 13px; }
+.sp-identity strong { display: block; font: 500 17px/1.45 var(--serif); }
+.sp-identity small { display: block; color: var(--muted); font-size: 13px; }
+.sp-order { list-style: none; margin: 0; padding: 0; }
+.sp-order li { gap: 10px; padding-block: 12px; border-top: 1px solid var(--line-hairline); }
+.sp-number { width: 2ch; }
+.sp-cover { flex: 0 0 44px; width: 44px; aspect-ratio: 2/3; background: var(--surface-soft); }
+@media (hover:hover) {
+  #shelf-publish:hover, .shelf-publish-dialog button:hover:not(.primary,.outline,:disabled),
+  .sp-choice:hover:not(:has(input:disabled)) { background: var(--interaction-fill); }
+  a.sp-name:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+}
+@media (max-width: 540px) {
+  #shelf-publish { padding-inline: 3px; font-size: 13px; }
+  dialog.shelf-publish-dialog {
+    --inset: 18px;
+    width: 100%;
+    margin: auto 0 0;
+    max-height: calc(100dvh - 12px);
+    padding-bottom: env(safe-area-inset-bottom);
+    border-radius: 12px 12px 0 0;
+  }
+  .sp-fields { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .shelf-publish-dialog footer { gap: 4px; }
+  .shelf-publish-dialog footer :is(.primary,.outline) { padding-inline: 12px; }
+  .shelf-publish-dialog header { padding-block: 8px; }
+  .sp-order li { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 0 12px; padding-bottom: 4px; }
+  .sp-move { grid-column: 2; justify-self: end; }
+}
+@media (max-height: 500px) {
+  dialog.shelf-publish-dialog { max-height: 100dvh; border-radius: 0; }
+  .shelf-publish-dialog :is(header,footer) { padding-block: 4px; }
+}

@@ -23,7 +23,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://leafhour.com/#organization","name":"Leafhour","url":"https://leafhour.com/","logo":"https://leafhour.com/brand-assets/leafhour-mark.svg"},{"@type":"WebSite","@id":"https://leafhour.com/#website","name":"Leafhour","url":"https://leafhour.com/","inLanguage":["en","zh-Hans","zh-Hant","ja"],"publisher":{"@id":"https://leafhour.com/#organization"}},{"@type":"SoftwareApplication","@id":"https://leafhour.com/#application","name":"Leafhour","url":"https://leafhour.com/","applicationCategory":"EducationalApplication","operatingSystem":"Web, iOS, macOS","description":"试读公版书，听原文，按段对照译文。"},{"@type":"WebPage","@id":"https://leafhour.com/#page","url":"https://leafhour.com/","name":"AI 时代，深度读完一本书 | Leafhour","inLanguage":"zh-Hans","isPartOf":{"@id":"https://leafhour.com/#website"},"about":{"@id":"https://leafhour.com/#application"}}]}</script>
 <link rel="stylesheet" href="/library-data.css">
 <script type="module" src="/palette-bootstrap.mjs"></script>
-<link rel="stylesheet" href="/leafhour-surfaces.css">
+<link rel="stylesheet" href="/leafhour-surfaces.css"><link rel="stylesheet" href="/shelf-publish.css">
 <link rel="stylesheet" href="/home-books.css">
 <link rel="stylesheet" href="/book-binding.css" id="book-binding-style">
 <link rel="stylesheet" href="/home-story.css">
@@ -175,7 +175,12 @@
 <section id="reading-workspace" class="workspace-arrival-shell" hidden><div data-reading-arrival="calendar"><p role="status" data-ui="ws.loading">Opening your reading records…</p></div></section>
 <div id="library-view" hidden>
   <div class="library-mobile-bar"><a class="brand" href="/" aria-label="Leafhour 首页"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 32V20A13 13 0 0 1 21 7h11v11a14 14 0 0 1-14 14H8Z"/><path d="M16 23h7v-9"/></svg></span><span class="brand-name" lang="en">Leafhour</span></a><button id="library-menu" type="button" aria-haspopup="dialog" aria-expanded="false" class="sidebar-icon-button" aria-label="打开书房导航" aria-controls="library-nav-dialog"><span data-icon="panel-left" aria-hidden="true"></span></button></div>
-  <div class="room-heading"><h1 id="room-title">我的书房</h1><span id="room-count" aria-live="polite"></span></div><p id="library-description" class="sr-only">自己的书与阅读记录。</p><p id="shelf-order-help" class="sr-only">拖动整本书调整位置，触屏可长按后移动。键盘聚焦调整位置按钮后使用左右方向键；更多操作中也可向前或向后移动。</p>
+  <div class="room-heading"><h1 id="room-title">我的书房</h1><span id="room-count" aria-live="polite"></span>
+    <button id="shelf-publish" type="button" aria-haspopup="dialog" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg>
+      <span id="shelf-publish-label"></span>
+    </button>
+  </div><p id="library-description" class="sr-only">自己的书与阅读记录。</p><p id="shelf-order-help" class="sr-only">拖动整本书调整位置，触屏可长按后移动。键盘聚焦调整位置按钮后使用左右方向键；更多操作中也可向前或向后移动。</p>
   <section id="library-filter-controls" aria-label="筛选书架">
     <div class="shelf-toolbar">
       <div class="shelf-reading-states" role="group" data-ui-aria-label="filter.status" aria-label="阅读状态"><button type="button" data-reading-status="all" aria-pressed="true">全部</button><button type="button" data-reading-status="reading" aria-pressed="false">在读</button><button type="button" data-reading-status="unread" aria-pressed="false">未读</button><button type="button" data-reading-status="finished" aria-pressed="false">读完</button></div>

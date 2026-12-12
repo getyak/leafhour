@@ -1787,5 +1787,18 @@
   "catalog/world/truyen-kieu-vi.json",
   "tools/classic_vietnamese.py",
   "app/book-covers/truyen-kieu-320.webp",
-  "app/book-covers/truyen-kieu-640.webp"
+  "app/book-covers/truyen-kieu-640.webp",
+  "server/shelf-projects.mjs",
+  "app/shelf-links.mjs",
+  "app/shelf-publish.mjs",
+  "app/shelf-publish.css",
+  "app/shelf.html",
+  "app/shelf-embed.html",
+  "app/public-shelf.mjs",
+  "app/public-shelf.css",
+  "app/public-shelf-catalog.mjs",
+  "tests/shelf-projects.test.mjs",
+  "tests/shelf-publish.test.mjs",
+  "tests/public-shelf.test.mjs",
+  "tests/shelf-routing.test.mjs"
 ]
