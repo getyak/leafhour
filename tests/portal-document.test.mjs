@@ -23,7 +23,9 @@ test('the expanded reading story is public-only and keeps its exact source entry
   assert.match(source,/<audio data-home-audio controls preload="metadata"/);
   assert.doesNotMatch(source.match(/<audio data-home-audio[^>]*>/)?.[0]||'',/\bautoplay\b/,'duration metadata must not start playback');
  assert.match(source,/book=gutenberg-alice&amp;passage=01b38ea4c710a84b-p00008&amp;layer=original/);
- const library=portalDocument(source,'/library');assert.doesNotMatch(library,/href="\/home-story\.css"/);assert.match(library,/<div id="home-view" hidden>/);
+ const library=portalDocument(source,'/library');
+ assert.match(library,/<audio data-home-audio controls preload="none"/);
+ assert.doesNotMatch(library,/href="\/home-story\.css"/);assert.match(library,/<div id="home-view" hidden>/);
 });
 test('the library response presents a complete safe English shell before JavaScript loads',async()=>{
   const source=await readFile(new URL('../app/home.html',import.meta.url),'utf8'),library=portalDocument(source,'/library');
@@ -43,11 +45,11 @@ test('the library response presents a complete safe English shell before JavaScr
 });
 test('the default homepage renders in English and every language keeps its own URL',async()=>{
   const source=await readFile(new URL('../app/home.html',import.meta.url),'utf8'),english=portalDocument(source,'/');
-  assert.match(english,/<html lang="en"(?:\s[^>]*)?>/);assert.match(english,/<link rel="canonical" href="https:\/\/leafhour.com\/">/);assert.match(english,/Read a whole book,<br>deeply\./);
+  assert.match(english,/<html lang="en"(?:\s[^>]*)?>/);assert.match(english,/<link rel="canonical" href="https:\/\/leafhour.com\/">/);assert.match(english,/Stay with<br><em>a book\.<\/em>/);
   const alias=portalDocument(source,'/en');assert.match(alias,/<link rel="canonical" href="https:\/\/leafhour.com\/">/);
   const simplified=portalDocument(source,'/zh-hans');
-  assert.match(simplified,/<html lang="zh-Hans">/);assert.match(simplified,/<link rel="canonical" href="https:\/\/leafhour.com\/zh-hans">/);assert.match(simplified,/AI 时代，<br>深度读完一本书。/);
-  for(const [route,lang,label]of [['/zh-hant','zh-Hant','AI 時代，<br>深度讀完一本書。'],['/ja','ja','AI 時代に、<br>一冊の本を深く読む。']]){
+  assert.match(simplified,/<html lang="zh-Hans">/);assert.match(simplified,/<link rel="canonical" href="https:\/\/leafhour.com\/zh-hans">/);assert.match(simplified,/静下心来，<br>读一本书。/);
+  for(const [route,lang,label]of [['/zh-hant','zh-Hant','靜下心來，<br>讀一本書。'],['/ja','ja','一冊の本を、<br>じっくりと。']]){
     const html=portalDocument(source,route);assert.match(html,new RegExp('<html lang="'+lang+'">'));assert.match(html,new RegExp('<link rel="canonical" href="https://leafhour\\.com'+route+'">'));assert.ok(html.includes(label));
   }
 });

@@ -34,7 +34,7 @@ const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;')
 export function homeSampleDocument(html,locale){
   const entry=sampleForLocale(locale),source=sampleSource(entry);
   return html
-    .replace(/(<div class="sample-heading">)[\s\S]*?(<\/div>)/,(_,before,after)=>before+'<span>'+escape(source.author)+'</span><span id="sample-source-title">'+escape(source.titles[locale]||source.titles.en)+'</span>'+after)
+    .replace(/(<div class="sample-heading">)[\s\S]*?(<\/div>)/,(_,before,after)=>before+'<span>'+escape(source.author)+'</span><h2 id="sample-source-title">'+escape((source.titles[locale]||source.titles.en).split(/\s*·/)[0])+'</h2>'+after)
     .replace(/<p class="sample-original" lang="[^"]*">[\s\S]*?<\/p>/,'<p class="sample-original" lang="'+source.lang+'">'+escape(source.text)+'</p>')
     .replace(/(<div class="sample-translation">)<span>[\s\S]*?<\/p>/,(_,before)=>before+'<span>'+escape(sampleLabel(entry,locale))+'</span><p lang="'+entry.code+'">'+escape(entry.text)+'</p>')
     .replace(/(<div class="sample-footer"><a href=")[^"]*(")/,(_,before,after)=>before+escape(sampleSourceUrl(entry))+after);
@@ -62,7 +62,7 @@ export function mountHomeSample(root,win=root?.ownerDocument?.defaultView){
   };
   group.className='sample-languages';group.setAttribute('role','group');group.setAttribute('aria-label',groupLabels[homeLocale(doc)]||groupLabels.en);
   content.className='sample-interpretation';
-  block.insertBefore(content,label);content.append(label,text);block.prepend(group);
+  block.insertBefore(content,label);content.append(label,text);card.querySelector(".sample-footer").append(group);
   const preference=win.matchMedia?.('(prefers-reduced-motion: reduce)');
   let index=sampleInterpretations.indexOf(sampleForLocale(homeLocale(doc))),timer=0,disposed=false,manual=true,hover=false,focused=card.contains(doc.activeElement);
   let visible=!win.IntersectionObserver,animations=[];
@@ -77,7 +77,13 @@ export function mountHomeSample(root,win=root?.ownerDocument?.defaultView){
     label.textContent=sampleLabel(entry,homeLocale(doc));text.textContent=entry.text;text.setAttribute('lang',entry.code);
     const source=sampleSource(entry);
     if(originalNode){originalNode.textContent=source.text;originalNode.setAttribute('lang',source.lang);}
-    if(heading){const spans=heading.querySelectorAll('span');if(spans[0])spans[0].textContent=source.author;if(spans[1])spans[1].textContent=source.titles[homeLocale(doc)]||source.titles.en;}
+    if(heading){
+      heading.querySelector('span').textContent=source.author;
+      heading.querySelector('h2').textContent=(source.titles[homeLocale(doc)]||source.titles.en).split(/\s*·/)[0];
+    }
+    for(const example of card.querySelectorAll('[data-example]')){
+      example.hidden=example.dataset.example!==(entry.source?'tao':'alice');
+    }
     if(link)link.setAttribute('href',sampleSourceUrl(entry)+'&ui='+homeLocale(doc));
     picker.value=entry.code;
     if(!animate||preference?.matches||!content.animate||!block.animate)return;

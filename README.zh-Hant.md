@@ -1,39 +1,80 @@
-<p align="center"><img src="app/brand-assets/leafhour-mark.svg" width="60" height="60" alt=""></p>
-
-<h1 align="center">Leafhour</h1>
-
-<p align="center"><strong>開源閱讀 Agent，陪你讀完一本想讀的書。</strong></p>
-
 [English](README.md) | [简体中文](README.zh-CN.md) | **繁體中文** | [日本語](README.ja.md)
 
-Leafhour 是我做的開源閱讀 Agent。讀到卡住的一句，我可以在書頁上提問。看完回答，點回它引述的段落繼續讀。你可以帶自己的書來，也可以從公版經典開始。
+<h1>
+  <a href="https://leafhour.com/zh-hant">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/readme-media/leafhour-dark.webp">
+      <img src="docs/readme-media/leafhour-light.webp" width="100%" alt="Leafhour — Stay with a book.">
+    </picture>
+  </a>
+</h1>
 
-[**在網頁讀《愛麗絲夢遊仙境》**](https://leafhour.com/read?book=gutenberg-alice&passage=01b38ea4c710a84b-p00008&layer=original&ui=zh-Hant) · [iPhone 與 iPad](https://apps.apple.com/app/leafhour/id6828101923) · [macOS](https://leafhour.com/zh-hant/beta#macos) · [在本機執行](#在本機執行) · [推廣素材與平台截圖](docs/design/leafhour-promotion/README.md)
+**Leafhour 是我做的開源閱讀 Agent。** 碰到沒讀懂的句子，我就在書頁上提問。看完回答，點回它引用的那一段接著讀。你可以帶自己的書來，也可以從公版經典開始。
 
-![Leafhour 網頁閱讀器，左側是愛麗絲的原文，右側是 Agent 的回答與出處](docs/readme-media/reading-agent.webp)
+[**讀《愛麗絲》**](https://leafhour.com/read?book=gutenberg-alice&passage=01b38ea4c710a84b-p00008&layer=original&ui=zh-Hant) · [示範](https://leafhour.com/#film) · [本機執行](#在本機執行) · [自行架設](infra/linux/README.md)
 
-[**下載螢幕錄影**](docs/readme-media/reading-agent.mp4?raw=true) · 英文介面，回答為預先撰寫的範例。選句、工具呼叫和引文跳轉都在實際執行的應用程式中完成。
+## 讀《愛麗絲》時，問一句
 
-<details>
-<summary>直接看示範</summary>
-
-![選取原句、向 Agent 提問、核對出處並回到同一則回答的錄影](docs/readme-media/reading-agent-demo.webp)
-
-</details>
-
-## 問完，回到書裡
+試讀這段原文無須登入。在 leafhour.com 登入後，可以提問並儲存閱讀進度。
 
 > 愛麗絲為什麼想看一本有圖畫、有對話的書？
 
-在《愛麗絲夢遊仙境》裡選取原句，連同問題送給 Agent。展開回答下方的「查閱與出處」，看看 Agent 查了什麼，再點選引文對照原文。看完可以回到同一則回答，也可以留在這一頁繼續讀。
+選取第一段裡以 “without pictures or conversations?” 結尾的那句話，連同問題送給 Agent。展開回答下方的「查閱與出處」，點選引文就能對照原文。看完可以回到同一則回答，也可以留在書頁上接著讀。
+
+![Leafhour 網頁閱讀器，左側是愛麗絲的原文，右側是 Agent 的回答與出處](docs/readme-media/reading-agent.webp)
+
+網頁示範中的回答是預先寫好的。選取原句、查閱原文和跳轉至出處都在 Leafhour 裡完成。<br>
+[下載原始螢幕錄影](docs/readme-media/reading-agent.mp4?raw=true)
+
+<details>
+<summary>展開看原始螢幕錄影</summary>
+
+![帶著原句提問，核對出處後回到同一則回答的錄影](docs/readme-media/reading-agent-demo.webp)
+
+</details>
+
+<details>
+<summary>查閱範圍與語音提問</summary>
 
 想對照不同章節，可以在書內對話中提問。Agent 會查閱需要的段落，預設只查目前這本書。[對話範圍與出處](docs/reading-chat-scope.md)
 
 在 iPhone 上也能用語音提問。開啟轉錄後，送出的語音訊息會保留錄音和轉錄文字。 [iPhone 閱讀體驗](docs/ios-reading-experience.md)
 
-公版片段可以直接讀。在 leafhour.com 登入後，可以提問並儲存閱讀紀錄。
+</details>
+
+## 在本機執行
+
+使用 Node.js 22，版本至少為 22.13。閱讀和匯入書籍都不需要 AI 金鑰。
+
+```sh
+git clone https://github.com/getyak/leafhour.git
+cd leafhour
+npm ci
+npm start
+```
+
+開啟[本機書房](http://127.0.0.1:8330/library)，閱讀內建經典或匯入 PDF、EPUB、TXT、Markdown。掃描版 PDF 經允許後可用已設定的 OCR 辨識。EPUB 依書內指定的順序匯入。檔案限制與原始檔保存方式見[書籍匯入](docs/book-upload-reading.md)。
+
+若要使用閱讀 Agent 或 AI 翻譯，從 [`.env.example`](.env.example) 建立 `.env`，填入 `DEEPSEEK_API_KEY`。詳見[設定](docs/configuration.md)、[本機資料與備份](docs/local-instance.md)與[自行架設](infra/linux/README.md)。執行 `npm test` 可檢查專案。
+
+## 把書和自己的想法放在一起
+
+- **對照原文與譯文。** 可以分開讀，也可以並排看。直譯和意譯分開儲存。 [閱讀語言與顯示設定](docs/reading-preferences.md)
+- **帶自己的書，下次接著讀。** 匯入書籍後可以儲存進度。事先下載的章節可以離線開啟。 [書籍匯入](docs/book-upload-reading.md) · [離線閱讀](docs/verification/2026-10-29-offline-reading-cache.md)
+- **找回讀過的內容。** 劃記、筆記和問題都能回到原文。「我的筆記」可以跨書搜尋並匯出 Markdown，在閱讀日曆裡，可以回顧每天讀了哪些書、花了多少時間。 [閱讀日曆與筆記](docs/reading-journal.md) · [書房匯出與還原](docs/library-portability.md)
 
 ## 從讀到的地方開始聽
+
+在 Mac 上，從讀到的那一段開始聽，書頁會跟著朗讀往下移動。翻到別處後，隨時可以跳回播放位置。切換聲音，也能接著聽。
+
+![《愛麗絲夢遊仙境》同一章的 Mac 原生閱讀視窗和 iPhone 聽書介面](docs/readme-media/reading-on-mac-and-iphone.webp)
+
+[iPhone 與 iPad](https://apps.apple.com/app/leafhour/id6828101923) · [macOS](https://leafhour.com/zh-hant/beta#macos)
+
+[**Mac 閱讀視窗**](app/brand-assets/product/reading-room-900.webp) · [**iPhone 聽書**](app/brand-assets/product/ios-listening.webp) · [**網頁雙語對照**](app/brand-assets/product/web-translation.webp)
+
+<details>
+<summary>朗讀聲音、試聽心得與計費</summary>
 
 聽書也是我最喜歡的功能之一。感謝字節跳動 Seed 團隊。Seed TTS 3.0 讀中文和英文時，停頓和語氣都讓我驚喜。這幾段聽起來，有我喜歡的 ElevenLabs 那種自然感。
 
@@ -41,11 +82,8 @@ Leafhour 是我做的開源閱讀 Agent。讀到卡住的一句，我可以在�
 
 - **線上聲音。** 已設定 Seed TTS 3.0 的站台可在支援線上朗讀的書裡選用。Leafhour 也串接了 Qwen、MiniMax 和 ElevenLabs 的線上語音，實際選項依平台和服務設定而定。 [線上朗讀說明](docs/natural-narration.md)
 - **Mac 本機聲音。** 搭載 Apple 晶片並使用 macOS 15 以上的 Mac，可下載 **Qwen3-TTS 0.6B** 或 **1.7B**，下載後可以離線朗讀，兩款我聽起來都不錯。也可以使用系統語音，或連接自己在這台 Mac 上執行的語音服務。 [Mac 聽書設定](apps/macos/README.md#listening-voices)
-- **邊聽邊看。** 在 Mac 上可以從目前段落開始聽，讓書頁跟著朗讀移動，也能暫停後跳回播放位置。播放時切換聲音會保留閱讀位置。
 
-![《愛麗絲夢遊仙境》同一章的 Mac 原生閱讀視窗和 iPhone 聽書介面](docs/readme-media/reading-on-mac-and-iphone.webp)
-
-[**Mac 閱讀視窗**](app/brand-assets/product/reading-room-900.webp) · [**iPhone 聽書**](app/brand-assets/product/ios-listening.webp) · [**網頁雙語對照**](app/brand-assets/product/web-translation.webp)
+</details>
 
 ## 在 Mac 上換一個 Agent
 
@@ -73,29 +111,8 @@ Leafhour 會將目前段落、問題與該引擎相關的對話交給命令列�
 
 </details>
 
-## 把書和自己的想法放在一起
-
-- **對照原文與譯文。** 可以分開讀，也可以並排看。直譯和意譯分開儲存。 [閱讀語言與顯示設定](docs/reading-preferences.md)
-- **帶自己的書，下次接著讀。** 匯入書籍後可以儲存進度。事先下載的章節可以離線開啟。 [書籍匯入](docs/book-upload-reading.md) · [離線閱讀](docs/verification/2026-10-29-offline-reading-cache.md)
-- **找回讀過的內容。** 劃記、筆記和問題都能回到原文。「我的筆記」可以跨書搜尋並匯出 Markdown，在閱讀日曆裡，可以回顧每天讀了哪些書、花了多少時間。 [閱讀日曆與筆記](docs/reading-journal.md) · [書房匯出與還原](docs/library-portability.md)
-
-## 在本機執行
-
-使用 Node.js 22，版本至少為 22.13。
-
-```sh
-git clone https://github.com/getyak/leafhour.git
-cd leafhour
-npm ci
-npm start
-```
-
-開啟[本機書房](http://127.0.0.1:8330/library)。閱讀內建經典或匯入 PDF、EPUB、TXT、Markdown，無須 AI 金鑰。掃描版 PDF 經允許後可用已設定的 OCR 辨識。EPUB 依書內指定的順序匯入。檔案限制與原始檔保存方式見[書籍匯入](docs/book-upload-reading.md)。
-
-若要使用閱讀 Agent 或 AI 翻譯，從 [`.env.example`](.env.example) 建立 `.env`，填入 `DEEPSEEK_API_KEY`。詳見[設定](docs/configuration.md)、[本機資料與備份](docs/local-instance.md)與[自行架設](infra/linux/README.md)。執行 `npm test` 可檢查專案。
-
 ## 專案與授權
 
-[公版目錄與底本](docs/world-catalog.md) · [iPhone/iPad 原始碼](apps/ios/README.md) · [macOS 原始碼](apps/macos/README.md) · [安全性](SECURITY.zh-Hant.md)
+[截圖與推廣素材](docs/design/leafhour-promotion/README.md) · [公版目錄與底本](docs/world-catalog.md) · [iPhone/iPad 原始碼](apps/ios/README.md) · [macOS 原始碼](apps/macos/README.md) · [安全性](SECURITY.zh-Hant.md)
 
 Leafhour 程式碼採用 [AGPL-3.0](LICENSE) 授權。公版目錄逐本列出底本與權利資訊。你的私人書籍和閱讀紀錄與原始碼儲存庫分開保存。

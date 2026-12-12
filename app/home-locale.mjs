@@ -9,6 +9,18 @@ import {homeReadingExamples} from './home-reading-example.mjs';
 // other public languages next to it, so one source document serves all locales:
 // [source, English, Traditional Chinese, Japanese].
 const strings=[
+  ["对照译文读原著。遇到难句，问问 AI，把自己的想法写在原句旁。", "Read the original alongside a translation. Ask AI about a passage and keep your notes in the margin.", "對照譯文讀原著。遇到難句，問問 AI，把自己的想法寫在原句旁。", "原文と訳文を並べて読む。難しい一節は AI に聞いて、気づいたことを余白に書き留める。"],
+  ["看演示", "Watch demo", "看示範", "デモを見る"],
+  ["试听一段", "Listen to a sample", "試聽一段", "朗読を聴く"],
+  ["关闭视频", "Close video", "關閉影片", "動画を閉じる"],
+  ["下载视频", "Download video", "下載影片", "動画をダウンロード"],
+  ["选中一句话，提问，再回到原文。", "Select a line, ask a question and follow the citation back.", "選取一句話，提問，再回到原文。", "一文を選んで質問し、引用から原文に戻る。"],
+  ["演示短片 · 20 秒", "Reading demo · 20 seconds", "示範短片 · 20 秒", "読書デモ · 20 秒"],
+  ["阅读示例切换", "Explore the passage", "切換閱讀範例", "読書例の切り替え"],
+  ["只看原文", "Original", "只看原文", "原文"],
+  ["对照译文", "Translation", "對照譯文", "訳文"],
+  ["回答示例", "Sample answer", "回答範例", "回答例"],
+  ["各端阅读", "Read anywhere", "各端閱讀", "どこでも読める"],
   ...experienceStrings,
   ["书架排序", "Sort books", "書架排序", "本の並び順"],
   ["最近阅读与添加", "Recently read or added", "最近閱讀與加入", "最近読んだ本・追加した本"],
@@ -16,7 +28,7 @@ const strings=[
   ["出版时间：由早到晚", "Publication: oldest first", "出版時間：由早到晚", "出版年の古い順"],
   ["出版时间：由晚到早", "Publication: newest first", "出版時間：由晚到早", "出版年の新しい順"],
   ["手动排列", "Manual order", "手動排列", "手動の並び順"],
-  ["AI 时代，<br>深度读完一本书。", "Read a whole book,<br>deeply.", "AI 時代，<br>深度讀完一本書。", "AI 時代に、<br>一冊の本を深く読む。"],
+  ["静下心来，<br>读一本书。", "Stay with<br><em>a book.</em>", "靜下心來，<br>讀一本書。", "一冊の本を、<br>じっくりと。"],
   ["带一本想读的书来。对照原文与译文，<br>卡住时问 AI，把自己的想法留在书页旁。", "Bring the book you want to read. Compare the original with a translation, ask AI about a difficult passage, and keep your own notes beside the text.", "帶一本想讀的書來。對照原文與譯文，<br>卡住時問 AI，把自己的想法留在書頁旁。", "読みたい本を持ち込む。原文と訳文を見比べ、<br>つまずいた一節は AI に聞き、自分の考えを残す。"],
   ["看看怎么读", "See how it reads", "看看怎麼讀", "読み方を見る"],
   ["《爱丽丝梦游仙境》", "Alice’s Adventures in Wonderland", "《愛麗絲夢遊仙境》", "『不思議の国のアリス』"],

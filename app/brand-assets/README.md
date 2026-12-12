@@ -45,3 +45,12 @@ The global brand is **Leafhour**, with the line **Stay with a book.** The curren
 The Leafhour wordmark uses the available system Iowan Old Style, Baskerville, Palatino, Book Antiqua or Georgia serif. Interface copy keeps the existing system sans and Chinese serif stacks. No remote font is downloaded. Inline marks inherit their surrounding text colour, including reader and dark themes. The shared identity rules are in `app/leafhour-brand.css`; the reading workspace continues to own its colour and layout preferences.
 
 The wordmark and emblem are original and not copied from the AI-company references. Their consistency, clear space and small-scale legibility follow the design principles recorded in the approved launch design. No new animated brand treatment was added; existing reduced-motion and light controls remain effective.
+
+## Riverbank, 2026-12-12
+
+The built-in OpenAI image tool generated an original bookplate of a reader
+beside a river, then a moonlit edition using the same composition. The images
+are illustrations. Both ship as 1536 × 1024 and 800 × 533 WebP files.
+The public home selects a single edition using the system appearance or the
+reader's explicit theme. The 1200 × 630 JPEG for link previews pairs the day
+illustration with the Leafhour mark and Newsreader type.

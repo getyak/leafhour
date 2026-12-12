@@ -28,6 +28,23 @@ test('the public Alice narration is pinned independently of its editable source 
  await assert.rejects(checkPublicBuild(root),/narration|Narration/);
 });
 
+test('only the reviewed product film can ship, even if a substitute is small',async t=>{
+ const root=await mkdtemp(path.join(tmpdir(),'public-home-film-'));t.after(()=>rm(root,{recursive:true,force:true}));
+ const assets=path.join(root,'brand-assets/product');await mkdir(assets,{recursive:true});
+ const file=path.join(assets,'leafhour.mp4');
+ const bytes=await readFile(new URL('../app/brand-assets/product/leafhour.mp4',import.meta.url));
+ await writeFile(file,bytes);
+ assert.equal((await checkPublicBuild(root)).largeAssets,1);
+ bytes[bytes.length-1]^=1;
+ await writeFile(file,bytes);
+ await assert.rejects(checkPublicBuild(root),/video integrity/);
+ await writeFile(file,'small replacement');
+ await assert.rejects(checkPublicBuild(root),/video integrity/);
+ await rm(file);
+ await writeFile(path.join(assets,'private.mp4'),'another recording');
+ await assert.rejects(checkPublicBuild(root),/Unregistered product video/);
+});
+
 async function fixture(t){
   const root=await mkdtemp(path.join(tmpdir(),'reader-public-build-'));
   t.after(()=>rm(root,{recursive:true,force:true}));
