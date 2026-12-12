@@ -138,7 +138,7 @@ struct ReaderListeningPanel: View {
                 if canLocate {
                     Button(action: locatePlayback) {
                         Label(L("回到朗读"), systemImage: "arrow.down.to.line")
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.footnote.weight(.medium))
                             .padding(.horizontal, 16).frame(minHeight: 44)
                             .background(paper, in: Capsule())
                             .overlay { Capsule().strokeBorder(Color.primary.opacity(0.10), lineWidth: 0.5) }
@@ -170,7 +170,7 @@ struct ReaderListeningPanel: View {
             if controls.navigationVisible {
                 Button(action: collapseTray) {
                     Image(systemName: "chevron.down").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity).frame(height: 32).contentShape(Rectangle())
+                        .frame(maxWidth: .infinity).frame(height: 44).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityLabel(L("收起播放控制"))
                     .accessibilityIdentifier("reader-listening-hide")
                 transport.padding(.horizontal, 8)

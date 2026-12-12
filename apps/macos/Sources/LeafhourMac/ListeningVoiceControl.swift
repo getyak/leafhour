@@ -304,7 +304,6 @@ struct ListeningVoiceSettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 550, height: 425)
     }
 
     private func settingRow(_ title: String, detail: String? = nil, selected: Bool, action: @escaping () -> Void) -> some View {
@@ -313,8 +312,12 @@ struct ListeningVoiceSettingsView: View {
                 Text(verbatim: title)
                 Spacer()
                 if let detail { Text(verbatim: detail).foregroundStyle(.secondary) }
-                if selected { Image(systemName: "checkmark").accessibilityHidden(true) }
+                Image(systemName: "checkmark")
+                    .foregroundStyle(.tint)
+                    .opacity(selected ? 1 : 0)
+                    .accessibilityHidden(true)
             }
+            .frame(minHeight: 24)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

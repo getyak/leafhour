@@ -72,7 +72,7 @@ struct MyReadingScreen: View {
                 .sheet(isPresented: $settings) { AppSettingsScreen(model: model, presented: true) }
                 .task(id: requestKey) { await refresh() }
                 .task(id: model.importAccountContext) { await model.loadNotebookRecords() }
-                .onChange(of: model.importAccountContext) { _, _ in path = []; openedNotes = [:]; bookmarkError = nil }
+                .onChange(of: model.importAccountContext) { _, _ in path = []; openedNotes = [:]; bookmarkError = nil; query = ""; searchFocused = false }
                 .onChange(of: model.readingJournalRevision) { _, _ in Task { await refresh() } }
                 .onAppear { rootNavigationDepthChanged(!path.isEmpty) }
                 .onChange(of: path.isEmpty) { _, empty in rootNavigationDepthChanged(!empty) }
@@ -86,10 +86,16 @@ struct MyReadingScreen: View {
             VStack(alignment: .leading, spacing: 0) {
                 let values = days.map { journal.matches(model) ? journal.seconds(on: $0, scope: effectiveScope) : nil }
                 HStack(spacing: 8) {
-                    Text(L("最近七天")).foregroundStyle(.secondary)
-                    Text(values.allSatisfy { $0 != nil } ? ReadingJournal.duration(values.compactMap { $0 }.reduce(0, +)) : "—")
-                        .contentTransition(.numericText()).accessibilityIdentifier("journal-week-duration")
-                    Spacer()
+                    let layout = textSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                        : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
+                    layout {
+                        Text(L("最近七天")).foregroundStyle(.secondary)
+                        Text(values.allSatisfy { $0 != nil } ? ReadingJournal.duration(values.compactMap { $0 }.reduce(0, +)) : "—")
+                            .font(.headline).monospacedDigit()
+                            .contentTransition(.numericText()).accessibilityIdentifier("journal-week-duration")
+                    }.fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
                     Button { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { showStatistics.toggle() } } label: {
                         Image(systemName: showStatistics ? "chevron.up" : "chevron.down").font(.caption2).foregroundStyle(.secondary)
                             .frame(width: 44, height: 44).contentShape(Rectangle())
@@ -99,23 +105,15 @@ struct MyReadingScreen: View {
                 if showStatistics { JournalSpines(dates: days, values: values) { path.append(.day($0)) } }
             }.padding(.top, 12)
             Divider()
-            HStack {
-                Text(L("最近的想法")).font(.system(.title3, design: .serif).weight(.medium))
-                Spacer()
-                Button(L("全部 →")) { section = .notes }.font(.subheadline).frame(minHeight: 44)
-                    .accessibilityLabel(L("全部笔记")).accessibilityIdentifier("journal-all-notes")
-            }
+            overviewHeading(L("最近的想法"), destination: .notes, actionLabel: L("全部笔记"),
+                            identifier: "journal-all-notes")
             ForEach(Array(notes.prefix(3))) { note in
                 Button { showNote(note) } label: { JournalNotePreview(note: note) }.buttonStyle(JournalPressStyle())
             }
             if notes.isEmpty, notesReady { Text(L("还没有笔记")).font(.body).foregroundStyle(.secondary).padding(.vertical, 12) }
             Divider()
-            HStack {
-                Text(L("书签")).font(.system(.title3, design: .serif).weight(.medium))
-                Spacer()
-                Button(L("全部 →")) { section = .bookmarks }.font(.subheadline).frame(minHeight: 44)
-                    .accessibilityLabel(L("全部书签")).accessibilityIdentifier("journal-all-bookmarks")
-            }
+            overviewHeading(L("书签"), destination: .bookmarks, actionLabel: L("全部书签"),
+                            identifier: "journal-all-bookmarks")
             ForEach(Array(bookmarks.prefix(3))) { row in bookmarkRow(row) }
             if bookmarks.isEmpty, journal.hasCompleteDeviceNotes {
                 Text(L("还没有书签")).font(.body).foregroundStyle(.secondary).padding(.vertical, 12)
@@ -123,6 +121,22 @@ struct MyReadingScreen: View {
             if let bookmarkError { Text(bookmarkError).font(.footnote).foregroundStyle(.secondary) }
         }
     }
+    private func overviewHeading(_ title: String, destination: JournalSection, actionLabel: String, identifier: String) -> some View {
+        HStack(spacing: 12) {
+            Text(title).font(.system(.title3, design: .serif).weight(.medium))
+                .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            Button { section = destination } label: {
+                HStack(spacing: 4) {
+                    Text(L("全部")).font(.subheadline)
+                    Image(systemName: "chevron.right").font(.caption.weight(.semibold))
+                }
+                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+            }
+            .accessibilityLabel(actionLabel).accessibilityIdentifier(identifier)
+        }
+    }
+
     private var bookmarkList: some View {
         VStack(alignment: .leading, spacing: 18) {
             ForEach(bookmarks) { row in bookmarkRow(row); Divider() }
@@ -156,11 +170,8 @@ struct MyReadingScreen: View {
     }
     private var notebook: some View {
         VStack(alignment: .leading, spacing: 18) {
-            HStack {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField(L("搜索书名、笔记与摘录"), text: $query).focused($searchFocused).submitLabel(.search).onSubmit { searchFocused = false }.textInputAutocapitalization(.never).autocorrectionDisabled().accessibilityIdentifier("journal-note-search")
-                if !query.isEmpty { Button(L("清除"), systemImage: "xmark.circle.fill") { query = "" }.labelStyle(.iconOnly).frame(width: 44, height: 44) }
-            }.padding(.horizontal, 12).frame(minHeight: 48).background(.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 8))
+            LibrarySearchField(prompt: L("搜索书名、笔记与摘录"), query: $query, focus: $searchFocused,
+                               identifier: "journal-note-search", clearIdentifier: "journal-note-search-clear")
             HStack {
                 Picker(L("笔记类型"), selection: $kind) { Text(L("全部类型")).tag("all"); Text(L("笔记")).tag("note"); Text(L("提问")).tag("question"); Text(L("摘录")).tag("highlight"); Text(L("草稿")).tag("draft") }.pickerStyle(.menu)
                 Spacer()

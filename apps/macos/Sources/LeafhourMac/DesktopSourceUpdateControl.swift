@@ -106,6 +106,9 @@ struct DesktopSourceUpdateSettings: View {
             LabeledContent("Leafhour Checkout") {
                 if let directory = updater.directory {
                     Text((directory.path as NSString).abbreviatingWithTildeInPath)
+                        .lineLimit(2)
+                        .truncationMode(.middle)
+                        .help(directory.path)
                         .textSelection(.enabled)
                 } else {
                     Text("Choose a local Leafhour Git checkout.").foregroundStyle(.secondary)
@@ -118,9 +121,12 @@ struct DesktopSourceUpdateSettings: View {
                 }
             }
             .disabled(updater.isApplying)
+            Text("Leafhour checks the current branch every five minutes. After updating the source, rebuild the app to run the new code.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(20)
-        .frame(width: 490, alignment: .leading)
+        .formStyle(.grouped)
         .fileImporter(isPresented: $choosingDirectory, allowedContentTypes: [.folder]) { result in
             if case .success(let url) = result {
                 invalidDirectory = !updater.selectDirectory(url)

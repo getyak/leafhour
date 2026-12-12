@@ -29,6 +29,9 @@ struct ListeningMiniPlayer: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(L("打开听书，") + session.displayTitle)
+                .accessibilityValue(status(session, speech))
+                .accessibilityAction(named: Text(L("听书目录")), contents)
+                .accessibilityAction(named: Text(L("结束听书"))) { playback.stop() }
                 .accessibilityIdentifier("listening-mini-open")
                 Button(action: toggle) {
                     Image(systemName: speech.playing ? "pause.fill" : "play.fill")

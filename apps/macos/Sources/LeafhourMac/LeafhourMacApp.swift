@@ -49,6 +49,8 @@ struct LeafhourMacApp: App {
         }
         .defaultSize(width: 1210, height: 790)
         .commands {
+            SidebarCommands()
+            LibraryImportCommands()
             DesktopReleaseCommands(updater: releaseUpdater, downloadsURL: leafhourDownloadsURL)
             ListeningWindowCommands(library: library, presentation: listeningCompanion)
         }
@@ -61,6 +63,42 @@ struct LeafhourMacApp: App {
                     .tabItem { Label("Listening Voice", systemImage: "waveform") }
                 DesktopSourceUpdateSettings(updater: sourceUpdater)
                     .tabItem { Label("Source Updates", systemImage: "arrow.down.circle") }
+            }
+            .frame(width: 550, height: 425)
+        }
+    }
+}
+
+// Only the shelf provides these actions. A reader, a settings window or the
+// detached player must not capture ⌘O and start an import in another window.
+private struct LibraryImportActions: FocusedValueKey {
+    typealias Value = LibraryImportActions
+    let signedIn: Bool
+    let enabled: Bool
+    let open: (Bool) -> Void
+}
+
+private extension FocusedValues {
+    var libraryImport: LibraryImportActions? {
+        get { self[LibraryImportActions.self] }
+        set { self[LibraryImportActions.self] = newValue }
+    }
+}
+
+private struct LibraryImportCommands: Commands {
+    @FocusedValue(\.libraryImport) private var actions
+
+    var body: some Commands {
+        CommandGroup(after: .newItem) {
+            Button(actions?.signedIn == true ? "Import and Sync Book…" : "Import Book…") {
+                actions?.open(true)
+            }
+            .keyboardShortcut("o", modifiers: .command)
+            .disabled(actions?.enabled != true)
+            if let actions, actions.signedIn {
+                Button("Import on This Mac Only…") { actions.open(false) }
+                    .keyboardShortcut("o", modifiers: [.command, .option])
+                    .disabled(!actions.enabled)
             }
         }
     }
@@ -141,7 +179,7 @@ struct DesktopRoom: View {
     @State private var signIn = false
     @State private var readingRecordPrivacy = false
     @State private var importer = false
-    @State private var syncImportedBook = true
+    @State private var importSelection: (scope: UUID, sync: Bool)?
     @State private var shelfPage: ShelfPage? = .library
     @State private var split: NavigationSplitViewVisibility = .all
     @State private var showingShelfConversation = false
@@ -224,10 +262,11 @@ struct DesktopRoom: View {
         }
         .sheet(isPresented: $signIn) { DesktopSignIn(library: library) }
         .fileImporter(isPresented: $importer, allowedContentTypes: [.epub, .pdf, .plainText, UTType(filenameExtension: "md") ?? .plainText]) { result in
+            guard let selection = importSelection else { return }
+            importSelection = nil
             switch result {
             case .success(let url):
-                let sync = syncImportedBook
-                Task { await library.importFile(url, syncToShelf: sync) }
+                Task { await library.importFile(url, syncToShelf: selection.sync, expectedScope: selection.scope) }
             case .failure(let error): library.error = error.localizedDescription
             }
         }
@@ -266,13 +305,27 @@ struct DesktopRoom: View {
             } else {
                 DesktopShelf(library: library, page: shelfPage ?? .library,
                              scrollPosition: shelfScroll, filter: $shelfFilter, search: $shelfSearch,
-                             openImporter: { syncImportedBook = true; importer = true },
-                             openLocalImporter: { syncImportedBook = false; importer = true }, showsConversation: $showingShelfConversation,
+                             openImporter: { beginImport(sync: true) },
+                             openLocalImporter: { beginImport(sync: false) }, showsConversation: $showingShelfConversation,
                              requestSignIn: { signIn = true },
                              onOpenConversationSource: { returningToShelfConversation = true })
                     .navigationTitle(shelfPage == .classics ? String(localized: "Classics") : String(localized: "My Library"))
+                    .focusedSceneValue(\.libraryImport, LibraryImportActions(
+                        signedIn: library.account != nil, enabled: canImport, open: beginImport
+                    ))
             }
         }
+    }
+
+    private var canImport: Bool {
+        !importer && !signIn && !readingRecordPrivacy && library.working == nil
+            && library.bookImport == nil && library.openingEntryID == nil && library.reader == nil
+    }
+
+    private func beginImport(sync: Bool) {
+        guard canImport else { return }
+        importSelection = (library.scopeID, sync && library.account != nil)
+        importer = true
     }
 
     private func resetShelfBrowseState() {
@@ -349,6 +402,8 @@ struct DesktopRoom: View {
                 }
                 .menuStyle(.borderlessButton)
                 .accessibilityLabel("Leafhour account")
+                .accessibilityValue(account.email ?? "")
+                .help(account.email ?? String(localized: "Leafhour account"))
             } else {
                 Button { signIn = true } label: {
                     Label("Sign In", systemImage: "person.crop.circle")
@@ -374,7 +429,7 @@ private struct DesktopReadingRecordPrivacy: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("AI Reading Records").font(.headline)
+            Text("AI Reading Records").font(.headline).accessibilityAddTraits(.isHeader)
             Text("The configured reading model receives the reading history, recorded time, or progress needed to answer.")
                 .foregroundStyle(.secondary)
             if let privacy, privacy.readingRecords != nil {
@@ -387,8 +442,18 @@ private struct DesktopReadingRecordPrivacy: View {
                 }
             } else if privacy != nil {
                 Text("Reading records access is unavailable on this server.").font(.caption)
+            } else if error == nil {
+                ProgressView("Loading privacy settings…").controlSize(.small)
             }
-            if let error { Text(error).font(.caption).textSelection(.enabled) }
+            if let error {
+                Label(error, systemImage: "exclamationmark.circle").font(.callout).textSelection(.enabled)
+                if privacy == nil {
+                    Button("Retry") {
+                        self.error = nil
+                        Task { await refresh() }
+                    }
+                }
+            }
             HStack {
                 if working { ProgressView().controlSize(.small) }
                 Spacer()
@@ -465,7 +530,9 @@ struct EngineSettingsView: View {
                         Label("Connected", systemImage: "checkmark.circle").foregroundStyle(.green)
                             .help(connection.configuration.executable.path)
                     } else if let error = settings.connectionErrors[engine] {
-                        Text(error).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        Label(error, systemImage: "exclamationmark.circle")
+                            .fixedSize(horizontal: false, vertical: true)
+                            .textSelection(.enabled)
                     } else if let executable = settings.executable(for: engine) {
                         Label("Ready to test", systemImage: "terminal").foregroundStyle(.secondary).help(executable.path)
                     } else {
@@ -489,7 +556,6 @@ struct EngineSettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 550, height: 425)
         .onAppear { settings.refreshConnections() }
         .onChange(of: settings.availableEngines) { _, _ in settings.refreshConnections() }
         .fileImporter(isPresented: $importer, allowedContentTypes: [.item]) { result in

@@ -22,6 +22,8 @@ struct ConversationPane: View {
     @FocusState private var focused: Bool
     @FocusState private var replyActionFocus: ReplyActionFocus?
     @State private var hoveredReply: String?
+    @State private var copiedReply: String?
+    @State private var copyRevision = 0
     @State private var dictation = DesktopVoiceDraft()
     @State private var reviewSharing = false
     @State private var showEngineOptions = false
@@ -44,6 +46,12 @@ struct ConversationPane: View {
             }
         }
         .foregroundStyle(palette.ink)
+        .task(id: copyRevision) {
+            guard copiedReply != nil else { return }
+            do { try await Task.sleep(for: .seconds(2)) }
+            catch { return }
+            copiedReply = nil
+        }
         .task(id: isActive) {
             if isActive {
                 if conversation.isLibrary { focused = true }
@@ -241,14 +249,17 @@ struct ConversationPane: View {
     private func turnView(_ turn: DesktopTurn) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             questionBubble(turn)
-            replyCard(turn)
+            reply(turn)
         }
         .animation(isShelfInspector && !reduceMotion ? .desktopSidebarFeedback : nil, value: turn.replyText.isEmpty)
     }
 
-    private func replyCard(_ turn: DesktopTurn) -> some View {
-        let outline = RoundedRectangle(cornerRadius: 13)
-        return VStack(alignment: .leading, spacing: 6) {
+    private func reply(_ turn: DesktopTurn) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(verbatim: turn.engine.name)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(palette.accent)
+                .accessibilityAddTraits(.isHeader)
             if conversation.activeID == turn.id, let tool = conversation.activeReadingTool {
                 readingToolProgress(tool)
             }
@@ -257,7 +268,7 @@ struct ConversationPane: View {
                     Text("Partial Reply").font(.caption.weight(.medium)).foregroundStyle(palette.muted)
                 }
                 let spoken = conversation.spokenAnswerSentence(turnID: turn.id)
-                Text(answerText(turn.replyText, spoken: spoken)).lineSpacing(4)
+                Text(answerText(turn.replyText, spoken: spoken)).lineSpacing(6)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
             }
@@ -289,15 +300,9 @@ struct ConversationPane: View {
                 answerSources(turn.sources)
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 9)
+        .padding(.top, 6)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(isShelfInspector ? palette.panel : palette.accent.opacity(0.045), in: outline)
-        .overlay {
-            outline.strokeBorder(palette.accent.opacity(0.15))
-                .allowsHitTesting(false)
-        }
-        .contentShape(outline)
+        .contentShape(Rectangle())
         .onHover { inside in
             if inside { hoveredReply = turn.id }
             else if hoveredReply == turn.id { hoveredReply = nil }
@@ -371,7 +376,8 @@ struct ConversationPane: View {
             .foregroundStyle(palette.muted)
         }
         if canListen || hasSources {
-            let visible = hoveredReply == turn.id || replyActionFocus?.turnID == turn.id
+            let copied = copiedReply == turn.id
+            let visible = copied || hoveredReply == turn.id || replyActionFocus?.turnID == turn.id
                 || followUpsTurn == turn.id || conversation.listeningAnswerID == turn.id || voiceOver || switchControl
             HStack(spacing: 2) {
                 if canListen {
@@ -383,9 +389,12 @@ struct ConversationPane: View {
                     .disabled(dictation.isActive)
                     .focused($replyActionFocus, equals: ReplyActionFocus(turnID: turn.id, control: .listen))
                     if !active {
-                        iconButton("Copy Answer", symbol: "document.on.document") {
+                        iconButton(copied ? "Answer Copied" : "Copy Answer", symbol: copied ? "checkmark" : "doc.on.doc") {
                             NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(turn.answer, forType: .string)
+                            if NSPasteboard.general.setString(turn.answer, forType: .string) {
+                                copiedReply = turn.id
+                                copyRevision += 1
+                            }
                         }
                         .focused($replyActionFocus, equals: ReplyActionFocus(turnID: turn.id, control: .copy))
                         if !turn.followUps.isEmpty { followUpsButton(turn) }
@@ -470,7 +479,7 @@ struct ConversationPane: View {
     }
 
     private var composer: some View {
-        let outline = RoundedRectangle(cornerRadius: 17)
+        let outline = RoundedRectangle(cornerRadius: 10)
         let engineBlocker = conversation.engineBlocker
         return VStack(alignment: .leading, spacing: 8) {
             if let error = dictation.error {
@@ -529,7 +538,7 @@ struct ConversationPane: View {
             .padding(8)
             .background(palette.paper, in: outline)
             .overlay {
-                outline.strokeBorder(focused ? palette.accent.opacity(0.68) : palette.line)
+                outline.strokeBorder(focused ? palette.accent : palette.muted.opacity(0.42), lineWidth: focused ? 1.5 : 1)
                     .allowsHitTesting(false)
             }
         }

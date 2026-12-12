@@ -97,6 +97,7 @@ struct DesktopShelfAgent: View {
                 .shadow(color: .black.opacity(0.10), radius: 9, y: 3)
         }
         .buttonStyle(.plain)
+        .keyboardShortcut("j", modifiers: .command)
         .accessibilityLabel("Reading Conversation")
         .accessibilityAddTraits(presented ? .isSelected : [])
         .accessibilityIdentifier("library-agent-launcher")
@@ -241,16 +242,30 @@ struct DesktopShelfInspectorHeader: View {
     let showConversation: (() -> Void)?
     var jumpToLatest: (() -> Void)?
     let close: () -> Void
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var canSwitch: Bool {
+        conversationSelected ? showBook != nil : showConversation != nil
+    }
 
     var body: some View {
         HStack(spacing: 6) {
-            HStack(spacing: 3) {
-                tab("Book Details", icon: "book.closed", selected: !conversationSelected, action: showBook)
-                tab("Conversation", icon: "bubble.left", selected: conversationSelected, action: showConversation)
+            if canSwitch {
+                Picker("Reading Sidebar", selection: Binding(get: { conversationSelected }, set: { selected in
+                    if selected { showConversation?() } else { showBook?() }
+                })) {
+                    Text("Book Details").tag(false)
+                    Text("Conversation").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .controlSize(.small)
+                .labelsHidden()
+                .tint(palette.accent)
+            } else {
+                Text(conversationSelected ? "Conversation" : "Book Details")
+                    .font(.headline)
+                    .foregroundStyle(palette.ink)
+                    .accessibilityAddTraits(.isHeader)
             }
-            .padding(3)
-            .background(palette.ink.opacity(0.05), in: .rect(cornerRadius: 10))
             Spacer(minLength: 0)
             if let jumpToLatest {
                 ShelfInspectorIcon(title: "Jump to Latest Reply", icon: "arrow.down", action: jumpToLatest)
@@ -263,28 +278,6 @@ struct DesktopShelfInspectorHeader: View {
         .overlay(alignment: .bottom) { Rectangle().fill(palette.line).frame(height: 1) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("mac-shelf-inspector")
-    }
-
-    private func tab(_ title: LocalizedStringKey, icon: String, selected: Bool, action: (() -> Void)?) -> some View {
-        Button { action?() } label: {
-            Label(title, systemImage: icon)
-                .font(.system(size: 12, weight: .semibold))
-                .lineLimit(1)
-                .padding(.horizontal, 8)
-                .frame(minHeight: 26)
-                .foregroundStyle(selected ? palette.accent : palette.muted)
-                .background {
-                    if selected {
-                        RoundedRectangle(cornerRadius: 7).fill(palette.panel)
-                            .shadow(color: .black.opacity(0.08), radius: 2, y: 1)
-                    }
-                }
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(!selected && action == nil)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-        .animation(reduceMotion ? nil : .desktopSidebarFeedback, value: selected)
     }
 }
 

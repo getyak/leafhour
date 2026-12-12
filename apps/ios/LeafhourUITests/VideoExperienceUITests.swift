@@ -641,6 +641,17 @@ final class VideoExperienceUITests: XCTestCase {
         require(app.staticTexts[textTitle]); require(app.staticTexts["6 本书"])
     }
 
+    func testShelfSearchToolbarClosesAndRestoresAllBooks() {
+        launch()
+        searchShelf("合成作者甲")
+        require(app.staticTexts[translatedTitle])
+        XCTAssertFalse(app.staticTexts[textTitle].exists)
+        app.buttons["搜索书房"].tap()
+        require(app.staticTexts["6 本书"])
+        XCTAssertFalse(shelfSearch.exists)
+        require(app.staticTexts[textTitle])
+    }
+
     func test03DownloadedScopeOnlyShowsOfflineBooks() {
         launch(); setShelfFilter("已下载")
         require(app.staticTexts["4 本书"])

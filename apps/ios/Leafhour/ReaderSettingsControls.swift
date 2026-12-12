@@ -32,16 +32,47 @@ struct ReaderBookLanguageChoices: View {
     }
 }
 
+/// Keep the full slider track available even with long labels or larger type.
+struct ReaderMetricControl: View {
+    @Environment(\.locale) private var interfaceLocale
+    let title: String
+    let accessibilityTitle: String
+    @Binding var value: Double
+    let range: ClosedRange<Double>
+    let step: Double
+    var percent = false
+    var sliderIdentifier: String?
+
+    private var displayValue: String {
+        if percent { return value.formatted(.percent.precision(.fractionLength(0)).locale(interfaceLocale)) }
+        return L("\(Int(value)) 磅")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            LabeledContent(title, value: displayValue)
+                .font(.subheadline).monospacedDigit().accessibilityHidden(true)
+            Slider(value: $value, in: range, step: step) { Text(accessibilityTitle) }
+                .labelsHidden().tint(.leafInk).accessibilityValue(displayValue)
+                .accessibilityIdentifier(sliderIdentifier ?? accessibilityTitle)
+        }
+    }
+}
+
 /// Chooses how to display the original and its translations.
 struct TranslationDisplayChoices: View {
     @Environment(\.locale) private var interfaceLocale
+    @Environment(\.dynamicTypeSize) private var textSize
     @Bindable var session: ReaderSession
     var onModeSelected: (ReaderViewMode) -> Void = { _ in }
     private var preferences: Binding<ReaderPreferences> { Binding(get: { session.state.preferences }, set: { session.changePreferences($0) }) }
     var body: some View {
         let _ = interfaceLocale
         Section(L("怎么读")) {
-            HStack(spacing: 4) {
+            let layout = textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(spacing: 4))
+                : AnyLayout(HStackLayout(spacing: 4))
+            layout {
                 modeChoice(.source, title: L("原文"))
                 modeChoice(.translation, title: L("译文"))
                 modeChoice(.parallel, title: L("对照"))
@@ -61,21 +92,15 @@ struct TranslationDisplayChoices: View {
                 }.accessibilityIdentifier("reader-page-translation-variant")
                 if session.state.preferences.viewMode == .parallel {
                     DisclosureGroup {
-                        VStack(alignment: .leading) {
-                            Text(L("原文字号"))
-                            Slider(value: preferences.parallelSourceScale, in: 0.8...1.2, step: 0.05)
-                                .accessibilityLabel(L("对照原文字号")).accessibilityIdentifier("reader-parallel-source-scale")
-                        }
-                        VStack(alignment: .leading) {
-                            Text(L("原文深浅"))
-                            Slider(value: preferences.parallelSourceOpacity, in: 0.7...1, step: 0.05)
-                                .accessibilityLabel(L("对照原文深浅")).accessibilityIdentifier("reader-parallel-source-opacity")
-                        }
-                        VStack(alignment: .leading) {
-                            Text(L("段间距"))
-                            Slider(value: preferences.parallelSpacing, in: 8...40, step: 2)
-                                .accessibilityLabel(L("对照段间距")).accessibilityIdentifier("reader-parallel-spacing")
-                        }
+                        ReaderMetricControl(title: L("原文字号"), accessibilityTitle: L("对照原文字号"),
+                                            value: preferences.parallelSourceScale, range: 0.8...1.2, step: 0.05, percent: true,
+                                            sliderIdentifier: "reader-parallel-source-scale")
+                        ReaderMetricControl(title: L("原文深浅"), accessibilityTitle: L("对照原文深浅"),
+                                            value: preferences.parallelSourceOpacity, range: 0.7...1, step: 0.05, percent: true,
+                                            sliderIdentifier: "reader-parallel-source-opacity")
+                        ReaderMetricControl(title: L("段间距"), accessibilityTitle: L("对照段间距"),
+                                            value: preferences.parallelSpacing, range: 8...40, step: 2,
+                                            sliderIdentifier: "reader-parallel-spacing")
                     } label: { Label(L("对照排版"), systemImage: "textformat") }
                 }
             } footer: {
@@ -89,8 +114,11 @@ struct TranslationDisplayChoices: View {
             var value = session.state.preferences; value.viewMode = mode; session.changePreferences(value)
             onModeSelected(mode)
         } label: {
-            Text(title).frame(maxWidth: .infinity, minHeight: 44)
-                .background(selected ? Color.primary.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 8))
+            Text(title).font(.subheadline.weight(selected ? .semibold : .regular))
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(selected ? Color.leafInk.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: 8))
+                .contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
             .accessibilityIdentifier("reader-content-mode-" + mode.rawValue)
     }

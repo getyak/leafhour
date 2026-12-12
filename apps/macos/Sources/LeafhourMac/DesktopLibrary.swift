@@ -122,7 +122,7 @@ final class DesktopLibrary {
     @ObservationIgnored private var detachedListening: (session: ReaderSession, token: UUID?)?
     @ObservationIgnored private var releasedListening: Task<Void, Never>?
     @ObservationIgnored private var positionRefreshID = UUID()
-    @ObservationIgnored private var scopeID = UUID()
+    @ObservationIgnored private(set) var scopeID = UUID()
     @ObservationIgnored private var shelfRefresh: Task<Void, Never>?
     @ObservationIgnored private var lastShelfRefresh: Date?
     @ObservationIgnored private var didStart = false
@@ -594,7 +594,13 @@ final class DesktopLibrary {
         status = "Some reading changes haven’t synced. " + syncProblem
     }
 
-    func importFile(_ url: URL, syncToShelf: Bool = false) async {
+    func importFile(_ url: URL, syncToShelf: Bool = false, expectedScope: UUID? = nil) async {
+        // Verification can reject a saved session while the native file panel
+        // is open. Never redirect the selection to a different library.
+        if let expectedScope, expectedScope != scopeID {
+            error = String(localized: "Your library changed. Choose the file again to import it here.")
+            return
+        }
         guard working == nil, bookImport == nil, let library else { return }
         let marker = scopeID
         let activity = DesktopBookImport(filename: url.lastPathComponent)

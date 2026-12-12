@@ -13,16 +13,15 @@ struct ReaderReadingTransport: View {
     var translationPreparing = false
     var translationStatus: String? = nil
     var translationFollowing = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
         let _ = interfaceLocale
         HStack(spacing: 2) {
             action(L("上一章"), symbol: "backward.end", id: "reader-previous-chapter", enabled: canPreviousChapter, run: onPreviousChapter)
             Button(action: onTranslatePage) {
                 VStack(spacing: 3) {
-                    Image(systemName: translationPreparing ? "leaf" : "character.book.closed").font(.system(size: iconSize))
+                    Image(systemName: translationPreparing ? "hourglass" : translationFollowing ? "character.book.closed.fill" : "character.book.closed")
+                        .font(.system(size: iconSize))
                         .foregroundStyle(translationFollowing ? Color.leafInk : Color.primary)
-                        .symbolEffect(.pulse, options: .repeating, isActive: translationPreparing && !reduceMotion)
                     if !dynamicTypeSize.isAccessibilitySize {
                         Text(L("阅读翻译")).font(.caption2)
                             .lineLimit(1).minimumScaleFactor(0.8)

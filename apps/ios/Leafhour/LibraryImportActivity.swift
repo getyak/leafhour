@@ -1,6 +1,20 @@
 import SwiftUI
 import LeafhourCore
 
+extension LibraryModel {
+    /// Validate the shelf that opened Files before opening even a security-scoped URL.
+    func receivePickedBook(_ result: Result<URL, Error>, in context: UUID?) {
+        guard context == importAccountContext else {
+            message = L("账号已切换，请回到自己的书房重新选择。")
+            return
+        }
+        switch result {
+        case .success(let url): importFile(url)
+        case .failure(let error): message = error.localizedDescription
+        }
+    }
+}
+
 /// Progress has its own observation scope so chapter updates do not rebuild the shelf.
 @MainActor @Observable
 final class LibraryImportActivity {
@@ -47,6 +61,7 @@ final class LibraryImportActivity {
 
 struct LibraryImportActivityView: View {
     @Environment(\.locale) private var interfaceLocale
+    @Environment(\.dynamicTypeSize) private var textSize
     let activity: LibraryImportActivity
     let canCancel: Bool
     let cancel: () -> Void
@@ -55,32 +70,54 @@ struct LibraryImportActivityView: View {
 
     var body: some View {
         let _ = interfaceLocale
-        HStack(spacing: 12) {
-            Image(systemName: activity.isRunning ? "book.closed" : activity.bookID != nil ? "checkmark.circle" : "exclamationmark.circle")
-                .foregroundStyle(Color.leafInk).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(activity.title).font(.subheadline).lineLimit(1)
-                Text(activity.status).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                if activity.isRunning {
-                    if let fraction = activity.fraction { ProgressView(value: fraction).accessibilityLabel(L("正文整理进度")) }
-                    else { ProgressView().controlSize(.mini).accessibilityLabel(activity.status) }
+        let layout = textSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 8))
+        layout {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: activity.isRunning ? "book.closed" : activity.bookID != nil ? "checkmark.circle" : "exclamationmark.circle")
+                    .foregroundStyle(Color.leafInk).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(activity.title).font(.subheadline.weight(.semibold)).lineLimit(1).truncationMode(.middle)
+                    Text(activity.status).font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                        .lineLimit(textSize.isAccessibilitySize ? 3 : 2)
+                    if activity.isRunning {
+                        if let fraction = activity.fraction {
+                            ProgressView(value: fraction).tint(.leafInk).accessibilityLabel(L("正文整理进度"))
+                        } else {
+                            ProgressView().controlSize(.mini).accessibilityLabel(activity.status)
+                        }
+                    }
                 }
-            }.frame(maxWidth: .infinity, alignment: .leading)
-            if let id = activity.bookID {
-                Button(L("阅读")) { open(id) }.font(.footnote).frame(minWidth: 44, minHeight: 44)
-                    .accessibilityIdentifier("library-import-open")
             }
-            if activity.isRunning && canCancel {
-                Button(L("取消"), action: cancel).font(.footnote).frame(minWidth: 44, minHeight: 44)
-                    .accessibilityIdentifier("library-import-cancel")
-            } else if !activity.isRunning {
-                Button(action: dismiss) { Image(systemName: "xmark").frame(width: 44, height: 44) }
-                    .accessibilityLabel(L("收起导入状态"))
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            actions
         }
         .padding(.leading, 20).padding(.trailing, 8).padding(.vertical, 8)
         .background(Color.shelfPaper)
+        .overlay(alignment: .bottom) { Divider() }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("library-import-activity")
+    }
+
+    private var actions: some View {
+        HStack(spacing: 8) {
+            if let id = activity.bookID {
+                Button { open(id) } label: {
+                    Text(L("阅读")).font(.subheadline.weight(.semibold))
+                        .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                }.accessibilityIdentifier("library-import-open")
+            }
+            if activity.isRunning && canCancel {
+                Button(action: cancel) {
+                    Text(L("取消")).font(.subheadline)
+                        .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                }.accessibilityIdentifier("library-import-cancel")
+            } else if !activity.isRunning {
+                Button(action: dismiss) {
+                    Image(systemName: "xmark").frame(width: 44, height: 44).contentShape(Rectangle())
+                }.accessibilityLabel(L("收起导入状态"))
+            }
+        }.tint(.leafInk)
     }
 }

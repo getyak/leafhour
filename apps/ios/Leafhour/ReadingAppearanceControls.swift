@@ -56,21 +56,11 @@ struct ReadingAppearanceControls: View {
         }
         if category == .text && allowsTypography {
             Section {
-                VStack(spacing: 18) {
-                    HStack {
-                        Text(L("字号")).font(.subheadline)
-                        Text("\(Int(preferences.fontSize))").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
-                        Slider(value: field(\.fontSize), in: 16...36, step: 1) { Text(L("正文字号")) }
-                        minimumValueLabel: { Text("A").font(.caption) } maximumValueLabel: { Text("A").font(.title2) }
-                            .accessibilityValue(L("\(Int(preferences.fontSize)) 磅"))
-                    }
-                    HStack {
-                        Text(L("行距")).font(.subheadline)
-                        Slider(value: field(\.lineSpacing), in: 4...18, step: 1) { Text(L("正文行间距")) }
-                        minimumValueLabel: { Image(systemName: "line.3.horizontal.decrease") }
-                        maximumValueLabel: { Image(systemName: "line.3.horizontal") }
-                            .accessibilityValue(L("\(Int(preferences.lineSpacing)) 磅"))
-                    }
+                VStack(spacing: 14) {
+                    ReaderMetricControl(title: L("字号"), accessibilityTitle: L("正文字号"),
+                                        value: field(\.fontSize), range: 16...36, step: 1)
+                    ReaderMetricControl(title: L("行距"), accessibilityTitle: L("正文行间距"),
+                                        value: field(\.lineSpacing), range: 4...18, step: 1)
                 }.padding(.vertical, 6)
             }
             Section {
@@ -85,11 +75,8 @@ struct ReadingAppearanceControls: View {
                     ReaderChineseFontChoices(preferences: $preferences)
                 }.padding(.vertical, 4)
                 NavigationLink { ReaderLatinFontChoices(preferences: $preferences).modifier(ReaderToolContinuation()) } label: {
-                    HStack {
-                        Text(L("西文"))
-                        Spacer()
-                        Text(preferences.latinFont.title).foregroundStyle(.secondary)
-                    }.font(.subheadline).frame(minHeight: 44)
+                    LabeledContent(L("西文"), value: preferences.latinFont.title)
+                        .font(.subheadline).frame(minHeight: 44)
                 }.accessibilityIdentifier("reader-latin-font-open")
                 HStack {
                     Menu {
@@ -119,14 +106,17 @@ struct ReaderChineseFontChoices: View {
     private let choices: [(ReaderFontStyle, String)] = [(.serif, L("思源宋")), (.sans, L("苹方")), (.kai, L("文楷")), (.rounded, L("圆润"))]
     var body: some View {
         let _ = interfaceLocale
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: typeSize.isAccessibilitySize ? 2 : 4), spacing: 8) {
+        let columns = typeSize.isAccessibilitySize ? 1 : typeSize >= .xxLarge ? 2 : 4
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 8) {
             ForEach(choices, id: \.0) { style, title in
                 let selected = preferences.fontStyle == style
                 Button { preferences.fontStyle = style } label: {
                     VStack(spacing: 6) {
-                        Text(verbatim: "Aa").font(Font(ReaderTypography.font(style: style, size: 28, traits: UITraitCollection(preferredContentSizeCategory: ReaderTypography.category(for: typeSize))) as CTFont))
-                        Text(title).font(.caption)
-                    }.padding(.vertical, 12).frame(maxWidth: .infinity)
+                        Text(verbatim: "文Aa")
+                            .font(Font(ReaderTypography.font(style: style, size: 23, traits: UITraitCollection(preferredContentSizeCategory: ReaderTypography.category(for: typeSize))) as CTFont))
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                        Text(title).font(.caption).fixedSize(horizontal: false, vertical: true)
+                    }.padding(.vertical, 12).frame(maxWidth: .infinity).contentShape(Rectangle())
                         .background(Color.primary.opacity(selected ? 0.07 : 0.025), in: RoundedRectangle(cornerRadius: 12))
                         .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(selected ? Color.leafInk : .clear, lineWidth: 1.5) }
                 }.buttonStyle(.plain).foregroundStyle(.primary)
@@ -173,7 +163,8 @@ struct ReaderPaperChoices: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
         let _ = interfaceLocale
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: typeSize.isAccessibilitySize ? 2 : 3), spacing: 12) {
+        let columns = typeSize.isAccessibilitySize ? 1 : typeSize >= .xxLarge ? 2 : 3
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: columns), spacing: 12) {
             ForEach(ReaderPaper.allCases, id: \.rawValue) { paper in
                 let selected = preferences.theme == paper.rawValue
                 Button { preferences.theme = paper.rawValue } label: {
@@ -184,7 +175,8 @@ struct ReaderPaperChoices: View {
                             Spacer(minLength: 0)
                             if selected { Image(systemName: "checkmark").font(.caption.weight(.semibold)) }
                         }
-                        Text(paper.title).font(.caption).frame(maxWidth: .infinity, alignment: .leading)
+                        Text(paper.title).font(.caption).multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
                     }.padding(12).frame(maxWidth: .infinity, minHeight: 76)
                         .foregroundStyle(paper == .system ? Color.primary : paper.isDark ? Color(white: 0.94) : Color(white: 0.16))
                         .background(color(paper), in: RoundedRectangle(cornerRadius: 14))

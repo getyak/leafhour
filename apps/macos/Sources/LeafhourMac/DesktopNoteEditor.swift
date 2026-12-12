@@ -101,7 +101,12 @@ struct DesktopNoteEditor: View {
         }
         .frame(minHeight: 110, maxHeight: .infinity)
         .background(palette.paper, in: RoundedRectangle(cornerRadius: 10))
-        .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(palette.line).allowsHitTesting(false) }
+        .overlay {
+            RoundedRectangle(cornerRadius: 10)
+                .strokeBorder(focused && !preview ? palette.accent : palette.muted.opacity(0.42),
+                              lineWidth: focused && !preview ? 1.5 : 1)
+                .allowsHitTesting(false)
+        }
         .onChange(of: preview) { _, showingPreview in
             if !showingPreview { focused = true }
         }

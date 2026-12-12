@@ -186,7 +186,7 @@ final class LibraryActivityTests: XCTestCase {
         defer { ActivityURLProtocol.respond = nil }
         let model = LibraryModel(root: root.appendingPathComponent("library"), cloud: CloudLibraryClient(baseURL: URL(string: "https://fixture.invalid")!, configuration: configuration), monitorNetwork: false)
         await model.reload()
-        model.importFile(file)
+        model.receivePickedBook(.success(file), in: model.importAccountContext)
         let deadline = Date().addingTimeInterval(10)
         while model.busy && Date() < deadline { try await Task.sleep(for: .milliseconds(20)) }
         XCTAssertFalse(model.busy)
@@ -203,10 +203,18 @@ final class LibraryActivityTests: XCTestCase {
         let credential = CloudCredential(account: CloudAccount(id: "00000000-0000-4000-8000-000000000344", email: nil), token: "isolated-account-fixture")
         let cloud = CloudLibraryClient(baseURL: URL(string: "https://fixture.invalid")!, credential: credential, configuration: configuration)
         let model = LibraryModel(root: root, cloud: cloud, credential: credential, monitorNetwork: false)
+        let pickerContext = model.importAccountContext
         model.importActivity = LibraryImportActivity(filename: "Account A private filename.txt")
         await model.signOut()
         XCTAssertNil(model.account)
         XCTAssertNil(model.importActivity, "A prior account's source title must never appear in the device or another account's shelf")
+        let lateFile = root.appendingPathComponent("Delayed selection.txt")
+        try Data("The original owner chose this file.".utf8).write(to: lateFile)
+        model.receivePickedBook(.success(lateFile), in: pickerContext)
+        XCTAssertEqual(model.message, L("账号已切换，请回到自己的书房重新选择。"))
+        XCTAssertFalse(model.busy, "A stale file picker must not start a device import")
+        XCTAssertTrue(model.books.isEmpty)
+        XCTAssertNil(model.importActivity)
     }
 
     func testExpiredStartupSessionClearsBusyImportAndItsFilename() async throws {

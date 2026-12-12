@@ -12,7 +12,11 @@ struct GlobalChatScreen: View {
     @State private var answerSourceTask: Task<Void, Never>?
     @State private var openingSourceID: String?
     @State private var answerSourceUnavailable = false
-    private var matchingBooks: [CloudShelfBook] { model.cloudBooks.filter { query.isEmpty || $0.title.localizedStandardContains(query) || $0.author.localizedStandardContains(query) } }
+    private var matchingBooks: [CloudShelfBook] {
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !term.isEmpty else { return model.cloudBooks }
+        return model.cloudBooks.filter { $0.title.localizedStandardContains(term) || $0.author.localizedStandardContains(term) }
+    }
     private var book: CloudShelfBook? { model.cloudBooks.first { $0.id == bookID } }
     var body: some View {
         let _ = interfaceLocale
@@ -46,18 +50,25 @@ struct GlobalChatScreen: View {
                     }.buttonStyle(.plain).accessibilityLabel(L("选择对话的书")).accessibilityIdentifier("chat-switch-book")
                 }
             }
-            .sheet(isPresented: $choosing) {
+            .sheet(isPresented: $choosing, onDismiss: { query = "" }) {
                 NavigationStack {
+                    let results = matchingBooks
                     List {
-                        Button { bookID = nil; choosing = false } label: { Label(L("随手问一句"), systemImage: "leaf") }.frame(minHeight: 44)
+                        Button { bookID = nil; choosing = false } label: {
+                            HStack(spacing: 12) {
+                                Label(L("随手问一句"), systemImage: "leaf")
+                                Spacer(minLength: 0)
+                                if book == nil { Image(systemName: "checkmark").accessibilityHidden(true) }
+                            }.frame(minHeight: 44).foregroundStyle(Color.leafInk).contentShape(Rectangle())
+                        }.accessibilityAddTraits(book == nil ? .isSelected : [])
                         if model.syncing && model.cloudBooks.isEmpty { ProgressView(L("正在读取书房…")) }
                         else if model.cloudBooks.isEmpty {
                             ContentUnavailableView(L("书房里还没有书"), systemImage: "books.vertical", description: Text(L("可以直接和松鼠聊，之后再添加书籍。")))
                             if !model.syncStatus.isEmpty { Text(model.syncStatus).font(.footnote).foregroundStyle(.secondary) }
                             Button(L("重新读取书房")) { Task { await model.synchronize(force: true) } }.frame(minHeight: 44)
                         }
-                        if !model.cloudBooks.isEmpty && matchingBooks.isEmpty { ContentUnavailableView.search(text: query) }
-                        ForEach(matchingBooks) { book in
+                        if !model.cloudBooks.isEmpty && results.isEmpty { ContentUnavailableView.search(text: query) }
+                        ForEach(results) { book in
                             Button {
                                 bookID = book.id; choosing = false
                             } label: {
@@ -65,11 +76,13 @@ struct GlobalChatScreen: View {
                                     Image(systemName: "book.closed").foregroundStyle(Color.leafInk)
                                     VStack(alignment: .leading, spacing: 5) { Text(book.title).foregroundStyle(.primary); if !book.author.isEmpty { Text(book.author).font(.caption).foregroundStyle(.secondary) } }
                                     Spacer(minLength: 0)
-                                    if bookID == book.id { Image(systemName: "checkmark").foregroundStyle(Color.leafInk) }
-                                }.frame(minHeight: 48)
-                            }
+                                    if bookID == book.id { Image(systemName: "checkmark").foregroundStyle(Color.leafInk).accessibilityHidden(true) }
+                                }.frame(minHeight: 48).contentShape(Rectangle())
+                            }.accessibilityAddTraits(bookID == book.id ? .isSelected : [])
                         }
                     }.searchable(text: $query, prompt: L("书名或作者")).navigationTitle(L("选择对话的书"))
+                        .scrollDismissesKeyboard(.interactively)
+                        .scrollContentBackground(.hidden).background(Color.shelfPaper)
                         .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("完成")) { choosing = false } } }
                 }.presentationDetents([.large])
             }

@@ -98,17 +98,20 @@ struct ReaderContentsPanel: View {
                             let chapter = session.book.chapters[entry.chapterIndex]
                             Button { onJump(entry.chapterIndex, nil) } label: {
                                 contentsRowLayout {
-                                    Text(title(chapter)).font(.subheadline).foregroundStyle(.primary)
+                                    Text(title(chapter))
+                                        .font(.subheadline.weight(entry.chapterIndex == session.chapterIndex ? .semibold : .regular))
+                                        .foregroundStyle(.primary)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                         .fixedSize(horizontal: false, vertical: true)
                                     if entry.chapterIndex == session.chapterIndex {
-                                        Image(systemName: "bookmark.fill")
+                                        Image(systemName: "checkmark")
                                             .font(.caption).foregroundStyle(Color.leafInk)
                                             .fixedSize().accessibilityHidden(true)
                                     }
                                 }.frame(minHeight: 44).contentShape(Rectangle())
                             }
                             .accessibilityLabel(title(chapter))
+                            .accessibilityAddTraits(entry.chapterIndex == session.chapterIndex ? .isSelected : [])
                             .accessibilityValue(entry.chapterIndex == session.chapterIndex ? L("\(currentLabel)，\(ordinal(entry.chapterIndex))") : ordinal(entry.chapterIndex))
                             .accessibilityIdentifier("reader-contents-entry-\(entry.chapterIndex)")
                             .listRowBackground(entry.chapterIndex == session.chapterIndex ? Color.leafInk.opacity(0.08) : Color.clear)
@@ -134,6 +137,7 @@ struct ReaderContentsPanel: View {
                 if let locationError { Section { Text(locationError).font(.footnote).foregroundStyle(.secondary) } }
             }
             .listStyle(.plain)
+            .scrollDismissesKeyboard(.interactively)
             .scrollContentBackground(.hidden)
             .background(Color(uiColor: session.state.preferences.paperColor))
             .toolbar {

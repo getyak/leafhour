@@ -25,13 +25,8 @@ struct DesktopShelfOpening: View {
                     .frame(height: 196)
             }
         }
-        .background(alignment: .leading) {
-            LinearGradient(colors: [palette.panel, palette.paper], startPoint: .topLeading, endPoint: .bottomTrailing)
-        }
-        .clipShape(.rect(cornerRadius: 18))
-        .overlay {
-            RoundedRectangle(cornerRadius: 18).strokeBorder(palette.line).allowsHitTesting(false)
-        }
+        .padding(.bottom, 22)
+        .overlay(alignment: .bottom) { Rectangle().fill(palette.line).frame(height: 1).accessibilityHidden(true) }
     }
 
     private func artwork(_ featured: ShelfEntry, recent: ShelfEntry?) -> some View {
@@ -39,7 +34,8 @@ struct DesktopShelfOpening: View {
             ShelfArtwork(entry: featured, library: library) { cover in
                 DesktopBookStage(entry: featured, cover: cover)
             }
-            .contentShape(Rectangle())
+            .clipShape(.rect(cornerRadius: 10))
+            .contentShape(.rect(cornerRadius: 10))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Open \(featured.presentation.title)")
@@ -57,6 +53,7 @@ struct DesktopShelfOpening: View {
                 Text(display.title)
                     .font(bookFont(40))
                     .lineLimit(3)
+                    .help(display.title)
                     .accessibilityAddTraits(.isHeader)
                 if !display.author.isEmpty { Text(display.author).font(.callout).foregroundStyle(palette.muted) }
                 if !saved, let resume = recent.remote?.resume, let label = resume.label, !label.isEmpty {
@@ -69,18 +66,24 @@ struct DesktopShelfOpening: View {
                 Text("A room for reading").font(bookFont(41)).accessibilityAddTraits(.isHeader)
                 Text("Open a classic or bring a book of your own.")
                     .font(.callout).foregroundStyle(palette.muted)
-                HStack(spacing: 9) {
-                    Button("Read Alice") { openFeatured(nil) }.buttonStyle(.borderedProminent)
-                    Button(library.account == nil ? "Import a Book" : "Import and Sync Book", action: openImporter)
-                        .buttonStyle(.bordered)
-                        .disabled(library.bookImport != nil)
-                }.padding(.top, 5)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 9) { welcomeActions }
+                    VStack(alignment: .leading, spacing: 7) { welcomeActions }
+                }
+                .padding(.top, 5)
             }
         }
         .tint(palette.accent)
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, 24).padding(.vertical, 20)
+        .padding(.trailing, 20).padding(.vertical, 20)
         .disabled(library.working != nil || library.openingEntryID != nil)
+    }
+
+    @ViewBuilder private var welcomeActions: some View {
+        Button("Read Alice") { openFeatured(nil) }.buttonStyle(.borderedProminent)
+        Button(library.account == nil ? "Import a Book" : "Import and Sync Book", action: openImporter)
+            .buttonStyle(.bordered)
+            .disabled(library.bookImport != nil)
     }
 
     private func continuationActions(_ book: ShelfEntry, saved: Bool) -> some View {

@@ -279,6 +279,7 @@ struct DesktopReader: View {
         ToolbarItem(placement: .navigation) {
             Button { Task { await library.returnToShelf() } } label: { Label("Library", systemImage: "chevron.left") }
                 .keyboardShortcut("[", modifiers: .command)
+                .help("Library")
         }
         ToolbarItemGroup {
             Toggle(isOn: $showContents) {
@@ -288,7 +289,7 @@ struct DesktopReader: View {
             if session.book.kind == .pdf {
                 Toggle(isOn: originalPDF) {
                     Label("Original PDF", systemImage: "doc.richtext").readerToolbarLabel(dimToolbar)
-                }.toggleStyle(.button)
+                }.toggleStyle(.button).help("Original PDF")
             }
             Button {
                 showType = false
@@ -369,12 +370,15 @@ struct DesktopReader: View {
                     .foregroundStyle(sidebar == .notes ? palette.accent : Color.primary)
                     .readerToolbarLabel(dimToolbar && sidebar != .notes)
             }.help("Reading Notes")
+            .keyboardShortcut("2", modifiers: [.command, .option])
+            .accessibilityAddTraits(sidebar == .notes ? .isSelected : [])
             .accessibilityIdentifier("mac-reading-notes")
             Button { toggleSidebar(.conversation) } label: {
                 Label("Ask Leafhour", systemImage: sidebar == .conversation ? "bubble.left.fill" : "bubble.left")
                     .readerToolbarLabel(dimToolbar && sidebar != .conversation)
             }
                 .keyboardShortcut("j", modifiers: .command)
+                .accessibilityAddTraits(sidebar == .conversation ? .isSelected : [])
                 .help("Open reading conversation")
         }
     }
@@ -392,9 +396,12 @@ struct DesktopReader: View {
 
     private var readerFooter: some View {
         HStack(spacing: 10) {
-            Button { navigate(to: session.chapterIndex - 1) } label: { Image(systemName: "chevron.left") }
+            Button { navigate(to: session.chapterIndex - 1) } label: {
+                Image(systemName: "chevron.left").frame(width: 38, height: 32).contentShape(Rectangle())
+            }
                 .disabled(session.chapterIndex == 0)
                 .accessibilityLabel("Previous chapter")
+                .help("Previous chapter")
                 .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
             Spacer()
             if session.loadingChapter { ProgressView("Opening chapter…").controlSize(.mini) }
@@ -402,21 +409,34 @@ struct DesktopReader: View {
                 Button("Retry Chapter") { session.retryChapter() }.buttonStyle(.link).help(error)
             }
             else if let work = library.working { ProgressView().controlSize(.mini); Text(work) }
-            else { Text("\(session.chapterIndex + 1) of \(session.book.chapters.count) sections").monospacedDigit() }
+            else {
+                Button { showContents.toggle() } label: {
+                    Text("\(session.chapterIndex + 1) of \(session.book.chapters.count) sections")
+                        .monospacedDigit()
+                        .frame(minHeight: 32)
+                        .contentShape(Rectangle())
+                }
+                .help("Show or hide contents")
+                .accessibilityHint("Show or hide contents")
+                .accessibilityAddTraits(showContents ? .isSelected : [])
+            }
             if !readPDF, let source = conversation.revealedOriginal, session.currentAnchor?.passageID == source.passageID {
                 Button("Show Translation") { conversation.showTranslationAtSource() }
                     .buttonStyle(.link)
             }
             Spacer()
-            Button { navigate(to: session.chapterIndex + 1) } label: { Image(systemName: "chevron.right") }
+            Button { navigate(to: session.chapterIndex + 1) } label: {
+                Image(systemName: "chevron.right").frame(width: 38, height: 32).contentShape(Rectangle())
+            }
                 .disabled(session.chapterIndex + 1 == session.book.chapters.count)
                 .accessibilityLabel("Next chapter")
+                .help("Next chapter")
                 .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
         }
         .buttonStyle(.plain)
         .font(.system(size: 11))
         .foregroundStyle(palette.muted)
-        .padding(.horizontal, 20).frame(height: 31)
+        .padding(.horizontal, 10).frame(minHeight: 34)
         .overlay(alignment: .top) { Rectangle().fill(palette.line).frame(height: 1) }
     }
 

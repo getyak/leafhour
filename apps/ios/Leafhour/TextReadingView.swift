@@ -1274,7 +1274,6 @@ struct TextReadingView: UIViewRepresentable {
                     shown.insert(span.passage.id)
                     let rail = translationRails[span.passage.id] ?? makeTranslationRail(in: view)
                     rail.frame = CGRect(x: view.textContainerInset.left - 9, y: rect.minY + 2, width: 2, height: max(1, rect.height - 4))
-                    updateTranslationRailMotion(rail)
                     translationRails[span.passage.id] = rail
                 }
             }
@@ -1309,17 +1308,6 @@ struct TextReadingView: UIViewRepresentable {
             rail.isUserInteractionEnabled = false; rail.accessibilityElementsHidden = true
             view.addSubview(rail)
             return rail
-        }
-        private func updateTranslationRailMotion(_ rail: UIView) {
-            let key = "reader-translation-pending"
-            if UIAccessibility.isReduceMotionEnabled {
-                rail.layer.removeAnimation(forKey: key)
-            } else if rail.layer.animation(forKey: key) == nil {
-                let pulse = CABasicAnimation(keyPath: "opacity")
-                pulse.fromValue = 0.28; pulse.toValue = 0.8; pulse.duration = 0.68
-                pulse.autoreverses = true; pulse.repeatCount = .infinity
-                rail.layer.add(pulse, forKey: key)
-            }
         }
         func touchActivity(_ active: Bool) {
             edgeTap?.touchActivity(active)
