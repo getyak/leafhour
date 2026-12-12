@@ -48,7 +48,10 @@ http://:{$LEAFHOUR_WEB_PORT:18330} {
 		respond @www 403
 		@private path /internal /internal/* /.env* /.git/* /local/* /node_modules/* /server/* /harness/* /packages/* /config/* /secrets/*
 		respond @private 404
-		@dynamic path / /library /read /release.json /downloads/macos /_ui/* /api/* /mcp /mcp/* /.well-known/* /oauth/* /healthz /version /gift /gift/* /gift-preview /people /people/* /p/* /billing /admin/billing
+		# Preserve the application's exact shelf framing policy. Keep the
+		# extensionless variants out of the static .html fallback as well.
+		header /shelf-embed.html -X-Frame-Options
+		@dynamic path / /library /read /release.json /downloads/macos /_ui/* /api/* /mcp /mcp/* /.well-known/* /oauth/* /healthz /version /gift /gift/* /gift-preview /people /people/* /p/* /billing /admin/billing /shelf.html /shelf-embed.html /shelf /shelf-embed
 		reverse_proxy @dynamic {$LEAFHOUR_API_UPSTREAM:127.0.0.1:18331}
 		@html {
 			path *.html /en /zh-hans /zh-hant /ja

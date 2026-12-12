@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>Shared shelf · Leafhour</title>
+  <link rel="icon" href="/brand-assets/leafhour-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/typography.css">
+  <link rel="stylesheet" href="/interface-tokens.css">
+  <link rel="stylesheet" href="/book-binding.css">
+  <link rel="stylesheet" href="/public-shelf.css">
+  <script type="module" src="/public-shelf.mjs"></script>
+</head>
+<body data-shelf-view="embed">
+  <header>
+    <a class="brand" href="/" target="_blank" rel="noopener noreferrer" aria-label="Leafhour"><img aria-hidden="true" alt="" src="/brand-assets/leafhour-mark.svg" width="32" height="32"><span lang="en">Leafhour</span></a>
+    <a id="open-shelf" target="_blank" rel="noopener noreferrer" hidden><span data-label="open">Open shelf</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    <div id="paging" hidden>
+      <button id="previous" type="button" aria-label="Previous books" data-aria="previous" aria-controls="books"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button id="next" type="button" aria-label="Next books" data-aria="next" aria-controls="books"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <section id="notice" aria-live="polite">
+      <p id="message" role="status"></p>
+      <button type="button" id="retry" data-label="retry" hidden>Try again</button>
+      <noscript>Enable JavaScript to open this shelf.</noscript>
+    </section>
+    <section id="shelf" aria-labelledby="shelf-title" hidden>
+      <h1 id="shelf-title" dir="auto" tabindex="-1"></h1>
+      <p class="description"><bdi id="byline"></bdi><span id="count"></span></p>
+      <ol id="books" aria-labelledby="shelf-title" role="list"></ol>
+    </section>
+  </main>
+</body>
+</html>
