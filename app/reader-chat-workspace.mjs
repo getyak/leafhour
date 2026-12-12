@@ -214,9 +214,15 @@ export function mountReaderChatWorkspace({root,document=globalThis.document,wind
   if(!opened||root.classList.contains('is-reader-chat-mobile')===usesDrawer())return;
   if(restoreFrame!==null)window.cancelAnimationFrame?.(restoreFrame);
   restoreFrame=null;
-  if(usesDrawer())capture();
+  const drawer=usesDrawer();
+  if(drawer)capture();
   paint();
-  if(!usesDrawer())restore(true);
+  if(!drawer)restore(true);
+  // Reading controls become inert as the sidebar becomes a modal drawer.
+  // Keep an active draft or an independent native prompt where it is.
+  else if(!root.contains(document.activeElement)&&!document.querySelector?.('dialog:modal')){
+   root.querySelector('.library-chat-close')?.focus({preventScroll:true});
+  }
  }
  listen(window,'resize',syncPresentation);
  listen(document,'reader:layout',syncPresentation);

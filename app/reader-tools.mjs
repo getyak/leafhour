@@ -61,6 +61,7 @@ export function mountReaderTools({sessionRoot,immersion=null,document=globalThis
     onOpen:()=>prepareOverlay('chat')
   };
   toolbar.setControlMode(document.body?.classList?.contains('is-focused')?'focused':'unfocused');
+  listen(document,'reader:audio-expand',()=>toolbar.conceal({restoreFocus:false}));
   listen(document,'reader:focus',event=>toolbar.setControlMode(event?.detail?.focused===false?'unfocused':'focused'));
   const tools={toolbar,chatIntegration,prepareOverlay,getOverlayRevision:()=>overlayRevision,setChat:value=>{chat=value;},get toolFocusTarget(){return disposed?null:pill;},closeRequest:target=>{if(disposed||sessionRoot.contains(target)||header?.contains(target))return false;toolbar.conceal({restoreFocus:!target});return true;},unmount(){if(disposed)return;disposed=true;offLocale();toolbar.unmount();for(const release of listeners)release();listeners.length=0;if(currentTools===tools)currentTools=null;}};
   currentTools=tools;resolveTools(tools);return tools;

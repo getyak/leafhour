@@ -1,5 +1,4 @@
 /* Reading controls stay available beside the source document. */
-html{scrollbar-gutter:stable}
 .reading-session{display:flex;align-items:center;gap:2px;max-width:calc(100vw - 28px);padding:3px;border:1px solid var(--line-control);border-radius:28px;background:var(--panel);box-shadow:var(--shadow-popover)}
 .reading-tools-chat-slot{position:relative;flex:none}
 body:has(#settings-dialog[open]) .reading-tools-panel{visibility:hidden}
@@ -13,44 +12,50 @@ body:has(#settings-dialog[open]) .reading-tools-panel{visibility:hidden}
 .reading-session .reading-location{min-width:0}
 .library-chat-menu-items{max-width:calc(100vw - 32px);overflow-y:auto}
 .library-chat-menu-items .library-chat-scope-row{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0 0 10px}
-.library-chat-menu-items .library-chat-hint,.library-chat-menu-items .library-chat-menu-hint{margin:10px 0;padding:0;min-width:0;max-width:none;font:12px/1.75 var(--chat-font);white-space:normal;overflow-wrap:anywhere}
+.library-chat-menu-items :is(.library-chat-hint,.library-chat-menu-hint){margin:10px 0;padding:0;min-width:0;max-width:none;font:12px/1.75 var(--chat-font);white-space:normal;overflow-wrap:anywhere}
 .library-chat-menu-items .squirrel-companion-toggle{display:block;min-height:44px;width:100%;margin:10px 0 0;text-align:left;border-radius:6px}
 .library-chat-menu-items .squirrel-companion-description{margin:6px 0 0;padding:0;max-width:none}
 /* A page margin on desktop, with room reserved for the original text. */
 body{--reader-chat-width:clamp(360px,30vw,440px)}
-dialog.reader-chat-workspace{
+/* The reader's chosen paper takes precedence over the system chat palette. */
+#reader-conversation.reader-chat-workspace{
  --ink:inherit;--accent:inherit;--paper:inherit;--line:inherit;
- --chat-panel:var(--panel);--chat-soft:var(--wash);--chat-ink:var(--ink);--chat-muted:var(--muted);--chat-accent:var(--accent);--chat-strong:var(--accent);--chat-on-strong:var(--paper);
- position:fixed;inset:var(--chat-viewport-top,0px) 0 auto auto;
- width:var(--reader-chat-width);height:var(--chat-viewport-height,100dvh);max-height:none;max-width:none;
- margin:0;padding:0;border:0;border-left:1px solid var(--line-hairline);border-radius:0;
- box-shadow:none;overflow:hidden;background:var(--chat-panel);color:var(--chat-ink);animation:none;
+ --chat-panel:var(--panel);--chat-soft:var(--wash);--chat-line:var(--line);--chat-ink:var(--ink);--chat-muted:var(--muted);--chat-accent:var(--accent);--chat-strong:var(--accent);--chat-on-strong:var(--paper);
+}
+dialog.reader-chat-workspace{
+ inset:var(--chat-viewport-top,0px) 0 auto auto;
+ width:var(--reader-chat-width);height:var(--chat-viewport-height,100dvh);
+ border:0;border-left:1px solid var(--line-hairline);border-radius:0;
+ box-shadow:none;
 }
 dialog.reader-chat-workspace[open]{animation:none}
-.reader-chat-workspace .library-chat-frame{height:100%;width:100%;min-width:0;overflow:hidden;border-radius:0;display:flex;flex-direction:column;align-items:stretch}
-.reader-chat-workspace .library-chat-header{width:100%;min-height:88px;padding:18px 20px;border-bottom:1px solid var(--line-hairline);background:var(--chat-panel);gap:6px;flex:none;align-items:center}
-.reader-chat-workspace .library-chat-heading{order:0;min-width:0;flex:1}
+.reader-chat-workspace .library-chat-frame{min-width:0;overflow:hidden auto;overscroll-behavior:contain}
+.reader-chat-workspace .library-chat-header{position:sticky;top:0;z-index:3;min-height:76px;padding:14px 18px;border-bottom:1px solid var(--line-hairline);background:var(--chat-panel);gap:6px}
 .reader-chat-workspace .library-chat-heading h2{display:flex;align-items:center;gap:8px;font:500 15px/1.5 var(--chat-font);letter-spacing:0}
 .reader-chat-workspace .library-chat-heading h2::before{content:"";width:17px;height:17px;flex:none;background:var(--accent);mask:url('/brand-assets/leafhour-mark.svg') center/contain no-repeat}
-.reader-chat-workspace .library-chat-book-title{max-width:100%;padding-top:4px;font:12px/1.6 var(--chat-font)}
-.reader-chat-workspace .library-chat-menu{order:1;margin-left:0}
-.reader-chat-workspace .library-chat-close{order:2;display:grid;place-items:center;flex:none;width:44px;min-width:44px;min-height:44px;padding:0;font-size:0;border-radius:6px;color:var(--chat-muted)}
+.reader-chat-workspace .library-chat-menu{position:static;order:1}
+.reader-chat-workspace .library-chat-close{order:2;font-size:0;border-radius:6px}
 .reader-chat-workspace .library-chat-close::before{content:'→';font:20px/1 var(--chat-font)}
-.reader-chat-workspace .library-chat-close:hover{color:var(--chat-ink);background:var(--chat-soft)}
-.reader-chat-workspace .library-chat-messages{width:100%;margin:0;min-height:64px;padding:26px 24px;flex:1 1 64px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
-.reader-chat-workspace .library-chat-question{--chat-ink:var(--paper);--chat-muted:color-mix(in srgb,var(--paper) 72%,transparent);--chat-accent:var(--paper);--muted:var(--chat-muted);width:fit-content;max-width:90%;margin:0 0 0 auto;padding:12px 16px;background:var(--ink);color:var(--chat-ink);border:0;border-radius:20px 20px 5px 20px}
-.reader-chat-workspace .library-chat-answer{margin-top:14px}
-.reader-chat-workspace :is(.library-chat-answer>.library-chat-markdown,.library-chat-stream){padding:16px 18px;background:color-mix(in srgb,var(--ink) 5%,var(--chat-panel));border-radius:20px 20px 20px 5px}
-.reader-chat-workspace .library-chat-answer .library-chat-copy{position:static;display:block;width:44px;margin:2px 0 0;padding:0;font-size:0}
-.reader-chat-workspace .library-chat-copy::before{content:"⧉";font:20px/1 var(--chat-font)}
-.reader-chat-workspace :is(.library-chat-markdown,.library-chat-stream-text){font:400 14px/1.9 var(--chat-font);letter-spacing:0}
-.reader-chat-workspace .library-chat-composer{width:calc(100% - 36px);margin:0 auto;padding:13px 14px 9px;border:1px solid var(--line-control);border-radius:20px;background:var(--chat-panel);flex:none}
+.reader-chat-workspace .library-chat-messages{min-height:64px;padding:26px 24px;flex:1 1 64px}
+.reader-chat-workspace .library-chat-question{max-width:90%;padding:10px 14px;border-radius:var(--radius-dialog)}
+/* Answers read like the adjacent page. Keep the actual localized copy feedback visible. */
+.reader-chat-workspace .library-chat-answer{margin-top:20px}
+.reader-chat-workspace .library-chat-answer .library-chat-copy{position:static;display:block;max-width:100%;white-space:normal;text-align:start;margin-top:2px;padding:0}
+.reader-chat-workspace .library-chat-copy:not([data-ui=cp]){opacity:1;color:var(--accent)}
+.reader-chat-workspace :is(.library-chat-markdown,.library-chat-stream-text){font:400 16px/1.9 var(--book);letter-spacing:0;overflow-wrap:anywhere}
+.reader-chat-workspace .library-chat-composer{width:calc(100% - 36px);margin:0 auto;border-color:var(--line-control);border-radius:var(--radius-dialog);background:var(--chat-panel)}
 .reader-chat-workspace .library-chat-composer:focus-within{border-color:var(--chat-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--chat-accent) 8%,transparent)}
-.reader-chat-workspace .library-chat-composer-bottom{margin-top:4px;min-height:38px;gap:4px}
+.reader-chat-workspace .library-chat-composer-bottom{gap:4px}
 .reader-chat-workspace.library-chat-dialog .library-chat-composer textarea{height:3.3em;min-height:3.3em;max-height:8em;font:14px/1.65 var(--chat-font)}
-.reader-chat-workspace .library-chat-composer .library-chat-send{width:44px;height:44px;min-height:44px;font-size:20px}
 .reader-chat-workspace .library-chat-footer{height:max(18px,env(safe-area-inset-bottom));flex:none}
-.reader-chat-workspace .library-chat-menu-items{right:0;width:min(300px,calc(100vw - 32px));padding:8px;max-height:calc(var(--chat-viewport-height,100dvh) - 120px);overscroll-behavior:contain}
+/* Position from the header so More stays inside the clipped frame at any width. */
+.reader-chat-workspace .library-chat-menu-items{top:calc(100% - 6px);right:12px;width:min(300px,calc(100% - 24px));padding:8px;max-height:calc(var(--chat-viewport-height,100dvh) - 100px);overscroll-behavior:contain}
+.reader-chat-workspace .library-chat-menu-items .library-chat-text-button{white-space:normal;overflow-wrap:anywhere}
+/* An unavailable assistant should leave the recovery action in view. */
+#reader-conversation .library-chat-messages:empty:has(~.library-chat-status-row:not([hidden])){flex:0;min-height:0;padding:0}
+#reader-conversation .library-chat-messages:empty~.library-chat-status-row{margin-block:auto;align-items:center;text-align:center;flex-direction:column}
+#reader-conversation .library-chat-status{font-size:14px;text-wrap:pretty}
+#reader-conversation .library-chat-status-row button{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .reader-chat-workspace .library-chat-status-row.is-loading{animation:reader-chat-show-loading 180ms step-end both}
 @keyframes reader-chat-show-loading{from{opacity:0}to{opacity:1}}
 #reader-conversation[open]+.library-chat-launcher{visibility:hidden}
@@ -64,15 +69,16 @@ dialog.reader-chat-workspace[open]{animation:none}
  .has-reader-chat :is(.reading-session,.note-panel){right:calc(var(--reader-chat-width) + 24px)}
  body.has-reader-chat .reader-fullscreen-exit{right:calc(var(--reader-chat-width) + 12px)}
 }
-dialog.is-reader-chat-mobile{inset:calc(var(--chat-viewport-top,0px) + var(--chat-viewport-height,100dvh) * .18) 0 auto;width:min(620px,100%);height:calc(var(--chat-viewport-height,100dvh) * .82);margin-inline:auto;border:1px solid var(--line-hairline);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 35px #0000000d}
-.is-reader-chat-mobile .library-chat-header{min-height:72px;padding:12px 18px}
+dialog.is-reader-chat-mobile{inset:calc(var(--chat-viewport-top,0px) + var(--chat-viewport-height,100dvh) * .18) 0 auto;width:min(620px,100%);height:calc(var(--chat-viewport-height,100dvh) * .82);margin-inline:auto;border:1px solid var(--line-hairline);border-bottom:0;border-radius:12px 12px 0 0;box-shadow:0 -10px 35px #0000000d}
+.is-reader-chat-mobile .library-chat-header{min-height:68px;padding:10px 14px}
+.is-reader-chat-mobile:not(.is-compact-viewport) .library-chat-menu-items{max-height:calc(var(--chat-viewport-height,100dvh) * .82 - 98px)}
 .is-reader-chat-mobile .library-chat-close{order:-1;display:flex;width:auto;min-width:44px;padding:8px 4px;font:13px/1.5 var(--chat-font);gap:6px;margin-right:10px}
 .is-reader-chat-mobile .library-chat-close::before{content:'←'}
 .is-reader-chat-mobile #library-chat-input{font-size:16px}
 body.has-margin-note:not(.has-reader-chat)::after{content:"";position:fixed;inset:0;background:#00000014;pointer-events:none;z-index:90}
 /* Small keyboard viewports can scroll the frame if a quote and draft fill it. */
-dialog.reader-chat-workspace.is-compact-viewport{inset:var(--chat-viewport-top,0px) 0 auto auto;height:var(--chat-viewport-height,100dvh)}
-dialog.reader-chat-workspace.is-compact-viewport .library-chat-frame{display:flex;overflow-y:auto;overscroll-behavior:contain}
+dialog.reader-chat-workspace.is-compact-viewport{border-radius:0;inset:var(--chat-viewport-top,0px) 0 auto auto;height:var(--chat-viewport-height,100dvh)}
+dialog.reader-chat-workspace.is-compact-viewport .library-chat-frame{display:flex}
 dialog.reader-chat-workspace.is-compact-viewport .library-chat-messages{flex:1 0 64px;min-height:64px;overflow:auto}
 .reader-chat-workspace.is-compact-viewport .library-chat-book-row{display:none}
 @media(max-width:560px){.reader-chat-workspace .library-chat-messages{padding:24px 20px}.reader-chat-workspace .library-chat-composer{width:calc(100% - 24px)}}

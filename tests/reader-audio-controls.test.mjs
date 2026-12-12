@@ -163,3 +163,47 @@ test('legacy pending media displays preparation and can revoke its play intent w
  f.$('audio-toggle').click();await flush();assert.equal(f.$('audio-state').textContent,locale.t('audio.controls.preparing'));assert.equal(f.$('audio-toggle').getAttribute('aria-label'),locale.t('audio.pause'));
  f.$('audio-toggle').click();await flush();assert.equal(f.$('audio-toggle').getAttribute('aria-label'),locale.t('audio.play'));assert.equal(f.counts.play,0);
 });
+
+test('the reading tray collapses overlapping audio details without restarting playback or stealing focus',async t=>{
+ const f=await restored(t);
+ f.$('audio-toggle').click();await flush();f.media.dispatchEvent(new Event('playing'));
+ f.media.currentTime=23;
+ const player=f.$('audio-player'),panel=f.$('reading-tools-panel'),trigger=f.$('reading-tools-trigger');
+ const source=f.media.src,calls=f.calls.length,{play,pause}=f.counts;
+ player.getBoundingClientRect=()=>({left:15,right:305,top:115,bottom:504});
+ panel.getBoundingClientRect=()=>({left:11,right:307,top:17,bottom:259});
+ trigger.getBoundingClientRect=()=>({left:69,right:307,top:268,bottom:320});
+ f.$('audio-expand').click();trigger.focus();
+ f.$('reading-session').dataset.expanded='true';
+ f.document.dispatchEvent(new Event('reader:tools-open'));
+ assert.equal(player.dataset.expanded,'false');
+ assert.equal(f.$('audio-details').hidden,true);
+ assert.equal(f.document.activeElement,trigger);
+ assert.equal(f.media.src,source);assert.equal(f.media.currentTime,23);
+ assert.equal(f.media.paused,false);assert.equal(f.calls.length,calls);
+ assert.equal(f.counts.pause,pause);assert.equal(f.counts.play,play);
+});
+
+test('separate tools and audio can coexist until resizing leaves too little space',async t=>{
+ const f=await restored(t);
+ const player=f.$('audio-player'),panel=f.$('reading-tools-panel'),trigger=f.$('reading-tools-trigger');
+ f.$('audio-expand').click();
+ player.getBoundingClientRect=()=>({left:15,right:305,top:115,bottom:504});
+ panel.getBoundingClientRect=trigger.getBoundingClientRect=()=>({left:780,right:1130,top:17,bottom:320});
+ f.$('reading-session').dataset.expanded='true';
+ f.document.dispatchEvent(new Event('reader:tools-open'));
+ assert.equal(player.dataset.expanded,'true');
+ panel.getBoundingClientRect=()=>({left:11,right:307,top:17,bottom:259});
+ f.event('resize');
+ assert.equal(player.dataset.expanded,'false');
+});
+
+test('explicitly reopening audio details asks the tray to yield once, not on playback updates',async t=>{
+ const f=await restored(t);
+ let handoffs=0;
+ f.document.addEventListener('reader:audio-expand',()=>handoffs++);
+ f.$('reading-session').dataset.expanded='true';
+ f.$('audio-expand').click();f.media.dispatchEvent(new Event('pause'));
+ assert.equal(handoffs,1);
+ assert.equal(f.$('audio-player').dataset.expanded,'true');
+});
