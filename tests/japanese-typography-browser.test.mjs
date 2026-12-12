@@ -61,16 +61,17 @@ test('Japanese home headings fit narrow screens with or without scroll enhanceme
   try{
     const page=await browser.newPage({viewport:{width:320,height:780},reducedMotion:'reduce'});
     await page.route('**/*',route=>route.abort());
-    const files=['typography.css','portal.css','home-story.css'];
-    const css=(await Promise.all(files.map(file=>readFile(new URL('../app/'+file,import.meta.url),'utf8')))).join('\n').replace(/^@import[^;]+;/gm,'');
-    await page.setContent(`<!doctype html><html lang="ja"><head><style>${css}</style></head><body><main id="home-view"><section class="home-hero"><div class="hero-copy"><h1>一冊の本に、<br>もう少し時間を。</h1></div></section></main></body></html>`);
-    const measure=()=>page.locator('h1').evaluate(node=>{const css=getComputedStyle(node),box=node.getBoundingClientRect();return {height:box.height,line:parseFloat(css.lineHeight),tracking:parseFloat(css.letterSpacing),overflow:document.documentElement.scrollWidth>innerWidth};});
+    const {portalDocument}=await import('../server/portal-document.mjs');
+    const html=portalDocument(await readFile(new URL('../app/home.html',import.meta.url),'utf8'),'/ja');
+    const css=await readFile(new URL('../app/home-public.css',import.meta.url),'utf8');
+    await page.setContent(html.replace('</head>','<style>'+css+'</style></head>'));
+    const measure=()=>page.locator('.hero-copy h1').evaluate(node=>{const css=getComputedStyle(node),box=node.getBoundingClientRect();return {height:box.height,line:parseFloat(css.lineHeight),tracking:parseFloat(css.letterSpacing),overflow:document.documentElement.scrollWidth>innerWidth};});
     const fallback=await measure();
     assert.equal(Math.round(fallback.height/fallback.line),2,'without scroll enhancement the authored two lines must not become three');
     assert.ok(fallback.tracking>=0,'Japanese headings must not inherit Latin negative tracking');
     assert.equal(fallback.overflow,false);
     await page.locator('.home-hero').evaluate(node=>node.dataset.scrollStory='true');
     assert.equal(Math.round((await measure()).height/(await measure()).line),2);
-    assert.equal(await page.locator('h1').textContent(),'一冊の本に、もう少し時間を。');
+    assert.equal(await page.locator('.hero-copy h1').textContent(),'一冊の本を、じっくりと。');
   }finally{await browser.close();}
 });
