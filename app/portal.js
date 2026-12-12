@@ -102,7 +102,7 @@ const api=async(url,data,ticketOrOptions=ownerScope.capture())=>{
   const maySubmit=()=>!options.signal?.aborted&&ownerScope.isCurrent(ticket)&&session?.user?.id===ticket.owner;
   const prepared=session?.billing?.enabled&&data!==undefined?await prepareCreditRequest({url,data,session,owner:ticket.owner,isCurrent:maySubmit,locale:getUiLocale()}):data;
   if(options.signal?.aborted)throw Object.assign(new Error('Request cancelled before submission'),{name:'AbortError',preSubmit:true});
-  return readOwnerResponse(ownerScope,ticket,()=>{options.onDispatch?.();return privacyFetch(url,{...(options.signal?{signal:options.signal}:{}),...(options.keepalive?{keepalive:true}:{}),...(prepared===undefined?{}:{method:'POST',body:JSON.stringify(prepared)}),headers:{'Content-Type':'application/json','X-Leafhour-Client-Platform':'web',...(/\/chat$/.test(url)?{'X-Leafhour-Time-Zone':Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}:{}),...(options.onProgress?{Accept:'application/x-ndjson'}:{}),...((url.startsWith('/api/library')||url.startsWith('/api/account')||url.startsWith('/api/book-gifts')||url.startsWith('/api/billing'))?{'X-Reader-Owner':ticket.owner}:{})}},{fetcher:fetch,locale:getUiLocale(),owner:ticket.owner,isCurrent:maySubmit}).catch(()=>{throw Object.assign(Error('网络暂时无法连接，请稍后重试。'),{retryable:true});});},()=>{ownerScope.adopt('guest');void adoptUiOwner(null);session={...session,user:null};clearPrivateUI();location.reload();},{onProgress:options.onProgress});
+  return readOwnerResponse(ownerScope,ticket,()=>{options.onDispatch?.();return privacyFetch(url,{...(options.signal?{signal:options.signal}:{}),...(options.keepalive?{keepalive:true}:{}),...(prepared===undefined?{}:{method:'POST',body:JSON.stringify(prepared)}),headers:{'Content-Type':'application/json','X-Leafhour-Client-Platform':'web',...(/\/chat$/.test(url)?{'X-Leafhour-Time-Zone':Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}:{}),...(options.onProgress?{Accept:'application/x-ndjson'}:{}),...((url.startsWith('/api/library')||url.startsWith('/api/account')||url.startsWith('/api/book-gifts')||url==='/api/shelf-projects'||url.startsWith('/api/billing'))?{'X-Reader-Owner':ticket.owner}:{})}},{fetcher:fetch,locale:getUiLocale(),owner:ticket.owner,isCurrent:maySubmit}).catch(()=>{throw Object.assign(Error('网络暂时无法连接，请稍后重试。'),{retryable:true});});},()=>{ownerScope.adopt('guest');void adoptUiOwner(null);session={...session,user:null};clearPrivateUI();location.reload();},{onProgress:options.onProgress});
 };
 const isLibrary=location.pathname==='/library';$('home-view').hidden=isLibrary;$('library-view').hidden=!isLibrary;document.body.classList.toggle('library-page',isLibrary);
 const entryQuery=new URLSearchParams(location.search),workspacePage=['calendar','notes','plans'].includes(entryQuery.get('workspace'))?entryQuery.get('workspace'):null,entryReturn=authEntryReturn(entryQuery),returnToReader=safeGiftReturn(entryReturn)||safeReaderReturn(entryReturn)||safeMcpReturn(entryReturn);
@@ -209,11 +209,33 @@ if(isLibrary)viewHistory=createLibraryViewHistory({window,getUiLocale,onBeforeUi
   if(meta.source!=='hydrate')syncOverlay(snapshot.overlay);
 }});
 if(isLibrary){libraryChatWorkspace=mountReaderChatWorkspace({root:$('library-chat'),onBack:()=>chat.close(),initialWidth:480,storageKey:'marginalia:ui:library-chat-width',labels:{resize:t('chat.resize')}});onUiLocaleChange(()=>libraryChatWorkspace.setLabels({resize:t('chat.resize')}));importShelf=mountBookImportShelf({root:$('library-imports'),controller:bookUploads,getBooks:()=>books});}
+let shelfPublish=null;
+const publishTrigger=isLibrary&&!workspacePage?$('shelf-publish'):null;
+if(publishTrigger){
+  own($('shelf-publish-label'),{render:()=>({'zh-Hans':'分享书架','zh-Hant':'分享書架',ja:'本棚を共有'})[getUiLocale()]||'Share shelf'});
+  onUiLocaleChange(()=>shelfPublish?.relabel());
+  publishTrigger.addEventListener('click',async()=>{
+    const ticket=ownerScope.capture();
+    if(!session?.user?.id||session.user.is_anonymous||publishTrigger.getAttribute('aria-busy')==='true')return;
+    publishTrigger.setAttribute('aria-busy','true');
+    try{
+      const {mountShelfPublish}=await import('./shelf-publish.mjs');
+      if(!ownerScope.isCurrent(ticket))return;
+      shelfPublish??=mountShelfPublish({trigger:publishTrigger,api,getOwner,getBooks:()=>books,getLocale:getUiLocale,bookCoverLabel,bookCoverSearchText,paintBookCover});
+      shelfPublish.open();
+    }catch{
+      if(ownerScope.isCurrent(ticket))status('library-status',{id:'ui.generic.error'},true);
+    }finally{if(ownerScope.isCurrent(ticket))publishTrigger.removeAttribute('aria-busy');}
+  });
+}
 const shelfList=isLibrary?mountIncrementalShelf({grid:$('library-books'),controls:$('shelf-more'),renderItem:bookCard}):null;
 // Legacy lifecycle name keeps the page's owner/reset seams on one controller.
 pdfOnboarding={refresh:()=>bookUploads.refresh(),reset:()=>bookUploads.syncOwner()};
 window.addEventListener('pagehide',event=>{if(!event.persisted){bookUploads.dispose();readingWorkspace?.dispose();}});
 function clearPrivateUI({keepAuthDialog=false,preserveView=false}={}){
+  if(typeof publishTrigger!=='undefined'&&publishTrigger){
+    shelfPublish?.clear();publishTrigger.hidden=true;publishTrigger.removeAttribute('aria-busy');
+  }
   books=books.filter(book=>book.visibility==='public').map(source=>{const book={...source,resume:null,journey:null,translationLanguages:[],supportsParallel:false,translatedParagraphs:0,translationCoverage:'none'};for(const key of ['pinned','readingStateReady','lastReadAt','shelfPosition','addedAt','archivedAt','personalizationPending'])delete book[key];return book;});
   // GET-188: the optional home resume row is removed synchronously at the
   // owner transition, before any slower reconciliation can repaint it.
@@ -316,6 +338,7 @@ function renderReadingBookmark(){
 }
 function renderBooks(){
   if(!isLibrary){renderHomeBooks();return;}
+  if(typeof publishTrigger!=='undefined'&&publishTrigger)publishTrigger.hidden=!session?.user?.id||!!session.user.is_anonymous||!bootstrapped;
   renderReadingBookmark();importShelf?.update();
   const filters=shelfControls?.read()||{query:$('book-search').value},query=filters.query.trim(),filtered=hasShelfFilters(filters),shelf=libraryShelf(books,filters,{searchText:bookCoverSearchText}),room={featured:null,books:shelf,total:shelf.length};shelfControls?.update(books);shelfControls?.setPending(personalizationPending);
   const anchorId=document.activeElement?.closest('[data-book-id]')?.dataset.bookId;

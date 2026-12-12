@@ -19,6 +19,9 @@ function uploadConnections(policy,env){
 }
 export function contentSecurityPolicy(pathname='',env=process.env){
  pathname=canonicalUiEntryPath(pathname)||pathname;
+ // This shell fetches public entries without a session. Neither the regular
+ // shelf nor the account, publishing and reading surfaces are embeddable.
+ if(pathname==='/shelf-embed.html')return base.replace("frame-ancestors 'none'","frame-ancestors https: 'self'");
  // The composer embeds only its synthetic preview from this same origin.
  if(pathname==='/gift-preview')return base.replace("frame-ancestors 'none'","frame-ancestors 'self'");
  if(pathname==='/read'||pathname==='/read.html')return uploadConnections(reader,env);
