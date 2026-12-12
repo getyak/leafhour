@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {betaPage} from '../app/beta-page.mjs';
 import {portalDocument} from '../server/portal-document.mjs';
 import {homeDocument} from '../app/home-locale.mjs';
@@ -65,11 +66,13 @@ test('a hidden homepage never queries or initializes browser APIs',async()=>{
  assert.equal(typeof mountHomeExperience(root),'function');
 });
 
-test('public delivery keeps marketing independent while the private entry retains its application',()=>{
+test('public delivery keeps marketing independent while the private entry retains its application',async()=>{
  const home=portalDocument(source,'/en'),library=portalDocument(source,'/library');
  assert.doesNotMatch(home,/src="\/(?:portal\.js|public-page\.mjs|palette-bootstrap\.mjs|reading-arrival\.mjs)"/);
  const stylesheet=home.match(/href="\/home-public\.css\?v=[a-f0-9]{12}"/)?.[0];
- assert.ok(stylesheet);
+ const css=await readFile(new URL('../app/home-public.css',import.meta.url));
+ const version=createHash('sha256').update(css).digest('hex').slice(0,12);
+ assert.equal(stylesheet,'href="/home-public.css?v='+version+'"');
  assert.ok(betaPage({locale:'en'}).includes(stylesheet));
  assert.match(home,/src="\/home-public\.mjs"/);
  assert.doesNotMatch(home,/<div id="library-view"/);

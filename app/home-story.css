@@ -89,7 +89,7 @@ body:not(.library-page) > #library-sidebar .home-menu-trigger svg { width: 24px;
 .hero-actions, .hero-copy a { display: flex; align-items: center; }
 .hero-actions { flex-wrap: wrap; gap: 8px clamp(16px,2vw,32px); margin-top: clamp(24px,2.5vw,40px); }
 .hero-copy a { width: fit-content; gap: 10px; min-height: 44px; font: 500 16px/1.4 var(--sans); }
-.hero-copy .primary { min-height: 52px; gap: 20px; border-radius: 6px; transition: background-color .2s; }
+.hero-copy .primary { min-height: 52px; gap: 20px; transition: background-color .2s; }
 .hero-copy .primary:hover { background: color-mix(in srgb,var(--accent) 83%, var(--paper)); }
 .hero-copy svg { width: 21px; height: 21px; }
 #film svg { width: 32px; height: 32px; }

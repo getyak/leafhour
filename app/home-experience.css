@@ -24,7 +24,7 @@
 #preview-web:focus-visible ~ .platform-options [for=preview-web],
 #preview-ios:focus-visible ~ .platform-options [for=preview-ios],
 #preview-macos:focus-visible ~ .platform-options [for=preview-macos] {
-  outline: 2px solid var(--accent); outline-offset: 3px;
+  outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-offset);
 }
 .platform-preview { display: none; }
 #preview-web:checked ~ .platform-preview-web,
