@@ -186,19 +186,13 @@ struct ConversationPane: View {
             .padding(.bottom, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .onGeometryChange(for: TranscriptViewport?.self) { geometry in
+                if #available(macOS 15, *) { return nil }
                 guard let visible = geometry.bounds(of: .scrollView(axis: .vertical)), visible.height > 0 else { return nil }
-                return TranscriptViewport(contentHeight: geometry.size.height, visibleHeight: visible.height,
-                                          offset: visible.minY, atLatest: geometry.size.height - visible.maxY < 44)
+                return TranscriptViewport(contentHeight: geometry.size.height, visible: visible)
             } action: { next in
                 guard let next else { return }
-                defer { viewport = next }
-                guard let viewport, viewport.atLatest != next.atLatest else { return }
-                let unchangedLayout = viewport.contentHeight == next.contentHeight && viewport.visibleHeight == next.visibleHeight
-                // Scrolling into older lazy rows can revise the height estimate
-                // in the same update. Start following only at the visible end.
-                if next.atLatest || unchangedLayout || next.offset < viewport.offset - 1 {
-                    followsLatest = next.atLatest
-                }
+                if let viewport { updateFollowing(from: viewport, to: next) }
+                viewport = next
             }
         }, proxy: proxy)
     }
@@ -208,6 +202,11 @@ struct ConversationPane: View {
             content.defaultScrollAnchor(.bottom, for: .initialOffset)
                 .defaultScrollAnchor(isShelfInspector ? .top : .bottom, for: .alignment)
                 .defaultScrollAnchor(followsLatest ? .bottom : nil, for: .sizeChanges)
+                .onScrollGeometryChange(for: TranscriptViewport.self) { geometry in
+                    TranscriptViewport(contentHeight: geometry.contentSize.height, visible: geometry.visibleRect)
+                } action: { previous, next in
+                    updateFollowing(from: previous, to: next)
+                }
                 .modifier(ConversationLatestEdge(request: latestRequest))
         } else {
             content.defaultScrollAnchor(followsLatest && !isShelfInspector ? .bottom : .top)
@@ -233,11 +232,28 @@ struct ConversationPane: View {
         let activeID: String?
     }
 
-    private struct TranscriptViewport: Equatable {
+    private func updateFollowing(from previous: TranscriptViewport, to next: TranscriptViewport) {
+        if let follow = next.followChange(from: previous), followsLatest != follow {
+            followsLatest = follow
+        }
+    }
+
+    struct TranscriptViewport: Equatable {
         let contentHeight: CGFloat
-        let visibleHeight: CGFloat
-        let offset: CGFloat
-        let atLatest: Bool
+        let visible: CGRect
+
+        private var atLatest: Bool { contentHeight - visible.maxY < 44 }
+
+        func followChange(from previous: Self) -> Bool? {
+            guard visible.height > 0, previous.visible.height > 0 else { return nil }
+            if atLatest { return true }
+            // A lazy height estimate can move the end away before the reader
+            // scrolls up. An upward move still leaves follow mode in that case.
+            if visible.minY < previous.visible.minY - 1 { return false }
+            if previous.atLatest, contentHeight == previous.contentHeight,
+               visible.height == previous.visible.height { return false }
+            return nil
+        }
     }
 
     private struct ReplyActionFocus: Hashable {

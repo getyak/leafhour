@@ -6,6 +6,19 @@ import XCTest
 
 @MainActor
 final class DesktopConversationViewportTests: XCTestCase {
+    func testScrollingBackAfterALazyHeightCorrectionStopsFollowing() {
+        func viewport(_ height: CGFloat, _ offset: CGFloat) -> ConversationPane.TranscriptViewport {
+            .init(contentHeight: height, visible: CGRect(x: 0, y: offset, width: 380, height: 400))
+        }
+        let atEnd = viewport(5400, 5000)
+        let measured = viewport(5600, 5000)
+        let history = viewport(5620, 205)
+        XCTAssertNil(measured.followChange(from: atEnd), "Layout alone must not stop following.")
+        XCTAssertEqual(history.followChange(from: measured), false)
+        XCTAssertNil(viewport(6000, 205).followChange(from: history))
+        XCTAssertEqual(viewport(6000, 5600).followChange(from: history), true)
+    }
+
     func testIncomingReplyKeepsOlderMessagesInViewAndFollowsAtTheEnd() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
