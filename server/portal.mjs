@@ -8,7 +8,7 @@ import {createAccountDeletion} from './account-deletion.mjs';
 import {createLockedJsonStore} from './locked-json-store.mjs';
 import {executionAuthority,withBackendExecutionAuthority} from '../packages/domain/execution-authority.mjs';
 import {LOCAL_CHAT_ID} from './local-reader-chat.mjs';
-import {sendStaticAudio} from './static-audio.mjs';
+import {homeMediaTypes,sendHomeMedia,sendStaticAudio} from './static-audio.mjs';
 import {sessionCookie,sessionClient} from './auth-session-policy.mjs';
 import {gzipSync} from 'node:zlib';
 import {once} from 'node:events';
@@ -371,6 +371,8 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
       res.statusCode=200;res.setHeader('Content-Type',type+'; charset=utf-8');res.setHeader('Content-Length',bytes.length);res.end(req.method==='HEAD'?undefined:bytes);return true;
     }
     for(const file of ['reading-workspace.mjs','reading-workspace-state.mjs','reading-workspace.css','reading-plans.mjs','reading-plans.css','account-tools.mjs','account-export.mjs'])files['/'+file]=file;
+    const homeMediaType=homeMediaTypes.get(p);
+    if(homeMediaType)files[p]=p.slice(1);
     if(!isAPI&&!files[p])return false;
     if(isAPI||p==='/billing'||p==='/admin/billing'||p==='/source-review'||p==='/library'||p==='/gift-preview'||safeGiftReturn(p))res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive');
     if(!isAPI&&(p==='/'||p==='/library')){
@@ -387,7 +389,18 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
       catch{res.setHeader('Retry-After','5');send(503,initialRetryDocument(documentUrl,fallbackInitialUiLanguage({url:documentUrl,cookie:req.headers.cookie,acceptLanguage:req.headers['accept-language']})),'text/html');}
       return true;
     }
-    if(!isAPI){if(req.method!=='GET'&&req.method!=='HEAD')throw fail('不支持这个请求',405);const type=p==="/robots.txt"?"text/plain":p.endsWith('.ttf')?'font/ttf':p.endsWith('.mp3')?'audio/mpeg':p.endsWith('.json')?'application/json':p.endsWith('.woff2')?'font/woff2':p.endsWith('.txt')?'text/plain':p.endsWith('.webp')?'image/webp':p.endsWith('.png')?'image/png':p.endsWith('.jpg')||p.endsWith('.jpeg')?'image/jpeg':p.endsWith('.svg')?'image/svg+xml':p.endsWith('.css')?'text/css':p.endsWith('.js')||p.endsWith('.mjs')?'text/javascript':'text/html';const file=await readFile(path.join(compiledWeb?webDir:path.join(root,'app'),files[p])).catch(error=>{if(error.code!=='ENOENT'||!compiledWeb)throw error;return readFile(path.join(root,'app',files[p]));});if(type.startsWith('audio/')){sendStaticAudio(req,res,file);return true;}if(type.startsWith('font/')||type==='application/json'){res.writeHead(200,{'Content-Type':type,'Content-Length':file.length});res.end(req.method==='HEAD'?undefined:file);return true;}send(200,type==='text/html'?portalDocument(file.toString('utf8'),p):file,type);return true;}
+    if(!isAPI){
+      if(req.method!=='GET'&&req.method!=='HEAD')throw fail('不支持这个请求',405);
+      const type=homeMediaType||(p==="/robots.txt"?"text/plain":p.endsWith('.ttf')?'font/ttf':p.endsWith('.mp3')?'audio/mpeg':p.endsWith('.json')?'application/json':p.endsWith('.woff2')?'font/woff2':p.endsWith('.txt')?'text/plain':p.endsWith('.webp')?'image/webp':p.endsWith('.png')?'image/png':p.endsWith('.jpg')||p.endsWith('.jpeg')?'image/jpeg':p.endsWith('.svg')?'image/svg+xml':p.endsWith('.css')?'text/css':p.endsWith('.js')||p.endsWith('.mjs')?'text/javascript':'text/html');
+      const file=await readFile(path.join(compiledWeb?webDir:path.join(root,'app'),files[p])).catch(error=>{
+        if(error.code!=='ENOENT'||!compiledWeb)throw error;
+        return readFile(path.join(root,'app',files[p]));
+      });
+      if(homeMediaType){sendHomeMedia(req,res,file,homeMediaType);return true;}
+      if(type.startsWith('audio/')){sendStaticAudio(req,res,file);return true;}
+      if(type.startsWith('font/')||type==='application/json'){res.writeHead(200,{'Content-Type':type,'Content-Length':file.length});res.end(req.method==='HEAD'?undefined:file);return true;}
+      send(200,type==='text/html'?portalDocument(file.toString('utf8'),p):file,type);return true;
+    }
     if(req.method!=='GET'&&req.method!=='POST')throw fail('不支持这个请求',405);
     // Hosted clients must be configured explicitly; Host only describes a local HTTP instance.
     const originAllowed=webOrigins.has(req.headers.origin)||!publicOrigin&&req.headers.origin==='http://'+req.headers.host;

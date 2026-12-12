@@ -4,7 +4,7 @@ import {assertPricingWindow} from './pricing-reference.mjs';
 export const DEEPSEEK_PRICING=Object.freeze({
  version:'deepseek-flash-usd-2026-12-12',model:'deepseek-flash',currency:'USD',
  source:'https://api-docs.deepseek.com/quick_start/pricing/',
- checkedAt:'2026-12-12T03:36:53.053Z',validUntil:'2026-12-19T03:36:53.053Z',
+ checkedAt:'2026-12-12T03:40:45.149Z',validUntil:'2026-12-19T03:40:45.149Z',
  peak:Object.freeze({inputPerMillion:.3,cacheReadPerMillion:.006,outputPerMillion:1.2}),
  offpeak:Object.freeze({inputPerMillion:.15,cacheReadPerMillion:.003,outputPerMillion:.6}),
  searchPerThousand:.75,fetchPerThousand:.75,harnessToolsFreeUntil:'2026-10-31T16:00:00.000Z'
