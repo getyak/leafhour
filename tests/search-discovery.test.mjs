@@ -51,13 +51,14 @@ test('every language discovery page exposes usable content and metadata before J
   for(const [route,{lang,canonical}]of Object.entries(pages)){
     const response=await fetch(base+route),html=await response.text();assert.equal(response.status,200);
     assert.match(html,new RegExp('<html\\b[^>]*\\blang="'+lang+'"[^>]*>'));assert.equal(new RegExp('<link rel="canonical" href="'+canonical.replace(/[/.]/g,'\\$&')+'">').test(html),true);
-    assert.match(html,/<h1[^>]*>(?:[^<]|<br\s*\/?>)+<\/h1>/);assert.match(html,/<meta name="description" content="[^"]{24,}"/);
+    assert.match(html,/<h1[^>]*>(?:[^<]|<br\s*\/?>|<em>[^<]+<\/em>)+<\/h1>/);assert.match(html,/<meta name="description" content="[^"]{24,}"/);
     const home=['/','/zh-hans','/zh-hant','/ja'].includes(route);
     const entry=home?'/read?book=gutenberg-alice':'/library';
     if(route==='/'){assert.ok(html.includes('href="'+entry+'"'),'the root lets the reader resolve its own interface language');assert.ok(!html.includes('href="'+entry+'&amp;ui=en"'),'the root does not pin its public language in the reader');}
     else assert.ok(html.includes('href="'+entry+(home?'&amp;':'?')+'ui='+lang+'"'),route+' preserves its authored locale in canonical navigation');
     if(home){
-      assert.doesNotMatch(html,/https:\/\/github\.com\/getyak\/leafhour/);
+      assert.match(html,/<section class="ownership-section"[^>]*>[^]*?<a class="text-link" href="https:\/\/github\.com\/getyak\/leafhour">GitHub/);
+      assert.match(html,/<meta property="og:image" content="https:\/\/leafhour\.com\/brand-assets\/leafhour-social\.jpg">/);
       assert.match(html,/href="#platforms">(?:Platforms|各端体验|各端體驗|対応プラットフォーム)<\/a>/);
       assert.match(html,/href="https:\/\/apps\.apple\.com\/us\/app\/leafhour\/id6828101923"/);
     }
@@ -95,7 +96,7 @@ test('the canonical homepage serves stable English and links the public reading 
   const profiled=await fetch(base+'/',{headers:{'Accept-Language':'ja','Sec-Fetch-Site':'cross-site',Cookie:UI_HINT_COOKIE+'='+encodeUiLanguageHint({preference:'ja',browserLocale:'ja'})}});
   assert.match(profiled.headers.get('cache-control'),/^public/);
   assert.equal((await profiled.text())===english,true,'canonical HTML varied with a cross-site arrival');
-  assert.match(english,/<h1>Read a whole book,<br>deeply\.<\/h1>/);
+  assert.match(english,/<h1>Stay with<br><em>a book\.<\/em><\/h1>/);
   assert.doesNotMatch(english,/src="\/home-entry-bootstrap\.mjs"/);
   for(const slug of guideSlugs)assert.ok(english.includes('href="/guides/'+slug+'"'));
 });

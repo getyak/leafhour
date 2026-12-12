@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {betaPage} from '../app/beta-page.mjs';
 import {portalDocument} from '../server/portal-document.mjs';
 import {homeDocument} from '../app/home-locale.mjs';
@@ -18,49 +19,36 @@ test('all public locales offer keyboard-native demo controls and honest iOS acce
   assert.ok(html.includes('href="/'+({en:'en','zh-Hans':'zh-hans','zh-Hant':'zh-hant',ja:'ja'}[locale])+'/beta#ios"'));
   assert.match(html,/href="https:\/\/apps\.apple\.com\/us\/app\/leafhour\/id6828101923"/);
   assert.doesNotMatch(html,/https:\/\/testflight\.apple\.com/);
-  assert.match(html,/class="phone-demo showcase-phone" aria-hidden="true" inert/);
+  assert.match(html,/class="sample-original"/);
   assert.match(html,/data-demo-panel="ask" hidden/);
-  assert.match(html,/data-demo-jump="ask" hidden/);
+  assert.match(html,/aria-controls="demo-translate" aria-pressed="true"/);
  }
 });
 
-test('changing demo mode exposes one panel and leaves invalid input unchanged',async()=>{
+test('changing modes preserves the original, switches the facing page and ignores invalid input',async()=>{
  const {selectDemoMode}=await import('../app/home-experience.mjs');
- const panels=['read','translate','ask'].map(mode=>({dataset:{demoPanel:mode},hidden:mode!=='read'}));
+ const panels=['translate','ask'].map(mode=>({dataset:{demoPanel:mode},hidden:mode!=='translate'}));
  const buttons=['read','translate','ask'].map(mode=>({dataset:{demoMode:mode},attributes:{},setAttribute(key,value){this.attributes[key]=value;}}));
  const root={dataset:{},querySelectorAll:selector=>selector==='[data-demo-panel]'?panels:buttons};
  assert.equal(selectDemoMode(root,'ask'),true);
- assert.deepEqual(panels.map(panel=>panel.hidden),[true,true,false]);
+ assert.deepEqual(panels.map(panel=>panel.hidden),[true,false]);
  assert.deepEqual(buttons.map(button=>button.attributes['aria-pressed']),['false','false','true']);
- assert.equal(selectDemoMode(root,'<script>'),false);assert.equal(root.dataset.mode,'ask');
- assert.equal(selectDemoMode(root,'read'),true);assert.deepEqual(panels.map(panel=>panel.hidden),[false,true,true]);
+ assert.equal(selectDemoMode(root,'<script>'),false);assert.equal(root.dataset.mode,'ask');assert.deepEqual(panels.map(panel=>panel.hidden),[true,false]);
+ assert.equal(selectDemoMode(root,'read'),true);assert.deepEqual(panels.map(panel=>panel.hidden),[true,true]);
 });
 
-test('one playback clock streams a reply, freezes while paused and loops through all three modes',async()=>{
- const {createDemoPlayback}=await import('../app/home-experience.mjs');
- let now=0,id=0;const pending=new Map(),frames=[];
- const advance=ms=>{const end=now+ms;while(pending.size){const [key,task]=[...pending].sort((a,b)=>a[1].at-b[1].at)[0];if(task.at>end)break;now=task.at;pending.delete(key);task.fn();}now=end;};
- const playback=createDemoPlayback({now:()=>now,render:(mode,progress)=>frames.push({mode,progress}),setTimeout(fn,delay){const key=++id;pending.set(key,{at:now+delay,fn});return key;},clearTimeout:key=>pending.delete(key)});
- assert.equal(pending.size,0);assert.equal(frames.at(-1).mode,'read');
- playback.setRunning(true);advance(4800);assert.equal(frames.at(-1).mode,'translate');
- advance(5640);assert.deepEqual(frames.at(-1),{mode:'ask',progress:0});
- advance(2400);assert.ok(frames.at(-1).progress>0&&frames.at(-1).progress<1);
- playback.setRunning(false);const frozen=frames.at(-1),count=frames.length;advance(60000);
- assert.equal(pending.size,0);assert.equal(frames.length,count);assert.deepEqual(frames.at(-1),frozen);
- playback.setRunning(true);advance(3000);assert.equal(frames.at(-1).progress,1);
- advance(4440);assert.equal(frames.at(-1).mode,'read');
- playback.select('ask');assert.deepEqual(frames.at(-1),{mode:'ask',progress:1});
- assert.equal(playback.select('unknown'),false);playback.dispose();assert.equal(pending.size,0);
-});
-
-test('Web and iOS demos use the same localized source, question and reply without account data',()=>{
+test('the static example keeps its source and the matching question in every language',()=>{
  for(const locale of ['en','zh-Hans','zh-Hant','ja']){
-  const html=homeDocument(source,locale),stage=html.slice(html.indexOf('id="product-stage"'),html.indexOf('class="hero-capabilities"'));
-  for(const mode of ['read','translate','ask'])assert.equal([...stage.matchAll(new RegExp('data-demo-panel="'+mode+'"','g'))].length,2);
-  const replies=[...stage.matchAll(/data-demo-answer aria-hidden="true">([^<]+)</g)].map(match=>match[1]);
-  const questions=[...stage.matchAll(/class="showcase-question">([^<]+)</g)].map(match=>match[1]);
-  assert.equal(replies.length,2);assert.equal(replies[0],replies[1]);assert.equal(questions[0],questions[1]);
-  assert.doesNotMatch(stage,/test@|my question|非界面截图|Not an app screenshot/i);
+  const html=homeDocument(source,locale);
+  const stage=html.slice(html.indexOf('id="product-stage"'),html.indexOf('id="books"'));
+  assert.equal([...stage.matchAll(/class="sample-original"/g)].length,1);
+  assert.equal([...stage.matchAll(/data-demo-panel=/g)].length,2);
+  assert.ok(stage.includes('data-example="'+(locale==='en'?'tao':'alice')+'">'));
+  assert.ok(stage.includes('data-example="'+(locale==='en'?'alice':'tao')+'" hidden>'));
+  assert.match(stage,/data-demo-return/);
+  assert.doesNotMatch(stage,/test@|data-demo-playback|<canvas/);
+  assert.match(html,/id="film" href="\/brand-assets\/product\/leafhour\.mp4"/);
+  assert.match(html,/<video preload="none" playsinline controls aria-labelledby="film-title"><\/video>/);
  }
 });
 
@@ -78,11 +66,13 @@ test('a hidden homepage never queries or initializes browser APIs',async()=>{
  assert.equal(typeof mountHomeExperience(root),'function');
 });
 
-test('public delivery keeps marketing independent while the private entry retains its application',()=>{
+test('public delivery keeps marketing independent while the private entry retains its application',async()=>{
  const home=portalDocument(source,'/en'),library=portalDocument(source,'/library');
  assert.doesNotMatch(home,/src="\/(?:portal\.js|public-page\.mjs|palette-bootstrap\.mjs|reading-arrival\.mjs)"/);
  const stylesheet=home.match(/href="\/home-public\.css\?v=[a-f0-9]{12}"/)?.[0];
- assert.ok(stylesheet);
+ const css=await readFile(new URL('../app/home-public.css',import.meta.url));
+ const version=createHash('sha256').update(css).digest('hex').slice(0,12);
+ assert.equal(stylesheet,'href="/home-public.css?v='+version+'"');
  assert.ok(betaPage({locale:'en'}).includes(stylesheet));
  assert.match(home,/src="\/home-public\.mjs"/);
  assert.doesNotMatch(home,/<div id="library-view"/);

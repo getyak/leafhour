@@ -1,39 +1,80 @@
-<p align="center"><img src="app/brand-assets/leafhour-mark.svg" width="60" height="60" alt=""></p>
-
-<h1 align="center">Leafhour</h1>
-
-<p align="center"><strong>読みたい一冊を読み進める、オープンソースの読書エージェント。</strong></p>
-
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-Hant.md) | **日本語**
 
-Leafhour は、私が作ったオープンソースの読書エージェントです。読んでいて引っかかる一文があれば、その場で質問して、回答が参照した箇所を確かめ、また本文に戻る。手持ちの本でも、収録の名作でも使えます。
+<h1>
+  <a href="https://leafhour.com/ja">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/readme-media/leafhour-dark.webp">
+      <img src="docs/readme-media/leafhour-light.webp" width="100%" alt="Leafhour — Stay with a book.">
+    </picture>
+  </a>
+</h1>
 
-[**ブラウザで『不思議の国のアリス』を読む**](https://leafhour.com/read?book=gutenberg-alice&passage=01b38ea4c710a84b-p00008&layer=original&ui=ja) · [iPhone・iPad](https://apps.apple.com/app/leafhour/id6828101923) · [macOS](https://leafhour.com/ja/beta#macos) · [ローカルで動かす](#ローカルで動かす) · [プロモーション素材とスクリーンショット](docs/design/leafhour-promotion/README.md)
+**Leafhour は私が作ったオープンソースの読書エージェントです。** 気になる一文についてその場で質問し、回答の根拠を原文で確かめて、続きに戻れます。手持ちの本でも、収録の名作でも使えます。
+
+[**試し読み**](https://leafhour.com/read?book=gutenberg-alice&passage=01b38ea4c710a84b-p00008&layer=original&ui=ja) · [デモ](https://leafhour.com/#film) · [起動](#ローカルで動かす) · [セルフホスト](infra/linux/README.md)
+
+## 『アリス』で質問する
+
+試し読みにログインは不要です。質問したり読書位置を保存したりするには、leafhour.com にログインします。
+
+> なぜアリスは、絵や会話のある本がいいと思ったのでしょう？
+
+『不思議の国のアリス』の冒頭で “without pictures or conversations?” で終わる一文を選び、質問と一緒に送ります。回答の下の「参照記録と出典」を開き、引用をたどって原文を確かめます。同じ回答に戻ることも、そのページから読み続けることもできます。
 
 ![Leafhour のブラウザ版。左にアリスの原文、右にエージェントの回答と出典](docs/readme-media/reading-agent.webp)
 
-[**画面録画をダウンロード**](docs/readme-media/reading-agent.mp4?raw=true) · 英語の画面を使用し、回答はデモ用に用意しました。原文の選択、ツールの実行、引用元への移動は実際のアプリで行っています。
+デモの回答は事前に用意したものです。原文の選択、検索、引用元への移動は Leafhour の実際の操作です。<br>
+[画面録画をダウンロード](docs/readme-media/reading-agent.mp4?raw=true)
 
 <details>
-<summary>デモをこのページで見る</summary>
+<summary>元の画面録画をここで見る</summary>
 
 ![原文を選んで質問し、引用元を確かめて同じ回答に戻る画面録画](docs/readme-media/reading-agent-demo.webp)
 
 </details>
 
-## 質問から、もう一度本文へ
-
-> なぜアリスは、絵や会話のある本がいいと思ったのでしょう？
-
-『不思議の国のアリス』で一文を選択し、質問と一緒に送ります。回答の下で、エージェントが調べた内容を確認できます。「参照記録と出典」を開いて引用箇所へ移動したあとは、同じ回答に戻ることも、そのページから読み続けることもできます。
+<details>
+<summary>参照範囲と音声での質問</summary>
 
 章をまたいで読み比べたいときは、本のチャットで質問できます。エージェントは必要な箇所を調べます。初期設定で参照するのは開いている本です。[チャットの参照範囲と出典](docs/reading-chat-scope.md)
 
 iPhone では声でも質問できます。文字起こしを有効にすると、送信した音声と文字起こしがチャットに残ります。 [iPhone の読書機能](docs/ios-reading-experience.md)
 
-パブリックドメインの本文はそのまま試し読みできます。質問したり読書記録を保存したりするには、leafhour.com にログインします。
+</details>
+
+## ローカルで動かす
+
+Node.js 22（22.13 以降）を使います。読書や本の取り込みに AI のキーは不要です。
+
+```sh
+git clone https://github.com/getyak/leafhour.git
+cd leafhour
+npm ci
+npm start
+```
+
+[ローカルの書斎](http://127.0.0.1:8330/library)で収録の名作を読んだり、PDF、EPUB、TXT、Markdown を取り込んだりできます。スキャンした PDF には、許可した場合に設定済みの OCR を使えます。EPUB は書籍に指定された順序で取り込みます。[ファイルの上限と原本の保存方法](docs/book-upload-reading.md)
+
+読書エージェントや AI 翻訳を使うには、[`.env.example`](.env.example) から `.env` を作り、`DEEPSEEK_API_KEY` を設定します。[設定](docs/configuration.md) · [ローカルデータとバックアップ](docs/local-instance.md) · [セルフホスト](infra/linux/README.md)。テストは `npm test` で実行します。
+
+## 本と、自分の言葉を手元に
+
+- **原文と訳文を読み比べる。** 別々に表示したり、並べて読んだりできます。直訳と意訳は個別に保存されます。 [読書言語と表示設定](docs/reading-preferences.md)
+- **手持ちの本を取り込んで、続きから読む。** 読書位置を保存し、ダウンロード済みの章はオフラインで開けます。 [本の取り込み](docs/book-upload-reading.md) · [オフライン読書](docs/verification/2026-10-29-offline-reading-cache.md)
+- **読んだこと、書いたことを振り返る。** ハイライトやメモ、質問から原文に戻れます。本をまたいでメモを検索し、Markdown で書き出せます。読書カレンダーでは、その日に読んだ本と読書時間を振り返れます。 [読書カレンダーとメモ](docs/reading-journal.md) · [書き出しと復元](docs/library-portability.md)
 
 ## 読みかけの段落から聴く
+
+Mac では読みかけの段落から再生すると、朗読に合わせて本文がスクロールします。別の箇所を読んでも再生位置に戻れます。声を切り替えても続きを聴けます。
+
+![『不思議の国のアリス』の同じ章を開いた Mac の読書画面と iPhone の朗読画面](docs/readme-media/reading-on-mac-and-iphone.webp)
+
+[iPhone・iPad](https://apps.apple.com/app/leafhour/id6828101923) · [macOS](https://leafhour.com/ja/beta#macos)
+
+[**Mac の読書画面**](app/brand-assets/product/reading-room-900.webp) · [**iPhone の朗読画面**](app/brand-assets/product/ios-listening.webp) · [**ブラウザの対訳表示**](app/brand-assets/product/web-translation.webp)
+
+<details>
+<summary>音声の種類、試聴の感想と料金</summary>
 
 朗読は、Leafhour で私が特に気に入っている機能です。ByteDance の Seed チームに感謝しています。Seed TTS 3.0 で中国語と英語の短い文章を聴いて、間の取り方や語り口に驚きました。私が ElevenLabs で気に入っている自然さに近いと感じます。
 
@@ -41,11 +82,8 @@ iPhone では声でも質問できます。文字起こしを有効にすると�
 
 - **オンライン朗読。** Seed TTS 3.0 を設定した環境では、対応する本で使えます。Qwen、MiniMax、ElevenLabs のオンライン音声にも対応し、選べる音声はプラットフォームとサーバー設定によって変わります。 [オンライン朗読](docs/natural-narration.md)
 - **Mac 本体での朗読。** Apple シリコン搭載の Mac で macOS 15 以降なら、**Qwen3-TTS 0.6B** または **1.7B** をダウンロードして、オフラインで音声を生成できます。どちらも私には聴きやすい音でした。システム音声や、同じ Mac で動かす音声サーバーも使えます。 [Mac の朗読設定](apps/macos/README.md#listening-voices)
-- **本文を見ながら聴く。** Mac では読みかけの段落から再生し、朗読に合わせて本文を追えます。別の箇所を読んだあとも、再生位置に戻れます。音声を切り替えても読書位置は保たれます。
 
-![『不思議の国のアリス』の同じ章を開いた Mac の読書画面と iPhone の朗読画面](docs/readme-media/reading-on-mac-and-iphone.webp)
-
-[**Mac の読書画面**](app/brand-assets/product/reading-room-900.webp) · [**iPhone の朗読画面**](app/brand-assets/product/ios-listening.webp) · [**ブラウザの対訳表示**](app/brand-assets/product/web-translation.webp)
+</details>
 
 ## Mac でエージェントを切り替える
 
@@ -73,29 +111,8 @@ Leafhour は現在の段落、質問、そのエンジンでの関連するや�
 
 </details>
 
-## 本と、自分の言葉を手元に
-
-- **原文と訳文を読み比べる。** 別々に表示したり、並べて読んだりできます。直訳と意訳は個別に保存されます。 [読書言語と表示設定](docs/reading-preferences.md)
-- **手持ちの本を取り込んで、続きから読む。** 読書位置を保存し、ダウンロード済みの章はオフラインで開けます。 [本の取り込み](docs/book-upload-reading.md) · [オフライン読書](docs/verification/2026-10-29-offline-reading-cache.md)
-- **読んだこと、書いたことを振り返る。** ハイライトやメモ、質問から原文に戻れます。本をまたいでメモを検索し、Markdown で書き出せます。読書カレンダーでは、その日に読んだ本と読書時間を振り返れます。 [読書カレンダーとメモ](docs/reading-journal.md) · [書き出しと復元](docs/library-portability.md)
-
-## ローカルで動かす
-
-Node.js 22（22.13 以降）を使います。
-
-```sh
-git clone https://github.com/getyak/leafhour.git
-cd leafhour
-npm ci
-npm start
-```
-
-[ローカルの書斎](http://127.0.0.1:8330/library)を開きます。収録の名作を読んだり、PDF、EPUB、TXT、Markdown を取り込んだりするのに AI のキーは不要です。スキャンした PDF には、許可した場合に設定済みの OCR を使えます。EPUB は書籍に指定された順序で取り込みます。[ファイルの上限と原本の保存方法](docs/book-upload-reading.md)
-
-読書エージェントや AI 翻訳を使うには、[`.env.example`](.env.example) から `.env` を作り、`DEEPSEEK_API_KEY` を設定します。[設定](docs/configuration.md) · [ローカルデータとバックアップ](docs/local-instance.md) · [セルフホスト](infra/linux/README.md)。テストは `npm test` で実行します。
-
 ## プロジェクトとライセンス
 
-[カタログと底本](docs/world-catalog.md) · [iPhone・iPad 版のソース](apps/ios/README.md) · [macOS 版のソース](apps/macos/README.md) · [セキュリティ](SECURITY.ja.md)
+[スクリーンショットと広報素材](docs/design/leafhour-promotion/README.md) · [カタログと底本](docs/world-catalog.md) · [iPhone・iPad 版のソース](apps/ios/README.md) · [macOS 版のソース](apps/macos/README.md) · [セキュリティ](SECURITY.ja.md)
 
 Leafhour のコードは [AGPL-3.0](LICENSE) で公開されています。底本と権利情報はカタログの各作品に記載しています。個人の書籍と読書記録はソースコードのリポジトリとは別に保存されます。
