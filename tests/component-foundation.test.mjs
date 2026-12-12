@@ -315,3 +315,17 @@ test('reader language chips keep normal text contrast on paper and night surface
     assert.ok(contrast(resolveColor(paint.color, tokens), resolveColor(paint.background, tokens)) >= 4.5, theme + ' language labels must remain readable');
   }
 });
+
+test('the sign-in reading sample stays legible on paper and both night palettes', async () => {
+  const day = palette(await cssFile('auth.css'), '.auth-dialog');
+  const craft = await cssFile('interaction-craft.css');
+  for (const [mode, overrides] of [
+    ['paper', day],
+    ['night', palette(craft, ':root[data-site-theme=night] .auth-dialog')],
+    ['system dark', palette(craft, ':root:not([data-site-theme=paper]):not([data-theme]) .auth-dialog', {media: true})]
+  ]) {
+    assert.ok(overrides, mode);
+    const values = {...day, ...overrides};
+    assert.ok(contrast(resolve(values, '--auth-rust'), resolve(values, '--auth-paper')) >= 4.5, mode);
+  }
+});

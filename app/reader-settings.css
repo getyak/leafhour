@@ -2,10 +2,10 @@
 .settings-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 20px;border-bottom:1px solid var(--line-hairline);flex:none}
 .settings-tabs button{min-height:48px;font:13px var(--interface);color:var(--muted);border-bottom:2px solid transparent}
 .settings-tabs button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
-.settings-dialog .dialog-heading{padding:23px 28px 19px}
+.settings-dialog .dialog-heading{align-items:center;padding:16px 28px 12px}
 .settings-panel>.settings-section:first-child{padding-top:22px}
-.settings-panel .setting-row:has(>select),.settings-panel .setting-row:has(>.choice-control){display:block}
-.settings-panel .setting-row:has(>select)>label,.settings-panel .setting-row:has(>.choice-control)>label{display:block;white-space:normal;margin-bottom:10px}
+.settings-panel .setting-row:has(>select,>.choice-control){display:block}
+.settings-panel .setting-row:has(>select,>.choice-control)>label{display:block;white-space:normal;margin-bottom:10px}
 .settings-panel .setting-row>.choice-control{width:100%;margin-top:0}
 .settings-panel .setting-row>select{width:100%;max-width:100%;min-height:44px}
 .settings-panel .setting-hint{font-size:13px;line-height:1.8;margin:8px 0 0}
@@ -19,7 +19,6 @@
 .settings-interface-section>.settings-details{margin-top:0}
 .settings-panel .parallel-preview{margin:15px 0 0;padding:15px 12px}
 .settings-panel .parallel-preview p{font-size:14px}
-.settings-panel .parallel-preview-label{margin:18px 0 0}
 .settings-panel .parallel-preview>.parallel-pair{gap:14px}
 .settings-footer{display:flex;justify-content:space-between;gap:20px;padding:14px 28px max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--line-hairline);flex:none;background:var(--panel)}
 .settings-footer button{font-size:13px;min-height:44px;color:var(--accent)}
@@ -37,7 +36,7 @@
 .settings-volume input{width:100%;min-height:44px}.settings-volume output{font-size:13px;text-align:right;color:var(--muted)}
 .settings-panel .book-details{margin-top:0;padding-bottom:20px}
 .settings-habit{padding:23px 0;border-bottom:1px solid var(--line-hairline)}.settings-habit .setting-row{margin-bottom:0}.settings-habit label{color:var(--ink)}
-@media(max-width:390px){.settings-tabs{padding:0 14px}.settings-footer{padding-left:22px;padding-right:22px}.settings-volume{grid-template-columns:1fr 96px 32px}}
+@media(max-width:390px){.settings-dialog .dialog-heading{padding-inline:22px}.settings-tabs{padding:0 14px}.settings-footer{padding-left:22px;padding-right:22px}.settings-volume{grid-template-columns:1fr 96px 32px}}
 /* The language field shares Aa's choice enhancement and stays readable as a
    native control while that optional module is unavailable. */
 #reader-ui-language>select{width:100%;min-height:44px;padding:9px 12px;font:13px var(--interface);color:var(--ink);background:var(--panel);border:1px solid var(--line-control);border-radius:6px}
@@ -45,27 +44,29 @@
 #reader-ui-language>.ui-locale-current,#reader-ui-language>.ui-locale-notice{font:13px/1.7 var(--interface);color:var(--muted);margin:10px 0 0}
 
 /* Shared chips inherit the reader’s own paper/night surface palette. */
-#reader-ui-language{--surface-soft:var(--wash)}
+.settings-dialog,#reader-ui-language{--surface-soft:var(--wash)}
 
 /* Direct controls share one compact leading edge and retain 44px targets. */
 .settings-dialog .settings-panel .theme-swatches{display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:10px}
-.settings-dialog .settings-panel .theme-swatches button{position:relative;width:100%;min-width:0;min-height:76px;height:auto;border-radius:12px;display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:12px}
+.settings-dialog .settings-panel .theme-swatches button{position:relative;width:100%;min-width:0;min-height:76px;height:auto;border-radius:var(--radius-dialog);display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:12px 8px;align-self:stretch}
+.settings-panel .theme-swatches button[aria-pressed=true]{outline-offset:0}
+.settings-panel .theme-swatches button:focus-visible{outline:var(--focus-ring-width) solid var(--focus-ring);outline-offset:var(--focus-ring-offset)}
 .settings-panel .theme-swatches button[aria-pressed=true]::after{content:'✓';position:absolute;right:-3px;bottom:-2px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--paper);font:600 13px var(--interface);box-shadow:0 0 0 3px var(--panel)}
 
 .settings-panel .settings-font-samples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:24px}
-.settings-font-samples button{min-height:78px;padding:10px;font-size:22px;display:flex;flex-direction:column;align-items:center;gap:8px;white-space:normal}
-.settings-font-samples small,.theme-swatches small{font:12px/1.4 var(--interface)}
+.settings-font-samples button{min-width:0;min-height:78px;padding:10px 5px;font-size:22px;display:flex;flex-direction:column;align-items:center;gap:8px;white-space:normal}
+.settings-font-samples small,.theme-swatches small{font:12px/1.4 var(--interface);overflow-wrap:anywhere}
 .theme-swatches .swatch-sand{background:#f0e0c2}.theme-swatches .swatch-rose{background:#faebe0}.theme-swatches .swatch-dusk{background:#2b333d;color:#eef0f2}.theme-swatches .swatch-system{background:#fffdf7;color:#222}
 .settings-font-samples [data-font-family=song]{font-family:var(--font-serif)}.settings-font-samples [data-font-family=kai]{font-family:var(--font-hand)}.settings-font-samples [data-font-family=sans]{font-family:var(--interface)}
 .settings-panel .typography-row,.settings-panel .size-row{display:block;margin:0 0 16px}
 .settings-panel :is(.typography-row,.size-row)>label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;white-space:normal;color:var(--ink);font-size:13px;min-height:30px}
 .settings-panel :is(.typography-row,.size-row) output{font:12px/1.5 var(--interface);color:var(--muted);font-variant-numeric:tabular-nums}
-.settings-range{display:flex;align-items:center;gap:12px;min-height:44px;color:var(--muted)}.settings-range input[type=range]{width:100%;min-width:0;min-height:44px;flex:1;accent-color:var(--accent)}.settings-small-a{font-size:12px}
+.settings-range{display:flex;align-items:center;gap:12px;min-height:44px;color:var(--muted)}.settings-panel .settings-range input[type=range]{width:100%;min-width:0;max-width:none;min-height:44px;flex:1;accent-color:var(--accent)}.settings-range>span:last-child{font-size:18px}
 #typography-controls,#typography-advanced-controls{padding-top:0}
 .settings-panel .typography-details>summary{min-height:44px;padding-block:8px;color:var(--muted)}
 
 .settings-secondary{border-top:1px solid var(--line-hairline);margin:0}.settings-secondary>div{padding-top:0}.settings-secondary .settings-section{padding-block:16px}
-.settings-dialog .dialog-heading button{min-height:44px;min-width:44px;margin-top:-4px}
+.settings-dialog .dialog-heading button{min-height:44px;min-width:44px;margin:0 -10px 0 0}
 .settings-slider-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}.settings-slider-heading label{white-space:normal;color:var(--ink);font-size:13px}
 
 #continuous-target{width:60%;min-width:0;font:inherit}

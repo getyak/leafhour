@@ -165,3 +165,19 @@ test('older calendar responses keep an unreported device time unavailable',async
   assert.equal(env.calls.length,before);
  }finally{env.controller.dispose();}
 });
+
+test('the empty notebook offers one next step and restores its detail pane when a note arrives',async()=>{
+ let empty=true;
+ const env=setup({url:'https://leafhour.com/library?workspace=notes&ui=en',get:path=>{
+  if(empty&&path.includes('/notebook?'))return {books:[],entries:[],failed:[],completed:0,total:0,nextCursor:null};
+ }});
+ try{
+  await tick();
+  const detail=env.root.querySelector('.rw-note-detail');
+  assert.equal(detail.hidden,true);
+  assert.ok(env.root.querySelector('.rw-note-list').textContent.trim());
+  empty=false;env.controller.update();await tick();
+  assert.equal(detail.hidden,false);
+  assert.ok(detail.querySelector('.rw-editor'));
+ }finally{env.controller.dispose();}
+});

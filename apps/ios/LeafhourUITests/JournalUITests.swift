@@ -86,6 +86,8 @@ final class JournalUITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         section("calendar")
         XCTAssertTrue(app.buttons["journal-day-" + key].waitForExistence(timeout: 5))
+        XCTAssertGreaterThanOrEqual(app.buttons["journal-day-" + key].frame.width, 44)
+        XCTAssertGreaterThanOrEqual(app.buttons["journal-previous-month"].frame.width, 44)
         app.buttons["journal-previous-month"].tap()
         XCTAssertTrue(app.buttons["journal-next-month"].isEnabled)
         snapshot("GET358-calendar")

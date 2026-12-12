@@ -159,18 +159,16 @@ struct DesktopReaderSidebarHeader: View {
     let palette: ReadingPalette
     var jumpToLatest: (() -> Void)?
     var close: () -> Void
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 8) {
-            HStack(spacing: 3) {
-                tabButton(.conversation, title: "AI", icon: "bubble.left")
-                tabButton(.notes, title: "Reading Notes", icon: "note.text")
+            Picker("Reading Sidebar", selection: $tab) {
+                Text("Conversation").tag(DesktopReaderSidebarTab.conversation)
+                Text("Reading Notes").tag(DesktopReaderSidebarTab.notes)
             }
-            .padding(3)
-            .background(palette.ink.opacity(0.045), in: RoundedRectangle(cornerRadius: 10))
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("Reading Sidebar")
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .tint(palette.accent)
             .accessibilityIdentifier("mac-reader-sidebar-tabs")
             Spacer(minLength: 0)
             if let jumpToLatest {
@@ -181,31 +179,6 @@ struct DesktopReaderSidebarHeader: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 11)
         .overlay(alignment: .bottom) { Rectangle().fill(palette.line).frame(height: 1) }
-    }
-
-    private func tabButton(_ value: DesktopReaderSidebarTab, title: LocalizedStringKey, icon: String) -> some View {
-        let selected = tab == value
-        return Button {
-            tab = value
-        } label: {
-            Label(title, systemImage: icon)
-                .font(.system(size: 12, weight: .semibold))
-                .lineLimit(1)
-                .padding(.horizontal, 9)
-                .frame(minHeight: 26)
-                .foregroundStyle(selected ? palette.accent : palette.muted)
-                .background {
-                    if selected {
-                        RoundedRectangle(cornerRadius: 7).fill(palette.panel)
-                            .shadow(color: .black.opacity(0.08), radius: 2, y: 1)
-                            .overlay { RoundedRectangle(cornerRadius: 7).strokeBorder(palette.line) }
-                    }
-                }
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-        .animation(reduceMotion ? nil : .desktopSidebarFeedback, value: selected)
     }
 
     private func headerButton(_ title: LocalizedStringKey, icon: String, action: @escaping () -> Void) -> some View {

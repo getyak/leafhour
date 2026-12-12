@@ -678,6 +678,7 @@ final class DesktopReadingFlowTests: XCTestCase {
         }
         XCTAssertTrue(verifying)
         XCTAssertNil(model.working)
+        let filePanelScope = model.scopeID
         XCTAssertEqual(model.entries.compactMap(\.local?.id), [cachedBook.id])
         await model.open(ShelfEntry(id: cachedBook.id, local: cachedBook, remote: nil))
         XCTAssertEqual(model.reader?.book.id, cachedBook.id)
@@ -698,6 +699,11 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertNil(model.reader)
         XCTAssertNil(model.conversation)
         XCTAssertEqual(model.entries.compactMap(\.local?.id), [deviceBook.id])
+        await model.importFile(importURL, syncToShelf: true, expectedScope: filePanelScope)
+        XCTAssertNotNil(model.error, "A file chosen in a rejected account must not land in the device library.")
+        let deviceBooks = try await deviceLibrary.books()
+        XCTAssertEqual(deviceBooks.map(\.id), [deviceBook.id])
+        model.error = nil
         let deviceEntry = try XCTUnwrap(model.entries.first)
         await model.open(deviceEntry)
         XCTAssertEqual(model.reader?.book.id, deviceBook.id)

@@ -22,6 +22,8 @@ struct ConversationPane: View {
     @FocusState private var focused: Bool
     @FocusState private var replyActionFocus: ReplyActionFocus?
     @State private var hoveredReply: String?
+    @State private var copiedReply: String?
+    @State private var copyRevision = 0
     @State private var dictation = DesktopVoiceDraft()
     @State private var reviewSharing = false
     @State private var showEngineOptions = false
@@ -44,6 +46,12 @@ struct ConversationPane: View {
             }
         }
         .foregroundStyle(palette.ink)
+        .task(id: copyRevision) {
+            guard copiedReply != nil else { return }
+            do { try await Task.sleep(for: .seconds(2)) }
+            catch { return }
+            copiedReply = nil
+        }
         .task(id: isActive) {
             if isActive {
                 if conversation.isLibrary { focused = true }
@@ -178,28 +186,27 @@ struct ConversationPane: View {
             .padding(.bottom, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .onGeometryChange(for: TranscriptViewport?.self) { geometry in
+                if #available(macOS 15, *) { return nil }
                 guard let visible = geometry.bounds(of: .scrollView(axis: .vertical)), visible.height > 0 else { return nil }
-                return TranscriptViewport(contentHeight: geometry.size.height, visibleHeight: visible.height,
-                                          offset: visible.minY, atLatest: geometry.size.height - visible.maxY < 44)
+                return TranscriptViewport(contentHeight: geometry.size.height, visible: visible)
             } action: { next in
                 guard let next else { return }
-                defer { viewport = next }
-                guard let viewport, viewport.atLatest != next.atLatest else { return }
-                let unchangedLayout = viewport.contentHeight == next.contentHeight && viewport.visibleHeight == next.visibleHeight
-                // Scrolling into older lazy rows can revise the height estimate
-                // in the same update. Start following only at the visible end.
-                if next.atLatest || unchangedLayout || next.offset < viewport.offset - 1 {
-                    followsLatest = next.atLatest
-                }
+                if let viewport { updateFollowing(from: viewport, to: next) }
+                viewport = next
             }
         }, proxy: proxy)
     }
 
     @ViewBuilder private func anchoredTranscript(_ content: some View, proxy: ScrollViewProxy) -> some View {
         if #available(macOS 15, *) {
-            content.defaultScrollAnchor(.bottom, for: .initialOffset)
+            content.defaultScrollAnchor(followsLatest ? .bottom : .top, for: .initialOffset)
                 .defaultScrollAnchor(isShelfInspector ? .top : .bottom, for: .alignment)
-                .defaultScrollAnchor(followsLatest ? .bottom : nil, for: .sizeChanges)
+                .defaultScrollAnchor(followsLatest ? .bottom : .top, for: .sizeChanges)
+                .onScrollGeometryChange(for: TranscriptViewport.self) { geometry in
+                    TranscriptViewport(contentHeight: geometry.contentSize.height, visible: geometry.visibleRect)
+                } action: { previous, next in
+                    updateFollowing(from: previous, to: next)
+                }
                 .modifier(ConversationLatestEdge(request: latestRequest))
         } else {
             content.defaultScrollAnchor(followsLatest && !isShelfInspector ? .bottom : .top)
@@ -225,11 +232,28 @@ struct ConversationPane: View {
         let activeID: String?
     }
 
-    private struct TranscriptViewport: Equatable {
+    private func updateFollowing(from previous: TranscriptViewport, to next: TranscriptViewport) {
+        if let follow = next.followChange(from: previous), followsLatest != follow {
+            followsLatest = follow
+        }
+    }
+
+    struct TranscriptViewport: Equatable {
         let contentHeight: CGFloat
-        let visibleHeight: CGFloat
-        let offset: CGFloat
-        let atLatest: Bool
+        let visible: CGRect
+
+        private var atLatest: Bool { contentHeight - visible.maxY < 44 }
+
+        func followChange(from previous: Self) -> Bool? {
+            guard visible.height > 0, previous.visible.height > 0 else { return nil }
+            if atLatest { return true }
+            // A lazy height estimate can move the end away before the reader
+            // scrolls up. An upward move still leaves follow mode in that case.
+            if visible.minY < previous.visible.minY - 1 { return false }
+            if previous.atLatest, contentHeight == previous.contentHeight,
+               visible.height == previous.visible.height { return false }
+            return nil
+        }
     }
 
     private struct ReplyActionFocus: Hashable {
@@ -241,14 +265,17 @@ struct ConversationPane: View {
     private func turnView(_ turn: DesktopTurn) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             questionBubble(turn)
-            replyCard(turn)
+            reply(turn)
         }
         .animation(isShelfInspector && !reduceMotion ? .desktopSidebarFeedback : nil, value: turn.replyText.isEmpty)
     }
 
-    private func replyCard(_ turn: DesktopTurn) -> some View {
-        let outline = RoundedRectangle(cornerRadius: 13)
-        return VStack(alignment: .leading, spacing: 6) {
+    private func reply(_ turn: DesktopTurn) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(verbatim: turn.engine.name)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(palette.accent)
+                .accessibilityAddTraits(.isHeader)
             if conversation.activeID == turn.id, let tool = conversation.activeReadingTool {
                 readingToolProgress(tool)
             }
@@ -257,7 +284,7 @@ struct ConversationPane: View {
                     Text("Partial Reply").font(.caption.weight(.medium)).foregroundStyle(palette.muted)
                 }
                 let spoken = conversation.spokenAnswerSentence(turnID: turn.id)
-                Text(answerText(turn.replyText, spoken: spoken)).lineSpacing(4)
+                Text(answerText(turn.replyText, spoken: spoken)).lineSpacing(6)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
             }
@@ -289,15 +316,9 @@ struct ConversationPane: View {
                 answerSources(turn.sources)
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 9)
+        .padding(.top, 6)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(isShelfInspector ? palette.panel : palette.accent.opacity(0.045), in: outline)
-        .overlay {
-            outline.strokeBorder(palette.accent.opacity(0.15))
-                .allowsHitTesting(false)
-        }
-        .contentShape(outline)
+        .contentShape(Rectangle())
         .onHover { inside in
             if inside { hoveredReply = turn.id }
             else if hoveredReply == turn.id { hoveredReply = nil }
@@ -371,7 +392,8 @@ struct ConversationPane: View {
             .foregroundStyle(palette.muted)
         }
         if canListen || hasSources {
-            let visible = hoveredReply == turn.id || replyActionFocus?.turnID == turn.id
+            let copied = copiedReply == turn.id
+            let visible = copied || hoveredReply == turn.id || replyActionFocus?.turnID == turn.id
                 || followUpsTurn == turn.id || conversation.listeningAnswerID == turn.id || voiceOver || switchControl
             HStack(spacing: 2) {
                 if canListen {
@@ -383,9 +405,12 @@ struct ConversationPane: View {
                     .disabled(dictation.isActive)
                     .focused($replyActionFocus, equals: ReplyActionFocus(turnID: turn.id, control: .listen))
                     if !active {
-                        iconButton("Copy Answer", symbol: "document.on.document") {
+                        iconButton(copied ? "Answer Copied" : "Copy Answer", symbol: copied ? "checkmark" : "doc.on.doc") {
                             NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(turn.answer, forType: .string)
+                            if NSPasteboard.general.setString(turn.answer, forType: .string) {
+                                copiedReply = turn.id
+                                copyRevision += 1
+                            }
                         }
                         .focused($replyActionFocus, equals: ReplyActionFocus(turnID: turn.id, control: .copy))
                         if !turn.followUps.isEmpty { followUpsButton(turn) }
@@ -470,7 +495,7 @@ struct ConversationPane: View {
     }
 
     private var composer: some View {
-        let outline = RoundedRectangle(cornerRadius: 17)
+        let outline = RoundedRectangle(cornerRadius: 10)
         let engineBlocker = conversation.engineBlocker
         return VStack(alignment: .leading, spacing: 8) {
             if let error = dictation.error {
@@ -529,7 +554,7 @@ struct ConversationPane: View {
             .padding(8)
             .background(palette.paper, in: outline)
             .overlay {
-                outline.strokeBorder(focused ? palette.accent.opacity(0.68) : palette.line)
+                outline.strokeBorder(focused ? palette.accent : palette.muted.opacity(0.42), lineWidth: focused ? 1.5 : 1)
                     .allowsHitTesting(false)
             }
         }

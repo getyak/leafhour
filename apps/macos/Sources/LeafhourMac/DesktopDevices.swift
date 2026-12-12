@@ -146,10 +146,17 @@ struct DesktopDevices: View {
                 }
             }
             if localFailed || device?.incomplete == true {
-                Text("Some records from this Mac couldn’t be read.").font(.callout).foregroundStyle(palette.muted)
+                HStack {
+                    Label("Some records from this Mac couldn’t be read.", systemImage: "exclamationmark.circle")
+                        .foregroundStyle(palette.muted)
+                    if owner == nil {
+                        Button("Retry") { update += 1 }.disabled(loading || library.working != nil)
+                    }
+                }
             }
             if accountFailed && owner != nil {
-                Text("Couldn’t load synced reading time.").font(.callout).foregroundStyle(palette.muted)
+                Label("Couldn’t load synced reading time.", systemImage: "exclamationmark.circle")
+                    .foregroundStyle(palette.muted)
             }
         }
         .font(.callout)
@@ -161,6 +168,7 @@ struct DesktopDevices: View {
                 Text("Reading history").font(bookFont(23, weight: .medium)).foregroundStyle(palette.ink)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
+                Button("Today") { date = Date() }.disabled(calendar.isDateInToday(date))
                 DatePicker("Reading Date", selection: $date, in: ...Date(), displayedComponents: .date)
                     .labelsHidden()
             }
@@ -203,10 +211,8 @@ struct DesktopDevices: View {
                 }
             }
             .font(.callout)
-            .padding(20)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(palette.panel, in: RoundedRectangle(cornerRadius: 12))
-            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(palette.line) }
         }
     }
 

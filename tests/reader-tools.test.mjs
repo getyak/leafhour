@@ -585,3 +585,15 @@ test('a late fullscreen notification cannot close tools opened after that state 
   f.fire(f.document,'fullscreenchange'); // property already false at the new explicit open
   assert.equal(f.tools.toolbar.expanded,true);assert.equal(f.header.inert,false);
 });
+
+test('audio expansion conceals the tray while focus stays with the player',()=>withTools(f=>{
+ const tools=mountReaderTools({sessionRoot:f.sessionRoot,immersion:f.immersion,document:f.document});
+ try{
+  tools.toolbar.reveal(false);
+  const player=new Element('audio-expand');player.focus();
+  f.document.dispatchEvent(new Event('reader:audio-expand'));
+  assert.equal(tools.toolbar.expanded,false);
+  assert.equal(f.document.activeElement,player);
+  assert.equal(f.immersion.closed,1);
+ }finally{tools.unmount();}
+}));

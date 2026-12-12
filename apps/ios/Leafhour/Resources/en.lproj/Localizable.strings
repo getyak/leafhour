@@ -1676,3 +1676,13 @@
 "通过 Apple 继续" = "Continue with Apple";
 "隐藏听书实时活动" = "Hide listening activity";
 "保留当前播放状态" = "Keeps the current playback state";
+"云端位置" = "Reading position in the cloud";
+"取消开启麦克风" = "Cancel microphone setup";
+"结束录音并发送" = "Stop recording and send";
+"有新回复" = "New reply";
+"正在处理" = "Processing";
+"有消息需要恢复" = "A message needs recovery";
+"点按结束并发送，也可选择取消录音" = "Tap to stop and send, or choose Cancel recording.";
+"点按打开全屏 AI，长按说话，松开发送，上滑取消" = "Tap to open AI chat in full screen. Hold to speak, release to send, or slide up to cancel.";
+"取消录音" = "Cancel recording";
+"开始语音输入" = "Start voice input";

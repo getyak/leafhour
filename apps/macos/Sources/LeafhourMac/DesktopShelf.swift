@@ -72,6 +72,7 @@ struct DesktopShelf: View {
     @AppStorage("libraryShelfLayout") private var layout: ShelfLayout = .grid
     @AppStorage("libraryShelfSort") private var sort: ShelfSort = .shelf
     @State private var showingSearch = false
+    @State private var narrowList = false
     @State private var inspectorBookID: String?
     @State private var removal: ShelfEntry?
     @State private var previewURL: URL?
@@ -134,7 +135,11 @@ struct DesktopShelf: View {
                             .foregroundStyle(palette.muted)
                     }
                 }
-                if isLibrary { shelfHeader(count: books.count) }
+                if isLibrary {
+                    if !books.isEmpty || !showsOpening || !library.removedEntries.isEmpty {
+                        shelfHeader(count: books.count)
+                    }
+                }
                 else { shelfControls }
                 bookCollection(books)
             }
@@ -271,8 +276,7 @@ struct DesktopShelf: View {
                     .help("Import a PDF, EPUB, text or Markdown file")
             }
         }
-        .keyboardShortcut("o", modifiers: .command)
-        .disabled(library.working != nil || library.bookImport != nil)
+        .disabled(library.working != nil || library.bookImport != nil || library.openingEntryID != nil)
     }
 
     @ViewBuilder private var libraryWork: some View {
@@ -291,7 +295,7 @@ struct DesktopShelf: View {
                     ProgressView().controlSize(.small)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(activity.filename).lineLimit(1)
+                    Text(activity.filename).lineLimit(1).truncationMode(.middle).help(activity.filename)
                     Text(importStage(activity.progress.stage)).font(.caption).foregroundStyle(palette.muted)
                 }
                 Spacer(minLength: 40)
@@ -360,6 +364,13 @@ struct DesktopShelf: View {
     }
 
     private var shelfControls: some View {
+        ViewThatFits(in: .horizontal) {
+            shelfMenus
+            shelfMenus.labelStyle(.iconOnly)
+        }
+    }
+
+    private var shelfMenus: some View {
         HStack(spacing: 9) {
             if isLibrary {
                 Menu {
@@ -368,6 +379,7 @@ struct DesktopShelf: View {
                     }
                 } label: { Label(filter.title, systemImage: "line.3.horizontal.decrease") }
                 .help("Filter Books")
+                .accessibilityValue(Text(filter.title))
                 .accessibilityIdentifier("mac-shelf-filter")
             }
             Menu {
@@ -376,6 +388,7 @@ struct DesktopShelf: View {
                 }
             } label: { Label(sort.title, systemImage: "arrow.up.arrow.down") }
             .help("Sort Books")
+            .accessibilityValue(Text(sort.title))
             .accessibilityIdentifier("mac-shelf-sort")
         }
         .controlSize(.small)
@@ -386,16 +399,26 @@ struct DesktopShelf: View {
         if !books.isEmpty {
             if layout == .grid {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 145, maximum: 237), spacing: 14)],
-                          alignment: .leading, spacing: 14) {
+                          alignment: .leading, spacing: 20) {
                     ForEach(books) { book in tile(book, compact: false) }
                 }
             } else {
                 LazyVStack(spacing: 4) {
                     ForEach(books) { book in tile(book, compact: true) }
                 }
+                .onGeometryChange(for: Bool.self) { $0.size.width < 400 } action: { narrowList = $0 }
             }
         } else if !searchQuery.isEmpty {
-            ContentUnavailableView.search(text: searchQuery)
+            VStack(spacing: 8) {
+                ContentUnavailableView.search(text: searchQuery)
+                HStack {
+                    Button("Clear Search") { search = "" }
+                    if isLibrary && filter != .all {
+                        Button("Show All Books") { filter = .all }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity)
         } else if filter != .all && isLibrary {
             ContentUnavailableView {
                 Label("No Books Here", systemImage: "books.vertical")
@@ -411,7 +434,7 @@ struct DesktopShelf: View {
                       isInspected: inspectorBookID == entry.id, open: { open(entry) },
                       details: { showDetails(entry) },
                       sendGift: giftAction(for: entry),
-                      preview: { preview(entry) }, remove: { removal = entry })
+                      preview: { preview(entry) }, remove: { removal = entry }, narrowList: compact && narrowList)
             .id(entry.id)
     }
 

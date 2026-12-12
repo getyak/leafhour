@@ -641,6 +641,17 @@ final class VideoExperienceUITests: XCTestCase {
         require(app.staticTexts[textTitle]); require(app.staticTexts["6 本书"])
     }
 
+    func testShelfSearchToolbarClosesAndRestoresAllBooks() {
+        launch()
+        searchShelf("合成作者甲")
+        require(app.staticTexts[translatedTitle])
+        XCTAssertFalse(app.staticTexts[textTitle].exists)
+        app.buttons["搜索书房"].tap()
+        require(app.staticTexts["6 本书"])
+        XCTAssertFalse(shelfSearch.exists)
+        require(app.staticTexts[textTitle])
+    }
+
     func test03DownloadedScopeOnlyShowsOfflineBooks() {
         launch(); setShelfFilter("已下载")
         require(app.staticTexts["4 本书"])
@@ -2899,13 +2910,19 @@ final class VideoExperienceUITests: XCTestCase {
         app.buttons["选择多本"].tap()
         require(app.otherElements["library-selection-toolbar"])
         require(app.staticTexts["已选 1 本"])
+        // A failed run may have left the fixture pinned before its final cleanup.
+        if app.buttons["取消收藏"].exists { app.buttons["取消收藏"].tap() }
+        require(app.buttons["收藏"])
         app.buttons["收藏"].tap()
+        require(app.buttons["取消收藏"])
         app.buttons["分享"].tap()
         require(app.navigationBars["分享本书"])
-        require(app.buttons["分享书籍信息"])
+        require(app.images["book-share-preview"])
+        waitForEnabledState(app.buttons["book-share-image"], enabled: true)
+        waitForEnabledState(app.buttons["book-share-text"], enabled: true)
         require(app.buttons["分享书籍文件"])
         capture("GET346-share-preview")
-        app.navigationBars["分享本书"].buttons["完成"].tap()
+        app.buttons["book-share-complete"].tap()
         app.buttons["完成"].tap()
         coldRelaunch(); require(app.buttons["书房显示与排序"])
         searchShelf(textTitle)

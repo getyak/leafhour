@@ -17,6 +17,8 @@
   position: relative; z-index: 1; box-sizing: border-box; width: 100%;
   min-height: 52.5cqw; padding: 6.5cqw 8cqw 4cqw; display: flex; flex-direction: column;
   align-items: flex-start; gap: 1.4cqw; color: var(--cover-ink);
+  /* A long byline can extend below the image’s blank title area. */
+  background: var(--cover-paper);
   font-family: var(--font-serif, Georgia, serif); font-weight: 400;
 }
 .cover-labels .cover-brand { display: block; margin: 0 0 1cqw; font: 400 4.4cqw/1.1 var(--font-serif, Georgia, serif); letter-spacing: .015em; }

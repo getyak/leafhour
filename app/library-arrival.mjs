@@ -2,6 +2,11 @@ import {t,getUiLocale,onUiLocaleChange,uiHref} from './ui-locale.mjs';
 import {localReadingDate} from './reading-calendar.mjs';
 import {createLibraryArrivalState} from './library-arrival-state.mjs';
 
+// A first visit has no previous session to resume. Leave the shelf available.
+export function hasLibraryRecap({lastRead, yesterday}){
+ return Boolean(lastRead || yesterday.durationSeconds > 0 || yesterday.notes || yesterday.questions);
+}
+
 export function formatLibraryArrival(data){
  const zone=data.timeZone;
  const title=value=>typeof value==='string'?value:(['en','ja'].includes(getUiLocale())?value?.en||value?.zh:value?.zh||value?.en)||'';
@@ -36,14 +41,23 @@ export function mountLibraryArrival({api,getOwner,getSession,surface,onOpenChat,
  }
  const canShow=()=>ready&&!document.hidden&&!surface.root.open&&!document.querySelector('dialog[open],[popover][data-popover-open]')&&!document.getSelection?.()?.toString()&&!document.activeElement?.closest?.('input,textarea,select,[contenteditable=true]');
  const hide=()=>{bubble.hidden=true;data=null;detach?.();detach=null;};
- const state=createLibraryArrivalState({getOwner:()=>getSession()?.user?getOwner():null,getAccount:()=>getSession()?.user?.id||null,dateKey,timeZone:zone,storage,locks:window.navigator?.locks,canShow,load:()=>api('/api/library/arrival?timeZone='+encodeURIComponent(zone)),onHide:hide,onShow:value=>{data=value;paint();bubble.hidden=false;detach=surface.position?.attach(bubble);}});
+ const state=createLibraryArrivalState({getOwner:()=>getSession()?.user?getOwner():null,getAccount:()=>getSession()?.user?.id||null,dateKey,timeZone:zone,storage,locks:window.navigator?.locks,canShow,load:()=>api('/api/library/arrival?timeZone='+encodeURIComponent(zone)),onHide:hide,onShow:value=>{if(!hasLibraryRecap(value))return;data=value;paint();bubble.hidden=false;detach=surface.position?.attach(bubble);}});
  const update=()=>{if(disposed)return;enabled.checked=state.enabled();preference.hidden=!getSession()?.user;if(ready)state.update();};
  close.addEventListener('click',()=>{state.dismiss();surface.launcher?.focus({preventScroll:true});});talk.addEventListener('click',()=>{state.dismiss();onOpenChat();});enabled.addEventListener('change',()=>state.setEnabled(enabled.checked));
  const keydown=event=>{if(event.key==='Escape'&&!bubble.hidden){const focused=bubble.contains(document.activeElement);state.dismiss();if(focused)surface.launcher?.focus({preventScroll:true});}};
+ // A recap is non-modal. Yield as soon as the reader starts a different task.
+ const leaveRecap=event=>{
+  if(!bubble.hidden && !bubble.contains(event.target))state.dismiss();
+ };
+ document.addEventListener('pointerdown',leaveRecap,true);
+ document.addEventListener('focusin',leaveRecap,true);
  const activity=()=>{if(document.hidden){hide();return;}update();};
  const afterFocus=()=>queueMicrotask(update);
  const storageChanged=event=>{if(event.key?.startsWith('marginalia:library-arrival:')){if(!state.enabled())state.dismiss();update();}};
  document.addEventListener('visibilitychange',activity);document.addEventListener('focusout',afterFocus);document.addEventListener('selectionchange',update);document.addEventListener('keydown',keydown);window.addEventListener('focus',update);window.addEventListener('storage',storageChanged);
  timer=window.setInterval(update,30000);const offLocale=onUiLocaleChange(paint);paint();update();
- return {update(){ready=true;update();},suspend(){ready=false;state.clear();},clear(){ready=false;state.clear();enabled.checked=state.enabled();},dispose(){disposed=true;state.dispose();window.clearInterval(timer);offLocale();document.removeEventListener('visibilitychange',activity);document.removeEventListener('focusout',afterFocus);document.removeEventListener('selectionchange',update);document.removeEventListener('keydown',keydown);window.removeEventListener('focus',update);window.removeEventListener('storage',storageChanged);bubble.remove();preference.remove();}};
+ return {update(){ready=true;update();},suspend(){ready=false;state.clear();},clear(){ready=false;state.clear();enabled.checked=state.enabled();},dispose(){disposed=true;
+ document.removeEventListener('pointerdown',leaveRecap,true);
+ document.removeEventListener('focusin',leaveRecap,true);
+ state.dispose();window.clearInterval(timer);offLocale();document.removeEventListener('visibilitychange',activity);document.removeEventListener('focusout',afterFocus);document.removeEventListener('selectionchange',update);document.removeEventListener('keydown',keydown);window.removeEventListener('focus',update);window.removeEventListener('storage',storageChanged);bubble.remove();preference.remove();}};
 }

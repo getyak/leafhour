@@ -118,6 +118,8 @@ export function mountReaderLiveListening({document,window,getReader,fetchShelf,a
   bar.append(context);
   const source=control('liveListening.return',()=>void returnToSentence());
   const ask=control('liveListening.ask',askSentence);
+  source.className='live-listening-source';
+  ask.className='live-listening-ask';
   const close=control(null,closePlayer);
   close.textContent='×';
   close.className='live-listening-close';

@@ -145,7 +145,7 @@ dialog .status:empty { display: none; }
 :root:is([data-theme=night], [data-site-theme=night]) { --interaction-error: #f0b8a8; }
 :root[data-site-theme=night] .auth-dialog {
   --auth-paper: #253127; --auth-field: #202b23; --auth-ink: #e6ebde; --auth-muted: #bbc7b3;
-  --auth-line: #65745e; --auth-green: #c0d0ad; color-scheme: dark;
+  --auth-line: #65745e; --auth-green: #c0d0ad; --auth-rust: #f0b8a8; --auth-apple: invert(1); color-scheme: dark;
   background: var(--auth-paper); color: var(--auth-ink); border-color:var(--line-hairline);
 }
 :root[data-site-theme=night] .auth-dialog input { background: var(--auth-field); color: var(--auth-ink); }
@@ -155,7 +155,7 @@ dialog .status:empty { display: none; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-site-theme=paper]):not([data-theme]) .auth-dialog {
     --auth-paper: #253127; --auth-field: #202b23; --auth-ink: #e6ebde; --auth-muted: #bbc7b3;
-    --auth-line: #65745e; --auth-green: #c0d0ad; --interaction-error: #f0b8a8;
+    --auth-line: #65745e; --auth-green: #c0d0ad; --auth-rust: #f0b8a8; --auth-apple: invert(1); --interaction-error: #f0b8a8;
     color-scheme: dark; background: var(--auth-paper); color: var(--auth-ink); border-color:var(--line-hairline);
   }
   :root:not([data-site-theme=paper]):not([data-theme]) .auth-dialog input { background: var(--auth-field); color: var(--auth-ink); }

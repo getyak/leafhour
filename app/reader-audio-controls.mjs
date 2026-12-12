@@ -24,7 +24,30 @@ export function mountAudioControls({document,player,media,put,M,toggle,source,up
  details.append(more);put($('audio-close'),M('controls.end'));put($('audio-source'),M('controls.return'));
  const immersive=make('button','audio-immersive-toggle');immersive.type='button';immersive.className='audio-immersive-toggle';immersive.hidden=true;document.body.append(immersive);
  let snapshot=null,output='idle',engaged=false,disposed=false,showTranscript=false,transcriptClip=null;
- function expand(value){if(player.dataset.expanded!==String(value))more.open=false;player.dataset.expanded=String(value);$('audio-details').hidden=!value;quote.hidden=transcript.hidden=!value||!quote.textContent;$('audio-expand').setAttribute('aria-expanded',String(value));collapse.hidden=!value;line.hidden=!value||!media.getAttribute('src')||!Number.isFinite(media.duration)||media.duration<=0;}
+ function expand(value){
+  if(player.dataset.expanded!==String(value)){
+   more.open=false;
+   if(value&&$('reading-session')?.dataset.expanded==='true')document.dispatchEvent(new Event('reader:audio-expand'));
+  }
+  player.dataset.expanded=String(value);
+  details.hidden=!value;quote.hidden=transcript.hidden=!value||!quote.textContent;
+  $('audio-expand').setAttribute('aria-expanded',String(value));collapse.hidden=!value;
+  line.hidden=!value||!media.getAttribute('src')||!Number.isFinite(media.duration)||media.duration<=0;
+ }
+ // The floating tray and the player can both move. Keep the mini player live
+ // when the tray needs its space, without invoking the explicit collapse action.
+ function fitTools(){
+  if(player.hidden||player.dataset.expanded!=='true'||$('reading-session')?.dataset.expanded!=='true')return;
+  const box=player.getBoundingClientRect();
+  const overlaps=node=>{
+   const rect=node?.getBoundingClientRect();
+   return rect&&rect.left<box.right&&rect.right>box.left&&rect.top<box.bottom&&rect.bottom>box.top;
+  };
+  if(!overlaps($('reading-tools-panel'))&&!overlaps($('reading-tools-trigger')))return;
+  const active=document.activeElement;
+  expand(false);
+  if(player.contains(active)&&active.closest?.('[hidden]'))$('audio-expand').focus({preventScroll:true});
+ }
  function chatLayout(){
   const chat=$('reader-conversation'),narrow=!!chat?.open&&document.defaultView.innerWidth<1100,header=chat?.querySelector('.library-chat-header');
   const target=narrow&&header?header:document.body;if(immersive.parentElement!==target)target.append(immersive);
@@ -84,6 +107,7 @@ export function mountAudioControls({document,player,media,put,M,toggle,source,up
   output=event==='playing'?'playing':['waiting','stalled'].includes(event)?'waiting':'idle';refresh();
  });
  for(const event of ['loadedmetadata','durationchange'])on(media,event,()=>{updateClock();refresh();});
+ on(document,'reader:tools-open',fitTools);on(document.defaultView,'resize',fitTools);
  on(document,'reader:chat-layout',chatLayout);on(document.defaultView,'resize',chatLayout);
  expand(false);
  return {update(value){snapshot=value;if(value.flow?.desired||value.loading?.play)engaged=true;refresh();},expand,refreshTitle,reset(){engaged=false;output='idle';showTranscript=false;transcriptClip=null;expand(false);immersive.hidden=true;},dispose(){disposed=true;for(const off of removers)off();immersive.remove();}};

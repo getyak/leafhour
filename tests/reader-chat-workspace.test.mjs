@@ -58,6 +58,21 @@ test('crossing the drawer breakpoint releases and reacquires only its own isolat
  f.window.innerWidth=1440;f.window.dispatchEvent(new Event('resize'));assert.equal(f.book.inert,false);assert.equal(f.header.inert,true);assert.equal(f.root.getAttribute('aria-modal'),'false');assert.equal(f.document.body.style.getPropertyValue('overflow'),'');
  f.window.innerWidth=390;f.window.dispatchEvent(new Event('resize'));assert.equal(f.book.inert,true);assert.equal(f.root.getAttribute('aria-modal'),'true');f.workspace.dispose();
 });
+test('a sidebar becoming a modal drawer keeps focus out of the inert book and preserves an active editor or native prompt',()=>{
+ const f=fixture(),close=new Element(f.document),input=new Element(f.document),prompt=nativeDialog(f,{open:true});
+ f.root.append(close,input);
+ f.root.querySelector=selector=>selector==='.library-chat-close'?close:null;
+ f.workspace.setOpen(true);
+ const resize=width=>{f.window.innerWidth=width;f.window.dispatchEvent(new Event('resize'));};
+ f.book.focus();resize(390);
+ assert.equal(f.document.activeElement,close);
+ resize(1400);input.focus();resize(390);
+ assert.equal(f.document.activeElement,input);
+ resize(1400);f.document.body.append(prompt);f.document.querySelector=selector=>selector==='dialog:modal'?prompt:null;
+ prompt.focus();resize(390);
+ assert.equal(f.document.activeElement,prompt);
+ f.workspace.dispose();
+});
 test('closing restores the captured reader position and retains prior overflow ownership',()=>{
  const f=fixture();f.document.body.style.setProperty('overflow','auto');f.workspace.setOpen(true);f.window.innerWidth=390;f.window.dispatchEvent(new Event('resize'));assert.equal(f.document.body.style.getPropertyValue('overflow'),'hidden');f.workspace.setOpen(false);assert.equal(f.document.body.style.getPropertyValue('overflow'),'auto');f.flush();assert.equal(f.restored.length,1);f.workspace.dispose();
 });

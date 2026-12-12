@@ -129,7 +129,16 @@ export function mountReadingWorkspace({root,api,getSession,getOwner,getBooks,ope
   location.replaceChildren(sourceLink(note));
   if(!note.sourceAvailable)location.append(ui('p','rw-small','unknownSource'));
  }
- function renderDetail(force=false){const note=current();if(!note){detail.replaceChildren(ui('p','rw-empty','selectNote'));detailKey=null;return;}
+ function renderDetail(force=false){
+  const note=current();
+  // The list already explains an empty result. A selected draft may remain
+  // visible while its note is outside the active filters.
+  detail.hidden=!note&&!rowNodes.size;
+  if(!note){
+   detail.replaceChildren();
+   if(!detail.hidden)detail.append(ui('p','rw-empty','selectNote'));
+   detailKey=null;return;
+  }
   if(!force&&detailKey===note.key&&detailRevision===note.revision){
    renderDetailSource(detail.querySelector('.rw-note-source'),note);
    return;

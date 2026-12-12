@@ -926,9 +926,8 @@ struct ReaderScreen: View {
         HStack(spacing: 8) {
             if let status = translationStatus, !reading.automaticEnabled && translationPreparing || reading.error != nil || reading.visibleTranslationNeedsCheck {
                 Button { present(.pageTranslation) } label: {
-                    Image(systemName: translationPreparing ? "leaf" : "exclamationmark.circle")
+                    Image(systemName: translationPreparing ? "hourglass" : "exclamationmark.circle")
                         .font(.caption)
-                        .symbolEffect(.pulse, options: .repeating, isActive: translationPreparing && !reduceMotion)
                         .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain).foregroundStyle(.secondary)

@@ -12,6 +12,11 @@
 "Find a book" = "搜索书籍";
 "Open %@" = "打开 %@";
 "Import Book" = "导入书籍";
+"Import Book…" = "导入书籍…";
+"Import and Sync Book…" = "导入并同步书籍…";
+"Import on This Mac Only…" = "仅导入到此 Mac…";
+"Your library changed. Choose the file again to import it here." = "当前书房已切换。要导入到此书房，请重新选择文件。";
+"Loading privacy settings…" = "正在读取隐私设置…";
 "Import a Book" = "导入书籍";
 "Import a PDF, EPUB, text or Markdown file" = "导入 PDF、EPUB、文本或 Markdown 文件";
 "Refresh Library" = "刷新书房";
@@ -172,6 +177,9 @@
 "Find in Book" = "搜索原文";
 "Find in Book (⌘F)" = "搜索原文（⌘F）";
 "Find in original text" = "搜索原文";
+"%lld of %lld" = "第 %1$lld 处，共 %2$lld 处";
+"Previous Match" = "上一个匹配项";
+"Next Match" = "下一个匹配项";
 "No matching passages" = "没有找到匹配的段落";
 "Couldn’t search this book." = "暂时无法搜索这本书。";
 "Searching book" = "正在搜索原文";
@@ -278,6 +286,7 @@
 "Answer Sources" = "回答来源";
 "View in Book" = "在书中查看";
 "Copy Answer" = "复制回答";
+"Answer Copied" = "已复制回答";
 "Follow-up Questions" = "继续追问";
 "Remove Attached Passage" = "移除随附段落";
 "Review" = "查看";
@@ -422,6 +431,8 @@
 "Source Updates" = "源码更新";
 "Leafhour Checkout" = "Leafhour 源码目录";
 "Choose a local Leafhour Git checkout." = "请选择本机的 Leafhour Git 仓库。";
+"Leafhour checks the current branch every five minutes. After updating the source, rebuild the app to run the new code." = "Leafhour 每五分钟检查一次当前分支。更新源码后，重新构建 App 即可运行新代码。";
+"Today" = "今天";
 "Choose Folder…" = "选择文件夹…";
 "Choose the root folder of a Leafhour Git checkout." = "请选择 Leafhour Git 仓库的根目录。";
 "Update Source" = "自动更新";

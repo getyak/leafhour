@@ -17,13 +17,19 @@ struct ShelfBookTile: View {
     let sendGift: (() -> Void)?
     let preview: () -> Void
     let remove: () -> Void
+    var narrowList = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
+    @Environment(\.colorSchemeContrast) private var contrast
     @FocusState private var focus: Focus?
     @State private var hovered = false
 
     private enum Focus: Hashable { case book, info, menu }
     private var highlighted: Bool { hovered || focus != nil || isInspected }
+    private var showActions: Bool { highlighted || voiceOver || switchControl }
+    private var sideStatus: Bool { compact && !narrowList }
     private var opening: Bool { library.openingEntryID == entry.id }
     private var display: PublicBookPresentation.Value { entry.presentation }
     private let actionsWidth: CGFloat = 90
@@ -32,22 +38,23 @@ struct ShelfBookTile: View {
 
     var body: some View {
         bookFace
-            .overlay(alignment: compact ? .trailing : .bottomLeading) {
+            .overlay(alignment: sideStatus ? .trailing : .bottomLeading) {
                 ShelfBookStatus(entry: entry, library: library, palette: palette, opening: opening, showPin: compact && pinned)
-                    .frame(width: compact ? compactStatusWidth : nil, height: statusHeight,
-                           alignment: compact ? .trailing : .leading)
+                    .frame(width: sideStatus ? compactStatusWidth : nil, height: statusHeight,
+                           alignment: sideStatus ? .trailing : .leading)
                     .padding(.trailing, compact ? actionsWidth : 12)
-                    .padding(.leading, compact ? 0 : 12)
-                    .padding(.bottom, compact ? 0 : 10)
+                    .padding(.leading, compact ? (narrowList ? 55 : 0) : 12)
+                    .padding(.bottom, compact ? (narrowList ? 7 : 0) : 10)
             }
             .overlay(alignment: compact ? .trailing : .topTrailing) { actions }
-            .background(highlighted ? palette.panel : palette.accent.opacity(0.045), in: .rect(cornerRadius: 13))
+            .background(palette.accent.opacity(isInspected ? 0.11 : highlighted ? 0.06 : 0), in: .rect(cornerRadius: 8))
             .overlay {
-                RoundedRectangle(cornerRadius: 13)
-                    .strokeBorder(highlighted ? palette.accent.opacity(0.54) : palette.line, lineWidth: focus == nil ? 1 : 2)
+                RoundedRectangle(cornerRadius: 8)
+                    .strokeBorder(palette.accent.opacity(focus != nil ? 1 : isInspected || (highlighted && contrast == .increased) ? 0.65 : 0),
+                                  lineWidth: focus == nil ? 1 : 2)
                     .allowsHitTesting(false)
             }
-            .contentShape(.rect(cornerRadius: 13))
+            .contentShape(.rect(cornerRadius: 8))
             .onHover { hovered = $0 }
             .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: highlighted)
             .accessibilityElement(children: .contain)
@@ -60,7 +67,9 @@ struct ShelfBookTile: View {
                     HStack(spacing: 13) {
                         cover(width: 32, height: 46)
                         identity
-                        Color.clear.frame(width: compactStatusWidth, height: statusHeight).accessibilityHidden(true)
+                        if sideStatus {
+                            Color.clear.frame(width: compactStatusWidth, height: statusHeight).accessibilityHidden(true)
+                        }
                     }
                     .padding(.leading, 10).padding(.trailing, actionsWidth)
                     .padding(.vertical, 7)
@@ -76,7 +85,7 @@ struct ShelfBookTile: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(.rect(cornerRadius: 13))
+            .contentShape(.rect(cornerRadius: 8))
         }
         .buttonStyle(.plain)
         .focused($focus, equals: .book)
@@ -88,6 +97,8 @@ struct ShelfBookTile: View {
         .disabled(library.working != nil || opening)
         .accessibilityLabel(removed ? Text("Book Details: \(display.title)") : Text("Open \(display.title)"))
         .accessibilityValue(entry.isOffline ? Text("Available offline") : Text(""))
+        .accessibilityAddTraits(isInspected ? .isSelected : [])
+        .help(display.title)
         .accessibilityAction(named: Text("Book Details")) { details() }
         .contextMenu { bookMenu }
     }
@@ -95,14 +106,14 @@ struct ShelfBookTile: View {
     private var identity: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(display.title)
-                .font(.system(size: 13, weight: .semibold))
+                .font(compact ? .system(size: 13, weight: .medium) : bookFont(15, weight: .semibold))
                 .lineLimit(compact ? 1 : 2, reservesSpace: true)
                 .multilineTextAlignment(.leading)
             Text(display.author)
                 .font(.caption)
                 .foregroundStyle(palette.muted)
                 .lineLimit(1, reservesSpace: true)
-            if !compact {
+            if !sideStatus {
                 Color.clear.frame(width: 1, height: statusHeight).accessibilityHidden(true)
             }
         }.frame(maxWidth: .infinity, alignment: .leading)
@@ -132,11 +143,10 @@ struct ShelfBookTile: View {
         }
         .foregroundStyle(palette.ink)
         .padding(.horizontal, 8).padding(.vertical, 4)
-        .background(.regularMaterial, in: .capsule)
-        .overlay { Capsule().strokeBorder(palette.line.opacity(0.65)) }
+        .background { if !compact { Capsule().fill(.regularMaterial).allowsHitTesting(false) } }
         .padding(compact ? 10 : 7)
-        .opacity(highlighted ? 1 : 0)
-        .allowsHitTesting(highlighted)
+        .opacity(showActions ? 1 : 0.001)
+        .allowsHitTesting(showActions)
     }
 
     private var bookMenu: some View {

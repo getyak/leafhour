@@ -19,6 +19,20 @@ test('hub keeps the original live actions while grouping tools and secondary con
  assert.equal(document.querySelectorAll('#open-toc').length,1);
  hub.unmount();assert.equal(document.getElementById('reading-header').contains(contents),true);
 });
+test('opening More reveals the new controls inside a short tray without scrolling the book',()=>{
+ const {document,win}=fixture(html),panel=document.getElementById('reading-tools-panel');
+ const hub=mountReadingHub({document,panel}),more=document.getElementById('reading-hub-more');
+ const summary=more.querySelector('summary');
+ summary.focus();more.open=true;
+ Object.assign(panel,{inert:false,scrollHeight:760,clientHeight:320,scrollTop:0,getBoundingClientRect:()=>({top:20,bottom:340})});
+ more.getBoundingClientRect=()=>({top:296,bottom:780});
+ win.scrollY=580;more.dispatchEvent(new Event('toggle'));
+ assert.equal(panel.scrollTop,268);assert.equal(win.scrollY,580);assert.equal(document.activeElement,summary);
+ document.getElementById('open-reader-account').focus();more.dispatchEvent(new Event('toggle'));
+ assert.equal(panel.scrollTop,268,'a restored action keeps its own position');
+ hub.unmount();
+});
+
 test('moving a note entry hands off after its original owner and retains focus in the opened note view',async()=>{
  const {document}=fixture(html),notes=document.getElementById('show-all-records'),panel=document.getElementById('note-panel'),events=[];
  notes.addEventListener('click',()=>{events.push('notes');panel.hidden=false;});

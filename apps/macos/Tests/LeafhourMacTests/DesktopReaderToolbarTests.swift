@@ -1,7 +1,37 @@
+import LeafhourCore
 import XCTest
 @testable import LeafhourMac
 
 final class DesktopReaderToolbarTests: XCTestCase {
+    func testFindNavigatesBetweenPassagesAndResetsForAnotherQuery() async throws {
+        let fixture = #"""
+        [{"id":"one","title":"Chapter","sourcePath":"book.txt","passages":[
+            {"id":"first","text":"A river","heading":false},
+            {"id":"last","text":"The winding river","heading":false}
+        ]}]
+        """#
+        let chapters = try JSONDecoder().decode([BookChapter].self, from: Data(fixture.utf8))
+        let matches = try await BookSearch.matches(in: chapters, query: "river")
+        var results = DesktopFindResults(query: "river", matches: matches)
+        XCTAssertEqual(results.selected?.anchor.passageID, "first")
+        results.move(forward: false)
+        XCTAssertEqual(results.selected?.anchor.passageID, "last")
+        results.move(forward: true)
+        XCTAssertEqual(results.selected?.anchor.passageID, "first")
+        results.move(forward: true)
+        XCTAssertEqual(results.selected?.anchor, matches.last?.anchor)
+
+        results = DesktopFindResults(query: "winding", matches: try await BookSearch.matches(in: chapters, query: "winding"))
+        results.move(forward: false)
+        XCTAssertEqual(results.index, 0)
+        XCTAssertEqual(results.selected?.anchor.passageID, "last")
+        for empty in [[], nil] as [[BookSearchResult]?] {
+            results = DesktopFindResults(query: "ocean", matches: empty)
+            results.move(forward: true)
+            XCTAssertNil(results.selected)
+        }
+    }
+
     @MainActor func testToolbarRespondsToReadingDirectionAndIgnoresRestores() {
         let visibility = DesktopReaderToolbarVisibility()
         visibility.update(offset: 0, userDriven: false)

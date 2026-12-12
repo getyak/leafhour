@@ -23,6 +23,20 @@ test('four settings tabs expose one panel at a time and keep keyboard focus in t
   assert.equal(f.tabs.filter(t=>t.getAttribute('aria-selected')==='true').length,1);
 });
 
+test('settings tabs leave browser and text input shortcuts alone and detach when closed for good',async()=>{
+ const {mountReaderSettings}=await settings(),f=fixture(),ui=mountReaderSettings({document:f.document});
+ for(const flag of ['altKey','metaKey','ctrlKey','shiftKey','isComposing']){
+  const event=Object.assign(new Event('keydown',{cancelable:true}),{key:'ArrowLeft',[flag]:true});
+  f.tabs[0].dispatchEvent(event);
+  assert.equal(event.defaultPrevented,false,flag);
+  assert.equal(f.tabs[0].getAttribute('aria-selected'),'true',flag);
+ }
+ ui.unmount();
+ f.tabs[1].dispatchEvent(new Event('click'));
+ f.tabs[0].dispatchEvent(Object.assign(new Event('keydown'),{key:'End'}));
+ assert.equal(f.tabs[0].getAttribute('aria-selected'),'true');
+});
+
 // GET-187: every conditional Aa drawer select upgrades to the shared choice
 // primitive without changing its native value/change side effects; the native
 // select stays the progressive fallback only when a mount fails.

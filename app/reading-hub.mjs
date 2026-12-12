@@ -41,6 +41,13 @@ export function mountReadingHub({document,panel,toolbar,onHandoff=()=>toolbar?.c
  const addLabel=(node,key)=>{const label=make('span','reading-hub-label');label.dataset.readingHubLabel='';labels.push([label,key]);node.append(label);removers.push(()=>label.remove());};
  const listen=(node,event,fn)=>{node?.addEventListener(event,fn);removers.push(()=>node?.removeEventListener(event,fn));};
  listen($('reading-tools-trigger'),'click',event=>{if(event.detail!==1&&$('reading-session')?.dataset.expanded==='true')cancelToolFocus=handoffReadingToolFocus({document,target:()=>primary.querySelector('button:not([disabled]):not([hidden])'),blocked:()=>overlayOpen(document),current:()=>!disposed&&$('reading-session')?.dataset.expanded==='true'&&!panel.inert});});
+ // Reveal the new rows inside the tray without scrolling the book or moving focus.
+ listen(more,'toggle',()=>{
+  if(!more.open||panel.inert||panel.scrollHeight<=panel.clientHeight)return;
+  if(more.contains(document.activeElement)&&document.activeElement!==summary)return;
+  const tray=panel.getBoundingClientRect(),rows=more.getBoundingClientRect();
+  panel.scrollTop+=Math.max(0,Math.min(rows.top-tray.top-8,rows.bottom-tray.bottom+12));
+ });
  const contents=$('open-toc'),settings=$('open-settings'),notes=$('show-all-records');
  move(contents,primary);move(settings,primary);move(notes,primary);move($('listen-chapter')?.parentElement,primary);
  if(settings)addLabel(settings,'reader.hub.appearance');

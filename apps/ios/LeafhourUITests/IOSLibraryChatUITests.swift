@@ -72,6 +72,8 @@ final class IOSLibraryChatUITests: XCTestCase {
         app.buttons["library-companion"].tap()
         let input = app.descendants(matching: .any)["reader-question"], microphone = app.buttons["chat-microphone"], send = app.buttons["reader-question-send"]
         require(input); require(microphone); require(send)
+        XCTAssertGreaterThanOrEqual(input.frame.height, 44, "The editable text view includes its resting vertical padding")
+        XCTAssertGreaterThanOrEqual(send.frame.height, 44)
         input.tap(); input.typeText("Show the synthetic Markdown answer.")
         require(app.keyboards.firstMatch)
         XCTAssertTrue(input.isHittable); XCTAssertTrue(send.isHittable)

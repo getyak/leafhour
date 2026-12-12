@@ -1,6 +1,33 @@
 import SwiftUI
 import LeafhourCore
 
+struct LibrarySearchField: View {
+    let prompt: String
+    @Binding var query: String
+    let focus: FocusState<Bool>.Binding
+    let identifier: String
+    let clearIdentifier: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+            TextField(prompt, text: $query).focused(focus)
+                .textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.search)
+                .onSubmit { focus.wrappedValue = false }
+                .accessibilityIdentifier(identifier)
+            if !query.isEmpty {
+                Button { query = ""; focus.wrappedValue = true } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
+                }.accessibilityLabel(L("清除搜索")).accessibilityIdentifier(clearIdentifier)
+            }
+        }
+        .padding(.leading, 12).padding(.trailing, query.isEmpty ? 12 : 0)
+        .frame(minHeight: 44)
+        .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
+    }
+}
+
 struct ShelfBookCover: View {
     @Environment(\.locale) private var interfaceLocale
     @Environment(\.scenePhase) private var scenePhase
@@ -19,13 +46,18 @@ struct ShelfBookCover: View {
             if let image = (loadedKey == resource?.key ? artwork : nil) ?? resource?.cachedThumbnail {
                 GeometryReader { geometry in
                     Image(uiImage: image).resizable().scaledToFit().frame(width: geometry.size.width, height: geometry.size.height)
-                        .background(Color(uiColor: .secondarySystemGroupedBackground)).clipped()
+                        .background(Color.shelfTile).clipped()
                 }
             } else {
                 fallback
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: compact ? 4 : 6))
+        .overlay {
+            RoundedRectangle(cornerRadius: compact ? 4 : 6)
+                .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5)
+                .allowsHitTesting(false)
+        }
         .accessibilityHidden(true)
         .task(id: (resource?.key ?? "") + ":" + String(retryRevision)) {
             let key = resource?.key
@@ -61,7 +93,6 @@ struct ShelfBookCover: View {
         .padding(compact ? 8 : 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color.leafInk.opacity(0.10))
-        .clipShape(RoundedRectangle(cornerRadius: compact ? 5 : 9))
         .overlay(alignment: .leading) {
             RoundedRectangle(cornerRadius: 1).fill(Color.leafInk.opacity(0.12)).frame(width: 3).padding(.leading, compact ? 3 : 5)
         }
@@ -109,7 +140,8 @@ struct ShelfBookActivity: View {
 
 private extension LibraryShelfItem {
     var readingAccessibilityLabel: String {
-        L("阅读，") + displayTitle + (isAdditionalVersion ? (isDownloaded ? L("，其他离线版本，个人记录保留") : L("，其他本地版本")) : hasCloudUpdate ? L("，云端有更新") : isDownloaded ? L("，已下载可离线阅读") : "") + (readingStatus == .finished ? L("，已读完") : "")
+        if isArchived { return L("恢复到书架") + " " + displayTitle }
+        return L("阅读，") + displayTitle + (isAdditionalVersion ? (isDownloaded ? L("，其他离线版本，个人记录保留") : L("，其他本地版本")) : hasCloudUpdate ? L("，云端有更新") : isDownloaded ? L("，已下载可离线阅读") : "") + (readingStatus == .finished ? L("，已读完") : "")
     }
 }
 
@@ -225,8 +257,6 @@ struct LibraryShelfTile: View {
     let details: () -> Void
     var ideas: (() -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .caption) private var titleSize = 13.0
-    @ScaledMetric(relativeTo: .caption2) private var authorSize = 11.0
 
     var body: some View {
         let _ = interfaceLocale
@@ -235,10 +265,16 @@ struct LibraryShelfTile: View {
         } else {
             VStack(alignment: .leading, spacing: 8) {
                 Button(action: open) {
-                    VStack(alignment: .leading, spacing: 7) {
+                    VStack(alignment: .leading, spacing: 9) {
                         ShelfBookCover(title: item.displayTitle, author: item.displayAuthor, resource: resource)
                             .aspectRatio(2.0 / 3, contentMode: .fit)
                             .shadow(color: .black.opacity(0.07), radius: 5, x: 0, y: 3)
+                            .overlay {
+                                if selecting && selected {
+                                    RoundedRectangle(cornerRadius: 6)
+                                        .strokeBorder(Color.leafInk, lineWidth: 3)
+                                }
+                            }
                             .overlay(alignment: .topLeading) { ShelfBookCompletion(item: item) }
                             .overlay(alignment: .topTrailing) {
                                 if selecting { ShelfSelectionMark(selected: selected).padding(7) }
@@ -246,20 +282,18 @@ struct LibraryShelfTile: View {
                                     Image(systemName: "star.fill").font(.caption).padding(6).background(.regularMaterial, in: Circle()).padding(6).accessibilityHidden(true)
                                 }
                             }
-                        HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text(item.displayTitle).font(.system(size: titleSize, weight: .medium)).foregroundStyle(.primary).lineLimit(2, reservesSpace: true)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(item.displayTitle).font(.footnote.weight(.semibold)).foregroundStyle(.primary)
+                                .lineLimit(2, reservesSpace: true)
                                 .frame(maxWidth: .infinity, alignment: .leading)
+                            Text(item.displayAuthor)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1, reservesSpace: true)
                         }
-                        Text(item.displayAuthor)
-                            .font(.system(size: authorSize))
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1, reservesSpace: true)
                     }
-                    .padding(7)
                     .frame(maxWidth: .infinity, alignment: .topLeading)
-                    .background(Color.shelfTile, in: RoundedRectangle(cornerRadius: 13))
-                    .overlay { RoundedRectangle(cornerRadius: 13).strokeBorder(Color.leafInk.opacity(0.13)) }
-                    .contentShape(RoundedRectangle(cornerRadius: 13))
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .disabled(!selecting && (opening || (isActive && item.local?.cloud != nil) || (item.local == nil && downloadUnavailable)))

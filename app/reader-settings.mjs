@@ -10,12 +10,14 @@ export function mountReaderSettings({document,loadChoices=()=>import('./reader-s
     tabs.forEach((tab,i)=>{const selected=i===index;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;document.getElementById('settings-'+tab.dataset.settingsTab).hidden=!selected;});
     content.scrollTop=0;if(focus)tabs[index].focus({preventScroll:true});
   }
+  const tabListeners=new AbortController();
   tabs.forEach((tab,index)=>{
-    tab.addEventListener('click',()=>activate(index));
+    tab.addEventListener('click',()=>activate(index),{signal:tabListeners.signal});
     tab.addEventListener('keydown',event=>{
+      if(event.defaultPrevented||event.isComposing||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
       const next=event.key==='ArrowRight'?(index+1)%tabs.length:event.key==='ArrowLeft'?(index+tabs.length-1)%tabs.length:event.key==='Home'?0:event.key==='End'?tabs.length-1:null;
       if(next===null)return;event.preventDefault();activate(next,{focus:true});
-    });
+    },{signal:tabListeners.signal});
   });
   activate(0);
   const choices={};let pending,syncChoices=()=>{},disposeChoices=()=>{},disposed=false;
@@ -26,7 +28,7 @@ export function mountReaderSettings({document,loadChoices=()=>import('./reader-s
     Object.assign(choices,enhanced.choices);syncChoices=enhanced.sync;disposeChoices=()=>enhanced.unmount?.();sync();
     return Object.keys(choices).length>0;
   }).catch(()=>false));
-  return {choices,sync,enhance,unmount(){disposed=true;disposeChoices();syncChoices=()=>{};},update({mode}){
+  return {choices,sync,enhance,unmount(){disposed=true;tabListeners.abort();disposeChoices();syncChoices=()=>{};},update({mode}){
     if(disposed)return;
     const translated=mode==='zh'||mode==='parallel';
     document.getElementById('translation-settings').hidden=!translated;

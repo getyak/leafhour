@@ -284,10 +284,12 @@ struct ChatConversationView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(\.colorSchemeContrast) private var contrast
     private var shortHeight: Bool { verticalSizeClass == .compact }
     private var composerPrompt: String { isLibraryConversation ? L("和松鼠聊聊…") : L("写下此刻的问题") }
     private var composerLineLimit: Int {
-        guard shortHeight else { return 6 }
+        guard shortHeight else { return textSize.isAccessibilitySize ? 3 : 6 }
         return focused || sourceExpanded || referenceExpanded ? 1 : 3
     }
     private var canAsk: Bool {
@@ -792,7 +794,8 @@ struct ChatConversationView: View {
                         Image(systemName: "stop.fill").frame(width: 44, height: 44)
                     }.buttonStyle(.plain).accessibilityLabel(L("停止回答")).accessibilityIdentifier("reader-question-send")
                 }
-            }.padding(.horizontal, 24).background(Color(uiColor: .systemBackground))
+            }.frame(maxWidth: 680).padding(.horizontal, 24).frame(maxWidth: .infinity)
+                .background(Color(uiColor: .systemBackground))
         } else { expandedComposer }
     }
     private var hasSourceContext: Bool {
@@ -891,7 +894,7 @@ struct ChatConversationView: View {
                                 onCancel: { tools.question = speech.cancel() },
                                 onSend: { Task { await captureVoice(sendAfter: true) } })
             } else {
-                HStack(alignment: .bottom, spacing: 8) {
+                HStack(alignment: .bottom, spacing: 4) {
                     if shortHeight && focused && hasComposerAttachments {
                         compactAttachmentButton
                     } else {
@@ -919,32 +922,53 @@ struct ChatConversationView: View {
                         lineLimit: composerLineLimit
                     ) { Task { await submit() } }
                         .accessibilityAction(named: Text(L("收起键盘"))) { focused = false }
-                        .overlay(alignment: .topLeading) {
+                        .overlay(alignment: .leading) {
                             if tools.question.isEmpty {
-                                Text(composerPrompt).font(.body).foregroundStyle(Color(uiColor: .placeholderText))
+                                Text(composerPrompt).font(.body).foregroundStyle(.secondary).lineLimit(1)
                                     .allowsHitTesting(false).accessibilityHidden(true)
                             }
                         }
-                        .padding(.vertical, shortHeight ? 0 : 12)
                         .disabled(sendingVoice)
                         .layoutPriority(1)
-                    Button { Task { if tools.generating { await tools.cancelConversation(cloud: cloud) } else { await submit() } } } label: {
-                        Group { if sendingVoice { ProgressView() } else { Image(systemName: tools.generating ? "stop.fill" : "arrow.up").font(.system(size: tools.generating ? 14 : 17, weight: .semibold)) } }
-                            .frame(width: 44, height: 44)
-                            .foregroundStyle(canAsk || tools.generating ? Color.primary : Color.secondary)
-                            .background(canAsk || tools.generating ? Color.primary.opacity(0.06) : .clear, in: RoundedRectangle(cornerRadius: 10))
-                            .contentShape(Rectangle())
-                    }.buttonStyle(.plain).disabled((!canAsk && !tools.generating) || sendingVoice)
-                        .accessibilityLabel(tools.generating ? L("停止回答") : L("发送消息")).accessibilityIdentifier("reader-question-send")
-                }.padding(.leading, 3).padding(.trailing, 6).padding(.vertical, 4)
-                    .background(Color(uiColor: .secondarySystemBackground).opacity(0.5), in: RoundedRectangle(cornerRadius: 16))
-                    .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5) }
+                    sendControl
+                }.padding(.horizontal, 4).padding(.vertical, 4)
+                    .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 20)
+                            .strokeBorder(focused ? Color.leafInk : Color.primary.opacity(contrast == .increased ? 0.55 : 0.14),
+                                          lineWidth: contrast == .increased ? 2 : focused ? 1 : 0.5)
+                            .allowsHitTesting(false)
+                    }
             }
             if !speech.isActive, let error = speech.error { Text(error).font(.caption).foregroundStyle(Color.primary.opacity(0.64)).padding(.horizontal, 8) }
         }.frame(maxWidth: 680).padding(.horizontal, 16).padding(.vertical, shortHeight ? 2 : 10).frame(maxWidth: .infinity)
             .background(Color(uiColor: .systemBackground))
             .background { GeometryReader { geometry in Color.clear.preference(key: CompanionComposerHeightKey.self, value: geometry.size.height) } }
     }
+    private var sendControl: some View {
+        let enabled = (canAsk || tools.generating) && !sendingVoice
+        return Button {
+            Task {
+                if tools.generating { await tools.cancelConversation(cloud: cloud) }
+                else { await submit() }
+            }
+        } label: {
+            Group {
+                if sendingVoice { ProgressView() }
+                else {
+                    Image(systemName: tools.generating ? "stop.fill" : "arrow.up")
+                        .font(.system(size: tools.generating ? 13 : 17, weight: .semibold))
+                        .foregroundStyle(enabled ? Color.white : Color.secondary)
+                        .frame(width: 34, height: 34)
+                        .background(enabled ? Color.leafFill : Color.primary.opacity(0.06), in: Circle())
+                }
+            }
+            .frame(width: 44, height: 44).contentShape(Rectangle())
+        }.buttonStyle(.plain).disabled(!enabled)
+            .accessibilityLabel(tools.generating ? L("停止回答") : L("发送消息"))
+            .accessibilityIdentifier("reader-question-send")
+    }
+
     private func captureVoice(sendAfter: Bool) async {
         guard !sendingVoice else { return }; sendingVoice = true; defer { sendingVoice = false }
         do {
@@ -975,7 +999,6 @@ private struct ChatComposerInput: UIViewRepresentable {
         input.delegate = context.coordinator
         input.backgroundColor = .clear
         input.textColor = .label
-        input.textContainerInset = .zero
         input.textContainer.lineFragmentPadding = 0
         input.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         input.returnKeyType = .send
@@ -989,6 +1012,11 @@ private struct ChatComposerInput: UIViewRepresentable {
         input.accessibilityLabel = prompt
         input.isEditable = context.environment.isEnabled
         if input.font != font { input.font = font }
+        // Keep the whole 44-point resting row editable, including the space
+        // above and below a single line. The text view owns those insets.
+        let padding = max(0, (44 - ceil(font.lineHeight)) / 2)
+        let insets = UIEdgeInsets(top: padding, left: 0, bottom: padding, right: 0)
+        if input.textContainerInset != insets { input.textContainerInset = insets }
         if input.text != text, input.markedTextRange == nil { input.text = text }
 
         if focused != input.isFirstResponder {
@@ -1007,7 +1035,8 @@ private struct ChatComposerInput: UIViewRepresentable {
         guard let width = proposal.width, width > 0 else { return nil }
         let fullHeight = input.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
         let lineHeight = ceil(font.lineHeight)
-        return CGSize(width: width, height: min(max(fullHeight, lineHeight), lineHeight * CGFloat(lineLimit)))
+        let padding = input.textContainerInset.top + input.textContainerInset.bottom
+        return CGSize(width: width, height: min(max(fullHeight, lineHeight + padding), lineHeight * CGFloat(lineLimit) + padding))
     }
 
     private var font: UIFont {

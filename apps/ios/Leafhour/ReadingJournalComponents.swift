@@ -20,28 +20,40 @@ struct JournalSectionPicker: View {
     @Environment(\.locale) private var interfaceLocale
     @Binding var selection: JournalSection
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var textSize
     @Namespace private var underline
     var body: some View {
         let _ = interfaceLocale
-        HStack(spacing: 0) {
-            ForEach(JournalSection.allCases) { section in
-                Button {
-                    withAnimation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.86)) { selection = section }
-                } label: {
-                    VStack(spacing: 11) {
-                        Text(section.title).font(.body.weight(selection == section ? .semibold : .regular))
-                            .foregroundStyle(selection == section ? Color.leafInk : .secondary)
-                        ZStack {
-                            Color.clear.frame(height: 2)
-                            if selection == section { Rectangle().fill(Color.leafInk).frame(height: 2).matchedGeometryEffect(id: "underline", in: underline) }
-                        }
-                    }.frame(maxWidth: .infinity).padding(.top, 10).contentShape(Rectangle())
-                }.buttonStyle(.plain)
-                    .accessibilityAddTraits(selection == section ? .isSelected : [])
-                    .accessibilityIdentifier("journal-section-" + String(describing: section))
+        Group {
+            if textSize >= .xxLarge {
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) { choices }
+            } else {
+                HStack(spacing: 0) { choices }
             }
         }.overlay(alignment: .bottom) { Divider().offset(y: 1) }
             .sensoryFeedback(.selection, trigger: selection)
+    }
+
+    private var choices: some View {
+        ForEach(JournalSection.allCases) { section in
+            Button {
+                withAnimation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.86)) { selection = section }
+            } label: {
+                Text(section.title).font(.body.weight(selection == section ? .semibold : .regular))
+                    .foregroundStyle(selection == section ? Color.leafInk : .secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 10)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .overlay(alignment: .bottom) {
+                        if selection == section {
+                            Rectangle().fill(Color.leafInk).frame(height: 2).matchedGeometryEffect(id: "underline", in: underline)
+                        }
+                    }
+                    .contentShape(Rectangle())
+            }.buttonStyle(.plain)
+                .accessibilityAddTraits(selection == section ? .isSelected : [])
+                .accessibilityIdentifier("journal-section-" + String(describing: section))
+        }
     }
 }
 

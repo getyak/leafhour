@@ -18,12 +18,14 @@ struct AppSettingsScreen: View {
                         HStack(spacing: 14) {
                             ProfileAvatarView(owner: model.account?.id ?? "device", size: 48)
                             VStack(alignment: .leading, spacing: 5) {
-                                Text(model.account?.displayName?.isEmpty == false ? model.account!.displayName! : model.account == nil ? L("登录") : L("我的账号")).font(.headline).foregroundStyle(.primary)
-                                Text(model.account?.email ?? L("同步书籍、笔记与阅读位置")).font(.subheadline).foregroundStyle(.secondary)
+                                Text(accountTitle).font(.headline).foregroundStyle(.primary)
+                                Text(model.account?.email ?? L("同步书籍、笔记与阅读位置"))
+                                    .font(.subheadline).foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
-                        }.padding(.vertical, 8)
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary).accessibilityHidden(true)
+                        }.multilineTextAlignment(.leading).padding(.vertical, 8).contentShape(Rectangle())
                     }.accessibilityIdentifier("settings-account")
                 }
                 Section {
@@ -76,6 +78,11 @@ struct AppSettingsScreen: View {
         }
     }
 
+    private var accountTitle: String {
+        guard let account = model.account else { return L("登录") }
+        let name = account.displayName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return name.isEmpty ? L("我的账号") : name
+    }
 }
 
 extension LibraryModel {
@@ -404,7 +411,8 @@ struct GlobalReadingStyleScreen: View {
                     Button(L("重试")) { Task { if style.ready { style.save() } else { await style.load(library) } } }.frame(minHeight: 44)
                 }
             }
-        }.listSectionSpacing(16).navigationTitle(L("阅读风格")).navigationBarTitleDisplayMode(.inline)
+        }.listSectionSpacing(16).scrollContentBackground(.hidden).background(Color.shelfPaper)
+            .navigationTitle(L("阅读风格")).navigationBarTitleDisplayMode(.inline)
             .task { await style.load(library) }
             .accessibilityIdentifier("global-reading-style")
     }
