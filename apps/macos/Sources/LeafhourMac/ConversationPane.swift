@@ -199,9 +199,9 @@ struct ConversationPane: View {
 
     @ViewBuilder private func anchoredTranscript(_ content: some View, proxy: ScrollViewProxy) -> some View {
         if #available(macOS 15, *) {
-            content.defaultScrollAnchor(.bottom, for: .initialOffset)
+            content.defaultScrollAnchor(followsLatest ? .bottom : .top, for: .initialOffset)
                 .defaultScrollAnchor(isShelfInspector ? .top : .bottom, for: .alignment)
-                .defaultScrollAnchor(followsLatest ? .bottom : nil, for: .sizeChanges)
+                .defaultScrollAnchor(followsLatest ? .bottom : .top, for: .sizeChanges)
                 .onScrollGeometryChange(for: TranscriptViewport.self) { geometry in
                     TranscriptViewport(contentHeight: geometry.contentSize.height, visible: geometry.visibleRect)
                 } action: { previous, next in
