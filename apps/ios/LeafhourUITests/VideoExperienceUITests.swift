@@ -2910,7 +2910,11 @@ final class VideoExperienceUITests: XCTestCase {
         app.buttons["选择多本"].tap()
         require(app.otherElements["library-selection-toolbar"])
         require(app.staticTexts["已选 1 本"])
+        // A failed run may have left the fixture pinned before its final cleanup.
+        if app.buttons["取消收藏"].exists { app.buttons["取消收藏"].tap() }
+        require(app.buttons["收藏"])
         app.buttons["收藏"].tap()
+        require(app.buttons["取消收藏"])
         app.buttons["分享"].tap()
         require(app.navigationBars["分享本书"])
         require(app.images["book-share-preview"])
