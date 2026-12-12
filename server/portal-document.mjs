@@ -45,7 +45,7 @@ function libraryDocument(source,decision={locale:'en',source:'browser',preferenc
   if(!decision)decision={locale:'en',source:'browser',preference:null};
   const librarySource=source.replace(/<script\s+type="module"\s+src="\/home-(?:motion|atmosphere|sample|experience)\.mjs"\s*><\/script>/g,'').replace(/<link\s+rel="stylesheet"\s+href="\/home-(?:motion|atmosphere|sample|story|experience)\.css"\s*>/g,'');
   // Hidden marketing captures must not compete with the private reading room.
-  const lazySource=librarySource.replace(/(<div id="home-view">)([\s\S]*?)(?=<div id="library-view" hidden>)/,(_,start,body)=>start+body.replace(/<img\b[^>]*>/g,tag=>tag.replace(/\s(?:loading|fetchpriority)="[^"]*"/g,'').replace('<img','<img loading="lazy"')));
+  const lazySource=librarySource.replace(/(<div id="home-view">)([\s\S]*?)(?=<div id="library-view" hidden>)/,(_,start,body)=>start+body.replace('data-home-audio controls preload="metadata"','data-home-audio controls preload="none"').replace(/<img\b[^>]*>/g,tag=>tag.replace(/\s(?:loading|fetchpriority)="[^"]*"/g,'').replace('<img','<img loading="lazy"')));
   const localized=homeDocument(lazySource,decision.locale);
   const privateMetadata=localized.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g,'').replace(/<link rel="alternate" hreflang="[^"]+" href="[^"]+">/g,'').replaceAll(' aria-current="true"','');
   const withRobots=privateMetadata.includes('<meta name="robots"')?privateMetadata.replace(/<meta name="robots"[^>]*>/,'<meta name="robots" content="noindex,nofollow">'):privateMetadata.replace('</head>','<meta name="robots" content="noindex,nofollow"></head>');

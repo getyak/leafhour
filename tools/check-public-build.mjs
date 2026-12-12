@@ -14,6 +14,9 @@ const approvedNarration=new Map([
  ['brand-assets/audio/alice-opening.mp3',{bytes:298047,sha256:'d79288ebdd7b3265190fcfee4e9a252ac05d98dbeee3eaa07780b494bc6610a3'}],
 ]);
 const narrationNotices=new Set(['brand-assets/audio/alice-opening.json','brand-assets/audio/NOTICE.md']);
+// Only the reviewed public Alice demo may be published as product video.
+// A smaller replacement must also pass the content check.
+const approvedFilm={file:'brand-assets/product/leafhour.mp4',bytes:1380784,sha256:'c4b80b387994c54aaf0f536c4f5383f9467b682a3084c64161b37cceeccd47c1'};
 // GET-167: the self-hosted Newsreader faces may exceed the generic large-file
 // limit only while every byte matches these independently reviewed assets.
 // A changed distribution manifest cannot authorize a new large-file exemption.
@@ -130,6 +133,12 @@ export async function checkPublicBuild(directory){
       }else{
         files++;const info=await lstat(file);
         const bookRelative=relative.split(path.sep).join('/');
+        if(bookRelative.startsWith('brand-assets/product/')&&/\.mp4$/i.test(bookRelative)){
+          if(bookRelative!==approvedFilm.file)throw Error('Unregistered product video: '+relative);
+          if(!info.isFile()||info.size!==approvedFilm.bytes||createHash('sha256').update(await readFile(file)).digest('hex')!==approvedFilm.sha256)throw Error('Product video integrity mismatch: '+relative);
+          if(info.size>limit)largeAssets++;
+          continue;
+        }
         if(bookRelative.startsWith('brand-assets/audio/')){
           const approved=approvedNarration.get(bookRelative);
           if(!approved&&!narrationNotices.has(bookRelative))throw Error('Unregistered narration sample: '+relative);
