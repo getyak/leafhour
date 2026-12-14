@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "model": "deepseek-flash",
   "modelVersion": "DeepSeek-V4.1-Flash-1017",
-  "observedAt": "2026-12-12T04:04:50.083Z",
-  "reviewer": "Official CNY and USD pricing rechecked. The model version, token rates and standalone tool fees match the previous receipt.",
+  "observedAt": "2026-12-14T09:46:21.454Z",
+  "reviewer": "Automated renewal: both official pricing pages are byte-identical to the previous receipt (sha256 and byte length match), so the model version, token rates and standalone tool fees are unchanged.",
   "sources": [
     {
       "currency": "CNY",
