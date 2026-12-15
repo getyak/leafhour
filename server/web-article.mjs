@@ -100,8 +100,13 @@ export function extractWebArticle(html,url){
   };
 }
 
-export function createArticleReader({resolve=lookup,fetchSource=fetchPinnedSource}={}){
-  return async function readArticle(value){
+export function createArticleReader(options){
+  return createPublicReader(options,{accept:'text/html,application/xhtml+xml',types:articleTypes,parse:extractWebArticle});
+}
+
+// Resolve and pin each hop independently for articles and subscription feeds.
+export function createPublicReader({resolve=lookup,fetchSource=fetchPinnedSource}={},{accept,types,parse}){
+  return async function readSource(value){
     const signal=AbortSignal.timeout(15000);
     const expired=new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(invalid('The article source timed out.',504)),{once:true}));
     expired.catch(()=>{});
@@ -111,7 +116,7 @@ export function createArticleReader({resolve=lookup,fetchSource=fetchPinnedSourc
         const rows=await Promise.race([resolve(url.hostname,{all:true,verbatim:true}),expired]);
         if(!rows.length||rows.some(row=>!isPublicAddress(row.address)))throw invalid('The article must be available on the public web.',400);
         const addresses=[...rows].sort((a,b)=>a.family-b.family);
-        const response=await Promise.race([fetchSource(url,{addresses,signal,accept:'text/html,application/xhtml+xml'}),expired]);
+        const response=await Promise.race([fetchSource(url,{addresses,signal,accept}),expired]);
         if(redirects.has(response.status)){
           await response.body?.cancel();
           const location=response.headers.get('location');
@@ -119,12 +124,12 @@ export function createArticleReader({resolve=lookup,fetchSource=fetchPinnedSourc
           url=articleUrl(new URL(location,url).href);
           continue;
         }
-        if(!response.ok||!articleTypes.test(response.headers.get('content-type')||'')){
+        if(!response.ok||!types.test(response.headers.get('content-type')||'')){
           await response.body?.cancel();
           throw invalid('The link must open a publicly readable article page.');
         }
         const html=await Promise.race([boundedBody(response,2*1024*1024),expired]);
-        return extractWebArticle(html,url);
+        return parse(html,url);
       }
     }catch(error){
       if(error.status)throw error;

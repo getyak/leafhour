@@ -64,7 +64,9 @@ export function paintBookCover(cover,book,options={}){
   let hash=0;for(const character of key)hash=(Math.imul(hash,31)+character.codePointAt(0))>>>0;
   cover.dataset.binding=Object.hasOwn(catalog,book?.cover)?catalog[book.cover]:tones[hash%tones.length];
   const labels=book?.visibility==='public'&&Object.hasOwn(bookCoverLabels,key)?bookCoverLabels[key][locale]:null;
-  const source=book?.source,imported=book?.visibility==='private'&&/^[A-Za-z0-9_-]{1,128}$/.test(key)&&['pdf','epub','txt','md','markdown'].includes(source?.format)&&/^[a-f0-9]{64}$/.test(source?.sha256||'');
+  const source=book?.source,imported=book?.visibility==='private'&&!['article','transcript'].includes(source?.kind)&&/^[A-Za-z0-9_-]{1,128}$/.test(key)&&['pdf','epub','txt','md','markdown'].includes(source?.format)&&/^[a-f0-9]{64}$/.test(source?.sha256||'');
+  if(['article','transcript'].includes(source?.kind))cover.dataset.medium=source.kind;
+  else delete cover.dataset.medium;
   if(imported){
     const url='/api/library/books/'+encodeURIComponent(key)+'/cover?v='+source.sha256;
     let view=renderedCovers.get(cover);

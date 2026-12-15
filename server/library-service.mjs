@@ -67,7 +67,7 @@ function mergedPersonalRecords(book,current,incoming,{preserveExisting=false}={}
   validatePendingAnchors(data,book);return data;
 }
 const allPassages=book=>book.sections.flatMap(s=>s.paragraphs.map(p=>({...p,chapterId:s.chapterId})));
-const coverImage=book=>book.visibility==='public'?bookCoverArtwork[book.bookId]?.src||null:book.visibility==='private'&&book.source?.kind!=='article'&&['pdf','epub','txt','md','markdown'].includes(book.source?.format)&&/^[a-f0-9]{64}$/.test(book.source?.sha256||'')?'/api/library/books/'+encodeURIComponent(book.bookId)+'/cover?v='+book.source.sha256:null;
+const coverImage=book=>book.visibility==='public'?bookCoverArtwork[book.bookId]?.src||null:book.visibility==='private'&&!['article','transcript'].includes(book.source?.kind)&&['pdf','epub','txt','md','markdown'].includes(book.source?.format)&&/^[a-f0-9]{64}$/.test(book.source?.sha256||'')?'/api/library/books/'+encodeURIComponent(book.bookId)+'/cover?v='+book.source.sha256:null;
 const brief=book=>({bookId:book.bookId,contentVersion:book.contentVersion,title:book.title,author:book.author,visibility:book.visibility,...bookReadingLanguages(book),topics:book.topics||[],source:book.source,cover:book.cover,coverImage:coverImage(book),description:book.description,...(book.introduction?{introduction:book.introduction}:{}),chineseSample:book.chineseSample,paragraphs:allPassages(book).length,chapters:book.chapters.length,chapterIndex:book.chapters.map(c=>({id:c.id,kind:c.kind,number:c.number,title:c.title,...(c.titleAttribution?{titleAttribution:c.titleAttribution}:{})})),createdAt:book.createdAt});
 const emptyShelf=()=>({revision:0,order:[],archived:{}});
 const shelfLimit=1000;
@@ -413,7 +413,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   }
   async function getCover(user,id){
     requireUser(user);const index=await read(path.join(userDir(user),'index.json'),{books:[]}),book=index.books.find(row=>row.bookId===id&&row.visibility==='private');
-    if(!book||book.source?.kind==='article'||!['pdf','epub','txt','md','markdown'].includes(book.source?.format))throw fail('这本书没有原文件封面',404);
+    if(!book||['article','transcript'].includes(book.source?.kind)||!['pdf','epub','txt','md','markdown'].includes(book.source?.format))throw fail('这本书没有原文件封面',404);
     const hash=book.source.sha256;if(!/^[a-f0-9]{64}$/.test(hash||''))throw fail('找不到原文件封面',404);
     const file=path.join(userDir(user),'covers',hash+'-v1.json'),cached=await read(file,null);
     if(cached?.data)return coverResult(Buffer.from(cached.data,'base64'));
@@ -449,14 +449,15 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   async function importArticle(user,article,{authorize}={}){
     requireUser(user);
     const {url,title,author,bytes,extracted}=article;
-    const id='private-article-'+digest(user.id+'|'+url).slice(0,28);
+    const kind=article.kind==='transcript'?'transcript':'article';
+    const id='private-'+kind+'-'+digest(user.id+'|'+url).slice(0,28);
     const file=bookFile(user,id),indexFile=path.join(userDir(user),'index.json');
     let book=await read(file,null);
     if(!book){
       const hash=digest(bytes);
       const filename=Array.from(title.replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').trim()).slice(0,100).join('')||'article';
       const candidate=makeBook({bookId:id,filename:filename+'.md',sourceHash:hash,extracted,title,author,sourceUrl:url,article:true});
-      candidate.source.kind='article';
+      candidate.source.kind=kind;
       bookCapacity(candidate);
       await authorize?.();
       await saveOriginalBytes(user,hash,bytes);

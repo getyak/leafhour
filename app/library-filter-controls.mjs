@@ -5,7 +5,7 @@ import {mountChoiceControl} from './choice-control.mjs';
 import {LIBRARY_TOPICS,normalizeLibraryQuery} from './library-view-state.mjs';
 import {mountPopover} from './popover-controls.mjs';
 
-// GET-176 current-view summary + GET-177 fiction topic. All four filter
+// GET-176 current-view summary + GET-177 fiction topic. All filter
 // dropdowns are enhanced by the shared choice primitive: up to six choices are
 // immediate segmented chips, larger groups get the searchable combobox. Every
 // choice commits immediately (no Done step) and mirrors the native select so
@@ -21,6 +21,7 @@ export function mountShelfFilters({root,onChange,onOpenChange=()=>{}}){
   const doc=root.ownerDocument;
   const find=id=>root.querySelector('#'+id),search=find('book-search'),panel=find('shelf-filter-panel'),trigger=find('shelf-filter-button');
   const fields={scope:find('shelf-source'),topic:find('shelf-topic'),language:find('shelf-language'),form:find('shelf-form')};
+  if(find('shelf-medium'))fields.medium=find('shelf-medium');
   if(find('shelf-sort'))fields.sort=find('shelf-sort');
   const states=[...root.querySelectorAll('[data-reading-status]')],chips=find('shelf-filter-chips'),clearButton=find('shelf-filter-clear'),selection=find('shelf-filter-selection'),count=find('shelf-filter-count');
   let values=defaults(),optionsKey='',lastBooks=null,disposed=false,summaryRows=[];
@@ -33,7 +34,7 @@ export function mountShelfFilters({root,onChange,onOpenChange=()=>{}}){
     const changed={};
     for(const [key,value] of Object.entries(patch||{})){
       if(key==='query'){search.value=String(value||'');values={...values};changed.query=String(value||'');continue;}
-      if(!['scope','status','topic','language','form','sort'].includes(key))continue;
+      if(!['scope','medium','status','topic','language','form','sort'].includes(key))continue;
       values={...values,[key]:value};changed[key]=value;
     }
     if(lastBooks)update(lastBooks);
@@ -41,7 +42,7 @@ export function mountShelfFilters({root,onChange,onOpenChange=()=>{}}){
   };
   const clear=key=>{
     if(key==='query'){search.value='';values={...values};}
-    else if(['scope','status','topic','language','form'].includes(key))values={...values,[key]:'all'};
+    else if(['scope','medium','status','topic','language','form'].includes(key))values={...values,[key]:'all'};
     if(lastBooks)update(lastBooks);
     onChange({clear:key});
     focusAfterClear(key);
@@ -56,7 +57,7 @@ export function mountShelfFilters({root,onChange,onOpenChange=()=>{}}){
   for(const [key,field] of Object.entries(fields))listen(field,'change',()=>{if(!disposed)set({[key]:field.value});});
   listen(clearButton,'click',()=>{if(!disposed)clearAll();});
 
-  // GET-177: the four dropdowns become the shared progressive choice
+  // GET-177: the dropdowns become the shared progressive choice
   // primitive; the native selects stay as fallback until a mount succeeds.
   const option=(value,label)=>{const node=doc.createElement('option');node.value=value;node.textContent=label;return node;};
   const writeOptions=(topicChoices,languageChoices)=>{
@@ -87,6 +88,7 @@ export function mountShelfFilters({root,onChange,onOpenChange=()=>{}}){
     const list=[],query=normalizeLibraryQuery(search.value);
     if(query)list.push(['query',query]);
     if(values.status!=='all')list.push(['status',values.status]);
+    if(values.medium&&values.medium!=='all')list.push(['medium',values.medium]);
     if(values.scope!=='all')list.push(['scope',values.scope]);
     if(values.topic!=='all')list.push(['topic',values.topic]);
     if(values.language!=='all')list.push(['language',values.language]);
@@ -107,7 +109,7 @@ export function mountShelfFilters({root,onChange,onOpenChange=()=>{}}){
       optionsKey=key;
       writeOptions(topicChoices,languageChoices);
     }
-    for(const [key,field] of Object.entries(fields))field.value=values[key];
+    for(const [key,field] of Object.entries(fields))field.value=values[key]||'all';
     // Programmatic options/value writes above always sync explicitly.
     for(const choice of Object.values(choices))choice?.sync();
     for(const button of states)button.setAttribute('aria-pressed',String(button.dataset.readingStatus===values.status));
@@ -150,7 +152,7 @@ export function mountShelfFilters({root,onChange,onOpenChange=()=>{}}){
     setPending(value){for(const b of states)b.disabled=value&&b.dataset.readingStatus!=='all';for(const key of ['language','form']){fields[key].disabled=value;choices[key]?.sync();}},
     dispose(){if(disposed)return;disposed=true;offLocale();unbind();for(const off of listeners)off();for(const choice of Object.values(choices))choice?.destroy();offPopover();popover.close({focus:false});if(typeof window!=='undefined'){window.removeEventListener('resize',reposition);window.removeEventListener('scroll',reposition);}},
     apply(view){
-      values={scope:view.scope||'all',status:view.status||'all',topic:view.topic||'all',language:view.language||'all',form:view.form||'all',sort:view.sort||'recent'};
+      values={...(view.medium?{medium:view.medium}:{}),scope:view.scope||'all',status:view.status||'all',topic:view.topic||'all',language:view.language||'all',form:view.form||'all',sort:view.sort||'recent'};
       search.value=view.query||'';
       if(lastBooks)update(lastBooks);
     },

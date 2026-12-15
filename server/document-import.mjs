@@ -99,6 +99,7 @@ export function makeBook({bookId,filename,sourceHash,extracted,title,author='',v
           id:(sourceBlock?.id?sourceBlock.id+(parts.length>1?'-'+partIndex:''):null)||`${sourceHash.slice(0,16)}-p${String(paragraphs.length+1).padStart(5,'0')}`,
           original:structuredText?original:original.trim(),translations:{},
           source:{pdfPage:page.page,printedPage:null,review:extracted.review,...textSource,
+            ...(Number.isSafeInteger(sourceBlock?.startSeconds)?{startSeconds:sourceBlock.startSeconds}:{}),
             ...(page.href?{href:page.href,blockIndex,elementId:sourceBlock?.elementId||null,elementIds:sourceBlock?.elementIds||[]}:{}),
             ...(sourceBlock?{bbox:sourceBlock.bbox,type:sourceBlock.type,processor:extracted.processor}: {})},
           annotationIds:[],termIds:[]

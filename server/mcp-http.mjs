@@ -97,7 +97,7 @@ function createMcpArticleServer({readArticle,library,authorize,rate}){
  return server;
 }
 export function createRemoteMcp({origin,dataDir,dataStore,library,auth,annotations,people,peopleGrants,generation,readArticle}){
- if(!origin?.startsWith('https://'))return {handle:async()=>false,applications:async()=>[],rateArticle:async()=>{}};
+ if(!origin?.startsWith('https://'))return {handle:async()=>false,applications:async()=>[],rateFeed:async()=>{},rateArticle:async()=>{}};
  const oauth=createMcpOAuth({origin,store:dataStore||createLockedJsonStore({dataDir}),library,peopleGrants});
  async function handle({req,res,url,send}){
   const p=url.pathname;
@@ -149,5 +149,5 @@ export function createRemoteMcp({origin,dataDir,dataStore,library,auth,annotatio
    json(error.status||500,{error:error.oauthError||(error.status===429?'temporarily_unavailable':'invalid_request'),error_description:error.status?error.message:'Leafhour is temporarily unavailable. Try again later.'});return true;
   }
  }
- return {handle,applications:oauth.applications,rateArticle:user=>oauth.rate('article-read:'+user.id,8)};
+ return {handle,applications:oauth.applications,rateFeed:user=>oauth.rate('feed-read:'+user.id,30),rateArticle:user=>oauth.rate('article-read:'+user.id,8)};
 }

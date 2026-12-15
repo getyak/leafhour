@@ -1,6 +1,16 @@
-# Web articles in Leafhour
+# Web articles, subscriptions and transcripts in Leafhour
 
-Open **Bring a book** in the Web library, paste a public HTTPS article link, and choose **Import and read**. The private shelf gets the extracted text and its source link, with the publisher's title, credited authors, publication date when available, and headings. The existing reader provides paragraph-level translation, source-linked questions, and personal notes. The saved original is the text snapshot as Markdown. Use the source link for rich media and the publisher's full layout.
+Choose **Add** and **Web article** in the Web library, paste a public HTTPS article link, and choose **Import and read**. The private shelf gets the extracted text and its source link, with the publisher's title, credited authors, publication date when available, and headings. The existing reader provides paragraph-level translation, source-linked questions, and personal notes. The saved original is the text snapshot as Markdown. Use the source link for rich media and the publisher's full layout.
+
+## Selecting what to read
+
+The library resumes an unfinished passage, then considers pinned and recently added material. A first-time visitor can open a public book. Reading state, source and medium are separate filters. A web article remains an article even though its portable snapshot uses Markdown.
+
+**Subscriptions** accepts public HTTPS RSS and Atom feeds or a YouTube channel URL with a channel ID. The signed-in browser keeps the subscription and the latest 20 linked entries per feed under the current account. It checks feeds on library entry when the cached result is over 15 minutes old. Refresh and unsubscribe are available per feed. This device-local list is separate from the exported shelf. One headline appears on the desk. Selecting an entry prepares the import form and saving it is an explicit action. There is no scheduled background sync or support for authenticated feeds.
+
+For **Video transcript**, give the YouTube or Bilibili video link, title and text you have permission to keep. Plain text keeps paragraphs. SRT and WebVTT paste adds time links and a time-based outline. The snapshot groups adjacent captions into readable paragraphs. Its Markdown download contains the normalized text and time labels. The first saved copy for that video and part keeps its original paragraph IDs on repeat imports. Video and audio stay on the original platform. Leafhour does not fetch private captions or generate transcripts here. The illustrated covers use local Leafhour artwork.
+
+The design takes reading continuity from [Readest](https://github.com/readest/readest) and separate source management from [FreshRSS](https://github.com/FreshRSS). [Karakeep](https://github.com/karakeep-app/karakeep) shows how to capture many kinds of links. In this library each selected source must yield readable text, so link-only entries stay in subscriptions.
 
 Leafhour uses the normalized publisher URL as the article identity. Reimporting a URL returns the first snapshot and preserves existing passage anchors and notes. An archived article stays in the trash until restored explicitly. The import saves the source text. Translation and listening are available when requested in the reader.
 

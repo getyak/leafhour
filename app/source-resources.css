@@ -5,3 +5,6 @@
 body[data-paginated=true] .book-page .passage p.source-preformatted[lang]{box-sizing:border-box;max-height:calc(var(--paper-page-height,60dvh) - 24px);overflow-y:auto;break-inside:avoid;overscroll-behavior:contain}
 
 @media print{body[data-paginated=true] .book-page .passage p.source-preformatted[lang]{max-height:none;overflow:visible}}
+.source-resource-links.source-time{margin:0;font:500 14px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+.source-time a{display:inline-flex;align-items:center;min-height:44px;padding:0;color:var(--accent);text-decoration:none}
+.source-time a:hover{text-decoration:underline}
