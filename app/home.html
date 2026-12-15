@@ -40,7 +40,7 @@
     <nav class="shelf-tabs" aria-label="书籍筛选"><button type="button" aria-pressed="true" data-shelf="all" data-hint="我的书房"><span data-icon="library" aria-hidden="true"></span><span class="sidebar-label">我的书房</span><span class="sidebar-book-count" id="sidebar-book-count"></span></button><button type="button" aria-pressed="false" data-shelf="private" data-hint="我添加的"><span data-icon="folder-open" aria-hidden="true"></span><span class="sidebar-label">我添加的</span></button>
       <button type="button" id="feed-open" hidden aria-haspopup="dialog">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="19" r="1.2"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>
-        <span class="sidebar-label" data-ui="feeds.title">我的订阅</span>
+        <span class="sidebar-label" data-ui="feeds.title"></span>
       </button>
     </nav>
     <div class="sidebar-secondary"><button id="library-plans" type="button" data-hint="阅读计划"><span data-icon="notebook-pen" aria-hidden="true"></span><span class="sidebar-label">阅读计划</span></button><button id="library-calendar" type="button" data-hint="阅读日历"><span data-icon="calendar-days" aria-hidden="true"></span><span class="sidebar-label">阅读日历</span></button><button id="library-notebook-open" type="button" data-hint="我的笔记"><span data-icon="notebook-pen" aria-hidden="true"></span><span class="sidebar-label">我的笔记</span></button><button id="library-chat-open" type="button" data-hint="阅读对话"><span data-icon="message-circle" aria-hidden="true"></span><span class="sidebar-label">阅读对话</span></button><button id="upload-button" type="button" data-hint="添加内容"><span data-icon="plus" aria-hidden="true"></span><span class="sidebar-label">添加内容</span></button></div>
@@ -182,7 +182,7 @@
 <div id="library-view" hidden>
   <div class="library-mobile-bar"><a class="brand" href="/" aria-label="Leafhour 首页"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 32V20A13 13 0 0 1 21 7h11v11a14 14 0 0 1-14 14H8Z"/><path d="M16 23h7v-9"/></svg></span><span class="brand-name" lang="en">Leafhour</span></a><button id="library-menu" type="button" aria-haspopup="dialog" aria-expanded="false" class="sidebar-icon-button" aria-label="打开书房导航" aria-controls="library-nav-dialog"><span data-icon="panel-left" aria-hidden="true"></span></button></div>
   <div class="room-heading"><h1 id="room-title">我的书房</h1><span id="room-count" aria-live="polite"></span>
-    <button id="room-add" type="button" aria-haspopup="dialog"><span data-icon="plus" aria-hidden="true"></span><span data-ui="desk.add">添加</span></button>
+    <button id="room-add" type="button" aria-haspopup="dialog"><span data-icon="plus" aria-hidden="true"></span><span data-ui="desk.add"></span></button>
     <button id="shelf-publish" type="button" aria-haspopup="dialog" hidden>
       <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg>
       <span id="shelf-publish-label"></span>
@@ -192,7 +192,7 @@
     <section id="library-starter" hidden></section>
     <section id="library-resume" class="library-resume" hidden></section>
     <section id="library-additions" hidden></section>
-    <button type="button" id="feed-latest" hidden aria-haspopup="dialog"><span data-ui="feeds.latest">订阅更新</span><strong></strong><span aria-hidden="true">→</span></button>
+    <button type="button" id="feed-latest" hidden aria-haspopup="dialog"><span data-ui="feeds.latest"></span><strong></strong><span aria-hidden="true">→</span></button>
   </section>
   <section id="library-filter-controls" aria-label="筛选书架">
     <div class="shelf-toolbar">
@@ -200,7 +200,7 @@
       <div class="shelf-tools"><div class="shelf-search"><span data-icon="search" aria-hidden="true"></span><label for="book-search" class="sr-only" data-ui="filter.search">搜索书名或作者</label><input type="search" id="book-search" data-ui-placeholder="filter.search" placeholder="搜索书名或作者" autocomplete="off" maxlength="120"><button id="search-clear" type="button" data-ui-aria-label="filter.search.clear" aria-label="清空搜索" hidden>×</button></div><label for="shelf-sort" class="sr-only" data-ui="filter.sort">书架排序</label><select id="shelf-sort" class="shelf-sort" data-ui-aria-label="filter.sort" aria-label="书架排序"><option value="recent" data-ui="filter.sort.recent">最近阅读与添加</option><option value="added" data-ui="filter.sort.added">最近添加</option><option value="published-asc" data-ui="filter.sort.published-asc">出版时间：由早到晚</option><option value="published-desc" data-ui="filter.sort.published-desc">出版时间：由晚到早</option><option value="manual" data-ui="filter.sort.manual">手动排列</option></select><button id="shelf-filter-button" class="shelf-filter-toggle" type="button" popovertarget="shelf-filter-panel" aria-label="筛选书籍" aria-expanded="false"><span data-icon="settings-2" aria-hidden="true"></span><span data-ui="filter.short">筛选</span><span id="shelf-filter-count" class="shelf-filter-count"></span></button></div>
     </div>
     <div id="shelf-filter-selection" class="shelf-filter-selection" hidden><div id="shelf-filter-chips" class="shelf-filter-chips"></div><button id="shelf-filter-clear" class="shelf-filter-clear" data-ui="filter.clearAll" type="button">清除筛选</button></div>
-    <div id="shelf-filter-panel" class="shelf-filter-panel" popover="auto" role="dialog" aria-labelledby="shelf-filter-title"><h2 id="shelf-filter-title" data-ui="filter.open">筛选书籍</h2><div class="shelf-filter-field"><label class="shelf-filter-label" for="shelf-medium" data-ui="filter.medium">内容类型</label><select id="shelf-medium"><option value="all"></option><option value="book"></option><option value="article"></option><option value="transcript"></option></select></div><div class="shelf-filter-field"><label class="shelf-filter-label" for="shelf-topic" data-ui="filter.topic">主题</label><select id="shelf-topic"><option value="all">全部主题</option></select></div><div class="shelf-filter-field"><label class="shelf-filter-label" for="shelf-source" data-ui="filter.scope">来源</label><select id="shelf-source"><option value="all">全部来源</option><option value="public">内置书</option><option value="private">我添加的</option></select></div><div class="shelf-filter-field"><label class="shelf-filter-label" for="shelf-language" data-ui="filter.language">阅读语言</label><select id="shelf-language"><option value="all">全部阅读语言</option></select></div><div class="shelf-filter-field"><label class="shelf-filter-label" for="shelf-form" data-ui="filter.form">阅读形态</label><select id="shelf-form"><option value="all">全部形态</option><option value="original">原版</option><option value="translated">有译本</option><option value="bilingual">双语对照</option></select><p class="shelf-language-help" data-ui="filter.translationHelp">有译本也可能只有部分段落，缺译处保留原文。</p></div></div>
+    <div id="shelf-filter-panel" class="shelf-filter-panel" popover="auto" role="dialog" aria-labelledby="shelf-filter-title"><h2 id="shelf-filter-title" data-ui="filter.open">筛选书籍</h2><div class="shelf-filter-field"><label class="shelf-filter-label" for="shelf-medium" data-ui="filter.medium"></label><select id="shelf-medium"><option value="all"></option><option value="book"></option><option value="article"></option><option value="transcript"></option></select></div><div class="shelf-filter-field"><label class="shelf-filter-label" for="shelf-topic" data-ui="filter.topic">主题</label><select id="shelf-topic"><option value="all">全部主题</option></select></div><div class="shelf-filter-field"><label class="shelf-filter-label" for="shelf-source" data-ui="filter.scope">来源</label><select id="shelf-source"><option value="all">全部来源</option><option value="public">内置书</option><option value="private">我添加的</option></select></div><div class="shelf-filter-field"><label class="shelf-filter-label" for="shelf-language" data-ui="filter.language">阅读语言</label><select id="shelf-language"><option value="all">全部阅读语言</option></select></div><div class="shelf-filter-field"><label class="shelf-filter-label" for="shelf-form" data-ui="filter.form">阅读形态</label><select id="shelf-form"><option value="all">全部形态</option><option value="original">原版</option><option value="translated">有译本</option><option value="bilingual">双语对照</option></select><p class="shelf-language-help" data-ui="filter.translationHelp">有译本也可能只有部分段落，缺译处保留原文。</p></div></div>
   </section>
   <p id="library-status" class="status" role="status"></p><button id="library-retry" class="text-link" type="button" hidden>重新打开书房</button>
   <aside id="reading-setup-invite" class="reading-setup-invite" aria-label="阅读习惯" hidden><h2>设置阅读习惯</h2><p>选好新书默认的阅读方式、译文与文字，之后打开的新书都从这里开始。每本书自己的选择仍然保留。</p><div class="reading-setup-actions"><button id="reading-setup-open" class="primary" type="button">设置阅读习惯</button><button id="reading-setup-skip" class="text-link" type="button">暂不设置</button></div><p id="reading-setup-status" class="status" role="status"></p></aside>
@@ -268,19 +268,19 @@
   <div id="local-entry" hidden><div class="auth-divider"><span data-ui="auth.local.label">本机使用</span></div><button id="local-login" class="outline full" data-ui="auth.local.enter">进入本机书房 ↗</button><p class="local-note" data-ui="auth.local.note">仅在这台电脑使用，无需邮箱；与邮箱账户分开保存。</p></div>
   <div id="auth-footer" class="auth-footer"><p id="auth-signup" class="auth-signup"><span data-ui="auth.newHere">第一次来？</span><button id="create-account" class="auth-text-button" data-ui="auth.create">创建书房</button></p><a class="auth-skip" href="/read?book=gutenberg-alice"><span data-ui="auth.sample">先试读几页</span> <span aria-hidden="true">↗</span></a></div>
 </dialog>
-<dialog id="feed-dialog" aria-labelledby="feed-title">
-  <button class="dialog-close" data-close="feed-dialog" data-ui-aria-label="nav.close" aria-label="关闭">×</button>
-  <h2 id="feed-title" data-ui="feeds.title">我的订阅</h2>
-  <p class="muted" data-ui="feeds.hint">粘贴公开 RSS、Atom 或 YouTube 频道链接（/channel/…）。订阅保存在此浏览器，打开书房时检查更新。只把你选中的内容加入书房。</p>
-  <form id="feed-form"><input id="feed-url" type="url" autocomplete="off" placeholder="https://" data-ui-aria-label="feeds.url" aria-label="订阅链接" required maxlength="2048"><button class="primary" data-ui="feeds.add">订阅</button></form>
+<dialog autofocus id="feed-dialog" aria-labelledby="feed-title">
+  <button class="dialog-close" data-close="feed-dialog" data-ui-aria-label="nav.close">×</button>
+  <h2 id="feed-title" data-ui="feeds.title"></h2>
+  <p class="muted" data-ui="feeds.hint"></p>
+  <form id="feed-form"><input id="feed-url" type="url" autocomplete="off" placeholder="https://" data-ui-aria-label="feeds.url" required maxlength="2048"><button class="primary" data-ui="feeds.add"></button></form>
   <p id="feed-status" role="status"></p>
   <div id="feed-list"></div>
 </dialog>
 <dialog autofocus id="upload-dialog" class="upload-dialog" aria-labelledby="upload-title"><button class="dialog-close" data-close="upload-dialog" aria-label="关闭上传">×</button><h2 id="upload-title">这次，你想读什么？</h2>
   <div class="import-modes">
-    <button type="button" data-mode="file" aria-pressed="true" data-ui="desk.file">书籍文件</button>
-    <button type="button" data-mode="article" aria-pressed="false" data-ui="desk.article">网页文章</button>
-    <button type="button" data-mode="transcript" aria-pressed="false" data-ui="desk.transcript">视频讲稿</button>
+    <button type="button" data-mode="file" aria-pressed="true" data-ui="desk.file"></button>
+    <button type="button" data-mode="article" aria-pressed="false" data-ui="desk.article"></button>
+    <button type="button" data-mode="transcript" aria-pressed="false" data-ui="desk.transcript"></button>
   </div>
   <p id="upload-intro">原文件保存在自己的书房，提取后即可阅读。</p>
   <label class="drop-zone" id="drop-zone" for="book-file" role="button" tabindex="0" aria-label="选择 PDF、EPUB、TXT 或 Markdown 文件"><span class="upload-icon" aria-hidden="true">↥</span><strong id="upload-drop-label">拖放一本书，或点击选择</strong><span id="upload-limits">PDF 最多 256 MB · EPUB 最多 20 MB · TXT、Markdown 最多 64 MB</span><input type="file" id="book-file" accept=".pdf,.epub,.txt,.md,.markdown" hidden></label>
@@ -289,15 +289,15 @@
   <form id="article-import-form" class="source-import" hidden>
     <label for="article-import-url" data-ui="portal.article.url">网页文章链接</label>
     <input type="url" id="article-import-url" required maxlength="2048" placeholder="https://" autocomplete="off" inputmode="url">
-    <p class="muted" data-ui="desk.articleHint">保存公开网页的正文和出处。请确认你有权保存这篇文章。</p>
+    <p class="muted" data-ui="desk.articleHint"></p>
     <button id="article-import-submit" type="submit" class="primary full" data-ui="portal.article.open">导入并阅读</button>
     <p id="article-import-status" class="status" role="status"></p>
   </form>
   <form id="transcript-import-form" class="source-import" hidden>
-    <label><span data-ui="desk.videoUrl">YouTube 或哔哩哔哩链接</span><input type="url" id="transcript-import-url" required maxlength="2048" placeholder="https://" autocomplete="off" inputmode="url"></label>
-    <label><span data-ui="desk.title">标题</span><input id="transcript-title" required maxlength="200" autocomplete="off"></label>
-    <label><span data-ui="desk.text">讲稿正文或字幕（SRT、WebVTT）</span><textarea id="transcript-text" rows="5" required></textarea></label>
-    <p class="muted" data-ui="desk.videoHint">粘贴有权保存的文字。阅读时可点击字幕时间码，在原平台播放。</p>
+    <label><span data-ui="desk.videoUrl"></span><input type="url" id="transcript-import-url" required maxlength="2048" placeholder="https://" autocomplete="off" inputmode="url"></label>
+    <label><span data-ui="desk.title"></span><input id="transcript-title" required maxlength="200" autocomplete="off"></label>
+    <label><span data-ui="desk.text"></span><textarea id="transcript-text" rows="5" required></textarea></label>
+    <p class="muted" data-ui="desk.videoHint"></p>
     <button id="transcript-import-submit" type="submit" class="primary full" data-ui="portal.article.open">导入并阅读</button>
     <p id="transcript-import-status" class="status" role="status"></p>
   </form>
