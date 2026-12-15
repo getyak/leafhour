@@ -4,6 +4,7 @@ import {isAbsolute} from 'node:path';
 import {promisify} from 'node:util';
 import {normalizeCoverRaster} from './imported-cover.mjs';
 import {fetchPinnedSource,isPublicAddress} from './people-sources.mjs';
+import {articleUrl} from './web-article.mjs';
 import {videoIdentity,transcriptSource} from './transcript.mjs';
 
 const execute=promisify(execFile);
@@ -16,16 +17,18 @@ function youtube(value){
   return {url:video.url,id:new URL(video.url).searchParams.get('v')};
 }
 
-// Only a canonical, single video URL ever reaches the metadata extractor.
+// Only a canonical video URL or channel handle reaches the extractor.
 // No browser profile, cookies, service secrets, plugins, player JS or media.
-async function metadata(binary,url,signal){
+async function metadata(binary,url,signal,channelOnly=false){
   if(!binary)throw unavailable(503);
   try{
     const {stdout}=await execute(binary,[
       '--ignore-config','--no-plugin-dirs','--no-js-runtimes','--no-remote-components',
-      '--no-cache-dir','--no-playlist','--skip-download','--ignore-no-formats-error',
-      '--extractor-args','youtube:skip=hls,dash','--no-warnings',
-      '--print','%(.{id,title,language,channel,duration,availability,subtitles,automatic_captions,chapters})j',
+      '--no-cache-dir','--skip-download','--no-warnings',
+      ...(channelOnly?['--flat-playlist','--playlist-items','0','--print','playlist:%(.{channel_id})j']:[
+        '--no-playlist','--ignore-no-formats-error','--extractor-args','youtube:skip=hls,dash',
+        '--print','%(.{id,title,language,channel,channel_id,duration,availability,subtitles,automatic_captions,chapters})j'
+      ]),
       '--',url
     ],{signal,timeout:45000,maxBuffer:4*1024*1024,windowsHide:true,
       env:{PATH:process.env.PATH,LANG:'en_US.UTF-8',PYTHONUTF8:'1'}});
@@ -122,6 +125,7 @@ export function createYouTubeReader({env=process.env,local=false,inspect=metadat
     const title=clean(info?.title,200).slice(0,200).replace(/[\uD800-\uDBFF]$/,'');
     if(!title||info.id!==id||info.availability!=='public')throw unavailable(422);
     const channel=clean(info.channel,150);
+    const channelId=typeof info.channel_id==='string'&&/^UC[\w-]{22}$/.test(info.channel_id)?info.channel_id:null;
     const duration=Number.isFinite(info.duration)&&info.duration>0?Math.floor(info.duration):null;
     const tracks=tracksFor(info),chapters=chaptersFor(info);
     let cover=null;
@@ -130,15 +134,26 @@ export function createYouTubeReader({env=process.env,local=false,inspect=metadat
       cover=await normalizeCoverRaster(image);
     }catch{/* An absent thumbnail must not prevent reading captions. */}
     signal.throwIfAborted();
-    const video={url,title,channel,duration,tracks,chapters,cover};
+    const video={url,title,channel,channelId,duration,tracks,chapters,cover};
     if(cache.size>=32)cache.delete(cache.keys().next().value);
     cache.set(key,{video,expires:Date.now()+120000});
     return video;
   }
   return {
+    async channel(value,signal){
+      const url=articleUrl(value);
+      if(!['www.youtube.com','youtube.com','m.youtube.com'].includes(url.hostname))throw unavailable(422);
+      let path;
+      try{path=decodeURIComponent(url.pathname);}catch{throw unavailable(422);}
+      const handle=path.match(/^\/@([\p{L}\p{N}\p{M}_.·-]+)(?:\/(?:videos|shorts|streams|featured|playlists|community|about))?\/?$/u)?.[1];
+      if(!handle)throw unavailable(422);
+      const info=await inspect(binary,'https://www.youtube.com/@'+encodeURIComponent(handle),signal,true);
+      if(typeof info?.channel_id!=='string'||!/^UC[\w-]{22}$/.test(info.channel_id))throw unavailable(422);
+      return info.channel_id;
+    },
     async preview(owner,value,signal=new AbortController().signal){
-      const {url,title,channel,duration,tracks,chapters,cover}=await resolve(owner,value,signal);
-      return {url,title,channel,duration,chapters:chapters.length,
+      const {url,title,channel,channelId,duration,tracks,chapters,cover}=await resolve(owner,value,signal);
+      return {url,title,channel,channelId,duration,chapters:chapters.length,
         thumbnail:cover?'data:image/webp;base64,'+cover.toString('base64'):null,
         tracks:tracks.map(({key,language,automatic})=>({key,language,automatic}))};
     },

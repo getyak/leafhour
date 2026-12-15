@@ -1,10 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,rm} from 'node:fs/promises';
+import {gzipSync} from 'node:zlib';
+import {parseHTML} from 'linkedom';
+import {mkdtemp,rm,readFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createLibraryService} from '../server/library-service.mjs';
-import {parseReadingFeed,createFeedReader} from '../server/reading-feeds.mjs';
+import {linkKind,mountLinkImport} from '../app/library-link-import.mjs';
+import {parseReadingFeed,createFeedReader,createLinkReader,channelFeedUrl} from '../server/reading-feeds.mjs';
 import {createYouTubeReader,publicVideoAddresses} from '../server/youtube-captions.mjs';
 import {transcriptSource} from '../server/transcript.mjs';
 import {sourceTimeLink} from '../app/source-resources.mjs';
@@ -121,7 +124,7 @@ test('mixed YouTube DNS responses pin only public addresses and fail closed with
 test('public YouTube metadata stays scoped, hides signed URLs and preserves native chapter boundaries',async()=>{
   const url='https://www.youtube.com/watch?v=abcdefghijk',vtt='https://www.youtube.com/api/timedtext?v=abcdefghijk&sig=SECRET';
   const formats=url=>[{ext:'vtt',url}];
-  const info={availability:'public',title:'  First\nlesson ',id:'abcdefghijk',channel:'Lecturer',duration:61,language:'en',
+  const info={availability:'public',title:'  First\nlesson ',id:'abcdefghijk',channel:'Lecturer',channel_id:'UCabcdefghijklmnopqrstuv',duration:61,language:'en',
     chapters:[{start_time:0,title:'Intro'},{start_time:4,title:'Detail'},{start_time:4,title:'Duplicate'}],
     subtitles:{zh:formats(vtt),es:formats(vtt.replace('abcdefghijk','xxxxxxxxxxx')),de:formats(vtt.replace('www.youtube.com','example.com'))},
     automatic_captions:{'en-orig':formats(vtt+'&kind=asr'),fr:formats(vtt+'&tlang=fr')}};
@@ -135,6 +138,7 @@ test('public YouTube metadata stays scoped, hides signed URLs and preserves nati
     }});
   const preview=await reader.preview('a',video.url);
   assert.equal(preview.title,'First lesson');
+  assert.equal(preview.channelId,'UCabcdefghijklmnopqrstuv');
   assert.equal(preview.chapters,2);
   assert.equal(preview.thumbnail,null);
   assert.deepEqual(preview.tracks.map(t=>t.key),['asr:en','sub:zh']);
@@ -169,4 +173,131 @@ test('no public track, throttling and unconfigured hosted readers never synthesi
   await assert.rejects(reader.preview('c',video.url),{status:422});
   await assert.rejects(createYouTubeReader({env:{}}).preview('a',video.url),{status:503});
   await assert.rejects(reader.preview('a','https://www.bilibili.com/video/BV1xx411c7mD/'),{status:422});
+});
+
+test('both link inputs classify YouTube watch and short links separately from feeds',()=>{
+  for(const url of [video.url,'https://youtube.com/watch?v=abcdefghijk&t=4','https://m.youtube.com/shorts/abcdefghijk','https://www.youtube.com/live/abcdefghijk','https://youtube.com/embed/abcdefghijk'])assert.equal(linkKind(url),'video');
+  assert.equal(linkKind('https://www.youtube.com/@author/videos'),'handle');
+  assert.equal(linkKind('https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv'),'web');
+  assert.equal(linkKind('https://www.youtube.com/watch?v=bad'),'invalidYoutube');
+  assert.equal(linkKind('https://youtube.com.example.org/watch?v=abcdefghijk'),'web');
+  assert.equal(linkKind('https://user@www.youtube.com/watch?v=abcdefghijk'),'invalid');
+  assert.equal(linkKind('https://www.bilibili.com/video/BV1xx411c7mD/'),'manual');
+  for(const url of ['javascript:alert(1)','http://youtu.be/abcdefghijk','bad'])assert.equal(linkKind(url),'invalid');
+});
+
+test('YouTube handles resolve to a canonical feed without downloading a playlist or trusting input parameters',async()=>{
+  const calls=[],id='UCabcdefghijklmnopqrstuv';
+  const reader=createYouTubeReader({inspect:async(_,url,signal,channelOnly)=>{calls.push([url,channelOnly]);return {channel_id:id};}});
+  const result=await reader.channel('https://m.youtube.com/@Writer/videos?list=untrusted');
+  assert.deepEqual(calls,[['https://www.youtube.com/@Writer',true]]);
+  assert.equal(channelFeedUrl(result),'https://www.youtube.com/feeds/videos.xml?channel_id='+id);
+  for(const invalid of ['https://example.org/@Writer','https://www.youtube.com/@Writer%2Fwatch','https://youtube.com/watch?v=abcdefghijk'])await assert.rejects(reader.channel(invalid),{status:422});
+  assert.equal(calls.length,1);
+  assert.throws(()=>channelFeedUrl(id+'&foreign=1'));
+  const fake=createYouTubeReader({inspect:async()=>({channel_id:'bad',id:'abcdefghijk',availability:'public',title:'Video'}),read:async()=>{throw Error();}});
+  await assert.rejects(fake.channel('https://youtube.com/@Writer'),{status:422});
+  assert.equal((await fake.preview('a',video.url)).channelId,null);
+});
+
+test('preview discovers declared feeds and explicit blog RSS links without fetching them or trusting inline markup',async()=>{
+  const calls=[],host='https://publisher.example';
+  const page='<html><head><title>A &amp; B</title><link rel="alternate" type="application/rss+xml" href="/index.xml" title="All"><link rel="alternate" type="application/rss+xml" href="/index.xml?utm_source=test"><link rel="alternate" type="application/atom+xml" href="https://feeds.example/atom.xml"><link rel="alternate" type="text/html" href="/other"><link rel="alternate" type="application/rss+xml" href="javascript:evil"></head><body><a title="RSS · AI" href="/ai/index.xml">AI</a><a href="https://other.example/evil.xml">RSS</a><a href="/map.xml">Sitemap</a></body></html>';
+  const read=createLinkReader({resolve:async()=>[{address:'93.184.215.14',family:4}],fetchSource:async url=>{
+    calls.push(url.href);
+    return url.pathname==='/post'?new Response(page,{headers:{'content-type':'text/html; charset=utf-8'}}):
+      new Response('<rss><channel><title>Feed</title><item><title>Test</title><link>/1</link></item></channel></rss>',{headers:{'content-type':'application/rss+xml'}});
+  }});
+  const result=await read(host+'/post');
+  assert.equal(result.kind,'page');
+  assert.equal(result.title,'A & B');
+  assert.deepEqual(result.feeds.map(item=>item.url),[host+'/index.xml','https://feeds.example/atom.xml',host+'/ai/index.xml']);
+  assert.deepEqual(calls,[host+'/post']);
+  const channel=await read('https://m.youtube.com/channel/UCabcdefghijklmnopqrstuv/videos');
+  assert.equal(channel.kind,'feed');
+  assert.equal(channel.feed.entries.length,1);
+  assert.equal(calls[1],channelFeedUrl('UCabcdefghijklmnopqrstuv'));
+  const blocked=createLinkReader({resolve:async()=>[{address:'127.0.0.1',family:4}],fetchSource:async()=>assert.fail()});
+  await assert.rejects(blocked(host+'/post'),{status:400});
+});
+
+test('compressed feeds remain bounded after decompression and YouTube refresh pins only public DNS answers',async()=>{
+  let xml='<rss><channel><title>News</title></channel></rss>';
+  const options={
+    resolve:async()=>[{address:'2001::1',family:6},{address:'93.184.215.14',family:4}],
+    fetchSource:async(url,settings)=>{
+      assert.equal(settings.gzip,true);
+      assert.deepEqual(settings.addresses.map(x=>x.address),['93.184.215.14']);
+      return new Response(gzipSync(xml),{headers:{'content-type':'text/xml','content-encoding':'gzip'}});
+    }
+  };
+  const read=createFeedReader(options),channel='https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv';
+  assert.equal((await read(channel)).title,'News');
+  await assert.rejects(read('https://publisher.example/feed'),{status:400});
+  xml=xml.replace('News','A'.repeat(2*1024*1024));
+  await assert.rejects(read(channel),/too large/i);
+});
+
+test('switching dialogs and changing links discards stale previews, with independent follow and import actions',async t=>{
+  const {document,Event}=parseHTML(await readFile(new URL('../app/home.html',import.meta.url),'utf8'));
+  const $=id=>document.getElementById(id);
+  const form=$('link-import-form'),input=$('link-import-url'),check=$('link-preview');
+  // The DOM fixture has no native option constructor or form validation.
+  const browser={document,Option:function(name,value){
+    const o=document.createElement('option');o.value=value;o.textContent=name;return o;
+  }};
+  for(const [key,value] of Object.entries(browser)){
+    const old=Object.getOwnPropertyDescriptor(globalThis,key);
+    Object.defineProperty(globalThis,key,{configurable:true,value});
+    t.after(()=>{if(old)Object.defineProperty(globalThis,key,old);else delete globalThis[key];});
+  }
+  for(const id of ['link-feed','youtube-track']){
+    Object.defineProperty($(id),'value',{
+      get(){return (this.querySelector('option[selected]')||this.firstElementChild)?.value||'';},
+      set(value){for(const item of this.children)item.selected=item.value===value;}
+    });
+  }
+  form.reportValidity=input.reportValidity=()=>true;
+  const calls=[],following=new Set(),opened=[];
+  const first=Promise.withResolvers();
+  const api=async(path,body,options)=>{
+    calls.push({path,body,options});
+    if(path.endsWith('/import'))return {bookId:'saved'};
+    if(calls.length===1)return first.promise;
+    return {title:'Current',channel:'Author',channelId:'UCabcdefghijklmnopqrstuv',
+      tracks:[{key:'asr:en',language:'en',automatic:true}]};
+  };
+  const controller=mountLinkImport({
+    t:id=>id,getUiLocale:()=> 'en',onUiLocaleChange:()=>{},api,
+    ownerScope:{capture:()=>1,isCurrent:ticket=>ticket===1},
+    own:(node,{id})=>{node.textContent=id;},status:()=>{},findSaved:()=>null,
+    openBook:id=>opened.push(id),subscriptions:{
+      has:url=>following.has(url),subscribe:async url=>{following.add(url);return url;}
+    }
+  });
+  const change=value=>{input.value=value;input.dispatchEvent(new Event('input'));};
+  const tick=()=>new Promise(resolve=>setImmediate(resolve));
+  controller.show('feed-link-slot');
+  change('https://publisher.example/old');check.click();
+  controller.show('upload-link-slot',{url:video.url,title:'New'});
+  $('upload-dialog').open=true;
+  await tick();
+  assert.equal(calls[0].options.signal.aborted,true);
+  first.resolve({title:'Stale',kind:'page',feeds:[],url:'https://publisher.example/old'});
+  await tick();
+  assert.equal($('link-title').textContent,'Current');
+  assert.deepEqual(calls.map(c=>c.path),['/api/library/links/preview','/api/library/youtube/preview']);
+  assert.equal(following.size,0);
+  $('link-subscribe').click();await tick();
+  assert.deepEqual([...following],[channelFeedUrl('UCabcdefghijklmnopqrstuv')]);
+  assert.equal($('link-subscribe').disabled,true);
+  assert.equal(calls.length,2);
+  assert.equal($('link-read').disabled,false);
+  $('link-read').click();await tick();
+  assert.deepEqual(opened,['saved']);
+  assert.equal(calls[2].path,'/api/library/youtube/import');
+  assert.deepEqual(calls[2].body,{url:video.url,track:'asr:en'});
+  change('https://publisher.example/next');
+  assert.equal($('link-subscription').hidden,true);
+  assert.equal($('link-read').hidden,true);
 });
