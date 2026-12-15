@@ -56,6 +56,14 @@ function bindNative(cover,book){
   for(const [tag,className,value] of [['small','binding-author',book?.author],['strong','binding-title',book?.title?.zh||book?.title?.en],['small','binding-original',book?.title?.en!==book?.title?.zh?book?.title?.en:'']]){
     if(!value)continue;const line=document.createElement(tag);line.className=className;line.textContent=value;inner.append(line);
   }
+  if(book?.visibility==='private'&&book.source?.kind==='transcript'&&book.source.captions?.thumbnail===true&&
+    /^private-transcript-[a-f0-9]{28}$/.test(book.bookId)&&/^[a-f0-9]{64}$/.test(book.source.sha256)){
+    const image=document.createElement('img');
+    image.className='binding-video';image.alt='';image.loading='lazy';image.decoding='async';
+    image.addEventListener('error',()=>image.remove());
+    image.src='/api/library/books/'+book.bookId+'/cover?v='+book.source.sha256;
+    inner.append(image);
+  }
   cover.replaceChildren(inner);
 }
 

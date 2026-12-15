@@ -28,7 +28,7 @@ export function loadSourceStyles(document){
  styles.set(document,pending);document.head.append(link);return pending;
 }
 
-export function sourceTimeLink(document,value,seconds){
+export function sourceTimeLink(document,value,seconds,{captions,t,getUiLocale,bind}={}){
   if(!Number.isSafeInteger(seconds)||seconds<0)return null;
   let url;
   try{url=new URL(value);}catch{return null;}
@@ -38,7 +38,16 @@ export function sourceTimeLink(document,value,seconds){
   url.searchParams.set('t',String(seconds)+(youtube?'s':''));
   const wrapper=document.createElement('div'),link=document.createElement('a');
   wrapper.className='source-resource-links source-time';
-  link.textContent=(youtube?'YouTube':'Bilibili')+' · '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')+' ↗';
+  const stamp=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')+' ↗';
+  if(youtube&&captions?.platform==='youtube'){
+    const render=()=>{
+      let language=captions.language;
+      try{language=new Intl.DisplayNames([getUiLocale()],{type:'language'}).of(language)||language;}catch{}
+      return ['YouTube',language,t(captions.automatic?'youtube.auto':'youtube.provided'),stamp].join(' · ');
+    };
+    if(bind)bind(link,render);
+    else link.textContent=render();
+  }else link.textContent=(youtube?'YouTube':'Bilibili')+' · '+stamp;
   link.href=url.href;
   link.target='_blank';
   link.rel='noopener noreferrer';

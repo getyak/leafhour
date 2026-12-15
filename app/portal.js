@@ -1,4 +1,5 @@
 import {mountLibraryFeeds} from './library-feeds.mjs';
+import {mountYouTubeImport} from './youtube-import.mjs';
 import {mountLibraryDesk} from './library-desk.mjs';
 import {privacyFetch} from './account-privacy.mjs';
 const prepareCreditRequest=async options=>(await import('./credit-client.mjs')).prepareCreditRequest(options);
@@ -201,16 +202,22 @@ if(isLibrary){notebook=mountLibraryNotebook({api,getSession:()=>session,getOwner
 const readingDesk=isLibrary&&!workspacePage?mountLibraryDesk($('library-desk')):null;
 let libraryChatWorkspace=null,importShelf=null;
 let taskStorage=null;try{taskStorage=localStorage;}catch{}
+const youtubeImport=mountYouTubeImport({
+  t,getUiLocale,onUiLocaleChange,api,ownerScope,own,status,refresh,
+  findSaved:url=>url&&books.find(book=>book.visibility==='private'&&book.source?.url===url),
+  openSaved:book=>location.assign(uiHref(readingBookUrl(book))),
+  openBook:id=>location.assign(uploadedBookHref(id))
+});
 const feeds=readingDesk?mountLibraryFeeds({
   api,ownerScope,storage:taskStorage,ensureUser,closeNavigation:()=>shell?.closeNavigation(),
   choose(entry,kind){
     openUpload();
     showImportMode(kind);
-    $(kind+'-import-url').value=entry.url;
-    if(kind==='transcript'){
-      $('transcript-title').value=entry.title.slice(0,200);
-      $('transcript-text').focus();
-    }else $('article-import-submit').focus();
+    if(kind==='transcript')youtubeImport.choose(entry);
+    else{
+      $('article-import-url').value=entry.url;
+      $('article-import-submit').focus();
+    }
   }
 }):null;
 const bookUploads=createBookUploadController({api,getOwner:()=>session?.user?.id||null,getSession:()=>session,storage:taskStorage,onReady:()=>{void refresh().catch(()=>status('library-status',{id:'ui.generic.error'},true));}});
@@ -268,6 +275,7 @@ function clearPrivateUI({keepAuthDialog=false,preserveView=false}={}){
   $('article-import-url').value='';$('article-import-submit').disabled=false;
   if(typeof showImportMode==='function'){
     $('transcript-import-form').reset();
+    youtubeImport.clear();
     $('transcript-import-submit').disabled=false;
     status('transcript-import-status','');
     showImportMode('file');
@@ -482,6 +490,7 @@ $('transcript-file').addEventListener('change',async event=>{
   }
 });
 function showImportMode(mode){
+  if(mode!=='transcript')youtubeImport.leave();
   for(const button of document.querySelectorAll('#upload-dialog [data-mode]'))button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
   for(const id of ['upload-intro','drop-zone','upload-filename','upload-explanation','confirm-upload','upload-status'])$(id).hidden=mode!=='file';
   for(const kind of ['article','transcript'])$(kind+'-import-form').hidden=mode!==kind;
@@ -493,7 +502,7 @@ for(const kind of ['article','transcript']){
   const transcript=kind==='transcript';
   form.addEventListener('submit',async event=>{
     event.preventDefault();
-    if(!session?.user||submit.disabled||!link.value.trim())return;
+    if(!session?.user||submit.disabled||!link.value.trim()||(transcript&&$('transcript-manual').disabled))return;
     const ticket=ownerScope.capture(),input={url:link.value.trim()};
     if(transcript)Object.assign(input,{title:$('transcript-title').value.trim(),text:$('transcript-text').value});
     submit.disabled=true;

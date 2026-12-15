@@ -169,6 +169,21 @@ body.library-page .sidebar-secondary #upload-button:hover { background: var(--su
 #upload-dialog .source-import { display: grid; margin: 0; padding: 0; border: none; gap: 10px; }
 #upload-dialog .source-import label { display: grid; gap: 6px; font: 500 14px/1.5 var(--sans); }
 #upload-dialog .source-import :is(input,textarea) { box-sizing: border-box; width: 100%; margin: 0; padding: 10px 12px; border: 1px solid var(--line-control); border-radius: var(--radius-control); background: var(--paper); color: var(--ink); font: 400 16px/1.5 var(--sans); }
+#transcript-manual { display: grid; gap: 10px; min-width: 0; padding: 0; margin: 0; border: 0; }
+#transcript-toggle { color: var(--accent); font: 500 14px/1.5 var(--sans); min-height: 36px; }
+#transcript-toggle:hover { text-decoration: underline; }
+#youtube-preview { margin: 8px 0 4px; display: flex; align-items: center; gap: 16px; }
+#youtube-preview > div { min-width: 0; }
+#youtube-title { font: 600 18px/1.32 var(--font-serif); overflow-wrap: anywhere; }
+#upload-dialog #youtube-meta { margin: 6px 0 0; font-size: 13px; overflow-wrap: anywhere; }
+#youtube-thumbnail { flex: none; width: 33%; aspect-ratio: 16/9; border-radius: 5px; object-fit: cover; }
+#youtube-track { width: 100%; min-height: 44px; padding: 8px 12px; color: var(--ink); background: var(--paper); border: 1px solid var(--line-control); border-radius: var(--radius-control); font: 16px var(--sans); }
+#youtube-action:disabled { cursor: default; }
+@media (max-width: 480px) {
+  #youtube-preview { align-items: start; gap: 10px; }
+  #youtube-title { font-size: 16px; }
+  #youtube-thumbnail { margin-top: 3px; }
+}
 #upload-dialog .transcript-input { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
 #transcript-browse { background: transparent; color: var(--accent); padding: 4px 0; font: 500 14px/1.5 var(--sans); border: 0; cursor: pointer; }
 #transcript-browse:hover { text-decoration: underline; }

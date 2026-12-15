@@ -35,6 +35,7 @@ import {fileURLToPath} from 'node:url';
 import {createLibraryService} from './library-service.mjs';
 import {createFeedReader} from './reading-feeds.mjs';
 import {transcriptSource} from './transcript.mjs';
+import {createYouTubeReader} from './youtube-captions.mjs';
 import {createArticleReader} from './web-article.mjs';
 import {createCoverGenerator} from './generated-cover.mjs';
 import {createEmailAuth,smtpSender} from './email-auth.mjs';
@@ -110,7 +111,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const publicCoverPaths=new Set(Object.values(bookCoverArtwork).flatMap(artwork=>[artwork.src,...String(artwork.srcSet||'').split(',').map(source=>source.trim().split(/\s+/)[0])]).map(url=>String(url).split('?')[0]).filter(url=>/^\/book-covers\/[a-z0-9-]+-(320|640)\.webp$/.test(url)));
 const cookieToken=req=>(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('marginalia_session='))?.slice('marginalia_session='.length);
 const jsonBody=async(req,limit=29*1024*1024)=>{if(!req.headers['content-type']?.startsWith('application/json'))throw fail('请使用 JSON 请求',415);if(req.body&&typeof req.body==='object'){if(Buffer.byteLength(JSON.stringify(req.body))>limit)throw fail('这次导入内容过大，请分书恢复',413);return req.body;}let size=0;const chunks=[];for await(const chunk of req){size+=chunk.length;if(size>limit)throw fail('这次导入内容过大，请分书恢复',413);chunks.push(chunk);}try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw fail('请求格式不正确');}};
-export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigins=[],sendCode,translator,catalogDir=path.join(root,'catalog'),allowLocal=true,dataStore=null,authService=null,hostedMcp=false,speechProvider,bookAudioProvider,voiceTranscriber,liveVoiceTranscriber,dialogueGenerator,guideGenerator,chatGenerator,companionGenerator,discussionGenerator,introductionGenerator,readingGuideGenerator,bookFeedGenerator,schedule=()=>{},paddleProvider,env=process.env,giftQuoteGenerator=null,annotationGenerator,notebookGenerator,personGenerator,coverGenerator,agentSearchWeb,documentExtractor,documentMetadata,pdfProcessor,articleReader=createArticleReader(),feedReader=createFeedReader(),billingService=null,compiledWeb=false,webDir=path.join(root,'dist'),disableBackground=false}={}){
+export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigins=[],sendCode,translator,catalogDir=path.join(root,'catalog'),allowLocal=true,dataStore=null,authService=null,hostedMcp=false,speechProvider,bookAudioProvider,voiceTranscriber,liveVoiceTranscriber,dialogueGenerator,guideGenerator,chatGenerator,companionGenerator,discussionGenerator,introductionGenerator,readingGuideGenerator,bookFeedGenerator,schedule=()=>{},paddleProvider,env=process.env,giftQuoteGenerator=null,annotationGenerator,notebookGenerator,personGenerator,coverGenerator,agentSearchWeb,documentExtractor,documentMetadata,pdfProcessor,articleReader=createArticleReader(),feedReader=createFeedReader(),youtubeReader=createYouTubeReader({env,local:allowLocal&&!publicOrigin}),billingService=null,compiledWeb=false,webDir=path.join(root,'dist'),disableBackground=false}={}){
   const webOrigins=new Set(publicOrigin?[publicOrigin]:[]);
   if(!Array.isArray(additionalWebOrigins))throw fail('额外网页来源配置无效',503);
   for(const value of additionalWebOrigins){
@@ -360,7 +361,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     files['/reading-flow.css']='reading-flow.css';
     for(const file of ['book-reading-languages.mjs','library-filter-controls.mjs','library-filters.css','choice-control.mjs','choice-control.css','reader-settings-choices.mjs','library-view-state.mjs','library-workspace.mjs','library-workspace.css','reading-calendar.mjs','reading-dashboard.mjs','library-restore.mjs','library-export.mjs','site-appearance.mjs','reading-clock.mjs','reading-outbox.mjs','reading-queue-store.mjs','reading-session-coordinator.mjs','reading-mark-actions.mjs','reading-mark-store.mjs','reading-draft-store.mjs','reading-retained-backup.mjs','reading-journey.mjs','reading-pending-backup.mjs','reading-ending-context.mjs','reading-session.js','reading-session.css','brand-assets/reading-window.webp','brand-assets/page-detail.webp','brand-assets/page-mark.svg','leafhour-brand.css','brand-assets/leafhour-mark.svg','brand-assets/leafhour-social.svg','brand-assets/leafhour-social.png'])files['/'+file]=file;
     for(const file of ['reader-continuous-translation.mjs','reader-mode-translation.mjs','translation-state.mjs','reader-login.mjs','reader-return.mjs','reader-dock.mjs','reader-dock.css','brand-assets/reader-companion.svg','import-limits.mjs','squirrel-motion.mjs','squirrel-position.mjs','library-shell.mjs','library-shell.css','library-daily-reading.mjs','library-daily-reading.css','reader-presence.mjs','preference-memory-codec.mjs','preference-memory-ui.mjs','library-reading-preferences.mjs','settings-save-feedback.mjs','library-chat.mjs','library-chat-state.mjs','library-chat-context.mjs','reading-chat-quote.mjs','reading-chat-input.mjs','reader-chat-workspace.mjs','reader-citation-navigation.mjs','reader-character-context.mjs','reader-chat-workspace.css','library-chat-markdown.mjs','library-chat.css','icons.svg','icons-LICENSE.txt'])files['/'+file]=file;
-    for(const file of ['library-profile.mjs','library-book-actions.mjs','reading-schedule.mjs','shelf-order.mjs','library-desk.css','library-desk.mjs','library-feeds.mjs','library-personal.css','book-gift.css','book-gift.mjs','gift-native-link.mjs','gift-preview.mjs','gift-ritual.mjs','gift-compose.mjs','gift-compose.css','gift-identity.mjs','gift-compose-state.mjs','gift-quote.mjs','gift-waves.mjs','reader-return.mjs'])files['/'+file]=file;
+    for(const file of ['library-profile.mjs','library-book-actions.mjs','reading-schedule.mjs','shelf-order.mjs','library-desk.css','library-desk.mjs','library-feeds.mjs','youtube-import.mjs','library-personal.css','book-gift.css','book-gift.mjs','gift-native-link.mjs','gift-preview.mjs','gift-ritual.mjs','gift-compose.mjs','gift-compose.css','gift-identity.mjs','gift-compose-state.mjs','gift-quote.mjs','gift-waves.mjs','reader-return.mjs'])files['/'+file]=file;
     files['/gift-preview']='book-gift.html';for(const file of ['brand-assets/letter-edge.svg','brand-assets/envelope-edge.svg'])files['/'+file]=file;
     if(safeGiftReturn(p)){files[p]='book-gift.html';res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Cache-Control','private, no-store');}
     Object.assign(files,{'/mcp-guide.css':'mcp-guide.css','/home-locale.mjs':'home-locale.mjs','/home-entry.mjs':'home-entry.mjs','/home-entry-bootstrap.mjs':'home-entry-bootstrap.mjs','/account-ui-preferences-transport.mjs':'account-ui-preferences-transport.mjs','/account-ui-preferences-browser.mjs':'account-ui-preferences-browser.mjs','/account-ui-preferences.mjs':'account-ui-preferences.mjs','/authored-ui-choice.mjs':'authored-ui-choice.mjs','/discovery.css':'discovery.css','/robots.txt':'robots.txt','/reading-guide.css':'reading-guide.css'});
@@ -598,8 +599,9 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     // Large original fallback is authenticated before accepting its JSON body.
     if(p==='/api/library/upload'&&req.method==='POST'&&!user)throw fail('请先进入自己的书房',401);
     const transcript=p==='/api/library/transcripts/import';
+    const youtube=p==='/api/library/youtube/preview'||p==='/api/library/youtube/import';
     const readFeed=p==='/api/library/feeds/read';
-    if(readFeed||transcript||p==='/api/library/articles/import'||p==='/api/account/article-import-grants'){
+    if(youtube||readFeed||transcript||p==='/api/library/articles/import'||p==='/api/account/article-import-grants'){
       res.setHeader('Cache-Control','private, no-store');
       if(!user?.id||user.is_anonymous)throw fail('请先进入自己的书房',401);
       if(req.method!=='POST')throw fail('不支持这个请求',405);
@@ -609,8 +611,30 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
         if(!publicOrigin?.startsWith('https://'))throw fail('文章 MCP 需要 HTTPS 地址',503);
         send(201,await library.createArticleGrant(user,input));return true;
       }
-      if(!input||typeof input.url!=='string'||Object.keys(input).length!==(transcript?3:1))throw fail('请输入文章链接');
       const authorize=async()=>{if((await auth.userFor(token))?.id!==user.id)throw fail('账户已切换，请重新进入书房',409);};
+      const preview=youtube&&p.endsWith('/preview');
+      const keys=youtube&&!preview?['url','track']:transcript?['url','title','text']:['url'];
+      if(!input||Object.keys(input).length!==keys.length||!keys.every(key=>typeof input[key]==='string'))throw fail('请输入完整的来源信息');
+      if(youtube){
+        const controller=new AbortController(),cancel=()=>controller.abort();
+        res.once('close',cancel);
+        try{
+          if(preview){
+            await remoteMcp.rateFeed(user);
+            const video=await youtubeReader.preview(user.id,input.url,controller.signal);
+            await authorize();
+            send(200,video);
+          }else{
+            await remoteMcp.rateArticle(user);
+            const source=await youtubeReader.import(user.id,input.url,input.track,controller.signal);
+            controller.signal.throwIfAborted();
+            await authorize();
+            const result=await library.importArticle(user,source,{authorize});
+            send(result.status==='imported'?201:200,result);
+          }
+          return true;
+        }finally{res.removeListener('close',cancel);}
+      }
       if(readFeed){
         await remoteMcp.rateFeed(user);
         const feed=await feedReader(input.url);

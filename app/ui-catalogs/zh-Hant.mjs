@@ -1,6 +1,22 @@
 // GET-192 immutable zh-Hant UI catalogue. Fixed public stateless ID→string
 // data with the same keys as app/ui-catalogs/en.mjs. No logic lives here.
 export default Object.freeze({
+  "youtube.preview": "讀取字幕",
+  "youtube.loading": "正在讀取 YouTube 字幕清單…",
+  "youtube.language": "字幕語言",
+  "youtube.manual": "自行提供講稿或字幕",
+  "youtube.back": "返回 YouTube 字幕",
+  "youtube.hint": "貼上 YouTube 連結，選擇公開字幕。嗶哩嗶哩影片可自行提供講稿。",
+  "youtube.confirm": "請確認你有權儲存這份字幕。點擊講稿中的時間即可回到原影片。",
+  "youtube.empty": "沒有找到可用的公開字幕。可以貼上講稿或選擇字幕檔。",
+  "youtube.invalid": "請填寫完整的 YouTube 影片連結。",
+  "youtube.offline": "此書房尚未設定 YouTube 字幕讀取。可以自行提供字幕。",
+  "youtube.failed": "暫時無法讀取，請確認影片已公開，稍後重試或自行提供字幕。",
+  "youtube.trackFailed": "這條字幕暫時無法匯入。請重試、換一種語言或自行提供字幕。",
+  "youtube.auto": "自動字幕",
+  "youtube.provided": "上傳字幕",
+  "youtube.chapters": "{count} 章",
+  "youtube.open": "開啟已有講稿",
   "desk.chooseFile": "選擇字幕檔",
   "desk.fileError": "請使用 2 MB 以內的 UTF-8 字幕或文字檔。",
   "reader.article.diagram": "在原文中查看圖表",

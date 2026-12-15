@@ -1,6 +1,22 @@
 // GET-192 immutable zh-Hans UI catalogue. Fixed public stateless ID→string
 // data with the same keys as app/ui-catalogs/en.mjs. No logic lives here.
 export default Object.freeze({
+  "youtube.preview": "读取字幕",
+  "youtube.loading": "正在读取 YouTube 字幕列表…",
+  "youtube.language": "字幕语言",
+  "youtube.manual": "自己提供讲稿或字幕",
+  "youtube.back": "返回 YouTube 字幕",
+  "youtube.hint": "粘贴 YouTube 链接，选择公开字幕。哔哩哔哩视频可自己提供讲稿。",
+  "youtube.confirm": "请确认你有权保存这份字幕。点击讲稿中的时间可回到原视频。",
+  "youtube.empty": "没有找到可用的公开字幕。可以粘贴讲稿或选择字幕文件。",
+  "youtube.invalid": "请填写完整的 YouTube 视频链接。",
+  "youtube.offline": "此书房尚未配置 YouTube 字幕读取。可以自己提供字幕。",
+  "youtube.failed": "暂时无法读取，请确认视频已公开，稍后重试或自己提供字幕。",
+  "youtube.trackFailed": "这条字幕暂时无法导入。请重试、换一种语言或自己提供字幕。",
+  "youtube.auto": "自动字幕",
+  "youtube.provided": "上传字幕",
+  "youtube.chapters": "{count} 章",
+  "youtube.open": "打开已有讲稿",
   "desk.chooseFile": "选择字幕文件",
   "desk.fileError": "请使用 2 MB 以内的 UTF-8 字幕或文本文件。",
   "reader.article.diagram": "在原文中查看图表",
