@@ -30,6 +30,8 @@ export const UI_LOCALE_OWNERS=Object.freeze([
  'app/book-import-shelf.mjs',
  'app/library-daily-reading.mjs',
  'app/library-data.mjs',
+ 'app/library-desk.mjs',
+ 'app/library-feeds.mjs',
  'app/library-filter-controls.mjs',
  'app/library-incremental.mjs',
  'app/library-profile.mjs',

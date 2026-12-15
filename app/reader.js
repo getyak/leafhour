@@ -22,7 +22,7 @@ import {startReadingLoad,mergeLoadedReadingRecords} from './reading-load.mjs';
 import {formatNoteSaveReceipt as noteSaveReceipt,positionSaveState,formatDraftSaveReceipt as draftSaveReceipt} from './save-receipts.mjs';
 import {captureListeningCaret,createNarrationSelectionToolbar,mountReaderLiveListening,selectionRangeRect} from './reader-live-listening.mjs';
 import {mountReaderLoading} from './reader-loading.mjs';
-import {applySourceFormat,sourceResourcesNode,loadSourceStyles} from './source-resources.mjs';
+import {applySourceFormat,sourceTimeLink,sourceResourcesNode,loadSourceStyles} from './source-resources.mjs';
 import {mountBookIntroduction,mountChapterEntry,mountContentsDialog,readerBackTarget} from './reader-navigation.mjs';
 import {bookPresentation,chapterDisplayTitle} from './book-presentation.mjs';
 import {mountReaderBookActionsBootstrap} from './reader-book-actions-bootstrap.mjs';
@@ -201,7 +201,7 @@ const currentChapter=()=>book.chapters.find(c=>c.id===state.chapterId);
 const activeSections=()=>book.sections.filter(s=>s.chapterId===state.chapterId);
 const chapterDescriptor=chapter=>({id:book.source?.structure==='automatic_groups'?READER_UI+'fragment':'navigation.chapter',params:{number:chapter.number}});
 const chapterLabel=chapter=>chapter.kind&&chapter.kind!=='body'?chapterDisplayTitle(book,chapter,getUiLocale()):t(chapterDescriptor(chapter).id,chapterDescriptor(chapter).params);
-const chapterChrome=(node,chapter)=>{if(chapter.kind&&chapter.kind!=='body'){ownedLabels.forget(node);return bookLabel(node,()=>chapterDisplayTitle(book,chapter,getUiLocale()));}bookLabels.delete(node);const d=chapterDescriptor(chapter);return label(node,d.id,d.params);};
+const chapterChrome=(node,chapter)=>{if(!['article','transcript'].includes(book.source?.kind)&&chapter.kind&&chapter.kind!=='body'){ownedLabels.forget(node);return bookLabel(node,()=>chapterDisplayTitle(book,chapter,getUiLocale()));}bookLabels.delete(node);const d=chapterDescriptor(chapter);return label(node,d.id,d.params);};
 const contents=mountContentsDialog({document,getBook:()=>book,getChapterId:()=>state.chapterId,displayTitle:readingChapterTitle,onNavigate:changeChapter,onBeforeOpen:()=>{dismissTools();$('toc-characters').hidden=!hasEncounteredRabbit(book,(lookup?.origin||closeReading?.progressAnchor||anchor())?.passageId);}});
 const chapterEntry=mountChapterEntry({document,getBook:()=>book,getChapter:()=>book&&currentChapter(),displayTitle:readingChapterTitle,onOpen:openContents});
 // GET-173: the bookplate's one shared popover handle is injected into the
@@ -330,6 +330,7 @@ function fillPassage(node,p,{measure=false}={}){
     node.append(createParallelPair({document,layers:view.layers,variant:v.variant,prose:(layer,variant)=>prose(layer,variant,target),passageId:p.id,revealed:revealedTranslations,onReveal:change=>{const a=anchor();change();restoreAnchor(a);dispatchReaderEvent('reader:layout');}}));
   }else node.append(prose(view.layers[0],v.variant,target));
   const resources=sourceResourcesNode(document,p.source?.resources,globalThis.location?.href);if(resources)node.append(resources);
+  if(book.source?.kind==='transcript'){const time=sourceTimeLink(document,book.source.url,p.source?.startSeconds);if(time)node.prepend(time);}
   if(p.source?.labelBefore)node.prepend(el('span','source-passage-label',p.source.labelBefore));
   if(measure)return;
   for(const text of node.querySelectorAll('p[data-reading-layer]'))highlights.paint(text,p.id);
@@ -620,7 +621,7 @@ async function boot(){
   const generation=++loadGeneration,arrivalTicket=arrival.start();readerPresenceReady=false;dailyPresence.refresh();entryInteracted=false;restoringProgress=true;
   const loading=startReadingLoad({readBook:()=>openingBook(),readRecords:()=>api('/api/records')});
   try{
-    book=await loading.book;if(generation!==loadGeneration)return;if(book.source?.formattedTables||book.source?.resources?.length){await loadSourceStyles(document);if(generation!==loadGeneration)return;}if(selectedBookId){try{noteDrafts=createReadingDraftStore({storage:localStorage,scope:readerStorageKey('marginalia-reading-ending-drafts-v1'),book});noteDraftError=null;}catch(error){noteDraftError=error;announceUi(READER_UI+'draftUnavailable');}}refreshBookPresentation();if(selectedBookId)state.chapterId=book.readingStart?.chapterId||book.chapters[0].id;const initialRecords=loading.peekRecords();recordsPending=initialRecords===undefined;records=initialRecords||{comments:[],questions:[],readingSessions:[],readingMilestones:[],position:null};recordsUnavailable=selectedBookId&&!readerOwner()||!initialRecords;
+    book=await loading.book;if(generation!==loadGeneration)return;if(book.source?.kind==='transcript'||book.source?.formattedTables||book.source?.resources?.length){await loadSourceStyles(document);if(generation!==loadGeneration)return;}if(selectedBookId){try{noteDrafts=createReadingDraftStore({storage:localStorage,scope:readerStorageKey('marginalia-reading-ending-drafts-v1'),book});noteDraftError=null;}catch(error){noteDraftError=error;announceUi(READER_UI+'draftUnavailable');}}refreshBookPresentation();if(selectedBookId)state.chapterId=book.readingStart?.chapterId||book.chapters[0].id;const initialRecords=loading.peekRecords();recordsPending=initialRecords===undefined;records=initialRecords||{comments:[],questions:[],readingSessions:[],readingMilestones:[],position:null};recordsUnavailable=selectedBookId&&!readerOwner()||!initialRecords;
     readingBook=createReadingBook({book,readChapter:(id,version,options)=>api('/api/chapters/'+encodeURIComponent(id)+'?contentVersion='+encodeURIComponent(version),undefined,options),onContent:()=>{indexBook();dispatchReaderEvent('reader:content');}});indexBook();
     readingNavigation=createReadingNavigation({isLoaded:readingBook.isLoaded,ensure:readingBook.ensure,commit:commitChapter,onPending:()=>announceUi(READER_UI+'chapterLoading'),onError:error=>announceUi(readerOffline.chapterError(error))});
     let localPosition=null;try{localPosition=JSON.parse(localStorage.getItem(progressKey)||'null');}catch{}

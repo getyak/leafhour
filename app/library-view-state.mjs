@@ -1,6 +1,6 @@
 import {readWorkspaceView,workspaceUrl} from './reading-workspace-state.mjs';
 // GET-176/179 library view URL state: one pure codec/reducer plus one explicit
-// UI lifecycle adapter. Owned keys are q/scope/status/topic/language/form and exactly
+// UI lifecycle adapter. Owned keys are q/scope/medium/status/topic/language/form and exactly
 // one overlay among filter/calendar/settings/upload/trash. Unknown parameters are
 // never owned, validated or approved; form contents and owner IDs are never
 // serialized. The adapter cancels stale search timers on popstate, hydration,
@@ -11,6 +11,7 @@ import {readWorkspaceView,workspaceUrl} from './reading-workspace-state.mjs';
 // owned state in place instead of resurrecting it.
 
 export const LIBRARY_SCOPES=Object.freeze(['all','public','private']);
+export const LIBRARY_MEDIA=Object.freeze(['all','book','article','transcript']);
 export const LIBRARY_STATUSES=Object.freeze(['all','reading','unread','finished']);
 export const LIBRARY_FORMS=Object.freeze(['all','original','translated','bilingual']);
 export const LIBRARY_SORTS=Object.freeze(['recent','added','published-asc','published-desc','manual']);
@@ -22,7 +23,7 @@ export const LIBRARY_SETTINGS_TABS=Object.freeze(['account','reading-habits','da
 const SETTINGS_TAB_ALIASES=Object.freeze({reading:'reading-habits'});
 const settingsTab=value=>typeof value==='string'?(LIBRARY_SETTINGS_TABS.includes(value)?value:Object.hasOwn(SETTINGS_TAB_ALIASES,value)?SETTINGS_TAB_ALIASES[value]:null):null;
 export const LIBRARY_OVERLAYS=Object.freeze(['settings','calendar','notebook','upload','trash','filter']);
-export const LIBRARY_VIEW_KEYS=Object.freeze(['q','scope','status','topic','language','form','sort','ui']);
+export const LIBRARY_VIEW_KEYS=Object.freeze(['q','scope','medium','status','topic','language','form','sort','ui']);
 export const LIBRARY_OVERLAY_KEYS=Object.freeze(['filter','calendar','notebook','settings','upload','trash']);
 
 import {parseUiParam,isUiLocale,withUiParam} from './ui-locale-codec.mjs';
@@ -68,6 +69,7 @@ export function parseLibraryView(search){
   const view=libraryViewDefaults();
   const query=normalizeLibraryQuery(raw('q'));if(query)view.query=query;
   const scope=raw('scope');if(LIBRARY_SCOPES.includes(scope))view.scope=scope;
+  const medium=raw('medium');if(LIBRARY_MEDIA.includes(medium)&&medium!=='all')view.medium=medium;
   const status=raw('status');if(LIBRARY_STATUSES.includes(status))view.status=status;
   const topic=raw('topic');if(LIBRARY_TOPICS.includes(topic))view.topic=topic;
   const language=languageValue(raw('language'));if(language)view.language=language;
@@ -87,7 +89,7 @@ export function parseLibraryView(search){
 export function libraryViewParams({view,overlay}){
   const params=[];
   if(view.query)params.push(['q',view.query]);
-  for(const key of ['scope','status','topic','language','form'])if(view[key]&&view[key]!=='all')params.push([key,view[key]]);
+  for(const key of ['scope','medium','status','topic','language','form'])if(view[key]&&view[key]!=='all')params.push([key,view[key]]);
   if(LIBRARY_SORTS.includes(view.sort)&&view.sort!=='recent')params.push(['sort',view.sort]);
   if(overlay)params.push(overlay.kind==='settings'?['settings',overlay.tab]:[overlay.kind,'1']);
   return params;
@@ -119,7 +121,8 @@ export function libraryViewReducer(state,action){
     case 'set-view':{
       const patch=action.patch||{};
       for(const key of Object.keys(patch)){
-        if(!['query','scope','status','topic','language','form','sort'].includes(key))continue;
+        if(!['query','scope','medium','status','topic','language','form','sort'].includes(key))continue;
+        if(key==='medium'&&!LIBRARY_MEDIA.includes(patch[key]))continue;
         if(key==='sort'&&!LIBRARY_SORTS.includes(patch[key]))continue;
         current.view[key]=key==='query'?normalizeLibraryQuery(patch[key]):patch[key];
       }
@@ -129,7 +132,7 @@ export function libraryViewReducer(state,action){
     case 'clear':{
       const key=action.key;
       if(key==='query')current.view.query='';
-      else if(['scope','status','topic','language','form'].includes(key))current.view[key]='all';
+      else if(['scope','medium','status','topic','language','form'].includes(key))current.view[key]='all';
       return current;
     }
     case 'clear-all':current.view={...libraryViewDefaults(),...(current.view.sort?{sort:current.view.sort}:{})};return current;

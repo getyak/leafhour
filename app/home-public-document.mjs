@@ -8,7 +8,7 @@ export function publicHomeDocument(source,{automatic=false}={}){
  if(automatic)keep.add('/home-entry-bootstrap.mjs');
  return source
   .replace(/<div id="library-view" hidden>[\s\S]*?<\/main>/,'</main>')
-  .replace(/<dialog\b[^>]*\bid="(?:auth|upload)-dialog"[\s\S]*?<\/dialog>/g,'')
+  .replace(/<dialog\b[^>]*\bid="(?:auth|upload|feed)-dialog"[\s\S]*?<\/dialog>/g,'')
   .replace(/<div class="library-side-controls library-only">[\s\S]*?(?=<a class="home-account")/,'')
   .replace('href="/fonts/newsreader/newsreader-var.woff2"','href="/fonts/newsreader/newsreader-home.woff2"')
   .replace(/<link\s+rel="stylesheet"\s+href="[^"]+"[^>]*>/g,'')

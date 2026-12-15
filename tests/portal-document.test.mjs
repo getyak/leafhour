@@ -37,7 +37,9 @@ test('the library response presents a complete safe English shell before JavaScr
   assert.match(library,/Opening the reading room…/,'the static loading entry is English');
   assert.match(library,/Reopen the reading room/,'the static retry/return entry is English');
   assert.match(library,/Search by title or author/);
-  assert.match(library,/Bring a book/);
+  assert.match(library,/Add to library/);
+  assert.match(library,/Web article/);
+  assert.match(library,/Video transcript/);
   assert.match(library,/Sign in \/ Sign up/);
   assert.doesNotMatch(library,/正在打开书房/,'no source-language loading text remains in the canonical shell');
   assert.doesNotMatch(library,/我的书房/,'no source-language title remains');

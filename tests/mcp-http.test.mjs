@@ -27,9 +27,9 @@ async function inProcessHttp(handler,url,options={}){
  if(headers.get('transfer-encoding')==='chunked'){const parts=[];let pos=0;while(pos<payload.length){const end=payload.indexOf('\r\n',pos),length=parseInt(payload.subarray(pos,end).toString(),16);if(!length)break;pos=end+2;parts.push(payload.subarray(pos,pos+length));pos+=length+2;}payload=Buffer.concat(parts);headers.delete('transfer-encoding');}
  socket.destroy();return new Response([204,205,304].includes(status)?null:payload,{status,headers});
 }
-async function fixture(t,{inProcess=false,articleReader}={}){
- const f=authFixture(),origin=f.env.READER_PUBLIC_ORIGIN,store=f.store(),auth=createHostedAuth({...f,store}),portal=await createPortal({dataDir:'hosted-mcp-fixture',publicOrigin:origin,dataStore:store,authService:auth,catalogDir:null,allowLocal:false,translator:null,chatGenerator:null,companionGenerator:null,introductionGenerator:null,speechProvider:null,dialogueGenerator:null,guideGenerator:null,paddleProvider:null,articleReader,env:f.env});
- if(articleReader){
+async function fixture(t,{inProcess=false,articleReader,feedReader}={}){
+ const f=authFixture(),origin=f.env.READER_PUBLIC_ORIGIN,store=f.store(),auth=createHostedAuth({...f,store}),portal=await createPortal({dataDir:'hosted-mcp-fixture',publicOrigin:origin,dataStore:store,authService:auth,catalogDir:null,allowLocal:false,translator:null,chatGenerator:null,companionGenerator:null,introductionGenerator:null,speechProvider:null,dialogueGenerator:null,guideGenerator:null,paddleProvider:null,articleReader,feedReader,env:f.env});
+ if(articleReader||feedReader){
   const originals=new Map();
   store.putBlob=async(key,bytes)=>{originals.set(key,Buffer.from(bytes));};
   store.blob=async key=>originals.get(key);
@@ -122,6 +122,31 @@ test('connection management returns the consenting app and book without credenti
  assert.ok(!JSON.stringify(value).includes(token));assert.ok(!JSON.stringify(value).includes('tokenHash'));
  const revoked=await f.post('/api/library/grants/'+grant.id+'/revoke',{}, {Origin:f.origin,Cookie:f.cookie,'X-Reader-Owner':f.own.id});
  assert.equal(revoked.status,200);assert.equal((await f.post('/api/mcp',{},{Authorization:'Bearer '+token})).status,401);
+});
+
+test('feed previews and transcript imports require the signed-in shelf owner and keep separate write boundaries',async t=>{
+ let fetches=0;
+ const f=await fixture(t,{feedReader:async url=>{fetches++;return {url,title:'Letters',entries:[]};}});
+ const headers={Origin:f.origin,Cookie:f.cookie,'X-Reader-Owner':f.own.id};
+ const video={url:'https://youtu.be/abcdefghijk',title:'A lecture',text:'My captions.'};
+ const feed={url:'https://example.com/feed.xml'};
+ for(const [path,input] of [['/api/library/feeds/read',feed],['/api/library/transcripts/import',video]]){
+  assert.equal((await f.post(path,input,{Origin:f.origin})).status,401);
+  assert.equal((await f.post(path,input,{...headers,'X-Reader-Owner':f.other.id})).status,409);
+  assert.equal((await f.post(path,{...input,unexpected:1},headers)).status,400);
+ }
+ assert.equal(fetches,0);
+ const before=await f.portal.library.list(f.own);
+ const response=await f.post('/api/library/feeds/read',feed,headers);
+ assert.equal(response.status,200);
+ assert.match(response.headers.get('cache-control'),/no-store/);
+ assert.equal(fetches,1);
+ assert.deepEqual(await f.portal.library.list(f.own),before);
+ const created=await f.post('/api/library/transcripts/import',video,headers);
+ assert.equal(created.status,201);
+ const {bookId}=await created.json();
+ assert.equal((await f.portal.library.getBook(f.own,bookId)).source.kind,'transcript');
+ await assert.rejects(f.portal.library.getBook(f.other,bookId),{status:404});
 });
 
 test('a scheduled MCP article grant imports into its owner’s private shelf and can be revoked',async t=>{

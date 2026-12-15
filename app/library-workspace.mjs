@@ -34,12 +34,31 @@ export function shelfReadingStatus(book){
   return book.resume?.passageId||book.journey?.lastReadAt||book.journey?.completedChapters>0?'reading':'unread';
 }
 
-export const shelfLanguage=book=>contentLanguage(book.sourceLanguage);
-export const hasShelfFilters=({scope='all',status='all',topic='all',language='all',form='all',query=''}={})=>scope!=='all'||status!=='all'||topic!=='all'||language!=='all'||form!=='all'||!!query.trim();
+// Reading state, origin (private/catalog), and the work's medium are independent.
+// Web snapshots use Markdown internally. Never infer their identity from the extension.
+export function shelfMedium(book){
+  if(book.source?.kind==='transcript')return 'transcript';
+  if(book.source?.kind==='article')return 'article';
+  return 'book';
+}
 
-export function libraryShelf(books,{scope='all',query='',status='all',topic='all',language='all',form='all',sort='manual'}={},{searchText=()=>''}={}){
+export function deskSelection(books){
+  const resume=currentReadingBookmark(books);
+  const additions=books.filter(b=>b.visibility==='private'||b.addedAt)
+    .sort((a,b)=>(finiteReadingTimestamp(addedAt(b))??-Infinity)-(finiteReadingTimestamp(addedAt(a))??-Infinity));
+  const pinned=books.find(b=>b.pinned&&shelfReadingStatus(b)==='unread');
+  const fresh=additions.find(b=>shelfReadingStatus(b)==='unread');
+  const featured=resume||pinned||fresh||books.find(b=>b.bookId==='gutenberg-walden'&&shelfReadingStatus(b)==='unread');
+  return {featured,reason:resume?'resume':pinned?'pinned':fresh?'added':'catalog',
+    recent:additions.filter(b=>b.bookId!==featured?.bookId).slice(0,3)};
+}
+
+export const shelfLanguage=book=>contentLanguage(book.sourceLanguage);
+export const hasShelfFilters=({scope='all',medium='all',status='all',topic='all',language='all',form='all',query=''}={})=>scope!=='all'||medium!=='all'||status!=='all'||topic!=='all'||language!=='all'||form!=='all'||!!query.trim();
+
+export function libraryShelf(books,{scope='all',medium='all',query='',status='all',topic='all',language='all',form='all',sort='manual'}={},{searchText=()=>''}={}){
   const needle=query.trim().toLocaleLowerCase();
-  return books.filter(book=>(scope==='all'||book.visibility===scope)&&(status==='all'||book.personalizationPending&&!book.readingStateReady||shelfReadingStatus(book)===status)&&(topic==='all'||Array.isArray(book.topics)&&book.topics.includes(topic))&&(book.personalizationPending||matchesReadingLanguage(book,{language,form}))&&(!needle||[book.title?.zh,book.title?.en,book.author,searchText(book)].filter(Boolean).join(' ').toLocaleLowerCase().includes(needle)))
+  return books.filter(book=>(scope==='all'||book.visibility===scope)&&(medium==='all'||shelfMedium(book)===medium)&&(status==='all'||book.personalizationPending&&!book.readingStateReady||shelfReadingStatus(book)===status)&&(topic==='all'||Array.isArray(book.topics)&&book.topics.includes(topic))&&(book.personalizationPending||matchesReadingLanguage(book,{language,form}))&&(!needle||[book.title?.zh,book.title?.en,book.author,searchText(book)].filter(Boolean).join(' ').toLocaleLowerCase().includes(needle)))
     .sort((a,b)=>compareShelfBooks(a,b,sort));
 }
 

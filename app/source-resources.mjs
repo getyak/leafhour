@@ -27,3 +27,21 @@ export function loadSourceStyles(document){
  });
  styles.set(document,pending);document.head.append(link);return pending;
 }
+
+export function sourceTimeLink(document,value,seconds){
+  if(!Number.isSafeInteger(seconds)||seconds<0)return null;
+  let url;
+  try{url=new URL(value);}catch{return null;}
+  const youtube=url.hostname==='www.youtube.com';
+  if(url.protocol!=='https:'||url.username||url.password||url.port||
+    !(youtube?url.pathname==='/watch':url.hostname==='www.bilibili.com'&&url.pathname.startsWith('/video/')))return null;
+  url.searchParams.set('t',String(seconds)+(youtube?'s':''));
+  const wrapper=document.createElement('div'),link=document.createElement('a');
+  wrapper.className='source-resource-links source-time';
+  link.textContent=(youtube?'YouTube':'Bilibili')+' · '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')+' ↗';
+  link.href=url.href;
+  link.target='_blank';
+  link.rel='noopener noreferrer';
+  wrapper.append(link);
+  return wrapper;
+}
