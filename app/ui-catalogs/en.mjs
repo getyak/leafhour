@@ -2,6 +2,22 @@
 // data, also the safe default for server/static English shells. Complete
 // default data: every other catalogue carries the same keys.
 export default Object.freeze({
+  "youtube.preview": "Find captions",
+  "youtube.loading": "Finding YouTube captions…",
+  "youtube.language": "Caption language",
+  "youtube.manual": "Use my own transcript or captions",
+  "youtube.back": "Back to YouTube captions",
+  "youtube.hint": "Paste a YouTube link to choose public captions. For Bilibili, provide your own transcript.",
+  "youtube.confirm": "Only save captions you have permission to keep. Select a timestamp to return to the video.",
+  "youtube.empty": "No public captions found. Paste a transcript or choose a caption file.",
+  "youtube.invalid": "Enter a complete YouTube video link.",
+  "youtube.offline": "YouTube caption lookup is unavailable here. You can provide your own captions.",
+  "youtube.failed": "Check that the video is public, then retry or provide your own captions.",
+  "youtube.trackFailed": "Could not import these captions. Retry, choose another language or provide your own captions.",
+  "youtube.auto": "Auto-generated",
+  "youtube.provided": "Uploaded captions",
+  "youtube.chapters": "{count} chapters",
+  "youtube.open": "Open saved transcript",
   "desk.chooseFile": "Choose caption file",
   "desk.fileError": "Choose a UTF-8 caption or text file under 2 MB.",
   "reader.article.diagram": "View diagram in original",

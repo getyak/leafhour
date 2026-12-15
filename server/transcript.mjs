@@ -3,7 +3,7 @@ import {articleUrl} from './web-article.mjs';
 
 const invalid=()=>Object.assign(Error('Provide a video URL, title and readable text, WebVTT or SRT captions.'),{status:422});
 
-function videoIdentity(value){
+export function videoIdentity(value){
   const url=articleUrl(value);
   const {hostname,pathname:path}=url;
   const youtube=['www.youtube.com','youtube.com','m.youtube.com'].includes(hostname);
@@ -25,7 +25,15 @@ function millis(value){
   return (((Number(match[1])||0)*60+Number(match[2]))*60+Number(match[3]))*1000+Number(match[4]);
 }
 
-function paragraphs(input){
+function joinCue(left,right){
+  const tight=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}，。！？、：；]$/u.test(left)&&
+    /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}，。！？、：；]/u.test(right);
+  return left+(tight?'':' ')+right;
+}
+
+const timeLabel=at=>String(Math.floor(at/60)).padStart(2,'0')+':'+String(at%60).padStart(2,'0');
+
+function paragraphs(input,{chapters=[],flow=false}){
   // A single space is a legal WebVTT payload line (not a cue separator).
   const vtt=/^WEBVTT(?:\s|$)/.test(input);
   const groups=input.split(vtt?/\n{2,}/:/\n(?:[ \t]*\n)+/);
@@ -37,7 +45,7 @@ function paragraphs(input){
   }
   const result=[];
   const rolling=vtt&&/<(?:\d+:)?\d\d:\d\d\.\d{3}><c[.>]/.test(input);
-  let previous=-1,until=-1,carried='';
+  let previous=-1,until=-1,carried='',nextChapter=0;
   for(const group of groups){
     if(/^(?:WEBVTT|NOTE|STYLE|REGION)(?:\s|$)/.test(group))continue;
     const lines=group.split('\n');
@@ -56,34 +64,37 @@ function paragraphs(input){
     until=end;
     if(!cleaned.length)continue;
     carried=cleaned.at(-1);
-    const text=cleaned.join(rolling?' ':'\n');
+    const text=flow?cleaned.reduce(joinCue):cleaned.join(rolling?' ':'\n');
+    let heading;
+    while(nextChapter<chapters.length&&chapters[nextChapter].start*1000<=start)heading=chapters[nextChapter++];
     const row=result.at(-1);
     const duration=row?start-row.startSeconds*1000:0;
-    if(row&&gap<4000&&duration<24000&&row.text.length+text.length<450&&
-      !(duration>12000&&/[.?!。？！]$/.test(row.text)))row.text+=(rolling?' ':'\n')+text;
-    else result.push({startSeconds:Math.floor(start/1000),text});
+    if(!heading&&row&&gap<4000&&duration<24000&&row.text.length+text.length<450&&
+      !(duration>12000&&/[.?!。？！]$/.test(row.text))){
+      row.text=flow?joinCue(row.text,text):row.text+(rolling?' ':'\n')+text;
+    }else result.push({startSeconds:Math.floor(start/1000),text,...(heading?{headingTitle:timeLabel(heading.start)+' · '+heading.title}:{})});
   }
   return result;
 }
 
-export function transcriptSource({url,title,text}){
+export function transcriptSource({url,title,text},options={}){
   const identity=videoIdentity(url);
   if(typeof title!=='string'||!title.trim()||title.length>200||/[\u0000-\u001f]/.test(title)||
     typeof text!=='string'||!text.trim()||text.includes('\0')||!text.isWellFormed()||!title.isWellFormed())throw invalid();
-  const blocks=paragraphs(text.replace(/\r\n?/g,'\n').trim());
+  const blocks=paragraphs(text.replace(/\r\n?/g,'\n').trim(),options);
   if(!blocks.length)throw invalid();
   let body='',chapter=-Infinity;
   for(const block of blocks){
     if(body)body+='\n\n';
     const at=block.startSeconds;
     if(at!=null){
-      const label=String(Math.floor(at/60)).padStart(2,'0')+':'+String(at%60).padStart(2,'0');
-      if(at-chapter>=300){
+      const label=timeLabel(at);
+      if(block.headingTitle||chapter===-Infinity||(!options.chapters?.length&&at-chapter>=300)){
         chapter=at;
-        block.headingTitle=label;
+        block.headingTitle??=label;
         body+='## ';
       }
-      body+=label+'\n\n';
+      body+=(block.headingTitle||label)+'\n\n';
     }
     block.textOffset=body.length;
     block.type='paragraph';

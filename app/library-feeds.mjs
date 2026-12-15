@@ -12,6 +12,17 @@ function validFeed(feed){
     feed.entries.every(row=>safeUrl(row?.url)&&typeof row.title==='string');
 }
 const refreshInterval=15*60*1000;
+export function youtubeLink(value){
+  try{
+    const url=new URL(value);
+    if(!safeUrl(value))return null;
+    const id=url.hostname==='youtu.be'?url.pathname.slice(1).replace(/\/$/,''):
+      ['www.youtube.com','youtube.com','m.youtube.com'].includes(url.hostname)&&
+      (url.pathname==='/watch'?url.searchParams.get('v'):url.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]{11})\/?$/)?.[1]);
+    return id&&/^[\w-]{11}$/.test(id)?'https://www.youtube.com/watch?v='+id:null;
+  }catch{return null;}
+}
+const keyFor=value=>youtubeLink(value)||value;
 const kindFor=url=>/^(?:(?:www\.|m\.)?(?:youtube|bilibili)\.com|youtu\.be)$/.test(new URL(url).hostname)?'transcript':'article';
 
 export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNavigation,choose}){
@@ -37,7 +48,7 @@ export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNaviga
   function paint(){
     trigger.dataset.hint=trigger.querySelector('.sidebar-label').textContent=t('feeds.title');
     trigger.setAttribute('aria-label',t('feeds.title'));
-    const newest=feeds.map(feed=>({feed,entry:feed.entries.find(entry=>!known.has(entry.url))}))
+    const newest=feeds.map(feed=>({feed,entry:feed.entries.find(entry=>!known.has(keyFor(entry.url)))}))
       .filter(row=>row.entry)
       .sort((a,b)=>(Date.parse(b.entry.publishedAt)||0)-(Date.parse(a.entry.publishedAt)||0))[0];
     latest.hidden=!newest;
@@ -75,8 +86,8 @@ export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNaviga
           time.title=new Date(entry.publishedAt).toLocaleString(getUiLocale());
           row.append(time);
         }
-        const saved=known.get(entry.url);
-        row.append(link,button(saved?saved.resume?.passageId?'dash.read.continue':'desk.open':kind==='article'?'feeds.choose':'feeds.paste',()=>{
+        const saved=known.get(keyFor(entry.url));
+        row.append(link,button(saved?saved.resume?.passageId?'dash.read.continue':'desk.open':kind==='article'?'feeds.choose':youtubeLink(entry.url)?'youtube.preview':'feeds.paste',()=>{
           dialog.close();
           if(saved)location.assign(uiHref(readingBookUrl(saved)));
           else choose(entry,kind);
@@ -170,7 +181,7 @@ export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNaviga
   }
   paint();
   function update(books){
-    known=new Map(books.filter(book=>book.visibility==='private'&&book.source?.url).map(book=>[book.source.url,book]));
+    known=new Map(books.filter(book=>book.visibility==='private'&&book.source?.url).map(book=>[keyFor(book.source.url),book]));
     if(feeds.length)paint();
   }
   return {reset,adopt,update};

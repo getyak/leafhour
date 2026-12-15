@@ -295,6 +295,15 @@
   </form>
   <form id="transcript-import-form" class="source-import" hidden>
     <label><span data-ui="desk.videoUrl"></span><input type="url" id="transcript-import-url" required maxlength="2048" placeholder="https://" autocomplete="off" inputmode="url"></label>
+    <div id="youtube-preview" hidden>
+      <img id="youtube-thumbnail" alt="" hidden>
+      <div><strong id="youtube-title"></strong><p id="youtube-meta" class="muted"></p></div>
+    </div>
+    <label id="youtube-track-control" hidden><span data-ui="youtube.language"></span><select id="youtube-track"></select></label>
+    <p id="youtube-hint" class="muted" data-ui="youtube.hint"></p>
+    <button type="button" id="youtube-action" class="primary full" data-ui="youtube.preview"></button>
+    <button type="button" id="transcript-toggle" aria-controls="transcript-manual" aria-expanded="false" data-ui="youtube.manual"></button>
+    <fieldset id="transcript-manual" hidden disabled>
     <label><span data-ui="desk.title"></span><input id="transcript-title" required maxlength="200" autocomplete="off"></label>
     <div class="transcript-input">
       <label for="transcript-text" data-ui="desk.text"></label>
@@ -304,6 +313,7 @@
     <textarea id="transcript-text" rows="5" required></textarea>
     <p class="muted" data-ui="desk.videoHint"></p>
     <button id="transcript-import-submit" type="submit" class="primary full" data-ui="portal.article.open">导入并阅读</button>
+    </fieldset>
     <p id="transcript-import-status" class="status" role="status"></p>
   </form>
   <div id="upload-progress-slot"></div><p id="upload-status" class="status" role="status"></p><button class="primary full" id="confirm-upload" disabled>放进我的书房 <span>→</span></button>

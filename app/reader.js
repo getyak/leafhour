@@ -334,7 +334,12 @@ function fillPassage(node,p,{measure=false}={}){
     if(links)node.append(links);
   }
   const resources=sourceResourcesNode(document,p.source?.resources,globalThis.location?.href);if(resources)node.append(resources);
-  if(book.source?.kind==='transcript'){const time=sourceTimeLink(document,book.source.url,p.source?.startSeconds);if(time)node.prepend(time);}
+  if(book.source?.kind==='transcript'){
+    const time=sourceTimeLink(document,book.source.url,p.source?.startSeconds,{
+      captions:p.source?.headingTitle&&book.source.captions,t,getUiLocale,bind:measure?null:bookLabel
+    });
+    if(time)node.prepend(time);
+  }
   if(p.source?.labelBefore)node.prepend(el('span','source-passage-label',p.source.labelBefore));
   if(measure)return;
   for(const text of node.querySelectorAll('p[data-reading-layer]'))highlights.paint(text,p.id);

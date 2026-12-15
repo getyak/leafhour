@@ -4,6 +4,7 @@ import {createServer,IncomingMessage,ServerResponse} from 'node:http';
 import {Duplex} from 'node:stream';
 import {createHash,randomBytes} from 'node:crypto';
 import {createHostedHandler} from '../api/[...path].js';
+import {transcriptSource} from '../server/transcript.mjs';
 import {createPortal} from '../server/portal.mjs';
 import {extractWebArticle} from '../server/web-article.mjs';
 import {createHostedAuth} from '../deploy/hosted-auth.mjs';
@@ -27,9 +28,9 @@ async function inProcessHttp(handler,url,options={}){
  if(headers.get('transfer-encoding')==='chunked'){const parts=[];let pos=0;while(pos<payload.length){const end=payload.indexOf('\r\n',pos),length=parseInt(payload.subarray(pos,end).toString(),16);if(!length)break;pos=end+2;parts.push(payload.subarray(pos,pos+length));pos+=length+2;}payload=Buffer.concat(parts);headers.delete('transfer-encoding');}
  socket.destroy();return new Response([204,205,304].includes(status)?null:payload,{status,headers});
 }
-async function fixture(t,{inProcess=false,articleReader,feedReader}={}){
- const f=authFixture(),origin=f.env.READER_PUBLIC_ORIGIN,store=f.store(),auth=createHostedAuth({...f,store}),portal=await createPortal({dataDir:'hosted-mcp-fixture',publicOrigin:origin,dataStore:store,authService:auth,catalogDir:null,allowLocal:false,translator:null,chatGenerator:null,companionGenerator:null,introductionGenerator:null,speechProvider:null,dialogueGenerator:null,guideGenerator:null,paddleProvider:null,articleReader,feedReader,env:f.env});
- if(articleReader||feedReader){
+async function fixture(t,{inProcess=false,articleReader,feedReader,youtubeReader}={}){
+ const f=authFixture(),origin=f.env.READER_PUBLIC_ORIGIN,store=f.store(),auth=createHostedAuth({...f,store}),portal=await createPortal({dataDir:'hosted-mcp-fixture',publicOrigin:origin,dataStore:store,authService:auth,catalogDir:null,allowLocal:false,translator:null,chatGenerator:null,companionGenerator:null,introductionGenerator:null,speechProvider:null,dialogueGenerator:null,guideGenerator:null,paddleProvider:null,articleReader,feedReader,youtubeReader,env:f.env});
+ if(articleReader||feedReader||youtubeReader){
   const originals=new Map();
   store.putBlob=async(key,bytes)=>{originals.set(key,Buffer.from(bytes));};
   store.blob=async key=>originals.get(key);
@@ -177,4 +178,39 @@ test('a scheduled MCP article grant imports into its owner’s private shelf and
  assert.equal(records.position,null);assert.equal(records.readingSessions.length,0);
  assert.equal((await f.post('/api/library/grants/'+id+'/revoke',{},headers)).status,200);
  await assert.rejects(call(source),error=>error.code===401);
+});
+
+test('YouTube preview is read-only, imports require an owner and covers stay private',async t=>{
+ const url='https://www.youtube.com/watch?v=abcdefghijk',track='sub:zh',calls=[];
+ const source=transcriptSource({url,title:'Workshop',text:'WEBVTT\n\n00:00.000 --> 00:03.000\nExample.'});
+ source.captions={platform:'youtube',language:'zh',automatic:false,chapterSource:'interval'};
+ source.thumbnail=Buffer.from('synthetic thumbnail');
+ const f=await fixture(t,{youtubeReader:{
+  preview:async(owner,value)=>{calls.push([owner,value]);return {url,tracks:[{key:track}]};},
+  import:async(owner,value,selection)=>{calls.push([owner,value,selection]);return source;}
+ }});
+ const headers={Origin:f.origin,Cookie:f.cookie,'X-Reader-Owner':f.own.id};
+ const preview='/api/library/youtube/preview',save='/api/library/youtube/import';
+ for(const [path,input] of [[preview,{url}],[save,{url,track}]]){
+  assert.equal((await f.post(path,input,{Origin:f.origin})).status,401);
+  assert.equal((await f.post(path,input,{...headers,'X-Reader-Owner':f.other.id})).status,409);
+  assert.equal((await f.post(path,{...input,thumbnail:'unexpected'},headers)).status,400);
+ }
+ assert.equal(calls.length,0);
+ const before=await f.portal.library.list(f.own);
+ const response=await f.post(preview,{url},headers);
+ assert.equal(response.status,200);
+ assert.match(response.headers.get('cache-control'),/no-store/);
+ assert.deepEqual(await f.portal.library.list(f.own),before);
+ const created=await f.post(save,{url,track},headers);
+ assert.equal(created.status,201);
+ assert.deepEqual(calls,[[f.own.id,url],[f.own.id,url,track]]);
+ const {bookId}=await created.json();
+ const book=await f.portal.library.getBook(f.own,bookId);
+ assert.deepEqual(book.source.captions,{...source.captions,thumbnail:true});
+ assert.deepEqual((await f.portal.library.getCover(f.own,bookId)).bytes,source.thumbnail);
+ await assert.rejects(f.portal.library.getCover(f.other,bookId),{status:404});
+ const duplicate=await f.post(save,{url,track},headers);
+ assert.equal(duplicate.status,200);
+ assert.equal((await duplicate.json()).bookId,bookId);
 });

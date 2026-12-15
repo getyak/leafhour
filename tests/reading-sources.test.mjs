@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createLibraryService} from '../server/library-service.mjs';
 import {parseReadingFeed,createFeedReader} from '../server/reading-feeds.mjs';
+import {createYouTubeReader,publicVideoAddresses} from '../server/youtube-captions.mjs';
 import {transcriptSource} from '../server/transcript.mjs';
 import {sourceTimeLink} from '../app/source-resources.mjs';
 import {libraryShelf,deskSelection,readingBookUrl} from '../app/library-workspace.mjs';
@@ -108,4 +109,64 @@ test('RSS titles keep entities and intentional plain text without copying markup
   const feed=parseReadingFeed(xml,feedUrl);
   assert.equal(feed.title,'R&D');
   assert.deepEqual(feed.entries.map(row=>row.title),['One two','2 < 3']);
+});
+
+test('mixed YouTube DNS responses pin only public addresses and fail closed without one',async()=>{
+  const special={family:6,address:'2001::1'},local={family:4,address:'127.0.0.1'},ok={family:4,address:'142.251.151.4'};
+  assert.deepEqual(await publicVideoAddresses('www.youtube.com',async()=>[special,ok,local]),[ok]);
+  await assert.rejects(publicVideoAddresses('i.ytimg.com',async()=>[special,local]),{status:502});
+  await assert.rejects(publicVideoAddresses('example.com',async()=>[ok]),{status:502});
+});
+
+test('public YouTube metadata stays scoped, hides signed URLs and preserves native chapter boundaries',async()=>{
+  const url='https://www.youtube.com/watch?v=abcdefghijk',vtt='https://www.youtube.com/api/timedtext?v=abcdefghijk&sig=SECRET';
+  const formats=url=>[{ext:'vtt',url}];
+  const info={availability:'public',title:'  First\nlesson ',id:'abcdefghijk',channel:'Lecturer',duration:61,language:'en',
+    chapters:[{start_time:0,title:'Intro'},{start_time:4,title:'Detail'},{start_time:4,title:'Duplicate'}],
+    subtitles:{zh:formats(vtt),es:formats(vtt.replace('abcdefghijk','xxxxxxxxxxx')),de:formats(vtt.replace('www.youtube.com','example.com'))},
+    automatic_captions:{'en-orig':formats(vtt+'&kind=asr'),fr:formats(vtt+'&tlang=fr')}};
+  const input='WEBVTT\n\n00:00.000 --> 00:01.000\n开始\n\n00:02.000 --> 00:03.000\n阅读。\n\n00:04.200 --> 00:05.000\n第二章。';
+  let lookups=0,reads=0;
+  const reader=createYouTubeReader({env:{LEAFHOUR_YT_DLP:'/opt/yt-dlp'},
+    inspect:async(binary,value)=>{assert.equal(binary,'/opt/yt-dlp');assert.equal(value,url);lookups++;return info;},
+    read:async(target,type)=>{
+      if(type==='image/jpeg')throw Error('no cover');
+      reads++;assert.equal(target.href,vtt);return Buffer.from(input);
+    }});
+  const preview=await reader.preview('a',video.url);
+  assert.equal(preview.title,'First lesson');
+  assert.equal(preview.chapters,2);
+  assert.equal(preview.thumbnail,null);
+  assert.deepEqual(preview.tracks.map(t=>t.key),['asr:en','sub:zh']);
+  assert.doesNotMatch(JSON.stringify(preview),/SECRET/);
+  await assert.rejects(reader.import('a',url,'asr:fr'),{status:422});
+  await assert.rejects(reader.import('a',url,vtt),{status:422});
+  assert.equal(reads,0);
+  const source=await reader.import('a',url,'sub:zh');
+  assert.equal(source.author,'Lecturer');
+  assert.equal(source.captions.chapterSource,'youtube');
+  const doc={createElement:()=>({append(a){this.link=a;}})};
+  const time=sourceTimeLink(doc,source.url,4,{captions:source.captions,t:id=>id,getUiLocale:()=> 'en'});
+  assert.equal(time.link.textContent,'YouTube · Chinese · youtube.provided · 00:04 ↗');
+  assert.equal(time.link.href,url+'&t=4s');
+  assert.equal(lookups,1);
+  const blocks=source.extracted.pages[0].blocks;
+  assert.deepEqual(blocks.map(b=>[b.headingTitle,b.text]),[['00:00 · Intro','开始阅读。'],['00:04 · Detail','第二章。']]);
+  for(const b of blocks)assert.equal(source.bytes.toString().slice(b.textOffset,b.textOffset+b.text.length),b.text);
+  assert.doesNotMatch(JSON.stringify(source),/SECRET/);
+  await reader.preview('b',url);
+  assert.equal(lookups,2);
+});
+
+test('no public track, throttling and unconfigured hosted readers never synthesize captions',async()=>{
+  const info={id:'abcdefghijk',title:'Lesson',availability:'public'};
+  const reader=createYouTubeReader({inspect:async()=>info,read:async()=>{throw Object.assign(Error('private details'),{status:429});}});
+  assert.deepEqual((await reader.preview('a',video.url)).tracks,[]);
+  await assert.rejects(reader.import('a',video.url,'sub:zh'),{status:422});
+  info.subtitles={zh:[{ext:'vtt',url:'https://www.youtube.com/api/timedtext?v=abcdefghijk'}]};
+  await assert.rejects(reader.import('b',video.url,'sub:zh'),{status:429,message:'YouTube captions are unavailable.'});
+  info.availability='private';
+  await assert.rejects(reader.preview('c',video.url),{status:422});
+  await assert.rejects(createYouTubeReader({env:{}}).preview('a',video.url),{status:503});
+  await assert.rejects(reader.preview('a','https://www.bilibili.com/video/BV1xx411c7mD/'),{status:422});
 });

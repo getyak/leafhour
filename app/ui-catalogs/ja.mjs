@@ -1,6 +1,22 @@
 // GET-192 immutable ja UI catalogue. Fixed public stateless ID→string
 // data with the same keys as app/ui-catalogs/en.mjs. No logic lives here.
 export default Object.freeze({
+  "youtube.preview": "字幕を取得",
+  "youtube.loading": "YouTube の字幕を確認中…",
+  "youtube.language": "字幕の言語",
+  "youtube.manual": "自分で字幕や原稿を用意する",
+  "youtube.back": "YouTube の字幕に戻る",
+  "youtube.hint": "YouTube のリンクから公開字幕を選べます。Bilibili はお手元の原稿をご利用ください。",
+  "youtube.confirm": "保存する権利のある字幕を選んでください。時刻を押すと元の動画に戻れます。",
+  "youtube.empty": "利用できる公開字幕がありません。原稿を貼り付けるか、字幕ファイルを選んでください。",
+  "youtube.invalid": "YouTube 動画のリンクを入力してください。",
+  "youtube.offline": "この書斎では YouTube 字幕の取得が未設定です。お手元の字幕をご利用ください。",
+  "youtube.failed": "動画が公開されているか確認し、再試行するか、お手元の字幕をご利用ください。",
+  "youtube.trackFailed": "字幕を取り込めません。再試行するか、別の言語やお手元の字幕をお試しください。",
+  "youtube.auto": "自動字幕",
+  "youtube.provided": "投稿字幕",
+  "youtube.chapters": "全 {count} 章",
+  "youtube.open": "保存した原稿を開く",
   "desk.chooseFile": "字幕ファイルを選ぶ",
   "desk.fileError": "2 MB 以内の UTF-8 の字幕またはテキストファイルを選んでください。",
   "reader.article.diagram": "原文で図を確認",
