@@ -98,7 +98,7 @@ body.library-page #room-count { font-size: 13px; }
   border-radius: var(--radius-control);
   font-weight: 550;
 }
-#library-desk .resume-action::after {
+#library-starter .resume-action::after {
   content: "";
   width: 18px;
   height: 18px;
