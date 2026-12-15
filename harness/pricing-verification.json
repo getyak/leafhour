@@ -2,20 +2,20 @@
   "schemaVersion": 1,
   "model": "deepseek-flash",
   "modelVersion": "DeepSeek-V4.1-Flash-1017",
-  "observedAt": "2026-12-14T09:46:21.454Z",
+  "observedAt": "2026-12-15T06:13:01.655Z",
   "reviewer": "Automated renewal: both official pricing pages are byte-identical to the previous receipt (sha256 and byte length match), so the model version, token rates and standalone tool fees are unchanged.",
   "sources": [
     {
       "currency": "CNY",
       "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
-      "sha256": "16bfd0e0bba2faa72b305d156bfc707a7a4676d67f104d57b4930940c75fb689",
-      "bytes": 29667
+      "sha256": "07a0c5a959ff8c7e9f649c596964a02e03ecb9b45b7d682fcc77957406099b78",
+      "bytes": 29764
     },
     {
       "currency": "USD",
       "source": "https://api-docs.deepseek.com/quick_start/pricing/",
-      "sha256": "92048d20fbc5dd6be1f045cb3d09c706a8a60262f638cfe5f2688be0053ed157",
-      "bytes": 29510
+      "sha256": "08489e909c61b5e491a1345644d25ae098ad692e1065df3d407efc2dea6f0856",
+      "bytes": 29608
     }
   ],
   "verifiedRates": {
