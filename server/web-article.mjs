@@ -9,7 +9,7 @@ const invalid=(message,status=422)=>Object.assign(Error(message),{status});
 const articleTypes=/^(?:text\/html|application\/xhtml\+xml)(?:;|$)/i;
 const redirects=new Set([301,302,303,307,308]);
 const headings=/^H[1-6]$/;
-const bodyBlocks=new Set(['P','BLOCKQUOTE','LI','FIGCAPTION','TR','DT','DD']);
+const bodyBlocks=new Set(['P','LI','FIGCAPTION','TR','DT','DD']);
 const normalize=value=>String(value||'').replace(/[\u0000-\u001f\u007f-\u009f\s]+/g,' ').trim();
 const bounded=(value,size)=>Array.from(normalize(value)).slice(0,size).join('');
 
@@ -38,6 +38,13 @@ function reference(href,url,title,kind='link'){
     target.hash=resolved.hash;
     return {url:target.href,title:bounded(title,120),kind};
   }catch{return null;}
+}
+
+// Preserve authored line breaks and nested list boundaries. Normalize only
+// within lines so adjacent labels do not become a single word or date.
+function proseText(node){
+  if(!node.querySelector('br,p,li'))return normalize(node.textContent);
+  return node.innerText.split('\n').map(normalize).filter(Boolean).join('\n');
 }
 
 function textBlocks(root,title,url){
@@ -80,7 +87,7 @@ function textBlocks(root,title,url){
       for(const row of node.querySelectorAll('caption,tr')){
         if(row.closest('table')!==node)continue;
         const cells=Array.from(row.children).filter(cell=>cell.matches('th,td'));
-        add(cells.length?cells.map(cell=>normalize(cell.textContent)).join(' | '):normalize(row.textContent),row);
+        add(cells.length?cells.map(cell=>normalize(cell.innerText)).join(' | '):normalize(row.innerText),row);
       }
       return;
     }
@@ -91,7 +98,7 @@ function textBlocks(root,title,url){
     }
     if((bodyBlocks.has(tag)&&!node.querySelector('pre,table,div.mermaid'))||
       !node.querySelector('p,h1,h2,h3,h4,h5,h6,pre,blockquote,li,figcaption,table,tr,dt,dd,div.mermaid')){
-      add(normalize(node.textContent),node);
+      add(proseText(node),node);
     }else{
       for(const child of node.childNodes)visit(child);
     }

@@ -88,3 +88,14 @@ test('a publisher body keeps minified table rows, code and references while disc
    ['diagram',url+'#table'],['link','https://publisher.example/ref#part'],['image','https://publisher.example/img.png']
  ]);
 });
+
+test('hard breaks, multi-paragraph quotations and nested list items remain readable',()=>{
+ const html=document().replace('</article>','<blockquote><p>Published on Friday</p><p>Second thought</p></blockquote>'+
+   '<p><strong>Part one</strong><br>Part two<br><em>Part three</em></p>'+
+   '<ul><li>Main point<ul><li>Detail one</li><li>Detail two</li></ul></li></ul></article>');
+ const page=extractWebArticle(html,new URL(url)).extracted.pages[0];
+ assert.match(page.text,/Published on Friday\n\nSecond thought/);
+ assert.match(page.text,/Part one\nPart two\nPart three/);
+ assert.match(page.text,/Main point\nDetail one\nDetail two/);
+ for(const block of page.blocks)assert.equal(page.text.slice(block.textOffset,block.textOffset+block.text.length),block.text);
+});
