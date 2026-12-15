@@ -26,30 +26,41 @@ function millis(value){
 }
 
 function paragraphs(input){
-  const groups=input.split(/\n(?:[ \t]*\n)+/);
-  if(!/^WEBVTT(?:\s|$)/.test(input)&&!/(?:^|\n)\d+:[\d:,.]+\s+-->/.test(input)){
+  // A single space is a legal WebVTT payload line (not a cue separator).
+  const vtt=/^WEBVTT(?:\s|$)/.test(input);
+  const groups=input.split(vtt?/\n{2,}/:/\n(?:[ \t]*\n)+/);
+  if(!vtt&&!/(?:^|\n)\d+:[\d:,.]+\s+-->/.test(input)){
     // Each serialized paragraph needs at least 200 bytes for the source
     // and anchor fields alone. Reject impossible snapshots before allocating.
     if(groups.length*200>MAX_BOOK_BYTES)throw invalid();
     return groups.map(text=>({text:text.trim()}));
   }
   const result=[];
-  let previous=-1;
+  const rolling=vtt&&/<(?:\d+:)?\d\d:\d\d\.\d{3}><c[.>]/.test(input);
+  let previous=-1,until=-1,carried='';
   for(const group of groups){
     if(/^(?:WEBVTT|NOTE|STYLE|REGION)(?:\s|$)/.test(group))continue;
     const lines=group.split('\n');
     if(!lines[0].includes('-->'))lines.shift();
     const [from,arrow,to]=(lines.shift()||'').trim().split(/\s+/);
-    const start=millis(from);
-    if(arrow!=='-->'||start<previous||millis(to)<=start)throw invalid();
+    const start=millis(from),end=millis(to);
+    if(arrow!=='-->'||start<previous||end<=start)throw invalid();
     previous=start;
-    const text=lines.join('\n').replace(/<\/?(?:[bui]|c(?:\.[^<>\s]+)*|v|lang|ruby|rt)(?: [^<>]*)?>|<[\d:.]+>/gi,'')
-      .replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&').trim();
-    if(!text)continue;
-    // Collapse fragments into readable passages. Keep the first cue as the
-    // link target and never coalesce across a long pause.
+    const cleaned=lines.map(line=>line.replace(/<\/?(?:[bui]|c(?:\.[^<>\s]+)*|v|lang|ruby|rt)(?: [^<>]*)?>|<[\d:.]+>/gi,'')
+      .replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&').replaceAll('&nbsp;',' ').trim()).filter(Boolean);
+    // Only remove a carried display line from contiguous rolling captions.
+    // A line with its own word times can be a genuine repeated utterance.
+    const gap=start-until;
+    if(rolling&&Math.abs(gap)<=100&&cleaned[0]===carried&&
+      (cleaned.length>1||end-start<=100)&&!lines[0].includes('<c>'))cleaned.shift();
+    until=end;
+    if(!cleaned.length)continue;
+    carried=cleaned.at(-1);
+    const text=cleaned.join(rolling?' ':'\n');
     const row=result.at(-1);
-    if(row&&start-row.startSeconds*1000<20000&&row.text.length+text.length<450)row.text+='\n'+text;
+    const duration=row?start-row.startSeconds*1000:0;
+    if(row&&gap<4000&&duration<24000&&row.text.length+text.length<450&&
+      !(duration>12000&&/[.?!。？！]$/.test(row.text)))row.text+=(rolling?' ':'\n')+text;
     else result.push({startSeconds:Math.floor(start/1000),text});
   }
   return result;

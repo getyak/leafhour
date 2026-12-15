@@ -1,10 +1,21 @@
+import {parseHTML} from 'linkedom';
 import {DOMParser} from '@xmldom/xmldom';
 import {articleUrl,createPublicReader} from './web-article.mjs';
 
 const invalid=()=>Object.assign(Error('Provide a public RSS or Atom feed.'),{status:422});
 const children=(node,name)=>Array.from(node?.childNodes||[]).filter(el=>el.nodeType===1&&el.localName===name);
 const first=(node,name)=>children(node,name)[0];
-const label=node=>String(node?.textContent||'').replace(/\s+/g,' ').trim().slice(0,240);
+function label(node){
+  let text=String(node?.textContent||'');
+  if(node?.localName==='title'&&(/<\/?(?:a|b|i|em|strong|span|br|img|script|style|div|p|sup|sub|code)(?:\s|\/?>)/i.test(text)||/&(?:#\d+|#x[\da-f]+|amp|nbsp|quot|lt|gt);/i.test(text))){
+    const {document}=parseHTML('<html><body></body></html>');
+    document.body.innerHTML=text.replace(/<(?!\/?[a-z!])/gi,'&lt;');
+    for(const n of document.body.querySelectorAll('script,style,[hidden],[aria-hidden="true"]'))n.remove();
+    for(const n of document.body.querySelectorAll('br'))n.replaceWith(' ');
+    text=document.body.textContent;
+  }
+  return Array.from(text.replace(/\s+/g,' ').trim().slice(0,481)).slice(0,240).join('');
+}
 
 export function parseReadingFeed(xml,url){
   if(/<!DOCTYPE|<!ENTITY/i.test(xml))throw invalid();

@@ -84,3 +84,28 @@ test('feed parsing keeps public article links, sorts and deduplicates without fe
   await assert.rejects(read(feedUrl.href),{status:400});
   assert.deepEqual(calls,['https://www.youtube.com/feeds/videos.xml?channel_id=UCabcdefghijklmnopqrstuv',feedUrl.href]);
 });
+
+test('rolling YouTube captions drop carried lines, not repeated speech or regular SRT cues',()=>{
+  const text=[
+    'WEBVTT\nLanguage: en',
+    '00:00:01.000 --> 00:00:02.000\n \nFirst<00:00:01.250><c> line.</c>',
+    '00:00:02.000 --> 00:00:02.010\nFirst line.\n ',
+    '00:00:02.010 --> 00:00:03.000\nFirst line.\nAgain<00:00:02.500><c> now.</c>',
+    '00:00:03.000 --> 00:00:04.000\nAgain now.\nAgain<00:00:03.500><c> now.</c>',
+    '00:00:10.000 --> 00:00:11.000\nAgain now.\nEnd.'
+  ].join('\n\n');
+  const rows=transcriptSource({...video,text}).extracted.pages[0].blocks;
+  assert.deepEqual(rows.map(p=>[p.startSeconds,p.text]),[[1,'First line. Again now. Again now.'],[10,'Again now. End.']]);
+  const regular=transcriptSource({...video,text:'1\n00:00:01,000 --> 00:00:02,000\nHi\n \n2\n00:00:02,000 --> 00:00:03,000\nHi'});
+  assert.equal(regular.extracted.pages[0].blocks[0].text,'Hi\nHi');
+});
+
+test('RSS titles keep entities and intentional plain text without copying markup, scripts or tracking variants',()=>{
+  const xml='<rss><channel><title><![CDATA[<b>R&amp;D</b>]]></title>'+
+    '<item><title><![CDATA[<span>One</span><br>two<script>junk()</script><i hidden>noise</i>]]></title><link>/first?utm_source=x</link></item>'+
+    '<item><title>Repeat</title><link>/first</link></item>'+
+    '<item><title>2 &lt; 3</title><link>/math</link></item></channel></rss>';
+  const feed=parseReadingFeed(xml,feedUrl);
+  assert.equal(feed.title,'R&D');
+  assert.deepEqual(feed.entries.map(row=>row.title),['One two','2 < 3']);
+});

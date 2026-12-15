@@ -2,6 +2,9 @@
 // data, also the safe default for server/static English shells. Complete
 // default data: every other catalogue carries the same keys.
 export default Object.freeze({
+  "desk.chooseFile": "Choose caption file",
+  "desk.fileError": "Choose a UTF-8 caption or text file under 2 MB.",
+  "reader.article.diagram": "View diagram in original",
   "feeds.title": "Subscriptions",
   "feeds.hint": "Paste a public RSS, Atom or YouTube channel URL (/channel/…). Subscriptions stay in this browser and refresh when you visit. Only your selections enter the library.",
   "feeds.url": "Feed URL",

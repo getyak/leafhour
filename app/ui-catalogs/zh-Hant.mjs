@@ -1,6 +1,9 @@
 // GET-192 immutable zh-Hant UI catalogue. Fixed public stateless ID→string
 // data with the same keys as app/ui-catalogs/en.mjs. No logic lives here.
 export default Object.freeze({
+  "desk.chooseFile": "選擇字幕檔",
+  "desk.fileError": "請使用 2 MB 以內的 UTF-8 字幕或文字檔。",
+  "reader.article.diagram": "在原文中查看圖表",
   "feeds.title": "我的訂閱",
   "feeds.hint": "貼上公開 RSS、Atom 或 YouTube 頻道連結（/channel/…）。訂閱儲存在此瀏覽器，開啟書房時檢查更新。只加入你選取的內容。",
   "feeds.url": "訂閱連結",

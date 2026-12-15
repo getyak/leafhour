@@ -65,3 +65,26 @@ test('article import preserves the original version and does not restore an arch
  assert.equal((await library.importArticle(user,article)).status,'archived');
  assert.equal((await library.list(user)).length,0);
 });
+
+test('a publisher body keeps minified table rows, code and references while discarding surrounding widgets',async t=>{
+ const html=document().replace('<article>', '<article><header>Reading time</header><div class="post-content">').replace('</article>',
+   '<h2 id="table">Notes<a hidden>#</a></h2><div class="toc">Contents</div><p aria-hidden="true">Hidden</p>'+
+   '<table><thead><tr><th>Left<th>Right<tbody><tr><td>One<td>Two<tr><td>Three<td>Four</table>'+
+   '<pre class="mermaid">flowchart TD\n A --> B</pre><pre><code>key:\n  name: value</code></pre>'+
+   '<p><a href="/ref?utm_source=x#part">Citation</a><a href="javascript:bad()">unsafe</a></p>'+
+   '<p><img alt="Diagram" src="/img.png"><img alt="" src="/track"></p></div><footer>Next post</footer></article>');
+ const article=extractWebArticle(html,new URL(url));
+ const {text,blocks}=article.extracted.pages[0];
+ assert.doesNotMatch(text,/Contents|Reading time|Hidden|flowchart|Next post|Notes#/);
+ assert.match(text,/Left \| Right\n\nOne \| Two\n\nThree \| Four\n\nkey:\n  name: value/);
+ for(const block of blocks)assert.equal(text.slice(block.textOffset,block.textOffset+block.text.length),block.text);
+ const dataDir=await mkdtemp(path.join(tmpdir(),'article-refs-'));t.after(()=>rm(dataDir,{recursive:true,force:true}));
+ const user={id:'local-article-owner'},library=await createLibraryService({dataDir,catalogDir:null});
+ const {bookId}=await library.importArticle(user,article);
+ const book=await library.getBook(user,bookId);
+ const rows=book.sections.flatMap(s=>s.paragraphs);
+ assert.equal(rows.find(p=>p.original.startsWith('key:')).source.presentation,'preformatted');
+ assert.deepEqual(rows.flatMap(p=>p.source.articleLinks||[]).map(link=>[link.kind,link.url]),[
+   ['diagram',url+'#table'],['link','https://publisher.example/ref#part'],['image','https://publisher.example/img.png']
+ ]);
+});
