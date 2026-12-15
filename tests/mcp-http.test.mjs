@@ -28,8 +28,8 @@ async function inProcessHttp(handler,url,options={}){
  if(headers.get('transfer-encoding')==='chunked'){const parts=[];let pos=0;while(pos<payload.length){const end=payload.indexOf('\r\n',pos),length=parseInt(payload.subarray(pos,end).toString(),16);if(!length)break;pos=end+2;parts.push(payload.subarray(pos,pos+length));pos+=length+2;}payload=Buffer.concat(parts);headers.delete('transfer-encoding');}
  socket.destroy();return new Response([204,205,304].includes(status)?null:payload,{status,headers});
 }
-async function fixture(t,{inProcess=false,articleReader,feedReader,youtubeReader}={}){
- const f=authFixture(),origin=f.env.READER_PUBLIC_ORIGIN,store=f.store(),auth=createHostedAuth({...f,store}),portal=await createPortal({dataDir:'hosted-mcp-fixture',publicOrigin:origin,dataStore:store,authService:auth,catalogDir:null,allowLocal:false,translator:null,chatGenerator:null,companionGenerator:null,introductionGenerator:null,speechProvider:null,dialogueGenerator:null,guideGenerator:null,paddleProvider:null,articleReader,feedReader,youtubeReader,env:f.env});
+async function fixture(t,{inProcess=false,articleReader,feedReader,youtubeReader,linkReader}={}){
+ const f=authFixture(),origin=f.env.READER_PUBLIC_ORIGIN,store=f.store(),auth=createHostedAuth({...f,store}),portal=await createPortal({dataDir:'hosted-mcp-fixture',publicOrigin:origin,dataStore:store,authService:auth,catalogDir:null,allowLocal:false,translator:null,chatGenerator:null,companionGenerator:null,introductionGenerator:null,speechProvider:null,dialogueGenerator:null,guideGenerator:null,paddleProvider:null,articleReader,feedReader,youtubeReader,linkReader,env:f.env});
  if(articleReader||feedReader||youtubeReader){
   const originals=new Map();
   store.putBlob=async(key,bytes)=>{originals.set(key,Buffer.from(bytes));};
@@ -213,4 +213,22 @@ test('YouTube preview is read-only, imports require an owner and covers stay pri
  const duplicate=await f.post(save,{url,track},headers);
  assert.equal(duplicate.status,200);
  assert.equal((await duplicate.json()).bookId,bookId);
+});
+
+test('link and channel discovery require the current owner and never select a book',async t=>{
+ const calls=[],fixtureLink='https://writer.example/post',url='https://www.youtube.com/@Writer';
+ const f=await fixture(t,{linkReader:async value=>{calls.push(value);return {kind:'page',url:value,title:'Preview',feeds:[]};},youtubeReader:{channel:async value=>{calls.push(value);return 'UCabcdefghijklmnopqrstuv';}}});
+ const headers={Origin:f.origin,Cookie:f.cookie,'X-Reader-Owner':f.own.id};
+ const before=await f.portal.library.list(f.own);
+ for(const [route,value] of [['links/preview',fixtureLink],['youtube/channel',url]]){
+  const path='/api/library/'+route;
+  assert.equal((await f.post(path,{url:value},{Origin:f.origin})).status,401);
+  assert.equal((await f.post(path,{url:value},{...headers,'X-Reader-Owner':f.other.id})).status,409);
+  assert.equal((await f.post(path,{url:value,save:true},headers)).status,400);
+  const response=await f.post(path,{url:value},headers);
+  assert.equal(response.status,200);
+  assert.match(response.headers.get('cache-control'),/no-store/);
+ }
+ assert.deepEqual(calls,[fixtureLink,url,'https://www.youtube.com/feeds/videos.xml?channel_id=UCabcdefghijklmnopqrstuv']);
+ assert.deepEqual(await f.portal.library.list(f.own),before);
 });

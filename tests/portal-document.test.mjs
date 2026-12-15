@@ -38,8 +38,10 @@ test('the library response presents a complete safe English shell before JavaScr
   assert.match(library,/Reopen the reading room/,'the static retry/return entry is English');
   assert.match(library,/Search by title or author/);
   assert.match(library,/Add to library/);
-  assert.match(library,/Web article/);
-  assert.match(library,/Video transcript/);
+  assert.match(library,/Paste a link/);
+  assert.match(library,/Article, video or feed URL/);
+  assert.match(library,/YouTube videos and channels, RSS and Atom/);
+  assert.equal(library.match(/id="link-import-url"/g)?.length,1,'both dialogs share one link control');
   assert.match(library,/Sign in \/ Sign up/);
   assert.doesNotMatch(library,/正在打开书房/,'no source-language loading text remains in the canonical shell');
   assert.doesNotMatch(library,/我的书房/,'no source-language title remains');

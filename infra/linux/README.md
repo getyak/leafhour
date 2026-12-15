@@ -23,7 +23,7 @@ Web and tunnel users must not read application credentials. The application cann
 
 Hosted instances can set `LEAFHOUR_YT_DLP` to the absolute path of a trusted, operator-managed [yt-dlp](https://github.com/yt-dlp/yt-dlp) executable (tested with 2026.08.19). Keep it outside the writable data directory and make it executable by the application user. Local-only mode also looks for `yt-dlp` on PATH. Leafhour does not install or update the executable. Without it readers can still supply their own transcripts or subtitle files.
 
-The preview requests public metadata and a thumbnail for a single video. Confirming a track retrieves WebVTT and stores a private, timestamped reading copy. The extractor runs without account cookies, plugins or remote components. No audio or video is downloaded. YouTube may withhold captions or throttle requests from hosting providers. Check preview and import from the actual host before enabling it for readers. Do not configure cookies or proxy credentials.
+A video preview requests public metadata and a thumbnail for a single video. The channel ID also lets the reader subscribe without importing. Channel handles use a metadata-only lookup with zero playlist entries. Direct channel IDs and RSS or Atom links work without the extractor. Confirming a track retrieves WebVTT and stores a private, timestamped reading copy. The extractor runs without account cookies, plugins or remote components. No audio or video is downloaded. YouTube may withhold captions or throttle requests from hosting providers. Check preview and import from the actual host before enabling it for readers. Do not configure cookies or proxy credentials.
 
 ## Configure Google WaveNet book audio
 

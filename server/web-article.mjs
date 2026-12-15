@@ -156,10 +156,30 @@ export function createArticleReader(options){
   return createPublicReader(options,{accept:'text/html,application/xhtml+xml',types:articleTypes,parse:extractWebArticle});
 }
 
+// The compressed wire body and the decoded document each have the same
+// ceiling. Stop reading as soon as either crosses it, including chunked feeds.
+function publicDocumentBody(response){
+  const max=2*1024*1024;
+  const encoding=response.headers.get('content-encoding')?.trim().toLowerCase();
+  if(!encoding||encoding==='identity')return boundedBody(response,max);
+  if(encoding!=='gzip'||!response.body||Number(response.headers.get('content-length'))>max){
+    response.body?.cancel().catch(()=>{});
+    throw invalid('Unsupported or oversized document.');
+  }
+  let size=0;
+  const wire=new TransformStream({transform(chunk,controller){
+    size+=chunk.byteLength;
+    if(size>max)throw invalid('The compressed document is too large.');
+    controller.enqueue(chunk);
+  }});
+  const body=response.body.pipeThrough(wire).pipeThrough(new DecompressionStream('gzip'));
+  return boundedBody({headers:response.headers,body},max);
+}
+
 // Resolve and pin each hop independently for articles and subscription feeds.
-export function createPublicReader({resolve=lookup,fetchSource=fetchPinnedSource}={},{accept,types,parse}){
+export function createPublicReader({resolve=lookup,fetchSource=fetchPinnedSource}={},{accept,types,parse,timeoutMs=15000}){
   return async function readSource(value){
-    const signal=AbortSignal.timeout(15000);
+    const signal=AbortSignal.timeout(timeoutMs);
     const expired=new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(invalid('The article source timed out.',504)),{once:true}));
     expired.catch(()=>{});
     let url=articleUrl(value);
@@ -168,7 +188,7 @@ export function createPublicReader({resolve=lookup,fetchSource=fetchPinnedSource
         const rows=await Promise.race([resolve(url.hostname,{all:true,verbatim:true}),expired]);
         if(!rows.length||rows.some(row=>!isPublicAddress(row.address)))throw invalid('The article must be available on the public web.',400);
         const addresses=[...rows].sort((a,b)=>a.family-b.family);
-        const response=await Promise.race([fetchSource(url,{addresses,signal,accept}),expired]);
+        const response=await Promise.race([fetchSource(url,{addresses,signal,accept,gzip:true}),expired]);
         if(redirects.has(response.status)){
           await response.body?.cancel();
           const location=response.headers.get('location');
@@ -180,8 +200,8 @@ export function createPublicReader({resolve=lookup,fetchSource=fetchPinnedSource
           await response.body?.cancel();
           throw invalid('The link must open a publicly readable article page.');
         }
-        const html=await Promise.race([boundedBody(response,2*1024*1024),expired]);
-        return parse(html,url);
+        const html=await Promise.race([publicDocumentBody(response),expired]);
+        return parse(html,url,response.headers.get('content-type'));
       }
     }catch(error){
       if(error.status)throw error;

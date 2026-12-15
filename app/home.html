@@ -272,37 +272,35 @@
   <button class="dialog-close" data-close="feed-dialog" data-ui-aria-label="nav.close">×</button>
   <h2 id="feed-title" data-ui="feeds.title"></h2>
   <p class="muted" data-ui="feeds.hint"></p>
-  <form id="feed-form"><input id="feed-url" type="url" autocomplete="off" placeholder="https://" data-ui-aria-label="feeds.url" required maxlength="2048"><button class="primary" data-ui="feeds.add"></button></form>
+  <div id="feed-link-slot"></div>
   <p id="feed-status" role="status"></p>
   <div id="feed-list"></div>
 </dialog>
 <dialog autofocus id="upload-dialog" class="upload-dialog" aria-labelledby="upload-title"><button class="dialog-close" data-close="upload-dialog" aria-label="关闭上传">×</button><h2 id="upload-title">这次，你想读什么？</h2>
   <div class="import-modes">
+    <button type="button" data-mode="link" aria-pressed="false" data-ui="links.tab"></button>
     <button type="button" data-mode="file" aria-pressed="true" data-ui="desk.file"></button>
-    <button type="button" data-mode="article" aria-pressed="false" data-ui="desk.article"></button>
-    <button type="button" data-mode="transcript" aria-pressed="false" data-ui="desk.transcript"></button>
   </div>
   <p id="upload-intro">原文件保存在自己的书房，提取后即可阅读。</p>
   <label class="drop-zone" id="drop-zone" for="book-file" role="button" tabindex="0" aria-label="选择 PDF、EPUB、TXT 或 Markdown 文件"><span class="upload-icon" aria-hidden="true">↥</span><strong id="upload-drop-label">拖放一本书，或点击选择</strong><span id="upload-limits">PDF 最多 256 MB · EPUB 最多 20 MB · TXT、Markdown 最多 64 MB</span><input type="file" id="book-file" accept=".pdf,.epub,.txt,.md,.markdown" hidden></label>
   <p id="upload-filename" class="selected-file"></p>
   <p id="upload-explanation" class="muted">自动整理文字版与扫描版。需要借助外部识别时，再由你确认；原文件始终保留。</p>
-  <form id="article-import-form" class="source-import" hidden>
-    <label for="article-import-url" data-ui="portal.article.url">网页文章链接</label>
-    <input type="url" id="article-import-url" required maxlength="2048" placeholder="https://" autocomplete="off" inputmode="url">
-    <p class="muted" data-ui="desk.articleHint"></p>
-    <button id="article-import-submit" type="submit" class="primary full" data-ui="portal.article.open">导入并阅读</button>
-    <p id="article-import-status" class="status" role="status"></p>
-  </form>
-  <form id="transcript-import-form" class="source-import" hidden>
-    <label><span data-ui="desk.videoUrl"></span><input type="url" id="transcript-import-url" required maxlength="2048" placeholder="https://" autocomplete="off" inputmode="url"></label>
-    <div id="youtube-preview" hidden>
-      <img id="youtube-thumbnail" alt="" hidden>
-      <div><strong id="youtube-title"></strong><p id="youtube-meta" class="muted"></p></div>
+  <div id="upload-link-slot">
+  <form id="link-import-form" class="source-import" hidden>
+    <label for="link-import-url" data-ui="links.url"></label>
+    <div class="link-field">
+      <input type="url" id="link-import-url" required maxlength="2048" placeholder="https://" autocomplete="off" inputmode="url">
+      <button type="button" id="link-preview" class="primary" data-ui="links.preview"></button>
+    </div>
+    <p id="link-hint" class="muted" data-ui="links.hint"></p>
+    <div id="link-summary" hidden>
+      <img id="link-thumbnail" alt="" hidden>
+      <div><strong id="link-title"></strong><p id="link-meta" class="muted"></p></div>
     </div>
     <label id="youtube-track-control" hidden><span data-ui="youtube.language"></span><select id="youtube-track"></select></label>
-    <p id="youtube-hint" class="muted" data-ui="youtube.hint"></p>
-    <button type="button" id="youtube-action" class="primary full" data-ui="youtube.preview"></button>
-    <button type="button" id="transcript-toggle" aria-controls="transcript-manual" aria-expanded="false" data-ui="youtube.manual"></button>
+    <p id="link-disclosure" class="muted" hidden></p>
+    <button type="button" id="link-read" class="primary full" hidden></button>
+    <button type="button" id="transcript-toggle" aria-controls="transcript-manual" aria-expanded="false" hidden></button>
     <fieldset id="transcript-manual" hidden disabled>
     <label><span data-ui="desk.title"></span><input id="transcript-title" required maxlength="200" autocomplete="off"></label>
     <div class="transcript-input">
@@ -315,7 +313,13 @@
     <button id="transcript-import-submit" type="submit" class="primary full" data-ui="portal.article.open">导入并阅读</button>
     </fieldset>
     <p id="transcript-import-status" class="status" role="status"></p>
+    <div id="link-subscription" hidden>
+      <label id="link-feed-label" hidden><span data-ui="links.choose"></span><select id="link-feed"></select></label>
+      <button id="link-subscribe" type="button" class="outline full"></button>
+      <p id="link-subscription-hint" class="muted" role="status"></p>
+    </div>
   </form>
+  </div>
   <div id="upload-progress-slot"></div><p id="upload-status" class="status" role="status"></p><button class="primary full" id="confirm-upload" disabled>放进我的书房 <span>→</span></button>
 </dialog>
 <dialog autofocus id="home-menu" class="home-menu-sheet" aria-labelledby="home-menu-title">

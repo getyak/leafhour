@@ -166,30 +166,45 @@ body.library-page .sidebar-secondary #upload-button:hover { background: var(--su
 #upload-dialog .import-modes { display: flex; gap: 4px; padding: 4px; margin: 20px 0; background: var(--surface); border-radius: var(--radius-control); }
 #upload-dialog .import-modes button { min-height: 44px; flex: 1; font: 500 14px/1.35 var(--sans); padding: 6px; color: var(--muted); }
 #upload-dialog .import-modes button[aria-pressed=true] { border-radius: var(--radius-control); background: var(--panel); color: var(--accent); box-shadow: 0 1px 3px #0001; }
-#upload-dialog .source-import { display: grid; margin: 0; padding: 0; border: none; gap: 10px; }
-#upload-dialog .source-import label { display: grid; gap: 6px; font: 500 14px/1.5 var(--sans); }
-#upload-dialog .source-import :is(input,textarea) { box-sizing: border-box; width: 100%; margin: 0; padding: 10px 12px; border: 1px solid var(--line-control); border-radius: var(--radius-control); background: var(--paper); color: var(--ink); font: 400 16px/1.5 var(--sans); }
+#link-import-form.source-import { display: grid; margin: 0; padding: 0; border: none; gap: 10px; }
+#link-import-form.source-import label { display: grid; gap: 6px; font: 500 14px/1.5 var(--sans); }
+#link-import-form.source-import :is(input,textarea) { box-sizing: border-box; width: 100%; margin: 0; padding: 10px 12px; border: 1px solid var(--line-control); border-radius: var(--radius-control); background: var(--paper); color: var(--ink); font: 400 16px/1.5 var(--sans); }
 #transcript-manual { display: grid; gap: 10px; min-width: 0; padding: 0; margin: 0; border: 0; }
 #transcript-toggle { color: var(--accent); font: 500 14px/1.5 var(--sans); min-height: 36px; }
 #transcript-toggle:hover { text-decoration: underline; }
-#youtube-preview { margin: 8px 0 4px; display: flex; align-items: center; gap: 16px; }
-#youtube-preview > div { min-width: 0; }
-#youtube-title { font: 600 18px/1.32 var(--font-serif); overflow-wrap: anywhere; }
-#upload-dialog #youtube-meta { margin: 6px 0 0; font-size: 13px; overflow-wrap: anywhere; }
-#youtube-thumbnail { flex: none; width: 33%; aspect-ratio: 16/9; border-radius: 5px; object-fit: cover; }
-#youtube-track { width: 100%; min-height: 44px; padding: 8px 12px; color: var(--ink); background: var(--paper); border: 1px solid var(--line-control); border-radius: var(--radius-control); font: 16px var(--sans); }
-#youtube-action:disabled { cursor: default; }
+#link-summary { margin: 8px 0 4px; display: flex; align-items: center; gap: 16px; }
+#link-summary > div { min-width: 0; }
+#link-title { font: 600 18px/1.32 var(--font-serif); overflow-wrap: anywhere; }
+#link-import-form #link-meta { margin: 6px 0 0; font-size: 13px; overflow-wrap: anywhere; }
+#link-thumbnail { flex: none; width: 33%; aspect-ratio: 16/9; border-radius: 5px; object-fit: cover; }
+#link-import-form select { width: 100%; min-height: 44px; padding: 8px 12px; color: var(--ink); background: var(--paper); border: 1px solid var(--line-control); border-radius: var(--radius-control); font: 16px var(--sans); }
+
 @media (max-width: 480px) {
-  #youtube-preview { align-items: start; gap: 10px; }
-  #youtube-title { font-size: 16px; }
-  #youtube-thumbnail { margin-top: 3px; }
+  #link-summary { align-items: start; gap: 10px; }
+  #link-title { font-size: 16px; }
+  #link-thumbnail { margin-top: 3px; }
 }
-#upload-dialog .transcript-input { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
+#link-import-form .transcript-input { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
 #transcript-browse { background: transparent; color: var(--accent); padding: 4px 0; font: 500 14px/1.5 var(--sans); border: 0; cursor: pointer; }
 #transcript-browse:hover { text-decoration: underline; }
-#upload-dialog .source-import textarea { resize: vertical; min-height: 110px; }
-#upload-dialog .source-import .muted { font: 14px/1.6 var(--sans); margin: 0 0 6px; }
-#upload-dialog .source-import .primary { margin-top: 6px; }
+#link-import-form.source-import textarea { resize: vertical; min-height: 110px; }
+#link-import-form.source-import .muted { font: 14px/1.6 var(--sans); margin: 0 0 6px; }
+#link-import-form.source-import .primary { margin-top: 6px; }
+#link-import-form [hidden], #link-import-form .status:empty { display: none !important; }
+#link-import-form .link-field { display: flex; align-items: stretch; gap: 10px; }
+#link-import-form .link-field input { min-width: 0; flex: 1; }
+#link-import-form .link-field .primary { margin: 0; padding-inline: 16px; }
+#link-import-form :is(button, input, select) { min-height: 44px; }
+#link-import-form button { overflow-wrap: anywhere; white-space: normal; }
+#link-import-form .full { text-align: center; justify-content: center; font-size: 15px; }
+#link-import-form #link-subscription { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+#link-import-form #link-subscribe { margin: 0; color: var(--accent); border-color: var(--line-control); }
+#link-import-form #link-subscribe:disabled { opacity: 1; color: var(--muted); cursor: default; }
+#link-import-form #link-subscription-hint { margin: 0; font-size: 13px; }
+#link-import-form #transcript-import-status { margin: 0; font-size: 14px; }
+#link-import-form #transcript-import-status.error { color: var(--danger, #a34b35); }
+#feed-dialog #link-import-form { margin: 18px 0; }
+#link-import-form select, #link-import-form label, #link-import-form .link-field { min-width: 0; max-width: 100%; }
 #upload-dialog #upload-explanation { margin-bottom: 0; }
 
 
@@ -215,9 +230,7 @@ body.library-page .sidebar-secondary #upload-button:hover { background: var(--su
 #feed-dialog h2 { margin: 0 0 12px; font: 600 26px/1.35 var(--font-serif); }
 #feed-dialog p { margin: 10px 0 16px; font: 14px/1.6 var(--sans); color: var(--muted); }
 #feed-dialog #feed-status:empty { margin: 0; }
-#feed-form, #feed-dialog .feed-entry, #feed-dialog .feed-actions { display: flex; align-items: center; gap: 12px; }
-#feed-form input { min-width: 0; flex: 1; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line-control); background: var(--paper); color: var(--ink); border-radius: var(--radius-control); font: 16px/1.5 var(--sans); }
-#feed-form .primary { margin: 0; min-height: 44px; }
+#feed-dialog .feed-entry, #feed-dialog .feed-actions { display: flex; align-items: center; gap: 12px; }
 #feed-list details { margin-top: 20px; border-top: 1px solid var(--line); }
 #feed-list summary { padding: 16px 0 8px; font: 600 20px/1.4 var(--font-serif); cursor: pointer; overflow-wrap: anywhere; }
 #feed-list button { flex: none; min-height: 44px; padding: 0; font: 500 14px/1.4 var(--sans); color: var(--accent); }

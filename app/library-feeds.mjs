@@ -7,7 +7,7 @@ const safeUrl=value=>{
     return url.protocol==='https:'&&!url.username&&!url.password&&!url.port;
   }catch{return false;}
 };
-function validFeed(feed){
+export function validFeed(feed){
   return safeUrl(feed?.url)&&typeof feed.title==='string'&&Array.isArray(feed.entries)&&
     feed.entries.every(row=>safeUrl(row?.url)&&typeof row.title==='string');
 }
@@ -25,10 +25,9 @@ export function youtubeLink(value){
 const keyFor=value=>youtubeLink(value)||value;
 const kindFor=url=>/^(?:(?:www\.|m\.)?(?:youtube|bilibili)\.com|youtu\.be)$/.test(new URL(url).hostname)?'transcript':'article';
 
-export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNavigation,choose}){
+export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNavigation,choose,onOpen,onChange}){
   const $=id=>document.getElementById(id);
   const trigger=$('feed-open'),latest=$('feed-latest'),dialog=$('feed-dialog'),list=$('feed-list');
-  const form=$('feed-form'),input=$('feed-url'),submit=form.querySelector('button');
   let known=new Map(),key='',feeds=[],pending=new Set(),failed=new Set(),message='',selected='';
   bindUi(dialog);
   bindUi(latest);
@@ -54,7 +53,8 @@ export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNaviga
     latest.hidden=!newest;
     latest.querySelector('strong').textContent=newest?newest.feed.title+' · '+newest.entry.title:'';
     latest.onclick=()=>open(newest?.feed.url);
-    $('feed-status').textContent=message?t(message):pending.size?t('feeds.working'):'';
+    $('feed-status').textContent=message?t(message):feeds.some(feed=>pending.has(feed.url))?t('feeds.working'):'';
+    onChange?.();
     if(!dialog.open)return;
     const expanded=new Set([...list.querySelectorAll('details[open]')].map(el=>el.dataset.url));
     list.replaceChildren();
@@ -90,7 +90,7 @@ export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNaviga
         row.append(link,button(saved?saved.resume?.passageId?'dash.read.continue':'desk.open':kind==='article'?'feeds.choose':youtubeLink(entry.url)?'youtube.preview':'feeds.paste',()=>{
           dialog.close();
           if(saved)location.assign(uiHref(readingBookUrl(saved)));
-          else choose(entry,kind);
+          else choose(entry);
         }));
         group.append(row);
       }
@@ -110,15 +110,14 @@ export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNaviga
       return false;
     }
   }
-  async function load(url,prior){
+  async function load(url,prior,preview){
     if(!key||pending.has(url))return;
     const ticket=ownerScope.capture();
     pending.add(url);
-    if(!prior)submit.disabled=true;
     message='';
     paint();
     try{
-      const feed=await api('/api/library/feeds/read',{url},ticket);
+      const feed=preview||await api('/api/library/feeds/read',{url},ticket);
       if(!ownerScope.isCurrent(ticket)||prior&&!feeds.includes(prior))return;
       if(!validFeed(feed))throw Error();
       const snapshot={...feed,checked:Date.now()};
@@ -126,17 +125,18 @@ export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNaviga
       next.splice(prior?feeds.indexOf(prior):0,0,snapshot);
       if(save(next)){
         failed.delete(url);
-        if(!prior){form.reset();selected=feed.url;}
+        if(!prior)selected=feed.url;
+        return feed.url;
       }
-    }catch{
+      return null;
+    }catch(error){
       if(ownerScope.isCurrent(ticket)){
         if(prior)failed.add(url);
-        else message='feeds.failed';
+        else throw error;
       }
     }finally{
       if(ownerScope.isCurrent(ticket)){
         pending.delete(url);
-        if(!prior)submit.disabled=false;
         paint();
       }
     }
@@ -145,11 +145,11 @@ export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNaviga
     closeNavigation();
     if(!ensureUser()||!key)return;
     selected=url||feeds[0]?.url;
+    onOpen?.();
     dialog.showModal();
     paint();
   }
   trigger.addEventListener('click',()=>open());
-  form.addEventListener('submit',event=>{event.preventDefault();void load(input.value.trim());});
   onUiLocaleChange(paint);
   function reset(){
     key=message=selected='';
@@ -159,8 +159,6 @@ export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNaviga
     known.clear();
     if(dialog.open)dialog.close();
     list.replaceChildren();
-    form.reset();
-    submit.disabled=false;
     paint();
   }
   function adopt(id){
@@ -184,5 +182,9 @@ export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNaviga
     known=new Map(books.filter(book=>book.visibility==='private'&&book.source?.url).map(book=>[keyFor(book.source.url),book]));
     if(feeds.length)paint();
   }
-  return {reset,adopt,update};
+  return {
+    reset,adopt,update,
+    has:url=>feeds.some(feed=>feed.url===url),
+    subscribe:(url,preview)=>load(url,null,preview)
+  };
 }

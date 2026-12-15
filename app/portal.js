@@ -1,5 +1,5 @@
 import {mountLibraryFeeds} from './library-feeds.mjs';
-import {mountYouTubeImport} from './youtube-import.mjs';
+import {mountLinkImport} from './library-link-import.mjs';
 import {mountLibraryDesk} from './library-desk.mjs';
 import {privacyFetch} from './account-privacy.mjs';
 const prepareCreditRequest=async options=>(await import('./credit-client.mjs')).prepareCreditRequest(options);
@@ -202,24 +202,19 @@ if(isLibrary){notebook=mountLibraryNotebook({api,getSession:()=>session,getOwner
 const readingDesk=isLibrary&&!workspacePage?mountLibraryDesk($('library-desk')):null;
 let libraryChatWorkspace=null,importShelf=null;
 let taskStorage=null;try{taskStorage=localStorage;}catch{}
-const youtubeImport=mountYouTubeImport({
-  t,getUiLocale,onUiLocaleChange,api,ownerScope,own,status,refresh,
+let linkImport;
+const feeds=readingDesk?mountLibraryFeeds({
+  api,ownerScope,storage:taskStorage,ensureUser,closeNavigation:()=>shell?.closeNavigation(),
+  onOpen:()=>linkImport.show('feed-link-slot',null,{fresh:true}),
+  onChange:()=>linkImport?.paintSubscription(),
+  choose(entry){openUpload(entry);}
+}):null;
+linkImport=mountLinkImport({
+  t,getUiLocale,onUiLocaleChange,api,ownerScope,own,status,refresh,subscriptions:feeds,
   findSaved:url=>url&&books.find(book=>book.visibility==='private'&&book.source?.url===url),
   openSaved:book=>location.assign(uiHref(readingBookUrl(book))),
   openBook:id=>location.assign(uploadedBookHref(id))
 });
-const feeds=readingDesk?mountLibraryFeeds({
-  api,ownerScope,storage:taskStorage,ensureUser,closeNavigation:()=>shell?.closeNavigation(),
-  choose(entry,kind){
-    openUpload();
-    showImportMode(kind);
-    if(kind==='transcript')youtubeImport.choose(entry);
-    else{
-      $('article-import-url').value=entry.url;
-      $('article-import-submit').focus();
-    }
-  }
-}):null;
 const bookUploads=createBookUploadController({api,getOwner:()=>session?.user?.id||null,getSession:()=>session,storage:taskStorage,onReady:()=>{void refresh().catch(()=>status('library-status',{id:'ui.generic.error'},true));}});
 if(!isLibrary){const controls=$('library-filter-controls');controls.classList.add('home-shelf-filters');$('featured-books').before(controls);}
 shelfControls=mountShelfFilters({root:$('library-filter-controls'),onOpenChange:open=>{if(!isLibrary)return;if(open)openOverlayFor({kind:'filter'});else closeOverlayFor('filter','dismiss');},onChange:action=>{shelfDrag?.reset();if(!viewHistory){renderBooks();return;}if(action.patch)viewHistory.setView(action.patch,{source:action.source||'user'});else if(action.clear)viewHistory.clearView(action.clear);else if(action.clearAll)viewHistory.clearAll();}});
@@ -271,13 +266,9 @@ function clearPrivateUI({keepAuthDialog=false,preserveView=false}={}){
   if(!preserveView)viewHistory?.adoptOwner();
   libraryArrival?.clear();personalizationPending=false;
   readingWorkspace?.clear();readingWorkspaceOwner=null;notebook?.clear();bookActions?.clear();shelfDrag?.reset();shelfRevision=0;orderOperation=null;
-  for(const id of ['upload-status','library-status','upload-filename','article-import-status'])status(id,'');
-  $('article-import-url').value='';$('article-import-submit').disabled=false;
+  for(const id of ['upload-status','library-status','upload-filename'])status(id,'');
   if(typeof showImportMode==='function'){
-    $('transcript-import-form').reset();
-    youtubeImport.clear();
-    $('transcript-import-submit').disabled=false;
-    status('transcript-import-status','');
+    linkImport.clear();
     showImportMode('file');
   }
   for(const id of preserveView?['book-file']:['book-file','book-search'])$(id).value='';if(!keepAuthDialog){status('auth-status','');authDialog.reset();if($('auth-dialog').open)$('auth-dialog').close();}
@@ -455,9 +446,29 @@ $('account-button').addEventListener('click',event=>{if(event.metaKey||event.ctr
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).close()));
 for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();});
 document.addEventListener('click',event=>{for(const details of document.querySelectorAll('.book-details[open]'))if(!details.contains(event.target))details.open=false;});
-function openUpload(){$('upload-dialog').classList.remove('pdf-saved');uploadTitleId='portal.upload.title';$('upload-title').textContent=t(uploadTitleId);shell?.closeNavigation();pendingUpload=true;if(!ensureUser())return;pendingUpload=false;if(!upload.file){$('book-file').value='';$('upload-filename').textContent='';status('upload-status','');own($('confirm-upload'),{id:'portal.upload.save'});}$('confirm-upload').disabled=upload.busy||!upload.file;$('upload-progress-slot').append($('pdf-ingestion-jobs'));pdfOnboarding.refresh();if(!$('upload-dialog').open){openOverlayFor({kind:'upload'});$('upload-dialog').showModal();}}
+function openUpload(entry){
+  const dialog=$('upload-dialog');
+  dialog.classList.remove('pdf-saved');
+  uploadTitleId='portal.upload.title';
+  $('upload-title').textContent=t(uploadTitleId);
+  shell?.closeNavigation();
+  pendingUpload=true;
+  if(!ensureUser())return;
+  pendingUpload=false;
+  if(!upload.file){
+    $('book-file').value='';
+    $('upload-filename').textContent='';
+    status('upload-status','');
+    own($('confirm-upload'),{id:'portal.upload.save'});
+  }
+  $('confirm-upload').disabled=upload.busy||!upload.file;
+  $('upload-progress-slot').append($('pdf-ingestion-jobs'));
+  pdfOnboarding.refresh();
+  if(!dialog.open){openOverlayFor({kind:'upload'});dialog.showModal();}
+  showImportMode(entry||!upload.file?'link':'file',entry);
+}
 own($('room-add')?.querySelector('[data-ui]'),{id:'desk.add'});
-for(const id of ['upload-button','empty-upload','room-add'])$(id).addEventListener('click',openUpload);
+for(const id of ['upload-button','empty-upload','room-add'])$(id).addEventListener('click',()=>openUpload());
 function selectFile(file){
   if(!file)return;
   try{
@@ -489,37 +500,15 @@ $('transcript-file').addEventListener('change',async event=>{
     if(input.files[0]===file)input.value='';
   }
 });
-function showImportMode(mode){
-  if(mode!=='transcript')youtubeImport.leave();
+function showImportMode(mode,entry){
   for(const button of document.querySelectorAll('#upload-dialog [data-mode]'))button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
   for(const id of ['upload-intro','drop-zone','upload-filename','upload-explanation','confirm-upload','upload-status'])$(id).hidden=mode!=='file';
-  for(const kind of ['article','transcript'])$(kind+'-import-form').hidden=mode!==kind;
+  $('upload-link-slot').hidden=mode!=='link';
+  if(mode==='link')linkImport.show('upload-link-slot',entry);
+  else linkImport.leave();
 }
 for(const button of document.querySelectorAll('#upload-dialog [data-mode]'))button.addEventListener('click',()=>showImportMode(button.dataset.mode));
 for(const node of document.querySelectorAll('#upload-dialog [data-ui]'))own(node,{id:node.dataset.ui});
-for(const kind of ['article','transcript']){
-  const form=$(kind+'-import-form'),link=$(kind+'-import-url'),submit=$(kind+'-import-submit'),message=kind+'-import-status';
-  const transcript=kind==='transcript';
-  form.addEventListener('submit',async event=>{
-    event.preventDefault();
-    if(!session?.user||submit.disabled||!link.value.trim()||(transcript&&$('transcript-manual').disabled))return;
-    const ticket=ownerScope.capture(),input={url:link.value.trim()};
-    if(transcript)Object.assign(input,{title:$('transcript-title').value.trim(),text:$('transcript-text').value});
-    submit.disabled=true;
-    status(message,{id:transcript?'desk.saving':'portal.article.importing'});
-    try{
-      const result=await api(transcript?'/api/library/transcripts/import':'/api/library/articles/import',input,ticket);
-      if(!ownerScope.isCurrent(ticket))return;
-      if(result.status==='archived')status(message,{id:'desk.archived'});
-      else if($('upload-dialog').open&&!form.hidden)location.assign(uploadedBookHref(result.bookId));
-      else{form.reset();status(message,'');void refresh().catch(()=>{});}
-    }catch(error){
-      if(ownerScope.isCurrent(ticket))status(message,{id:error.status===429?'portal.article.busy':transcript?'desk.invalid':'portal.article.error'},true);
-    }finally{
-      if(ownerScope.isCurrent(ticket))submit.disabled=false;
-    }
-  });
-}
 onUiLocaleChange(updateUploadProgressLabel);
 const drop=$('drop-zone');drop.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();$('book-file').click();}});
 $('upload-dialog').addEventListener('close',()=>closeOverlayFor('upload','user'));
