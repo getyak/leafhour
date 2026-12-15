@@ -461,6 +461,26 @@ function selectFile(file){
   }catch{status('upload-status',{id:'portal.upload.invalid'},true);}
 }
 $('book-file').addEventListener('change',e=>selectFile(e.target.files[0]));
+$('transcript-browse').addEventListener('click',()=>$('transcript-file').click());
+$('transcript-file').addEventListener('change',async event=>{
+  const input=event.target,file=input.files[0],text=$('transcript-text');
+  if(!file)return;
+  const ticket=ownerScope.capture(),before=text.value;
+  const current=()=>ownerScope.isCurrent(ticket)&&input.files[0]===file&&text.value===before;
+  try{
+    if(file.size>2*1024*1024)throw Error();
+    const value=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    if(!value.trim()||value.includes('\0'))throw Error();
+    if(!current())return;
+    text.value=value;
+    status('transcript-import-status','');
+    text.focus();
+  }catch{
+    if(current())status('transcript-import-status',{id:'desk.fileError'},true);
+  }finally{
+    if(input.files[0]===file)input.value='';
+  }
+});
 function showImportMode(mode){
   for(const button of document.querySelectorAll('#upload-dialog [data-mode]'))button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
   for(const id of ['upload-intro','drop-zone','upload-filename','upload-explanation','confirm-upload','upload-status'])$(id).hidden=mode!=='file';

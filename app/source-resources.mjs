@@ -45,3 +45,24 @@ export function sourceTimeLink(document,value,seconds){
   wrapper.append(link);
   return wrapper;
 }
+
+export function articleLinksNode(document,links,original,t){
+  if(!Array.isArray(links))return null;
+  const node=document.createElement('div');
+  node.className='source-resource-links source-article';
+  for(const item of links){
+    let url;
+    try{url=new URL(item.url);}catch{continue;}
+    if(url.protocol!=='https:'||url.username||url.password||url.port||typeof item.title!=='string')continue;
+    const title=item.kind==='diagram'?t('reader.article.diagram'):item.title;
+    if(!title)continue;
+    const link=document.createElement('a');
+    link.href=url.href;
+    link.textContent=(title===original?url.hostname:title)+' ↗';
+    link.title=url.hostname;
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    node.append(link);
+  }
+  return node.children.length?node:null;
+}

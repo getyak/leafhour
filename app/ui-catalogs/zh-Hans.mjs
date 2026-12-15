@@ -1,6 +1,9 @@
 // GET-192 immutable zh-Hans UI catalogue. Fixed public stateless ID→string
 // data with the same keys as app/ui-catalogs/en.mjs. No logic lives here.
 export default Object.freeze({
+  "desk.chooseFile": "选择字幕文件",
+  "desk.fileError": "请使用 2 MB 以内的 UTF-8 字幕或文本文件。",
+  "reader.article.diagram": "在原文中查看图表",
   "feeds.title": "我的订阅",
   "feeds.hint": "粘贴公开 RSS、Atom 或 YouTube 频道链接（/channel/…）。订阅保存在此浏览器，打开书房时检查更新。只把你选中的内容加入书房。",
   "feeds.url": "订阅链接",

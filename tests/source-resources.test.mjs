@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sourceResourceHref,sourceResourcesNode,applySourceFormat,loadSourceStyles} from '../app/source-resources.mjs';
+import {articleLinksNode,sourceResourceHref,sourceResourcesNode,applySourceFormat,loadSourceStyles} from '../app/source-resources.mjs';
 import {pageKeyDirection} from '../app/reader-page-inputs.mjs';
 
 const document={createElement(tag){return {tagName:tag.toUpperCase(),children:[],classList:{values:[],add(value){this.values.push(value);}},setAttribute(key,value){this[key]=String(value);},append(...children){this.children.push(...children);}};}};
@@ -25,4 +25,15 @@ test('source styles load once before formatted text and a failed load can retry'
  const retryLinks=[],bad={createElement(){return {remove(){this.removed=true;}};},head:{append(link){retryLinks.push(link);}}};
  const failure=loadSourceStyles(bad);retryLinks[0].onerror();await assert.rejects(failure,/source styles/i);assert.equal(retryLinks[0].removed,true);
  const retry=loadSourceStyles(bad);assert.equal(retryLinks.length,2);retryLinks[1].onload();await retry;
+});
+
+test('article references are inert opt-in links outside passage text and never fetch embedded media',()=>{
+ const links=['http://publisher.example','javascript:bad()','https://u:p@publisher.example','https://publisher.example/p'].map(url=>({title:'<b>Photo</b>',url}));
+ const wrapper=articleLinksNode(document,links,'Source text');
+ assert.equal(wrapper.children.length,1);
+ const [link]=wrapper.children;
+ assert.equal(link.tagName,'A');
+ assert.equal(link.rel,'noopener noreferrer');
+ assert.equal(link.textContent,'<b>Photo</b> ↗');
+ assert.equal(link.href,'https://publisher.example/p');
 });

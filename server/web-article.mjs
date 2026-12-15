@@ -9,7 +9,7 @@ const invalid=(message,status=422)=>Object.assign(Error(message),{status});
 const articleTypes=/^(?:text\/html|application\/xhtml\+xml)(?:;|$)/i;
 const redirects=new Set([301,302,303,307,308]);
 const headings=/^H[1-6]$/;
-const bodyBlocks=new Set(['P','PRE','BLOCKQUOTE','LI','FIGCAPTION','TR','DT','DD']);
+const bodyBlocks=new Set(['P','LI','FIGCAPTION','TR','DT','DD']);
 const normalize=value=>String(value||'').replace(/[\u0000-\u001f\u007f-\u009f\s]+/g,' ').trim();
 const bounded=(value,size)=>Array.from(normalize(value)).slice(0,size).join('');
 
@@ -29,10 +29,39 @@ function pageMeta(document,selector){
   return document.querySelector(selector)?.getAttribute('content')||'';
 }
 
-function textBlocks(root,title){
-  const parts=[];
-  function add(text,headingTitle){
-    if(text)parts.push({text,...(headingTitle?{headingTitle}: {})});
+// Keep destinations separate from quote text. Never request embedded media.
+function reference(href,url,title,kind='link'){
+  if(!href?.trim()||(!title?.trim()&&kind!=='diagram'))return null;
+  try{
+    const resolved=new URL(href,url);
+    const target=articleUrl(resolved.href);
+    target.hash=resolved.hash;
+    return {url:target.href,title:bounded(title,120),kind};
+  }catch{return null;}
+}
+
+// Preserve authored line breaks and nested list boundaries. Normalize only
+// within lines so adjacent labels do not become a single word or date.
+function proseText(node){
+  if(!node.querySelector('br,p,li'))return normalize(node.textContent);
+  return node.innerText.split('\n').map(normalize).filter(Boolean).join('\n');
+}
+
+function textBlocks(root,title,url){
+  const parts=[],pending=[];
+  let section=url.href;
+  function attach(ref){
+    if(!ref)return;
+    const links=parts.length?(parts.at(-1).articleLinks??=[]):pending;
+    if(!links.some(item=>item.url===ref.url&&item.kind===ref.kind))links.push(ref);
+  }
+  function add(text,node,metadata){
+    if(text)parts.push({text,...metadata,...(pending.length?{articleLinks:pending.splice(0)}:{})});
+    if(!node)return;
+    for(const item of node.querySelectorAll('a[href],img[alt]')){
+      if(item.tagName==='IMG')attach(reference(item.getAttribute('src'),url,item.getAttribute('alt'),'image'));
+      else attach(reference(item.getAttribute('href'),url,normalize(item.textContent)));
+    }
   }
   function visit(node){
     if(node.nodeType===3){add(normalize(node.textContent));return;}
@@ -40,32 +69,47 @@ function textBlocks(root,title){
     if(!tag||['SCRIPT','STYLE','NAV','FORM','ASIDE','NOSCRIPT','TEMPLATE'].includes(tag))return;
     if(headings.test(tag)){
       const header=normalize(node.textContent);
-      if(header&&!(tag==='H1'&&header===title))add(header,bounded(header,120));
+      section=node.id?url.href+'#'+encodeURIComponent(node.id):url.href;
+      if(header&&!(tag==='H1'&&header===title))add(header,node,{headingTitle:bounded(header,120)});
       return;
     }
-    if(bodyBlocks.has(tag)){
-      if(tag==='PRE'){
-        add(node.textContent.replace(/\r\n?/g,'\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/g,'').trimEnd());
-      }else if(tag==='TR'){
-        add(Array.from(node.children,cell=>normalize(cell.textContent)).filter(Boolean).join(' | '));
-      }else{
-        add(normalize(node.textContent));
+    if(tag==='IMG'){attach(reference(node.getAttribute('src'),url,node.getAttribute('alt'),'image'));return;}
+    if(node.matches('pre.mermaid,div.mermaid')||tag==='PRE'&&node.querySelector('code.language-mermaid')){
+      attach(reference(section,url,'','diagram'));
+      return;
+    }
+    if(tag==='TABLE'){
+      // With optional HTML end tags linkedom can nest tbody inside the
+      // last header cell. Move it out before reading each row exactly once.
+      for(const group of node.querySelectorAll('tbody,tfoot')){
+        if(group.parentElement?.matches('th,td')&&group.closest('table')===node)node.append(group);
+      }
+      for(const row of node.querySelectorAll('caption,tr')){
+        if(row.closest('table')!==node)continue;
+        const cells=Array.from(row.children).filter(cell=>cell.matches('th,td'));
+        add(cells.length?cells.map(cell=>normalize(cell.innerText)).join(' | '):normalize(row.innerText),row);
       }
       return;
     }
-    if(!node.querySelector('p,h1,h2,h3,h4,h5,h6,pre,blockquote,li,figcaption,tr,dt,dd')){
-      add(normalize(node.textContent));
+    if(tag==='PRE'){
+      const code=node.textContent.replace(/\r\n?/g,'\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/g,'').trimEnd();
+      add(code,null,{presentation:'preformatted'});
+      return;
+    }
+    if((bodyBlocks.has(tag)&&!node.querySelector('pre,table,div.mermaid'))||
+      !node.querySelector('p,h1,h2,h3,h4,h5,h6,pre,blockquote,li,figcaption,table,tr,dt,dd,div.mermaid')){
+      add(proseText(node),node);
     }else{
       for(const child of node.childNodes)visit(child);
     }
   }
   visit(root);
   let text='';
-  const blocks=parts.map(({text:original,headingTitle})=>{
+  const blocks=parts.map(part=>{
     if(text)text+='\n\n';
-    const prefix=headingTitle?'## ':'',textOffset=text.length+prefix.length;
-    text+=prefix+original;
-    return {text:original,textOffset,type:headingTitle?'text_heading':'paragraph',...(headingTitle?{headingTitle}: {})};
+    const prefix=part.headingTitle?'## ':'',textOffset=text.length+prefix.length;
+    text+=prefix+part.text;
+    return {...part,textOffset,type:part.headingTitle?'text_heading':'paragraph'};
   });
   return {text,blocks};
 }
@@ -87,11 +131,19 @@ export function extractWebArticle(html,url){
       if(candidate.origin===url.origin&&(candidate.pathname!=='/'||url.pathname==='/'))url=candidate;
     }catch{}
   }
+  // Use the publisher's article boundary only when it is unambiguous.
+  // Keep a copy before Readability mutates the document and prunes tables.
+  for(const node of document.querySelectorAll('nav,form,button,[hidden],[aria-hidden="true"],[role="navigation"],.toc,.post-comments,.post-footer,.reading-stamp,.share-buttons,.copy-code,style,script,noscript,template,iframe,object,embed'))node.remove();
+  const bodies=document.querySelectorAll('article .post-content,article .entry-content,[itemprop="articleBody"]');
+  const body=bodies.length===1&&bodies[0].querySelectorAll('p').length>=2?bodies[0].cloneNode(true):null;
+  const headlines=document.querySelectorAll('article h1');
+  const headline=headlines.length===1?normalize(headlines[0].textContent):'';
   const article=new Readability(document,{serializer:element=>element,maxElemsToParse:25000,charThreshold:120}).parse();
-  const title=bounded(article?.title,240);
+  const title=bounded(headline&&article?.title?.startsWith(headline)?headline:article?.title,240);
   if(!title||!article?.content||normalize(article.textContent).length<120)throw invalid('No readable article was found. Try the publisher’s article page.');
-  const page=textBlocks(article.content,title);
-  if(!page.blocks.length)throw invalid('No readable article was found. Try the publisher’s article page.');
+  let page=body&&textBlocks(body,title,url);
+  if(!page||normalize(page.text).length<120)page=textBlocks(article.content,title,url);
+  if(!page.blocks.length||normalize(page.text).length<120)throw invalid('No readable article was found. Try the publisher’s article page.');
   const publicationDate=[article.publishedTime,published].find(value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}(?:$|T)/.test(value)&&Number.isFinite(Date.parse(value)));
   return {
     title,author:bounded(byline||article.byline,200),url:url.href,

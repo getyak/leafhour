@@ -296,7 +296,12 @@
   <form id="transcript-import-form" class="source-import" hidden>
     <label><span data-ui="desk.videoUrl"></span><input type="url" id="transcript-import-url" required maxlength="2048" placeholder="https://" autocomplete="off" inputmode="url"></label>
     <label><span data-ui="desk.title"></span><input id="transcript-title" required maxlength="200" autocomplete="off"></label>
-    <label><span data-ui="desk.text"></span><textarea id="transcript-text" rows="5" required></textarea></label>
+    <div class="transcript-input">
+      <label for="transcript-text" data-ui="desk.text"></label>
+      <button id="transcript-browse" type="button" data-ui="desk.chooseFile"></button>
+      <input id="transcript-file" type="file" accept=".vtt,.srt,.txt" hidden>
+    </div>
+    <textarea id="transcript-text" rows="5" required></textarea>
     <p class="muted" data-ui="desk.videoHint"></p>
     <button id="transcript-import-submit" type="submit" class="primary full" data-ui="portal.article.open">导入并阅读</button>
     <p id="transcript-import-status" class="status" role="status"></p>

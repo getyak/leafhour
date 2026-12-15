@@ -1,5 +1,5 @@
 import {readingBookUrl} from './library-workspace.mjs';
-import {t,onUiLocaleChange,bindUi,uiHref} from './ui-locale.mjs';
+import {t,onUiLocaleChange,bindUi,uiHref,getUiLocale} from './ui-locale.mjs';
 
 const safeUrl=value=>{
   try{
@@ -47,6 +47,7 @@ export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNaviga
     if(!dialog.open)return;
     const expanded=new Set([...list.querySelectorAll('details[open]')].map(el=>el.dataset.url));
     list.replaceChildren();
+    const dateFormat=new Intl.DateTimeFormat(getUiLocale(),{month:'short',day:'numeric'});
     for(const feed of feeds){
       const group=document.createElement('details'),heading=node('summary',feed.title),actions=node('div','');
       group.dataset.url=feed.url;
@@ -68,6 +69,12 @@ export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNaviga
         link.target='_blank';
         link.rel='noopener noreferrer';
         row.className='feed-entry';
+        if(Number.isFinite(Date.parse(entry.publishedAt))){
+          const time=node('time',dateFormat.format(new Date(entry.publishedAt)));
+          time.dateTime=entry.publishedAt;
+          time.title=new Date(entry.publishedAt).toLocaleString(getUiLocale());
+          row.append(time);
+        }
         const saved=known.get(entry.url);
         row.append(link,button(saved?saved.resume?.passageId?'dash.read.continue':'desk.open':kind==='article'?'feeds.choose':'feeds.paste',()=>{
           dialog.close();

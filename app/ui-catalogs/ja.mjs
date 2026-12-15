@@ -1,6 +1,9 @@
 // GET-192 immutable ja UI catalogue. Fixed public stateless ID→string
 // data with the same keys as app/ui-catalogs/en.mjs. No logic lives here.
 export default Object.freeze({
+  "desk.chooseFile": "字幕ファイルを選ぶ",
+  "desk.fileError": "2 MB 以内の UTF-8 の字幕またはテキストファイルを選んでください。",
+  "reader.article.diagram": "原文で図を確認",
   "feeds.title": "購読",
   "feeds.hint": "公開 RSS、Atom または YouTube チャンネル（/channel/…）の URL を貼り付けます。購読はこのブラウザに保存し、開くと更新します。選択した項目だけを追加します。",
   "feeds.url": "フィード URL",

@@ -8,3 +8,6 @@ body[data-paginated=true] .book-page .passage p.source-preformatted[lang]{box-si
 .source-resource-links.source-time{margin:0;font:500 14px/1.5 var(--sans);font-variant-numeric:tabular-nums}
 .source-time a{display:inline-flex;align-items:center;min-height:44px;padding:0;color:var(--accent);text-decoration:none}
 .source-time a:hover{text-decoration:underline}
+.source-resource-links.source-article{margin:0;font:500 14px/1.6 var(--sans)}
+.source-article a{min-height:0;padding:4px 0;color:var(--accent);text-decoration:none}
+.source-article a:hover{text-decoration:underline}
