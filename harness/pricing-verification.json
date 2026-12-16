@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "model": "deepseek-flash",
   "modelVersion": "DeepSeek-V4.1-Flash-1017",
-  "observedAt": "2026-12-15T06:13:01.655Z",
+  "observedAt": "2026-12-16T09:45:59.175Z",
   "reviewer": "Automated renewal: both official pricing pages are byte-identical to the previous receipt (sha256 and byte length match), so the model version, token rates and standalone tool fees are unchanged.",
   "sources": [
     {
