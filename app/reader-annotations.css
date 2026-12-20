@@ -59,6 +59,8 @@ body[data-annotations-visible=false] .reader-highlight,body[data-annotations-sta
 
 body[data-annotations-visible=false] .reader-highlight{cursor:inherit}
 .paragraph-tools[data-excerpt=true] #show-comment{display:none}
+/* A text selection offers excerpt actions, not the paragraph's layer and translation switches. */
+.paragraph-tools[data-excerpt=true]>:is(#show-xray,#show-original,#show-annotations,#translate-passage){display:none!important}
 
 @media(max-width:767px){.book-page,body[data-paginated=true] .book-page{width:calc(100% - 64px)}.reader-annotation-controls{margin-inline:16px}.reading-tools-panel .reader-annotation-controls{margin-inline:0}}
 

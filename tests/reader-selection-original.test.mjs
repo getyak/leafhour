@@ -62,3 +62,24 @@ test('comparison keeps a translated excerpt exact and describes unavailable vari
  assert.equal(content.querySelectorAll('[data-translation-variant]').length,1);
  assert.ok(content.textContent.includes('reader.selection.noTranslation'));
 });
+
+test('translated selections offer source comparison while original selections stay quiet',async()=>{
+ const {excerptNeedsSourceComparison}=await import('../app/share-model.mjs');
+ const original=snapshot([{passageId:'p1',language:'en',variant:'interpretive',start:0,end:5,text:'First'}]);
+ const translated=snapshot([{passageId:'p1',language:'zh',variant:'interpretive',start:0,end:3,text:'第一句'}]);
+ assert.equal(excerptNeedsSourceComparison(original),false);
+ assert.equal(excerptNeedsSourceComparison(translated),true);
+ assert.equal(excerptNeedsSourceComparison({...original,parts:[...original.parts,...translated.parts]}),true);
+ assert.equal(excerptNeedsSourceComparison(null),false);
+ assert.equal(excerptNeedsSourceComparison({}),false);
+});
+test('excerpt toolbar keeps one translation entry and hides paragraph switches while selecting',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const css=await readFile(new URL('../app/reader-annotations.css',import.meta.url),'utf8');
+ assert.match(css,/\.paragraph-tools\[data-excerpt=true\]>:is\(#show-xray,#show-original,#show-annotations,#translate-passage\)\{display:none!important\}/);
+ const source=await readFile(new URL('../app/reader.js',import.meta.url),'utf8');
+ assert.match(source,/\$\('selection-view-original'\)\.hidden=!excerptNeedsSourceComparison\(excerpt\)/);
+ assert.ok(source.includes('excerptNeedsSourceComparison,paragraphSnapshot,validateExcerpt'));
+ const html=await readFile(new URL('../app/index.html',import.meta.url),'utf8');
+ assert.equal((html.match(/id="selection-view-original"/g)||[]).length,1,'one compare-source entry');
+});

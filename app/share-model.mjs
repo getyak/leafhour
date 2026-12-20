@@ -71,6 +71,11 @@ export function paragraphSnapshot(book,p,chapterId,language='zh',variant='interp
  const text=textFor(p,language,variant);if(!text?.trim())throw Error('这段文字尚未准备好。');
  return {bookId:book.bookId,contentVersion:book.contentVersion,chapterId,parts:[{passageId:p.id,language,variant,start:0,end:text.length,text}]};
 }
+// "Compare source" only adds information when the selected text is a
+// translation. Selecting the original language would just repeat the quote.
+export function excerptNeedsSourceComparison(snapshot){
+  return Array.isArray(snapshot?.parts)&&snapshot.parts.some(part=>part&&typeof part==='object'&&part.language!=='en');
+}
 export function captureDOMSelection(selection,paragraphMap,book){
  const parts=[];
  for(const {node,start,end} of selectedReadingSlices(selection,document)){
