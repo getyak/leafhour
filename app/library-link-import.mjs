@@ -38,14 +38,14 @@ export function mountLinkImport({t,getUiLocale,onUiLocaleChange,api,ownerScope,o
   const source=$('link-feed'),subscribe=$('link-subscribe'),saveManual=$('transcript-import-submit');
   const image=$('link-thumbnail'),message='transcript-import-status';
   const title=$('transcript-title'),text=$('transcript-text'),drafts=new Map();
-  let preview=null,request=null,manualMode=false,generatedTitle='',sourceKey='',timer;
+  let preview=null,request=null,manualMode=false,generatedTitle='',sourceKey='',timer,completed=false,deferred=null;
   const value=()=>url.value.trim();
   const saved=()=>findSaved(youtubeLink(value())||preview?.url||value());
   const label=(node,id,params)=>own(node,{id,params});
   const current=op=>request===op&&ownerScope.isCurrent(op.ticket);
   function begin(kind){
     const op={kind,ticket:ownerScope.capture(),controller:new AbortController(),dialog:form.closest('dialog')};
-    request=op;
+    request=op;completed=false;
     status(message,'');
     paint();
     return op;
@@ -53,7 +53,12 @@ export function mountLinkImport({t,getUiLocale,onUiLocaleChange,api,ownerScope,o
   function finish(op){
     if(!current(op))return;
     request=null;
-    paint();
+    const waiting=deferred;
+    deferred=null;
+    // A dialog opened while a save was in flight waited for this form. Attach
+    // it only after the request settles, instead of carrying busy state across.
+    if(waiting&&$(waiting.slot)?.closest('dialog')?.open)reveal(waiting.slot,waiting.entry,{fresh:waiting.fresh});
+    else paint();
   }
   function setChoices(control,choices){
     const selected=control.value;
@@ -129,7 +134,7 @@ export function mountLinkImport({t,getUiLocale,onUiLocaleChange,api,ownerScope,o
   }
   function reset(){
     cancelPreview();
-    preview=null;
+    preview=null;completed=false;
     const next=youtubeLink(value())||value();
     if(next!==sourceKey){
       if(sourceKey){
@@ -203,6 +208,7 @@ export function mountLinkImport({t,getUiLocale,onUiLocaleChange,api,ownerScope,o
     try{
       const data=await api('/api/library/'+route+'/import',input,{signal:op.controller.signal});
       if(!current(op))return;
+      completed=true;
       if(data.status==='archived')status(message,{id:'desk.archived'});
       else if(!op.detached&&op.dialog.open&&!form.hidden)openBook(data.bookId);
       else void refresh().then(paint).catch(()=>{});
@@ -221,7 +227,8 @@ export function mountLinkImport({t,getUiLocale,onUiLocaleChange,api,ownerScope,o
       const result=await subscriptions.subscribe(source.value,preview.feed);
       if(!current(op))return;
       if(!result)status(message,{id:result===null?'feeds.unsaved':'feeds.working'},true);
-      else if(result!==source.value&&preview.kind==='page'){
+      else completed=true;
+      if(result&&result!==source.value&&preview.kind==='page'){
         preview.feeds.find(item=>item.url===source.value).url=result;
         source.selectedOptions[0].value=result;
       }
@@ -253,26 +260,37 @@ export function mountLinkImport({t,getUiLocale,onUiLocaleChange,api,ownerScope,o
   source.addEventListener('change',()=>{status(message,'');paintSubscription();});
   subscribe.addEventListener('click',follow);
   for(const dialog of [$('upload-dialog'),$('feed-dialog')]){
-    dialog.addEventListener('close',()=>{if(form.closest('dialog')===dialog&&!dialog.open)leave();});
+    dialog.addEventListener('close',()=>{
+      if(deferred&&$(deferred.slot)?.closest('dialog')===dialog)deferred=null;
+      if(form.closest('dialog')===dialog&&!dialog.open)leave();
+    });
+  }
+  function reveal(slot,entry,{fresh=false}={}){
+    const parent=$(slot),moving=parent!==form.parentElement;
+    // Never move a link that is still being imported or followed into the
+    // other dialog. Keep its dialog slot and draft until the request settles.
+    if(request&&request.kind!=='preview'){
+      if(moving){deferred={slot,entry,fresh};return;}
+      form.hidden=false;paint();return;
+    }
+    deferred=null;
+    if(moving)parent.append(form);
+    form.hidden=false;
+    // Closing a dialog keeps a typed link, preview or error for the next open.
+    // Only a completed action clears the shared form on a fresh open.
+    if(entry||fresh&&!manualMode&&completed){
+      url.value=entry?.url||'';
+      reset();
+    }else paint();
+    if(entry){
+      if(!title.value)generatedTitle=title.value=entry.title.slice(0,200);
+      if(manualMode)text.focus();else void inspect();
+    }else url.focus();
   }
   onUiLocaleChange(paint);
   paint();
   return {leave,paintSubscription,
-    clear(){request?.controller.abort();request=null;sourceKey=generatedTitle='';drafts.clear();form.reset();reset();},
-    show(slot,entry,{fresh=false}={}){
-      const parent=$(slot);
-      const moving=parent!==form.parentElement;
-      if(moving)parent.append(form);
-      form.hidden=false;
-      if(request&&request.kind!=='preview')return;
-      if(moving||entry||(fresh&&!manualMode)){
-        url.value=entry?.url||'';
-        reset();
-      }else paint();
-      if(entry){
-        if(!title.value)generatedTitle=title.value=entry.title.slice(0,200);
-        if(manualMode)text.focus();else void inspect();
-      }else url.focus();
-    }
+    clear(){request?.controller.abort();request=null;completed=false;deferred=null;sourceKey=generatedTitle='';drafts.clear();form.reset();reset();},
+    show:reveal
   };
 }

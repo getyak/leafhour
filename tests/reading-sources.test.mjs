@@ -301,3 +301,93 @@ test('switching dialogs and changing links discards stale previews, with indepen
   assert.equal($('link-subscription').hidden,true);
   assert.equal($('link-read').hidden,true);
 });
+
+test('a slow import keeps its form out of the other dialog and reopening keeps the typed link after failure',async t=>{
+  const {document,Event}=parseHTML(await readFile(new URL('../app/home.html',import.meta.url),'utf8'));
+  const $=id=>document.getElementById(id);
+  const form=$('link-import-form'),input=$('link-import-url'),check=$('link-preview'),read=$('link-read'),feedDialog=$('feed-dialog'),uploadDialog=$('upload-dialog');
+  const browser={document,Option:function(name,value){const o=document.createElement('option');o.value=value;o.textContent=name;return o;}};
+  for(const [key,value]of Object.entries(browser)){const old=Object.getOwnPropertyDescriptor(globalThis,key);Object.defineProperty(globalThis,key,{configurable:true,value});t.after(()=>{if(old)Object.defineProperty(globalThis,key,old);else delete globalThis[key];});}
+  form.reportValidity=input.reportValidity=()=>true;
+  const calls=[],opened=[],pending=Promise.withResolvers();
+  const api=async(path,body)=>{
+    calls.push({path,body});
+    if(path.endsWith('/links/preview'))return {title:'Essay',kind:'page',feeds:[],url:body.url};
+    if(path.endsWith('/articles/import'))return pending.promise;
+    throw Error('unexpected '+path);
+  };
+  const controller=mountLinkImport({
+    t:id=>id,getUiLocale:()=> 'en',onUiLocaleChange:()=>{},api,
+    ownerScope:{capture:()=>1,isCurrent:ticket=>ticket===1},
+    own:(node,{id})=>{node.textContent=id;},
+    status:(id,value,error)=>{const el=$(id);if(el){el.textContent=value?.id||value||'';el.dataset.error=String(!!error);}},
+    findSaved:()=>null,openBook:id=>opened.push(id),refresh:async()=>{},
+    subscriptions:{has:()=>false,subscribe:async()=>null}
+  });
+  const change=value=>{input.value=value;input.dispatchEvent(new Event('input'));};
+  const tick=()=>new Promise(resolve=>setImmediate(resolve));
+  uploadDialog.open=true;
+  controller.show('upload-link-slot',null,{fresh:true});
+  change('https://publisher.example/essay');
+  check.click();await tick();
+  assert.equal($('link-title').textContent,'Essay');
+  read.click();await tick();
+  assert.equal(calls.at(-1).path,'/api/library/articles/import');
+  // Close Add while the import is still in flight, then open Subscriptions.
+  uploadDialog.open=false;uploadDialog.dispatchEvent(new Event('close'));
+  feedDialog.open=true;
+  controller.show('feed-link-slot',null,{fresh:true});
+  assert.equal(form.parentElement.id,'upload-link-slot','a busy import stays out of the subscription dialog');
+  assert.equal(read.disabled,true);
+  // The weak connection fails the import; the form attaches only once clear.
+  pending.reject(Object.assign(Error('network'),{status:0}));
+  await tick();await tick();
+  assert.equal(form.parentElement.id,'feed-link-slot');
+  assert.equal(input.value,'https://publisher.example/essay','the failed link is kept for retry');
+  assert.equal($('transcript-import-status').dataset.error,'true');
+  // Leaving Subscriptions and reopening Add keeps the typed link, preview and error.
+  feedDialog.open=false;feedDialog.dispatchEvent(new Event('close'));
+  uploadDialog.open=true;
+  controller.show('upload-link-slot',null,{fresh:true});
+  assert.equal(form.parentElement.id,'upload-link-slot');
+  assert.equal(input.value,'https://publisher.example/essay');
+  assert.equal($('transcript-import-status').dataset.error,'true');
+  assert.equal($('link-title').textContent,'Essay');
+  assert.deepEqual(opened,[]);
+});
+
+test('a completed article import clears the shared link form on the next fresh open',async t=>{
+  const {document,Event}=parseHTML(await readFile(new URL('../app/home.html',import.meta.url),'utf8'));
+  const $=id=>document.getElementById(id);
+  const form=$('link-import-form'),input=$('link-import-url'),check=$('link-preview'),read=$('link-read'),uploadDialog=$('upload-dialog');
+  const browser={document,Option:function(name,value){const o=document.createElement('option');o.value=value;o.textContent=name;return o;}};
+  for(const [key,value]of Object.entries(browser)){const old=Object.getOwnPropertyDescriptor(globalThis,key);Object.defineProperty(globalThis,key,{configurable:true,value});t.after(()=>{if(old)Object.defineProperty(globalThis,key,old);else delete globalThis[key];});}
+  form.reportValidity=input.reportValidity=()=>true;
+  const opened=[];
+  const api=async(path,body)=>{
+    if(path.endsWith('/links/preview'))return {title:'Essay',kind:'page',feeds:[],url:body.url};
+    if(path.endsWith('/articles/import'))return {bookId:'saved'};
+    throw Error('unexpected '+path);
+  };
+  const controller=mountLinkImport({
+    t:id=>id,getUiLocale:()=> 'en',onUiLocaleChange:()=>{},api,
+    ownerScope:{capture:()=>1,isCurrent:ticket=>ticket===1},
+    own:(node,{id})=>{node.textContent=id;},status:()=>{},
+    findSaved:()=>null,openBook:id=>opened.push(id),refresh:async()=>{},
+    subscriptions:{has:()=>false,subscribe:async()=>null}
+  });
+  const tick=()=>new Promise(resolve=>setImmediate(resolve));
+  uploadDialog.open=true;
+  controller.show('upload-link-slot',null,{fresh:true});
+  input.value='https://publisher.example/essay';input.dispatchEvent(new Event('input'));
+  check.click();await tick();
+  read.click();await tick();
+  assert.deepEqual(opened,['saved']);
+  uploadDialog.open=false;uploadDialog.dispatchEvent(new Event('close'));
+  uploadDialog.open=true;
+  controller.show('upload-link-slot',null,{fresh:true});
+  assert.equal(input.value,'','a completed import starts the next one cleanly');
+  assert.equal($('link-summary').hidden,true);
+  assert.equal($('link-read').hidden,true);
+  assert.equal(form.parentElement.id,'upload-link-slot');
+});
