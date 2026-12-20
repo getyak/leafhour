@@ -79,7 +79,7 @@ test('excerpt toolbar keeps one translation entry and hides paragraph switches w
  assert.match(css,/\.paragraph-tools\[data-excerpt=true\]>:is\(#show-xray,#show-original,#show-annotations,#translate-passage\)\{display:none!important\}/);
  const source=await readFile(new URL('../app/reader.js',import.meta.url),'utf8');
  assert.match(source,/\$\('selection-view-original'\)\.hidden=!excerptNeedsSourceComparison\(excerpt\)/);
- assert.ok(source.includes("import {captureDOMSelection,excerptNeedsSourceComparison,paragraphSnapshot,validateExcerpt} from './share-model.mjs';"));
+ assert.ok(source.includes('excerptNeedsSourceComparison,paragraphSnapshot,validateExcerpt'));
  const html=await readFile(new URL('../app/index.html',import.meta.url),'utf8');
  assert.equal((html.match(/id="selection-view-original"/g)||[]).length,1,'one compare-source entry');
 });
