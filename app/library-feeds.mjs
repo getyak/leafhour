@@ -25,7 +25,7 @@ export function youtubeLink(value){
 const keyFor=value=>youtubeLink(value)||value;
 const kindFor=url=>/^(?:(?:www\.|m\.)?(?:youtube|bilibili)\.com|youtu\.be)$/.test(new URL(url).hostname)?'transcript':'article';
 
-export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNavigation,choose,onOpen,onChange}){
+export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNavigation,choose,onOpen,onChange,window=globalThis.window,document=globalThis.document}){
   const $=id=>document.getElementById(id);
   const trigger=$('feed-open'),latest=$('feed-latest'),dialog=$('feed-dialog'),list=$('feed-list');
   let known=new Map(),key='',feeds=[],pending=new Set(),failed=new Set(),message='',selected='';
@@ -67,7 +67,8 @@ export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNaviga
       const refresh=button('feeds.refresh',()=>load(feed.url,feed));
       refresh.disabled=pending.has(feed.url);
       const remove=button('feeds.remove',()=>{
-        if(save(feeds.filter(row=>row!==feed)))failed.delete(feed.url);
+        const stored=readStored()??feeds;
+        if(writeFeeds(stored.filter(row=>row.url!==feed.url)))failed.delete(feed.url);
         paint();
       });
       actions.append(node('span',new URL(feed.url).hostname),refresh,remove);
@@ -98,7 +99,20 @@ export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNaviga
     }
     selected='';
   }
-  function save(next){
+  function parseStored(raw){
+    try{
+      const parsed=raw?JSON.parse(raw):[];
+      return Array.isArray(parsed)?parsed.filter(validFeed):null;
+    }catch{return null;}
+  }
+  // Storage is the shared source of truth: another tab may have added or
+  // removed a subscription since this tab last painted.
+  function readStored(){
+    if(!key)return [];
+    try{return parseStored(storage.getItem(key));}
+    catch{return null;}
+  }
+  function writeFeeds(next){
     try{
       if(next.length)storage.setItem(key,JSON.stringify(next));
       else storage.removeItem(key);
@@ -110,6 +124,14 @@ export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNaviga
       return false;
     }
   }
+  function storeChanged(event){
+    if(!key||event.key!==key)return;
+    const next=parseStored(event.newValue);
+    if(next===null){message='feeds.unsaved';paint();return;}
+    feeds=next;
+    for(const url of [...failed])if(!next.some(feed=>feed.url===url))failed.delete(url);
+    paint();
+  }
   async function load(url,prior,preview){
     if(!key||pending.has(url))return;
     const ticket=ownerScope.capture();
@@ -118,12 +140,18 @@ export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNaviga
     paint();
     try{
       const feed=preview||await api('/api/library/feeds/read',{url},ticket);
-      if(!ownerScope.isCurrent(ticket)||prior&&!feeds.includes(prior))return;
+      if(!ownerScope.isCurrent(ticket))return;
       if(!validFeed(feed))throw Error();
+      const stored=readStored();
+      if(stored===null){message='feeds.unsaved';return null;}
+      // A subscription removed in another tab must not come back when this
+      // tab's refresh or subscribe request finishes.
+      if(prior&&!stored.some(row=>row.url===prior.url))return;
       const snapshot={...feed,checked:Date.now()};
-      const next=feeds.filter(row=>row!==prior&&row.url!==feed.url);
-      next.splice(prior?feeds.indexOf(prior):0,0,snapshot);
-      if(save(next)){
+      const next=stored.filter(row=>row.url!==feed.url);
+      const index=prior?stored.findIndex(row=>row.url===prior.url):-1;
+      next.splice(index<0?0:index,0,snapshot);
+      if(writeFeeds(next)){
         failed.delete(url);
         if(!prior)selected=feed.url;
         return feed.url;
@@ -144,6 +172,8 @@ export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNaviga
   function open(url){
     closeNavigation();
     if(!ensureUser()||!key)return;
+    const stored=readStored();
+    if(stored!==null)feeds=stored;
     selected=url||feeds[0]?.url;
     onOpen?.();
     dialog.showModal();
@@ -151,6 +181,7 @@ export function mountLibraryFeeds({api,ownerScope,storage,ensureUser,closeNaviga
   }
   trigger.addEventListener('click',()=>open());
   onUiLocaleChange(paint);
+  window?.addEventListener?.('storage',storeChanged);
   function reset(){
     key=message=selected='';
     pending=new Set();
