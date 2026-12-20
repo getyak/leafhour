@@ -1,46 +1,46 @@
 {
-  "schemaVersion": 1,
-  "model": "deepseek-flash",
-  "modelVersion": "DeepSeek-V4.1-Flash-1214",
-  "observedAt": "2026-12-17T03:47:59.252Z",
-  "reviewer": "Manual re-verification 2026-12-17: official DeepSeek pricing pages drifted with identical byte lengths (29764 CNY / 29608 USD); line-by-line rate check shows all deepseek-flash token and Search/Fetch tool rates unchanged (CNY peak input-miss 2, output 8, search/fetch 5; USD peak 0.3/0.006/1.2, off-peak 0.15/0.003/0.6, search/fetch 0.75). The only change is the served model version bump DeepSeek-V4.1-Flash-1017 -> DeepSeek-V4.1-Flash-1214, billed at the same Flash price with unchanged calling method. Receipt sha/bytes and modelVersion refreshed, check-pricing --sources matched, then window rolled forward.",
-  "sources": [
-    {
-      "currency": "CNY",
-      "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
-      "sha256": "33b803c03cc7b317bde2f00086cac0509d805c0c9f21bcf758bf49546cb3755c",
-      "bytes": 29764
-    },
-    {
-      "currency": "USD",
-      "source": "https://api-docs.deepseek.com/quick_start/pricing/",
-      "sha256": "010e213044832f0eda419b594529e3e6562dc0751e433dee488c6f658c069ae2",
-      "bytes": 29608
-    }
-  ],
-  "verifiedRates": {
-    "CNY": {
-      "peakInputMiss": 2,
-      "peakOutput": 8,
-      "searchPerThousand": 5,
-      "fetchPerThousand": 5
-    },
-    "USD": {
-      "peakInputMiss": 0.3,
-      "peakCacheRead": 0.006,
-      "peakOutput": 1.2,
-      "offpeakInputMiss": 0.15,
-      "offpeakCacheRead": 0.003,
-      "offpeakOutput": 0.6,
-      "searchPerThousand": 0.75,
-      "fetchPerThousand": 0.75
-    }
+ "schemaVersion": 1,
+ "model": "deepseek-flash",
+ "modelVersion": "DeepSeek-V4.1-Flash-1214",
+ "observedAt": "2026-12-17T03:47:59.252Z",
+ "reviewer": "Manual re-verification 2026-12-17: official DeepSeek pricing pages drifted with identical byte lengths (29764 CNY / 29608 USD); line-by-line rate check shows all deepseek-flash token and Search/Fetch tool rates unchanged (CNY peak input-miss 2, output 8, search/fetch 5; USD peak 0.3/0.006/1.2, off-peak 0.15/0.003/0.6, search/fetch 0.75). The only change is the served model version bump DeepSeek-V4.1-Flash-1017 -> DeepSeek-V4.1-Flash-1214, billed at the same Flash price with unchanged calling method. Receipt sha/bytes and modelVersion refreshed, check-pricing --sources matched, then window rolled forward.",
+ "sources": [
+  {
+   "currency": "CNY",
+   "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+   "sha256": "c6d16c2e547d00dd07afa29ec566e606829c0b89e0667f587529324d36bb9b7b",
+   "bytes": 29764
   },
-  "policy": {
-    "maximumValidityDays": 7,
-    "minimumReleaseRemainingHours": 24,
-    "harnessToolsFreeUntil": "2026-10-31T16:00:00.000Z",
-    "legacyToolFeeBasis": "standalone-upper-bound",
-    "reason": "Legacy auxiliary search now reserves the standalone tool price within its existing cost cap. The pinned adapter permits one Search call and no Fetch or internal retry; the published free-tool boundary is unchanged."
+  {
+   "currency": "USD",
+   "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+   "sha256": "6e125bc1b2492bb43c6b0457339500964e2023c845b162962ebf1f3cd6b201f3",
+   "bytes": 29608
   }
+ ],
+ "verifiedRates": {
+  "CNY": {
+   "peakInputMiss": 2,
+   "peakOutput": 8,
+   "searchPerThousand": 5,
+   "fetchPerThousand": 5
+  },
+  "USD": {
+   "peakInputMiss": 0.3,
+   "peakCacheRead": 0.006,
+   "peakOutput": 1.2,
+   "offpeakInputMiss": 0.15,
+   "offpeakCacheRead": 0.003,
+   "offpeakOutput": 0.6,
+   "searchPerThousand": 0.75,
+   "fetchPerThousand": 0.75
+  }
+ },
+ "policy": {
+  "maximumValidityDays": 7,
+  "minimumReleaseRemainingHours": 24,
+  "harnessToolsFreeUntil": "2026-10-31T16:00:00.000Z",
+  "legacyToolFeeBasis": "standalone-upper-bound",
+  "reason": "Legacy auxiliary search now reserves the standalone tool price within its existing cost cap. The pinned adapter permits one Search call and no Fetch or internal retry; the published free-tool boundary is unchanged."
+ }
 }
