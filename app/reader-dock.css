@@ -26,6 +26,11 @@ body[data-reading-immersive=true] :is(#reader-rail,#reading-header,#reading-sess
 .reader-dock-toolbar{display:flex;align-items:center;justify-content:center;gap:2px;padding:3px;min-height:50px}
 .reader-dock [hidden].reader-dock-toolbar,.reader-dock [hidden].reader-dock-expand{display:none}
 .reader-dock[data-compact=true]{width:max-content;border-radius:50%;box-shadow:0 3px 12px #17231b0d}
+/* Tucked dock leaves the text column empty on narrow screens; scrolling up or keyboard focus brings it back. */
+@media(max-width:600px){
+ .reader-dock[data-compact=true]{transform:translateY(calc(100% + 32px));opacity:0;pointer-events:none}
+ .reader-dock[data-compact=true]:focus-within{transform:none;opacity:1;pointer-events:auto}
+}
 .reader-dock-expand{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;color:var(--muted);background:transparent;cursor:pointer}
 .reader-dock-expand::before{content:'';width:3px;height:3px;border-radius:50%;background:currentColor;box-shadow:-6px 0 currentColor,6px 0 currentColor}
 .reader-dock-expand:hover,.reader-dock-expand:focus-visible{color:var(--ink);background:var(--wash)}
@@ -88,6 +93,8 @@ body[data-reading-immersive=true] :is(#reader-rail,#reading-header,#reading-sess
 body[data-reading-immersive=true] .audio-immersive-toggle:not([hidden]){display:grid;place-items:center}
 .reader-chat-workspace .library-chat-header>.audio-immersive-toggle:not([hidden]){display:grid;place-items:center;position:static;flex:none;order:2;inset:auto;margin-left:4px;background:var(--wash);border:0}
 body.has-reader-dock .book-page{padding-bottom:max(160px,calc(var(--reader-controls-clearance,80px) + 64px))}
+/* Focused reading keeps the dock, so its bottom reservation must outrank the quiet rule's base padding. */
+body.is-focused.has-reader-dock:not([data-paginated=true]) #book-page{padding-bottom:max(160px,calc(var(--reader-controls-clearance,80px) + 64px))}
 body.has-reader-dock .reading-session{bottom:var(--reader-controls-clearance,80px)}
 body[data-reading-immersive=true]{--reader-controls-clearance:0px}
 @media(max-width:600px){.reader-dock .audio-player{padding:12px 14px}}

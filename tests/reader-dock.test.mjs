@@ -185,3 +185,10 @@ test('narrow scroll can tuck controls away while reserving the same reading spac
  assert.equal(toolbar.hidden,false);
  dock.unmount();assert.equal(node.contains(control),false);
 });
+
+test('a tucked narrow dock leaves prose clear while focused reading keeps dock clearance',async()=>{
+ const css=await readFile(new URL('../app/reader-dock.css',import.meta.url),'utf8');
+ assert.match(css,/@media\(max-width:600px\)\{\s*\.reader-dock\[data-compact=true\]\{transform:translateY\(calc\(100% \+ 32px\)\);opacity:0;pointer-events:none\}/);
+ assert.match(css,/\.reader-dock\[data-compact=true\]:focus-within\{transform:none;opacity:1;pointer-events:auto\}/);
+ assert.match(css,/body\.is-focused\.has-reader-dock:not\(\[data-paginated=true\]\) #book-page\{padding-bottom:max\(160px,calc\(var\(--reader-controls-clearance,80px\) \+ 64px\)\)\}/);
+});
