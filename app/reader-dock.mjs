@@ -102,15 +102,17 @@ export function mountReaderDock({document=globalThis.document,window=document.de
   if(body.style.getPropertyValue(clearanceProperty)!==clearance+'px')body.style.setProperty(clearanceProperty,clearance+'px');
  };
  const clearIdle=()=>{if(idleTimer!==null){window.clearTimeout?.(idleTimer);idleTimer=null;}};
- // The first screen fades the dock away after a quiet pause, so prose is not
- // left under floating controls before the reader starts scrolling. Any
- // explicit interaction or upward scroll keeps the dock open afterwards.
+ // A manual reveal ends first-screen auto-hide. Reading gestures still work.
+ const keepOpen=()=>{userRevealed=true;clearIdle();};
+ const canIdle=()=>!disposed&&!userRevealed&&!compact&&!document.hidden
+  &&document.getSelection?.()?.isCollapsed!==false&&!root.contains(document.activeElement)&&canCompact();
  const armIdle=()=>{
   clearIdle();
-  if(userRevealed||!canCompact()||compact||document.hidden)return;
+  if(!canIdle())return;
   idleTimer=window.setTimeout(()=>{
    idleTimer=null;
-   if(!disposed&&!userRevealed&&canCompact()&&!compact&&!root.contains(document.activeElement)&&document.getSelection?.()?.isCollapsed!==false){setCompact(true);schedule();}
+   if(!canIdle())return;
+   readingDelta=0;setCompact(true);schedule();
   },2600);
  };
  const layout=()=>{frame=null;if(!disposed){syncCompact();position?.layout();syncAudio();armIdle();if(moving)frame=window.requestAnimationFrame(layout);}};
@@ -128,11 +130,12 @@ export function mountReaderDock({document=globalThis.document,window=document.de
   position?.layout();syncAudio();
   if(anchor&&document.body.style.getPropertyValue(clearanceProperty)!==clearance)restoreReaderAnchor?.(anchor);
  });
- listen(root,'pointerdown',()=>{userRevealed=true;clearIdle();});
- listen(root,'focusin',()=>{userRevealed=true;clearIdle();});
- listen(root,'keydown',()=>{userRevealed=true;clearIdle();});
+ for(const type of ['pointerdown','focusin','keydown'])listen(root,type,keepOpen);
+ for(const type of ['visibilitychange','selectionchange'])listen(document,type,armIdle);
+ listen(document,'reader:tools-open',()=>{if(compact)keepOpen();schedule();});
+ listen(window,'resize',schedule);
  listen(settings,'click',()=>{if(!disposed)onSettings();});
- listen(compactButton,'click',()=>{if(!disposed){readingDelta=0;userRevealed=true;clearIdle();setCompact(false);schedule();}});
+ listen(compactButton,'click',()=>{if(!disposed){readingDelta=0;keepOpen();setCompact(false);schedule();}});
  const listenButton=document.getElementById('reader-dock-listen');
  listen(listenButton,'click',()=>{
   if(disposed)return;
@@ -146,11 +149,11 @@ export function mountReaderDock({document=globalThis.document,window=document.de
   listenButton.focus({preventScroll:true});
   action.click();
  });
- for(const type of ['reader:layout','reader:focus','reader:page','reader:chapter','reader:ready','reader:chat-layout','reader:tools-open'])listen(document,type,schedule);
+ for(const type of ['reader:layout','reader:focus','reader:page','reader:chapter','reader:ready','reader:chat-layout'])listen(document,type,schedule);
  listen(window,'scroll',schedule,{passive:true});
  const page=document.getElementById('book-page');
- // Only a reading gesture may hide controls. Restoring a location or hydrating
- // a chapter can scroll the window, so the scroll event is only used for layout.
+ // Restoring a location or hydrating a chapter can also scroll the window.
+ // Only genuine reading gestures count toward the scroll thresholds.
  const readingGesture=(event,delta)=>{
   const active=document.activeElement;
   if(!event.isTrusted||!Number.isFinite(delta)||!delta||!canCompact()||root.dataset.dragging==='true'
@@ -161,7 +164,7 @@ export function mountReaderDock({document=globalThis.document,window=document.de
   }
   readingDelta=Math.sign(delta)===Math.sign(readingDelta)?readingDelta+delta:delta;
   if(!compact&&readingDelta>=80||compact&&readingDelta<=-60){
-   if(compact){userRevealed=true;clearIdle();}
+   if(compact)keepOpen();
    setCompact(!compact);readingDelta=0;schedule();
   }
  };
