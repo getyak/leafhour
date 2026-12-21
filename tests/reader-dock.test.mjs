@@ -192,3 +192,27 @@ test('a tucked narrow dock leaves prose clear while focused reading keeps dock c
  assert.match(css,/\.reader-dock\[data-compact=true\]:focus-within\{transform:none;opacity:1;pointer-events:auto\}/);
  assert.match(css,/body\.is-focused\.has-reader-dock:not\(\[data-paginated=true\]\) #book-page\{padding-bottom:max\(160px,calc\(var\(--reader-controls-clearance,80px\) \+ 64px\)\)\}/);
 });
+
+test('a narrow first screen tucks the dock after a quiet pause and an interaction keeps it open',async()=>{
+ const {mountReaderDock}=await import('../app/reader-dock.mjs');
+ const {document,win}=fixture(await readFile(new URL('../app/index.html',import.meta.url),'utf8'));
+ const node=document.getElementById('reader-dock'),toolbar=document.getElementById('reader-dock-toolbar'),settings=document.getElementById('reader-dock-settings');
+ win.innerWidth=390;win.innerHeight=844;
+ node.getBoundingClientRect=()=>({top:778,bottom:832,width:266,height:54});
+ let timer=null;
+ win.setTimeout=(fn,ms)=>{timer={fn,ms};return 7;};
+ win.clearTimeout=()=>{timer=null;};
+ const dock=mountReaderDock({document,window:win,translate:id=>id,mountPosition:()=>({layout(){},dispose(){}})});
+ assert.equal(toolbar.hidden,false);
+ assert.equal(timer?.ms,2600,'the first-screen dock waits for a quiet pause before tucking');
+ timer.fn();win.flushFrames();
+ assert.equal(toolbar.hidden,true);assert.equal(node.dataset.compact,'true');
+ dock.unmount();
+ const quiet=mountReaderDock({document,window:win,translate:id=>id,mountPosition:()=>({layout(){},dispose(){}})});
+ assert.ok(timer,'a new narrow screen arms the quiet pause again');
+ node.dispatchEvent(new Event('pointerdown',{bubbles:true}));
+ assert.equal(timer,null,'touching the dock cancels the quiet pause');
+ assert.equal(toolbar.hidden,false);
+ assert.notEqual(node.dataset.compact,'true');
+ quiet.unmount();
+});
