@@ -66,7 +66,7 @@ export function mountReaderDock({document=globalThis.document,window=document.de
  labelCompactButton();
  if(toolbar!==root)root.append(compactButton);
 
- let drawerViewportWidth,compact=false,readingDelta=0,touch=null;
+ let drawerViewportWidth,compact=false,readingDelta=0,touch=null,idleTimer=null,userRevealed=false;
  const canCompact=()=>toolbar!==root&&window.innerWidth<=600&&document.body.dataset.paginated!=='true'
   &&document.body.dataset.readingImmersive!=='true'&&root.dataset.audio!=='true'
   &&document.getElementById('reader-lookup-actions')?.hidden!==false
@@ -101,7 +101,19 @@ export function mountReaderDock({document=globalThis.document,window=document.de
   const clearance=body.dataset.readingImmersive==='true'?0:Math.ceil(Math.max(0,bottom-root.getBoundingClientRect().top+12));
   if(body.style.getPropertyValue(clearanceProperty)!==clearance+'px')body.style.setProperty(clearanceProperty,clearance+'px');
  };
- const layout=()=>{frame=null;if(!disposed){syncCompact();position?.layout();syncAudio();if(moving)frame=window.requestAnimationFrame(layout);}};
+ const clearIdle=()=>{if(idleTimer!==null){window.clearTimeout?.(idleTimer);idleTimer=null;}};
+ // The first screen fades the dock away after a quiet pause, so prose is not
+ // left under floating controls before the reader starts scrolling. Any
+ // explicit interaction or upward scroll keeps the dock open afterwards.
+ const armIdle=()=>{
+  clearIdle();
+  if(userRevealed||!canCompact()||compact||document.hidden)return;
+  idleTimer=window.setTimeout(()=>{
+   idleTimer=null;
+   if(!disposed&&!userRevealed&&canCompact()&&!compact&&!root.contains(document.activeElement)&&document.getSelection?.()?.isCollapsed!==false){setCompact(true);schedule();}
+  },2600);
+ };
+ const layout=()=>{frame=null;if(!disposed){syncCompact();position?.layout();syncAudio();armIdle();if(moving)frame=window.requestAnimationFrame(layout);}};
  const schedule=()=>{if(!disposed&&frame===null)frame=window.requestAnimationFrame(layout);};
  const readingBounds=bounds=>{
   const chat=document.getElementById('reader-conversation');
@@ -116,8 +128,11 @@ export function mountReaderDock({document=globalThis.document,window=document.de
   position?.layout();syncAudio();
   if(anchor&&document.body.style.getPropertyValue(clearanceProperty)!==clearance)restoreReaderAnchor?.(anchor);
  });
+ listen(root,'pointerdown',()=>{userRevealed=true;clearIdle();});
+ listen(root,'focusin',()=>{userRevealed=true;clearIdle();});
+ listen(root,'keydown',()=>{userRevealed=true;clearIdle();});
  listen(settings,'click',()=>{if(!disposed)onSettings();});
- listen(compactButton,'click',()=>{if(!disposed){readingDelta=0;setCompact(false);schedule();}});
+ listen(compactButton,'click',()=>{if(!disposed){readingDelta=0;userRevealed=true;clearIdle();setCompact(false);schedule();}});
  const listenButton=document.getElementById('reader-dock-listen');
  listen(listenButton,'click',()=>{
   if(disposed)return;
@@ -146,6 +161,7 @@ export function mountReaderDock({document=globalThis.document,window=document.de
   }
   readingDelta=Math.sign(delta)===Math.sign(readingDelta)?readingDelta+delta:delta;
   if(!compact&&readingDelta>=80||compact&&readingDelta<=-60){
+   if(compact){userRevealed=true;clearIdle();}
    setCompact(!compact);readingDelta=0;schedule();
   }
  };
@@ -177,5 +193,5 @@ export function mountReaderDock({document=globalThis.document,window=document.de
  const Observer=window.MutationObserver,observer=Observer?new Observer(records=>{if(!records.some(affectsGeometry))return;const player=document.getElementById('audio-player');if(player)resize?.observe(player);schedule();}):null;
  observer?.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','aria-hidden','open','data-popover-open']});
  layout();document.dispatchEvent(new Event('reader:dock-availability'));
- return {openLogin(){return (loginReady??=import('./reader-login.mjs').then(module=>{if(!disposed)login=module.mountReaderLogin({document,session:getSession(),getReturnTo:getLoginReturn});})).then(()=>{if(!disposed)return login.open();}).catch(error=>{loginReady=null;throw error;});},updateLabels(){if(!disposed){position.updateLabels(labels());reading?.updateLabels();labelCompactButton();}},unmount(){if(disposed)return;disposed=true;setCompact(false);compactButton.remove();delete root.dataset.compact;reading?.dispose();login?.dispose();window.cancelAnimationFrame(frame);observer?.disconnect();resize?.disconnect();position.dispose();const audio=document.getElementById('audio-player');if(audio&&root.contains(audio))document.body.append(audio);document.body.style.setProperty(clearanceProperty,'0px');for(const off of listeners)off();if(trigger&&original?.isConnected!==false)original.insertBefore(host,next?.parentElement===original?next:null);root.hidden=true;document.body.classList.remove('has-reader-dock');document.dispatchEvent(new Event('reader:dock-availability'));}};
+ return {openLogin(){return (loginReady??=import('./reader-login.mjs').then(module=>{if(!disposed)login=module.mountReaderLogin({document,session:getSession(),getReturnTo:getLoginReturn});})).then(()=>{if(!disposed)return login.open();}).catch(error=>{loginReady=null;throw error;});},updateLabels(){if(!disposed){position.updateLabels(labels());reading?.updateLabels();labelCompactButton();}},unmount(){if(disposed)return;disposed=true;clearIdle();setCompact(false);compactButton.remove();delete root.dataset.compact;reading?.dispose();login?.dispose();window.cancelAnimationFrame(frame);observer?.disconnect();resize?.disconnect();position.dispose();const audio=document.getElementById('audio-player');if(audio&&root.contains(audio))document.body.append(audio);document.body.style.setProperty(clearanceProperty,'0px');for(const off of listeners)off();if(trigger&&original?.isConnected!==false)original.insertBefore(host,next?.parentElement===original?next:null);root.hidden=true;document.body.classList.remove('has-reader-dock');document.dispatchEvent(new Event('reader:dock-availability'));}};
 }
