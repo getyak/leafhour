@@ -193,26 +193,80 @@ test('a tucked narrow dock leaves prose clear while focused reading keeps dock c
  assert.match(css,/body\.is-focused\.has-reader-dock:not\(\[data-paginated=true\]\) #book-page\{padding-bottom:max\(160px,calc\(var\(--reader-controls-clearance,80px\) \+ 64px\)\)\}/);
 });
 
-test('a narrow first screen tucks the dock after a quiet pause and an interaction keeps it open',async()=>{
+async function narrowScreen(){
  const {mountReaderDock}=await import('../app/reader-dock.mjs');
  const {document,win}=fixture(await readFile(new URL('../app/index.html',import.meta.url),'utf8'));
- const node=document.getElementById('reader-dock'),toolbar=document.getElementById('reader-dock-toolbar'),settings=document.getElementById('reader-dock-settings');
+ const node=document.getElementById('reader-dock'),toolbar=document.getElementById('reader-dock-toolbar');
  win.innerWidth=390;win.innerHeight=844;
  node.getBoundingClientRect=()=>({top:778,bottom:832,width:266,height:54});
- let timer=null;
- win.setTimeout=(fn,ms)=>{timer={fn,ms};return 7;};
- win.clearTimeout=()=>{timer=null;};
+ const timers=new Map();
+ let id=0;
+ win.setTimeout=(fn,ms)=>{timers.set(++id,{fn,ms});return id;};
+ win.clearTimeout=key=>timers.delete(key);
  const dock=mountReaderDock({document,window:win,translate:id=>id,mountPosition:()=>({layout(){},dispose(){}})});
+ const expire=()=>{
+  assert.equal(timers.size,1);
+  const [[key,timer]]=timers;
+  assert.equal(timer.ms,2600);
+  timers.delete(key);timer.fn();win.flushFrames();
+ };
+ const signal=type=>{document.dispatchEvent(new Event(type));win.flushFrames();};
+ return {document,win,node,toolbar,timers,dock,expire,signal};
+}
+
+test('only visible time without a text selection counts toward the first quiet pause',async()=>{
+ const {document,toolbar,timers,dock,expire,signal}=await narrowScreen();
+ assert.equal(timers.size,1);
+ document.hidden=true;signal('visibilitychange');
+ assert.equal(timers.size,0);
+ document.hidden=false;signal('visibilitychange');
+ assert.equal(timers.size,1);
+ let selected=true;
+ document.getSelection=()=>({isCollapsed:!selected});
+ signal('selectionchange');signal('reader:layout');
+ assert.equal(timers.size,0);
+ selected=false;signal('selectionchange');
  assert.equal(toolbar.hidden,false);
- assert.equal(timer?.ms,2600,'the first-screen dock waits for a quiet pause before tucking');
- timer.fn();win.flushFrames();
- assert.equal(toolbar.hidden,true);assert.equal(node.dataset.compact,'true');
+ expire();
+ assert.equal(toolbar.hidden,true);
  dock.unmount();
- const quiet=mountReaderDock({document,window:win,translate:id=>id,mountPosition:()=>({layout(){},dispose(){}})});
- assert.ok(timer,'a new narrow screen arms the quiet pause again');
- node.dispatchEvent(new Event('pointerdown',{bubbles:true}));
- assert.equal(timer,null,'touching the dock cancels the quiet pause');
+});
+
+test('edge reveal keeps the dock available after the reading header closes',async()=>{
+ const {document,node,toolbar,timers,dock,expire,signal}=await narrowScreen();
+ expire();
+ assert.equal(node.dataset.compact,'true');
+ const session=document.getElementById('reading-session');
+ session.dataset.expanded='true';signal('reader:tools-open');
  assert.equal(toolbar.hidden,false);
- assert.notEqual(node.dataset.compact,'true');
- quiet.unmount();
+ session.dataset.expanded='false';signal('reader:layout');
+ assert.equal(timers.size,0);
+ dock.unmount();
+});
+
+test('dock interaction cancels automatic hiding even after relayout',async()=>{
+ for(const type of ['pointerdown','focusin','keydown']){
+  const {node,toolbar,timers,dock,signal}=await narrowScreen();
+  node.dispatchEvent(new Event(type));signal('reader:layout');
+  assert.equal(timers.size,0,type);
+  assert.equal(toolbar.hidden,false);
+  dock.unmount();
+ }
+});
+
+test('a pending tuck respects late blockers, viewport changes and disposal',async()=>{
+ const {document,win,toolbar,timers,dock,expire,signal}=await narrowScreen();
+ const note=document.getElementById('note-panel');
+ note.hidden=false;expire();
+ assert.equal(toolbar.hidden,false);
+ note.hidden=true;signal('reader:layout');
+ win.innerWidth=601;win.dispatchEvent(new Event('resize'));win.flushFrames();
+ assert.equal(timers.size,0);
+ win.innerWidth=600;win.dispatchEvent(new Event('resize'));win.flushFrames();
+ assert.equal(timers.size,1);
+ const pending=[...timers.values()][0];
+ dock.unmount();signal('visibilitychange');signal('selectionchange');
+ assert.equal(timers.size,0);
+ pending.fn();
+ assert.equal(toolbar.hidden,false);
 });
