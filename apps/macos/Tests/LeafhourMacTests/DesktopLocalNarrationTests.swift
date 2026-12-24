@@ -71,4 +71,115 @@ final class DesktopLocalNarrationTests: XCTestCase {
         }
         await narrator.unload()
     }
+
+#if arch(arm64)
+    func testConcurrentLocalRequestsLoadOneModelAndReuseIt() async throws {
+        let log = FakeLocalSpeechLog()
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("Leafhour-narration-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let narrator = DesktopLocalNarrator(modelDirectory: directory) { _, _ in
+            FakeLocalSpeechEngine(id: await log.nextEngineID(), log: log, delay: .milliseconds(80))
+        }
+        async let english = narrator.audio(for: "The path crossed a quiet garden.", voice: .qwen(.compact), language: "en")
+        async let chinese = narrator.audio(for: "清晨的山路穿过一座安静的花园。", voice: .qwen(.compact), language: "zh")
+        let (first, second) = try await (english, chinese)
+        XCTAssertFalse(first.isEmpty)
+        XCTAssertFalse(second.isEmpty)
+        let created = await log.created
+        let events = await log.events
+        XCTAssertEqual(created, 1)
+        XCTAssertEqual(events.filter { $0.hasSuffix("-start") }.count, 2)
+        XCTAssertEqual(events.filter { $0.hasSuffix("-end") }.count, 2)
+        XCTAssertFalse(events.contains { $0.hasPrefix("unload") })
+
+        await narrator.unload()
+        let finalEvents = await log.events
+        XCTAssertEqual(finalEvents.last, "unload-1")
+    }
+
+    func testUnloadWaitsForActiveSynthesisAndReloadsAfterward() async throws {
+        let log = FakeLocalSpeechLog()
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("Leafhour-narration-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let narrator = DesktopLocalNarrator(modelDirectory: directory) { _, _ in
+            FakeLocalSpeechEngine(id: await log.nextEngineID(), log: log, delay: .milliseconds(160))
+        }
+        let audio = Task { try await narrator.audio(for: "Hello", voice: .qwen(.compact), language: "en") }
+        try await Task.sleep(for: .milliseconds(40))
+        let release = Task { await narrator.unload() }
+        _ = try await audio.value
+        await release.value
+        var events = await log.events
+        XCTAssertEqual(events, ["synthesize-1-start", "synthesize-1-end", "unload-1"])
+
+        _ = try await narrator.audio(for: "Again", voice: .qwen(.compact), language: "en")
+        let created = await log.created
+        events = await log.events
+        XCTAssertEqual(created, 2)
+        XCTAssertEqual(events.last, "synthesize-2-end")
+    }
+
+    func testSwitchingPresetUnloadsThePreviousEngine() async throws {
+        let log = FakeLocalSpeechLog()
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("Leafhour-narration-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let narrator = DesktopLocalNarrator(modelDirectory: directory) { _, _ in
+            FakeLocalSpeechEngine(id: await log.nextEngineID(), log: log, delay: .milliseconds(20))
+        }
+        _ = try await narrator.audio(for: "Hello", voice: .qwen(.compact), language: "en")
+        _ = try await narrator.audio(for: "Hello", voice: .qwen(.full), language: "en")
+        let created = await log.created
+        let events = await log.events
+        XCTAssertEqual(created, 2)
+        XCTAssertEqual(events, ["synthesize-1-start", "synthesize-1-end",
+                                "unload-1", "synthesize-2-start", "synthesize-2-end"])
+    }
+#endif
+}
+
+private actor FakeLocalSpeechLog {
+    private(set) var created = 0
+    private(set) var events: [String] = []
+
+    func nextEngineID() -> Int {
+        created += 1
+        return created
+    }
+
+    func record(_ event: String) {
+        events.append(event)
+    }
+}
+
+private final class FakeLocalSpeechEngine: DesktopLocalSpeechEngine, @unchecked Sendable {
+    let modelFolder: URL? = nil
+    let sampleRate = 24_000
+    private let id: Int
+    private let log: FakeLocalSpeechLog
+    private let delay: Duration
+
+    init(id: Int, log: FakeLocalSpeechLog, delay: Duration) {
+        self.id = id
+        self.log = log
+        self.delay = delay
+    }
+
+    func synthesize(text: String, voice: String, language: String) async throws -> [Float] {
+        await log.record("synthesize-\(id)-start")
+        do {
+            try await Task.sleep(for: delay)
+        } catch {
+            await log.record("synthesize-\(id)-cancelled")
+            throw error
+        }
+        await log.record("synthesize-\(id)-end")
+        return [0, 0.1, 0.2, 0.3]
+    }
+
+    func unloadModels() async {
+        await log.record("unload-\(id)")
+    }
 }

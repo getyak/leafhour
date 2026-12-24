@@ -1,6 +1,20 @@
 import Foundation
 import TTSKit
 
+protocol DesktopLocalSpeechEngine: AnyObject, Sendable {
+    var modelFolder: URL? { get }
+    var sampleRate: Int { get }
+    func synthesize(text: String, voice: String, language: String) async throws -> [Float]
+    func unloadModels() async
+}
+
+extension TTSKit: DesktopLocalSpeechEngine {
+    func synthesize(text: String, voice: String, language: String) async throws -> [Float] {
+        try await generate(text: text, voice: voice, language: language,
+                           options: GenerationOptions(concurrentWorkerCount: 1)).audio
+    }
+}
+
 enum DesktopQwenListeningModel: String, CaseIterable, Codable, Sendable {
     case compact, full
 
@@ -90,35 +104,84 @@ enum DesktopLocalSpeechError: LocalizedError {
     }
 }
 
-actor DesktopLocalNarrator {
-    private let modelDirectory: URL
-    private var loaded: (preset: DesktopQwenListeningModel, engine: TTSKit)?
+/// Serializes local model work because actors are reentrant across awaits.
+/// Two Qwen model sets loading, or an unload during synthesis, causes
+/// multi-gigabyte memory spikes.
+private actor LocalSpeechWorkGate {
+    private var busy = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
 
-    init(modelDirectory: URL = URL.applicationSupportDirectory.appendingPathComponent("Leafhour/ListeningModels", isDirectory: true)) {
-        self.modelDirectory = modelDirectory
+    func acquire() async {
+        if !busy {
+            busy = true
+            return
+        }
+        await withCheckedContinuation { continuation in
+            waiters.append(continuation)
+        }
     }
 
-    func unload() { loaded = nil }
+    func release() {
+        guard !waiters.isEmpty else {
+            busy = false
+            return
+        }
+        waiters.removeFirst().resume()
+    }
+}
+
+actor DesktopLocalNarrator {
+    typealias EngineLoader = @Sendable (DesktopQwenListeningModel, URL) async throws -> any DesktopLocalSpeechEngine
+
+    private let modelDirectory: URL
+    private let engineLoader: EngineLoader
+    private let gate = LocalSpeechWorkGate()
+    private var loaded: (preset: DesktopQwenListeningModel, engine: any DesktopLocalSpeechEngine)?
+
+    init(modelDirectory: URL = URL.applicationSupportDirectory.appendingPathComponent("Leafhour/ListeningModels", isDirectory: true),
+         engineLoader: EngineLoader? = nil) {
+        self.modelDirectory = modelDirectory
+        self.engineLoader = engineLoader ?? Self.loadQwenEngine
+    }
+
+    func unload() async {
+        await gate.acquire()
+        await unloadWhileHoldingGate()
+        await gate.release()
+    }
 
     func audio(for text: String, voice: DesktopLocalListeningVoice, language: String?) async throws -> Data {
         try Task.checkCancellation()
         let input = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        await gate.acquire()
+        do {
+            try Task.checkCancellation()
+            let audio = try await audioWhileHoldingGate(for: input, voice: voice, language: language)
+            await gate.release()
+            return audio
+        } catch {
+            await gate.release()
+            throw error
+        }
+    }
+
+    private func audioWhileHoldingGate(for input: String, voice: DesktopLocalListeningVoice,
+                                       language: String?) async throws -> Data {
         switch voice {
         case .custom(let configuration):
-            unload()
+            await unloadWhileHoldingGate()
             return try await Self.requestAudio(input, configuration: configuration)
         case .qwen(let preset):
             guard DesktopQwenListeningModel.isSupported else { throw DesktopLocalSpeechError.unsupportedMac }
             guard let language = Self.qwenLanguage(language) else { throw DesktopLocalSpeechError.unsupportedLanguage }
-            let engine = try await load(preset)
+            let engine = try await loadWhileHoldingGate(preset)
             do {
                 let speaker = language == "chinese" ? "vivian" : "ryan"
-                let result = try await engine.generate(text: input, voice: speaker, language: language,
-                                                       options: GenerationOptions(concurrentWorkerCount: 1))
+                let samples = try await engine.synthesize(text: input, voice: speaker, language: language)
                 try Task.checkCancellation()
                 let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
                 defer { try? FileManager.default.removeItem(at: directory) }
-                let file = try await AudioOutput.saveAudio(result.audio, toFolder: directory, filename: "reading.wav",
+                let file = try await AudioOutput.saveAudio(samples, toFolder: directory, filename: "reading.wav",
                                                            sampleRate: engine.sampleRate, format: .wav)
                 try Task.checkCancellation()
                 return try Data(contentsOf: file)
@@ -129,34 +192,63 @@ actor DesktopLocalNarrator {
         }
     }
 
-    private func load(_ preset: DesktopQwenListeningModel) async throws -> TTSKit {
+    /// Callers hold the gate, so at most one CoreML model set is loading,
+    /// resident, or being released at a time.
+    private func loadWhileHoldingGate(_ preset: DesktopQwenListeningModel) async throws -> any DesktopLocalSpeechEngine {
         if let loaded, loaded.preset == preset { return loaded.engine }
-        unload()
+        await unloadWhileHoldingGate()
+        var created: (any DesktopLocalSpeechEngine)?
+        do {
+            let engine = try await engineLoader(preset, modelDirectory)
+            created = engine
+            try Task.checkCancellation()
+            loaded = (preset, engine)
+            created = nil
+            return engine
+        } catch {
+            if let created { await created.unloadModels() }
+            try Task.checkCancellation()
+            if error is DesktopLocalSpeechError { throw error }
+            throw DesktopLocalSpeechError.download
+        }
+    }
+
+    private func unloadWhileHoldingGate() async {
+        guard let current = loaded else { return }
+        loaded = nil
+        await current.engine.unloadModels()
+    }
+
+    private static func loadQwenEngine(_ preset: DesktopQwenListeningModel,
+                                       modelDirectory: URL) async throws -> any DesktopLocalSpeechEngine {
         // Point TTSKit directly at previously installed assets so a fresh app
         // launch can synthesize without querying Hugging Face.
         let receipt = modelDirectory.appendingPathComponent(preset.rawValue + "-v1.json")
         let installed = (try? Data(contentsOf: receipt)).flatMap { try? JSONDecoder().decode(URL.self, from: $0) }
             .flatMap { $0.isFileURL && FileManager.default.fileExists(atPath: $0.path) ? $0 : nil }
+        var created: TTSKit?
         do {
-            let tokenizerFolder = try await prepareTokenizer()
+            let tokenizerFolder = try await prepareTokenizer(in: modelDirectory)
             let config = TTSKitConfig(model: preset.variant, modelFolder: installed, downloadBase: modelDirectory,
                                       tokenizerFolder: tokenizerFolder, verbose: false,
-                                      downloadRevision: "065712357592bc0d194cf7cd91852c5cde3eb1b8", download: installed == nil)
+                                      downloadRevision: "065712357592bc0d194cf7cd91852c5cde3eb1b8", download: installed == nil,
+                                      prewarm: true, load: true)
             let engine = try await TTSKit(config)
+            created = engine
             try Task.checkCancellation()
             if installed == nil, let folder = engine.modelFolder {
                 try JSONEncoder().encode(folder).write(to: receipt, options: .atomic)
             }
-            loaded = (preset, engine)
             return engine
         } catch {
+            if let created { await created.unloadModels() }
             try Task.checkCancellation()
             if installed != nil { try? FileManager.default.removeItem(at: receipt) }
             throw DesktopLocalSpeechError.download
         }
     }
 
-    private func prepareTokenizer() async throws -> URL {
+    private static func prepareTokenizer(in modelDirectory: URL) async throws -> URL {
         let folder = modelDirectory.appendingPathComponent("qwen3-tokenizer-v1", isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let base = URL(string: "https://huggingface.co/Qwen/Qwen3-0.6B/resolve/c1899de289a04d12100db370d81485cdf75e47ca")!
