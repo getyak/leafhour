@@ -565,7 +565,12 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     private func releaseLocalModel() {
-        _ = bookAudio.serialize { [localNarrator] in await localNarrator.unload() }
+        _ = bookAudio.serialize { [weak self] in
+            // A new local playback may already have taken over before this queued
+            // release runs; keep its model instead of unloading it under playback.
+            guard let self, self.localVoice == nil else { return }
+            await self.localNarrator.unload()
+        }
     }
 
     private func clearPassagePosition() {
