@@ -2,20 +2,20 @@
   "schemaVersion": 1,
   "model": "deepseek-flash",
   "modelVersion": "DeepSeek-V4.1-Flash-1214",
-  "observedAt": "2026-12-21T03:44:53.435Z",
-  "reviewer": "Automated renewal: both official pricing pages are byte-identical to the previous receipt (sha256 and byte length match), so the model version, token rates and standalone tool fees are unchanged.",
+  "observedAt": "2026-12-29T07:52:18.392Z",
+  "reviewer": "Reviewed both official pricing tables after the page digests changed. DeepSeek-V4.1-Flash-1214, peak and off-peak rates and standalone Search and Fetch fees match the previous reference. No rates changed.",
   "sources": [
     {
       "currency": "CNY",
       "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
-      "sha256": "c6d16c2e547d00dd07afa29ec566e606829c0b89e0667f587529324d36bb9b7b",
-      "bytes": 29764
+      "sha256": "8324189b141d1faba155435088b26783d25444486ca672acdbf68ac8edd2b9a5",
+      "bytes": 29799
     },
     {
       "currency": "USD",
       "source": "https://api-docs.deepseek.com/quick_start/pricing/",
-      "sha256": "6e125bc1b2492bb43c6b0457339500964e2023c845b162962ebf1f3cd6b201f3",
-      "bytes": 29608
+      "sha256": "20c38197a8c024bffbe2a4cfde7c6b1109b996226ae3a2c0044debba3aa11d8a",
+      "bytes": 29632
     }
   ],
   "verifiedRates": {
