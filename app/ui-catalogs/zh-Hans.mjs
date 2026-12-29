@@ -2670,6 +2670,7 @@ export default Object.freeze({
   "ws.checking": "正在核对上一次整理…",
   "ws.stillWorking": "上一次整理仍在进行，稍后可以再查。",
   "ws.uncertain": "暂时无法确认结果。没有重新发送，另发请求可能会再计一次。",
+  "ws.notSent": "没有发送整理请求，笔记保持原样。",
   "ws.analysisFailed": "本次未生成可用结果，笔记仍保留。",
   "ws.scopeTitle": "选择本次使用的笔记",
   "ws.scopeCount": "已选 {count} 条，最多 24 条",

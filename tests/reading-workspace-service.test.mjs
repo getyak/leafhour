@@ -138,3 +138,16 @@ test('an edit between reservation and dispatch prevents provider access to an ob
  assert.deepEqual(await f.service.analysisStatus(owner,{id:'edited'}),{status:'failed'});
  assert.equal((await f.service.view(owner)).candidates.length,0);
 });
+
+test('deferred execution revalidates the selection after the last authorization',async t=>{
+ const {executionAuthority}=await import('../packages/domain/execution-authority.mjs');
+ let providerCalls=0,checks=0;
+ const f=await fixture(t,async()=>{
+  await executionAuthority().authorize();
+  providerCalls++;return {items:[]};
+ });
+ const authorize=async()=>{if(++checks===3)f.edit();return owner;};
+ await assert.rejects(f.service.analyze(owner,input('deferred'),{authorize}),{status:409});
+ assert.equal(checks,3);assert.equal(providerCalls,0);
+ assert.deepEqual(await f.service.analysisStatus(owner,{id:'deferred'}),{status:'failed'});
+});

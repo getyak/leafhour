@@ -323,7 +323,7 @@ struct DesktopReadingNotes: View {
                 VStack(alignment: .leading, spacing: 5) {
                     if let hit {
                         if hit.isQuote {
-                            Label(origin == "translation" ? "Quoted Translation" : "Source Quotation",
+                            Label(DesktopNoteSource.attribution(origin),
                                   systemImage: "quote.opening")
                                 .font(.caption).foregroundStyle(palette.accent)
                         }
@@ -394,7 +394,7 @@ struct DesktopReadingNotes: View {
                             .font(.caption).foregroundStyle(palette.muted)
                     }
                     if !note.quote.isEmpty {
-                        DesktopNoteSource(excerpt: note.quote, translated: note.quoteOrigin == "translation",
+                        DesktopNoteSource(excerpt: note.quote, origin: note.quoteOrigin,
                                           chapterTitle: chapterTitle(note.anchor), palette: palette)
                     }
                     if chapterTitle(note.anchor) != nil {

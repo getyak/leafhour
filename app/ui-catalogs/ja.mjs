@@ -2670,6 +2670,7 @@ export default Object.freeze({
   "ws.checking": "前の依頼を確認しています…",
   "ws.stillWorking": "前の依頼は処理中です。後ほど再度ご確認ください。",
   "ws.uncertain": "結果は未確認です。再送はしていません。新しい依頼は別の1回として数えられる場合があります。",
+  "ws.notSent": "依頼は送信されませんでした。ノートはそのままです。",
   "ws.analysisFailed": "結果は保存されませんでした。ノートはそのままです。",
   "ws.scopeTitle": "今回使う保存済みノートを選ぶ",
   "ws.scopeCount": "{count} 件選択・最大 24 件",

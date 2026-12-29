@@ -2671,6 +2671,7 @@ export default Object.freeze({
   "ws.checking": "Checking the last request…",
   "ws.stillWorking": "The last request is still in progress. Check again later.",
   "ws.uncertain": "The outcome is unknown. Nothing was resent. A new request may use another attempt.",
+  "ws.notSent": "The request wasn’t sent. Your notes are unchanged.",
   "ws.analysisFailed": "No result was saved. Your notes are unchanged.",
   "ws.scopeTitle": "Choose the saved notes to use",
   "ws.scopeCount": "{count} selected · up to 24",

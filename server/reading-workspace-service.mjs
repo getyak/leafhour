@@ -116,12 +116,18 @@ export function createReadingWorkspaceService({library,dataDir,dataStore=null,ge
   try{
    // Durable global cap makes the per-owner sponsorship limit bounded across accounts too.
    await mutate(path.join(root,'sponsored-quota.json'),{day,count:0},row=>{if(row.day!==day){row.day=day;row.count=0;}const cap=Math.min(200,Math.max(1,Number(env.NOTEBOOK_GLOBAL_DAILY_ATTEMPTS)||50));if(env.READER_USAGE_POLICY==='metered'&&row.count>=cap)fail('Notebook sponsored daily limit reached',429);row.count++;});
-   await check(user,options);const dispatchState=await read(file(user),fresh());if(dispatchState.revision!==input.workspaceRevision)fail('Workspace changed before dispatch',409);
-   // Edits to a comment do not bump the workspace revision. Recheck the
-   // selected sources, including annotation origin, after waiting for quota.
-   await snapshots(user,{scope},dispatchState);
-   await check(user,options);
-   const output=await withBackendExecutionAuthority(user,async()=>{await check(user,options);return true;},()=>generator({user,requestId:input.id,context,signal:options.signal}));const items=validateNotebookItems(output,input.kind,input.noteKeys);
+   // The Agent may wait for a worker. At both entry and deferred execution,
+   // check the sources after authorization as edits need not bump the workspace.
+   const authorizeDispatch=async()=>{
+    await check(user,options);
+    const state=await read(file(user),fresh());
+    if(state.revision!==input.workspaceRevision)fail('Workspace changed before dispatch',409);
+    await snapshots(user,{scope},state);
+    if(options.signal?.aborted)fail('Analysis cancelled',409);
+    return true;
+   };
+   await authorizeDispatch();
+   const output=await withBackendExecutionAuthority(user,authorizeDispatch,()=>generator({user,requestId:input.id,context,signal:options.signal}));const items=validateNotebookItems(output,input.kind,input.noteKeys);
    const candidate={id:input.id,kind:input.kind,status:'candidate',origin:'assistant',createdAt:new Date().toISOString(),scope,items};
    return await withCandidateDelivery(output,()=>mutate(file(user),fresh(),async row=>{await check(user,options);const request=row.requests[input.id];if(!request||request.attemptId!==attemptId||request.signature!==signature||request.status!=='pending'||row.candidates.some(existing=>existing.id===candidate.id))fail('Analysis publication conflicts with restored state',409);if(row.candidates.length>=100)fail('Workspace candidate capacity exceeded',429);if(row.revision>=Number.MAX_SAFE_INTEGER)fail('Workspace revision exhausted',409);await snapshots(user,candidate,row);await check(user,options);row.candidates.push(candidate);row.requests[input.id].status='complete';row.requests[input.id].candidateProof=candidateProof(candidate);row.revision++;return structuredClone(candidate);}));
   }catch(error){await mutate(file(user),fresh(),row=>{const request=row.requests[input.id];if(request?.attemptId===attemptId&&request.signature===signature&&request.status==='pending')request.status='failed';}).catch(()=>{});throw error;}

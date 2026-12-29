@@ -45,13 +45,15 @@ export function mountReadingWorkspace({root,api,getSession,getOwner,getBooks,ope
  const storePending=()=>{try{if(pendingChange)storage?.setItem(pendingKey(),JSON.stringify(pendingChange));else storage?.removeItem(pendingKey());}catch{}};
  try{pendingChange=JSON.parse(storage?.getItem(pendingKey())||'null');}catch{}
  const viewKey=()=>`marginalia-workspace-view:${account()}:${view.page}`;
- const persist=()=>{try{storage?.setItem(viewKey(),JSON.stringify({...view,scroll:window.scrollY}));}catch{}};
+ // The first row is preselected for wide layouts. It is not a mobile navigation.
+ const routeView=()=>!readingDetail&&window.matchMedia('(max-width: 760px)').matches?{...view,noteKey:''}:view;
+ const persist=()=>{try{storage?.setItem(viewKey(),JSON.stringify({...routeView(),scroll:window.scrollY}));}catch{}};
  try{const saved=JSON.parse(storage?.getItem(viewKey())||'null');if(saved){if(!new URLSearchParams(window.location.search).has('note'))view.noteKey=saved.noteKey||'';view.query=typeof saved.query==='string'?saved.query.slice(0,120):'';}}catch{}
  const prune=()=>{for(const node of labels.keys())if(!root.contains(node))labels.delete(node);};
  const message=(key,error=false)=>{mark(status,key);status.classList.toggle('error',error);};
  const errorMessage=error=>message(error?.status===429?'quota':error?.status===413?'reduceScope':error?.status===409?'conflict':'error',true);
  const routeUi=()=>{const values=new URLSearchParams(window.location.search).getAll('ui');return values.length===1&&['en','zh-Hans','zh-Hant','ja'].includes(values[0])?values[0]:null;};
- function updateUrl(push=false){const url=workspaceUrl(view,routeUi()),state={...(window.history.state||{}),readingWorkspace:{epoch:viewEpoch,query:view.query}};window.history[push?'pushState':'replaceState'](state,'',url);persist();if(!analysisPane.hidden){renderScope();relabel();}}
+ function updateUrl(push=false){const url=workspaceUrl(routeView(),routeUi()),state={...(window.history.state||{}),readingWorkspace:{epoch:viewEpoch,query:view.query}};window.history[push?'pushState':'replaceState'](state,'',url);persist();if(!analysisPane.hidden){renderScope();relabel();}}
  function selectNote(key,{push=false}={}){
   if(!notes.some(n=>n.key===key))return;
   const narrow=window.matchMedia('(max-width: 760px)').matches;
@@ -418,13 +420,14 @@ export function mountReadingWorkspace({root,api,getSession,getOwner,getBooks,ope
   analysis=controller;consent.checked=false;updateScopeControls();
   const id=crypto.randomUUID();
   rememberReceipt(id);
-  let reconcile=false;
+  let reconcile=false,accepted=false;
   try{
    const scope=workspaceSelection(notes,selected);
    const range=analysisKind==='review'&&view.page==='calendar'?workspaceReviewRange(view.date,scopePeriod.value):null;
    const query=scopeQuery.value+(range?'\n'+t('ws.reviewRange',range):'');
    const body={id,kind:analysisKind,query,locale:getUiLocale(),consent:true,workspaceRevision:meta.revision,...scope};
    const candidate=await api(endpoint+'/analyze',body,{signal:controller.signal});
+   accepted=true;
    if(!alive(at))return;
    const latest=await api(endpoint);
    if(!alive(at))return;
@@ -433,8 +436,10 @@ export function mountReadingWorkspace({root,api,getSession,getOwner,getBooks,ope
    results.scrollIntoView({block:'nearest',behavior:'instant'});
   }catch(error){
    if(!alive(at))return;
-   if(!controller.signal.aborted&&[400,401,403,409,413,429].includes(error?.status)){
-    rememberReceipt(null);errorMessage(error);
+   if(!accepted&&(error?.preSubmit||[400,401,403,409,413,428,429].includes(error?.status))){
+    rememberReceipt(null);
+    if(error.status===428||error.preSubmit)message('notSent',true);
+    else errorMessage(error);
     if(error.status===409)await reconcileMetadata(at);
    }else reconcile=true;
   }finally{
@@ -473,13 +478,16 @@ export function mountReadingWorkspace({root,api,getSession,getOwner,getBooks,ope
  async function exportState(){const at=ticket();try{const result=await api(endpoint+'/export');if(alive(at))download(JSON.stringify(result,null,2),'application/json','leafhour-reading-workspace.json');}catch(error){if(alive(at))errorMessage(error);}}
  async function importState(file){if(!file)return;if(file.size>2500000){message('reduceScope',true);return;}if(!window.confirm(t('ws.restoreConfirm')))return;const at=ticket();try{const backup=JSON.parse(await file.text());if(!alive(at))return;const result=await api(endpoint+'/import',{backup,baseRevision:meta.revision});if(!alive(at))return;meta=result;detailKey=null;paint();message('saved');}catch(error){if(alive(at))errorMessage(error);}finally{importFile.value='';}}
  async function loadSummary(){const at=ticket(),revision=++loadRevision;paint();try{const result=await api('/api/library/reading-summary?'+new URLSearchParams({month:view.month,timeZone}));if(!alive(at)||revision!==loadRevision)return;summary=result;paint();}catch(error){if(alive(at)&&revision===loadRevision){failed=true;errorMessage(error);retry.hidden=false;paint();}}}
- async function load(){if(disposed)return;analysis?.abort();analysis=null;checking=false;owner=getOwner();generation++;const at=ticket();failed=false;if(!getSession()?.user){loading=false;paint();return;}loading=true;message('loading');retry.hidden=true;paint();const tasks=await Promise.allSettled([api(endpoint),view.page==='calendar'?loadSummary():Promise.resolve(),loader.load(captureBooks(),{includeArchived:true})]);if(!alive(at))return;if(tasks[0].status==='fulfilled'){if(!hasLoaded||meta.revision!==tasks[0].value.revision)detailKey=null;meta=tasks[0].value;}else{failed=true;errorMessage(tasks[0].reason);}loading=false;if(tasks[0].status==='fulfilled')hasLoaded=hasLoaded||!(notes.length===0&&(noteLoad.failed.length||noteLoad.archiveFailed));if(!hasLoaded){failed=true;if(tasks[0].status==='fulfilled')message('partial',true);}paint();if(!failed){if(noteLoad.failed.length||noteLoad.archiveFailed)message('partial',true);else{labels.delete(status);status.textContent='';}}retry.hidden=!pendingChange&&!failed&&!noteLoad.failed.length&&!noteLoad.archiveFailed;if(!failed)restoreReceipt();}
+ async function load(){if(disposed)return;analysis?.abort();analysis=null;checking=false;owner=getOwner();generation++;const at=ticket();failed=false;if(!getSession()?.user){loading=false;paint();return;}loading=true;message('loading');retry.hidden=true;paint();const tasks=await Promise.allSettled([api(endpoint),view.page==='calendar'?loadSummary():Promise.resolve(),loader.load(captureBooks(),{includeArchived:true})]);if(!alive(at))return;if(tasks[0].status==='fulfilled'){if(!hasLoaded||meta.revision!==tasks[0].value.revision)detailKey=null;meta=tasks[0].value;}else{failed=true;errorMessage(tasks[0].reason);}loading=false;if(tasks[0].status==='fulfilled')hasLoaded=hasLoaded||!(notes.length===0&&(noteLoad.failed.length||noteLoad.archiveFailed));if(!hasLoaded){failed=true;if(tasks[0].status==='fulfilled')message('partial',true);}paint();if(!failed){if(noteLoad.failed.length||noteLoad.archiveFailed)message('partial',true);else{labels.delete(status);status.textContent='';}}retry.hidden=!pendingChange&&!failed&&!noteLoad.failed.length&&!noteLoad.archiveFailed;if(tasks[0].status==='fulfilled')restoreReceipt();}
  function paint(){if(disposed)return;intro.hidden=view.page==='notes';abandon.hidden=!pendingChange?.rejected;document.body.dataset.readingWorkspace=view.page;for(const [id,page]of [['library-calendar','calendar'],['library-notebook-open','notes']]){const item=document.getElementById(id);if(item){if(page===view.page)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');item.removeAttribute('aria-haspopup');item.removeAttribute('aria-controls');}}const signedIn=!!getSession()?.user,waiting=signedIn&&!failed&&(!hasLoaded||view.page==='calendar'&&!summary);arrival.setContext(view.page);if(waiting&&!arrivalPending){arrival.start();arrivalPending=true;}else if(!waiting&&arrivalPending){arrival.finish();arrivalPending=false;}root.setAttribute('aria-busy',String(loading||waiting));status.hidden=waiting;guest.hidden=signedIn;calendar.hidden=!signedIn||!hasLoaded||!summary||view.page!=='calendar';notebook.hidden=!signedIn||!hasLoaded||view.page!=='notes';calendarTab.setAttribute('aria-current',view.page==='calendar'?'page':'false');notesTab.setAttribute('aria-current',view.page==='notes'?'page':'false');document.title=t(view.page==='calendar'?'ws.calendarTitle':'ws.notesTitle')+' · Leafhour';if(signedIn){renderDates();renderDay();renderBooks();paintNotes();renderResults();}relabel();}
  function relabel(){prune();for(const [node,{render,attr}]of labels){if(attr)node.setAttribute(attr,render());else{const value=render();if(node.textContent!==value)node.textContent=value;}}document.title=t(view.page==='calendar'?'ws.calendarTitle':'ws.notesTitle')+' · Leafhour';back.href=uiHref('/library');for(const a of root.querySelectorAll('a.rw-source'))a.href=uiHref(a.getAttribute('href'));}
  function clear(){readingDetail=false;labels.delete(status);status.textContent='';reflections.clear();if(owner&&!owner.startsWith('guest:')&&owner!==getOwner()){view.noteKey='';view.bookId='';view.topicId='';}analysis?.abort();analysis=null;generation++;loadRevision++;owner=getOwner();hasLoaded=false;loading=false;failed=false;entryFailed=false;notes=[];summary=null;booksById.clear();meta={revision:0,topics:[],recordStates:{},relations:[],candidates:[],capabilities:{}};changeQueue=Promise.resolve();pendingChange=null;try{pendingChange=JSON.parse(storage?.getItem(pendingKey())||'null');}catch{}loader.clear();rowNodes.clear();draftMemory.clear();followMemory.clear();volatileDrafts.clear();selected.clear();scopeRows.clear();scopeList.replaceChildren();scopeQuery.value='';consent.checked=false;
+ newTopic.value='';importFile.value='';exports.open=false;
+ scopeFingerprint='';displayedScopeIdentity='';shown=100;
+ for(const node of [bookChoice,topicChoice,days,dayBody,bookList])node.replaceChildren();
  receipt=null;checking=false;receiptPanel.hidden=true;detailKey=null;undo=null;viewEpoch=crypto.randomUUID();analysisPane.hidden=true;results.replaceChildren();savedResults.replaceChildren();detail.replaceChildren();list.replaceChildren();search.value='';view.query='';paint();}
  search.value=view.query;search.addEventListener('input',()=>{view.query=search.value;shown=100;persist();paintNotes();});for(const [control,key]of [[bookChoice,'bookId'],[kindChoice,'kind'],[topicChoice,'topicId']])control.addEventListener('change',()=>{view[key]=control.value;shown=100;updateUrl();paintNotes();});
  const pop=()=>{const next=readWorkspaceView(window.location.search);if(!next.page)return;readingDetail=!!next.noteKey;view={...view,...next,date:next.date||today(),month:next.month||(next.date||today()).slice(0,7),query:window.history.state?.readingWorkspace?.epoch===viewEpoch?window.history.state.readingWorkspace.query||'':''};search.value=view.query;detailKey=null;paint();void loadSummary();};
  const offLocale=onUiLocaleChange(relabel);window.addEventListener('popstate',pop);window.addEventListener('pagehide',persist);updateUrl();paint();
- return {update(){if(owner!==getOwner())clear();entryFailed=false;void load();},refreshSummary(){if(!disposed&&owner===getOwner()&&view.page==='calendar')void loadSummary();},failEntry(){generation++;loadRevision++;loading=false;failed=true;entryFailed=true;message('error',true);retry.hidden=false;paint();},clear,returnTo:()=>workspaceUrl(view,routeUi()),dispose(){if(disposed)return;reflections.clear();persist();disposed=true;generation++;analysis?.abort();loader.dispose();arrival.dispose();offLocale();window.removeEventListener('popstate',pop);window.removeEventListener('pagehide',persist);root.replaceChildren();labels.clear();draftMemory.clear();followMemory.clear();volatileDrafts.clear();}};
+ return {update(){if(owner!==getOwner())clear();entryFailed=false;void load();},refreshSummary(){if(!disposed&&owner===getOwner()&&view.page==='calendar')void loadSummary();},failEntry(){generation++;loadRevision++;loading=false;failed=true;entryFailed=true;message('error',true);retry.hidden=false;paint();},clear,returnTo:()=>workspaceUrl(routeView(),routeUi()),dispose(){if(disposed)return;reflections.clear();persist();disposed=true;generation++;analysis?.abort();loader.dispose();arrival.dispose();offLocale();window.removeEventListener('popstate',pop);window.removeEventListener('pagehide',persist);root.replaceChildren();labels.clear();draftMemory.clear();followMemory.clear();volatileDrafts.clear();}};
 }
