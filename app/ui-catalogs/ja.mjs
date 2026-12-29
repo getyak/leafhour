@@ -2662,7 +2662,7 @@ export default Object.freeze({
   "ws.review": "この期間を振り返る",
   "ws.closeScope": "閉じる",
   "ws.unsaved": "未保存の変更あり",
-  "ws.materialBytes": "本文と質問は {bytes} バイトです。出典を含めて上限は {limit} バイトです。",
+  "ws.materialSize": "本文と質問だけで上限の約{share}です。出典も含めて計算します。",
   "ws.attempts": "本日の個人枠は残り {count} 回",
   "ws.checkReceipt": "状況を確認",
   "ws.leaveReceipt": "この依頼の確認を終了",

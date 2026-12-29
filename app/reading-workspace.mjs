@@ -324,7 +324,7 @@ export function mountReadingWorkspace({root,api,getSession,getOwner,getBooks,ope
   }
   const {attemptsRemaining,maxContextBytes=24576}=meta.capabilities||{};
   mark(scopeCount,'scopeCount',{count:number(selected.size)});
-  mark(budget,()=>t('ws.materialBytes',{bytes:number(bytes),limit:number(maxContextBytes)})+
+  mark(budget,()=>t('ws.materialSize',{share:new Intl.NumberFormat(getUiLocale(),{style:'percent',maximumFractionDigits:1}).format(bytes/maxContextBytes)})+
    (Number.isInteger(attemptsRemaining)?' · '+t('ws.attempts',{count:number(attemptsRemaining)}):''));
   const reason=active?'working':receipt?'checkFirst':draftSelected?'saveFirst':
    selected.size>24||bytes>maxContextBytes?'reduceScope':
