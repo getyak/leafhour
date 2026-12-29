@@ -8,6 +8,9 @@ public struct CloudShelfBook: Codable, Identifiable, Equatable, Sendable {
     public var coverPath: String? = nil
     /// Missing legacy metadata is intentionally not treated as public.
     public var visibility: String? = nil
+    /// Older servers and caches did not distinguish catalog membership.
+    public var inMyShelf: Bool? = nil
+    public var belongsToMyShelf: Bool { visibility != "public" || inMyShelf != false }
     public var description: String? = nil
     public var scopeNote: String? = nil
     public var chapterCount: Int? = nil
@@ -32,6 +35,7 @@ public struct CloudShelfBook: Codable, Identifiable, Equatable, Sendable {
         let addedAt = Self.date(json["addedAt"].string) ?? (json["visibility"].string == "private" ? Self.date(json["createdAt"].string) : nil)
         self.init(id: id, title: Self.title(json["title"]), author: json["author"].string ?? "", contentVersion: version, coverPath: json["coverImage"].string ?? legacyCover, addedAt: addedAt)
         visibility = ["public", "private"].contains(json["visibility"].string ?? "") ? json["visibility"].string : nil
+        inMyShelf = json["inMyShelf"].boolean
         description = json["description"].string
         scopeNote = json["source"]["scopeNote"].string
         chapterCount = json["chapters"].number.flatMap { $0 > 0 && $0 < 100_000 && $0.rounded() == $0 ? Int($0) : nil }

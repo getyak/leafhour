@@ -63,6 +63,18 @@ For the reading agent and AI translation, create `.env` from [`.env.example`](.e
 - **Bring your own books and keep your place.** Import books, pick up where you stopped, and open downloaded chapters offline. [Importing books](docs/book-upload-reading.md) · [Offline reading](docs/verification/2026-10-29-offline-reading-cache.md)
 - **Find what you read and wrote.** Highlights, notes and questions link back to the text. Search notes across books and export them to Markdown. The reading calendar shows what you read and how long you spent on a given day. [Reading calendar and notes](docs/reading-journal.md) · [Library export and restore](docs/library-portability.md)
 
+## Keep a line for a second reading
+
+Web, iOS and macOS open on **My shelf** with the books you imported. Browse the public-domain editions in **Community picks** and add a book to your shelf. Its edition and passage IDs stay the same. Your highlights, comments and reflections belong to your account.
+
+When a sentence gives you pause, mark it for rereading and close the editor to keep reading. You can also save a highlight, a comment or just part of an AI answer. Come back to **My reflections**, write what you think now, then reveal the earlier answer. Each addition is dated. Clearing the flag or unsaving the original explanation keeps your writing intact.
+
+Search, review and export on all three platforms. Library backups restore synced reflections and earlier notebook follow-ups. Device-only books and unsubmitted drafts stay on the device. Jump back when the edition and passage match. If the source is unavailable, the saved excerpt remains readable.
+
+After allowing AI access to reading records in privacy settings, try `/recall What did I write about freedom?` in library chat. The Agent can search your shelf across books when you forget the title. Try `/remember Add that counterexample to my reflection on freedom in Walden`. Agent additions carry their own attribution and preserve your words.
+
+External MCP apps connect to one book at a time. Adding a book grants no access. If requested and approved, `reflection:read` lets `reader_recall_reflections` search that book’s reflections, excerpts and follow-ups. Use `origin=user` for your own words. With `reflection:write`, `reader_save_reflection` and `reader_append_reflection` create or append entries attributed to the Agent. A write-only grant returns a receipt. A2A can review multiple explicitly authorized books, with personal shelf results first.
+
 ## Listen from where you left off
 
 On Mac, start listening at the current passage. The page follows the voice. Browse another chapter, jump back to the playback position or change voices without losing your place.

@@ -197,7 +197,7 @@ struct DesktopRoom: View {
     }
 
     private var isLibraryInForeground: Bool {
-        scenePhase == .active && library.reader == nil && (shelfPage == nil || shelfPage == .library)
+        scenePhase == .active && library.reader == nil && (shelfPage == nil || shelfPage == .library || shelfPage == .community)
     }
 
     private var isNarrating: Bool {
@@ -289,7 +289,10 @@ struct DesktopRoom: View {
         }
         var wasOffline = false
         for await connected in paths {
-            if connected, wasOffline, library.bookUploads.hasPendingUploads { await library.refreshIfNeeded() }
+            if connected, wasOffline {
+                if library.bookUploads.hasPendingUploads { await library.refreshIfNeeded() }
+                if library.reflections?.snapshot.pending.isEmpty == false { library.reflections?.refresh() }
+            }
             wasOffline = !connected
         }
     }
@@ -298,7 +301,11 @@ struct DesktopRoom: View {
         NavigationSplitView(columnVisibility: $split) {
             shelfSidebar
         } detail: {
-            if shelfPage == .devices {
+            if shelfPage == .reflections, let store = library.reflections {
+                DesktopReflectionBrowser(library: library, store: store, palette: appearance == .dark ? .dark : .light)
+                    .id(library.account?.id)
+                    .navigationTitle(ShelfPage.reflections.title)
+            } else if shelfPage == .devices {
                 DesktopDevices(library: library, requestSignIn: { signIn = true })
                     .id(library.account?.id)
                     .navigationTitle(String(localized: "Devices"))
@@ -309,7 +316,7 @@ struct DesktopRoom: View {
                              openLocalImporter: { beginImport(sync: false) }, showsConversation: $showingShelfConversation,
                              requestSignIn: { signIn = true },
                              onOpenConversationSource: { returningToShelfConversation = true })
-                    .navigationTitle(shelfPage == .classics ? String(localized: "Classics") : String(localized: "My Library"))
+                    .navigationTitle((shelfPage ?? .library).title)
                     .focusedSceneValue(\.libraryImport, LibraryImportActions(
                         signedIn: library.account != nil, enabled: canImport, open: beginImport
                     ))
@@ -337,7 +344,9 @@ struct DesktopRoom: View {
     private var shelfSidebar: some View {
         List(selection: $shelfPage) {
             Section("Leafhour") {
-                shelfRow("My Library", icon: "books.vertical", page: .library)
+                shelfRow("My Shelf", icon: "books.vertical", page: .library)
+                shelfRow("My Reflections", icon: "text.book.closed", page: .reflections)
+                shelfRow("Community Picks", icon: "person.2", page: .community)
                 shelfRow("Classics", icon: "book.closed", page: .classics)
                 shelfRow("Devices", icon: "laptopcomputer.and.iphone", page: .devices)
             }

@@ -22,6 +22,54 @@ final class LibraryPresentationTests: XCTestCase {
         return book
     }
 
+    func testPersonalShelfSeparatesCatalogAndKeepsItsDownloadedReadingCopy() throws {
+        let copy = try local("copy", title: "Read before", cloudID: "suggested")
+        let imported = try local("import", title: "Private")
+        var proposed = cloud("suggested", title: "Read before")
+        proposed.visibility = "public"
+        proposed.inMyShelf = false
+        var chosen = cloud("chosen", title: "Chosen")
+        chosen.visibility = "public"
+        chosen.inMyShelf = true
+        let shelf = LibraryPresentation.items(local: [copy, imported], cloud: [proposed, chosen])
+        XCTAssertEqual(Set(shelf.map(\.id)), ["local:import", "cloud:chosen"])
+        let catalog = LibraryPresentation.items(local: [copy, imported], cloud: [proposed, chosen], includeCatalog: true)
+        XCTAssertEqual(catalog.first { $0.cloud?.id == proposed.id }?.local?.id, "copy")
+        proposed.inMyShelf = true
+        let after = LibraryPresentation.items(local: [copy, imported], cloud: [proposed, chosen])
+        XCTAssertEqual(after.count, 3)
+        XCTAssertEqual(after.first { $0.cloud?.id == proposed.id }?.local, copy)
+    }
+
+    func testAnswerCaptureKeepsQuestionAndVerifiedBookReferenceOutOfPersonalWords() throws {
+        let remote = cloud("story", title: "Story")
+        let reference = try CloudJSON.decode(Data(#"{"bookId":"story","contentVersion":"v1","chapterId":"chapter","passageId":"p","quote":"Book text","layer":"original"}"#.utf8))
+        let turn = ReaderConversationTurn(id: "test-turn", question: "Why?", answer: "AI words", status: "completed",
+            contentVersion: "v1", sourceRefs: [reference])
+        let capture = try XCTUnwrap(ReflectionSource(turn: turn, book: nil, remote: remote))
+        XCTAssertFalse(capture.localOnly)
+        XCTAssertTrue(capture.mutation.text.isEmpty)
+        XCTAssertEqual(capture.mutation.excerpt, "AI words")
+        XCTAssertEqual(capture.mutation.question, "Why?")
+        XCTAssertEqual(capture.mutation.passageId, "p")
+        XCTAssertEqual(capture.mutation.quote, "Book text")
+        var wrongVersion = turn
+        wrongVersion.contentVersion = "v0"
+        XCTAssertNil(ReflectionSource(turn: wrongVersion, book: nil, remote: remote)?.mutation.passageId)
+        XCTAssertNil(ReflectionSource(turn: turn, book: nil, remote: nil))
+    }
+
+    func testRereadingStartsWithQuestionAndPersonalExportExcludesAI() throws {
+        let data = Data(#"{"id":"r","bookId":"b","contentVersion":"v","sourceKind":"answer","sourceId":"a","excerpt":"Answer","question":"Prompt","text":"First","origin":"user","createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-03T00:00:00Z","entries":[{"id":"a","text":"Agent suggestion","origin":"agent","createdAt":"2026-01-02T00:00:00Z"},{"id":"b","text":"Second","origin":"user","createdAt":"2026-01-03T00:00:00Z"}],"revisit":true}"#.utf8)
+        let item = try JSONDecoder().decode(ReadingReflection.self, from: data)
+        XCTAssertTrue(item.hidesSource)
+        XCTAssertEqual(item.prompt, "Prompt")
+        let words = item.personalExport(title: "Book")
+        XCTAssertTrue(words.contains("First") && words.contains("Second"))
+        XCTAssertTrue(words.contains("2026-01-01") && words.contains("2026-01-03"))
+        XCTAssertFalse(words.contains("Answer") || words.contains("Agent suggestion"))
+    }
+
     func testDownloadedBookAndNewerCloudVersionRemainOneReadableItem() throws {
         let saved = try local("device-book", title: "A Book", cloudID: "cloud-book")
         let remote = CloudShelfBook(id: "cloud-book", title: "A Book", author: "", contentVersion: "v2")

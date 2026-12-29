@@ -254,6 +254,7 @@ struct ChatConversationView: View {
     var onSignIn: (() -> Void)? = nil
     var onComposerFocusChange: ((Bool) -> Void)? = nil
     var sourceBook: LocalBook? = nil
+    var reflectionBook: CloudShelfBook? = nil
     var onOpenSource: ((Int, ReadingAnchor, String) -> Void)? = nil
     var expandedSourcesTurnID: String? = nil
     var librarySourceAction: ((ChatAnswerSource) -> ChatAnswerSourceAction?)? = nil
@@ -474,7 +475,7 @@ struct ChatConversationView: View {
                 if selectedMessages.contains(key) { selectedMessages.remove(key) } else { selectedMessages.insert(key) }
             },
             onShare: { role in presentShare(ids: [turn.id + ":" + role]) },
-            sourceBook: sourceBook, onOpenSource: onOpenSource, accountSourceBaseURL: cloud?.baseURL,
+            sourceBook: sourceBook, reflectionBook: reflectionBook, onOpenSource: onOpenSource, accountSourceBaseURL: cloud?.baseURL,
             expandSources: turn.id == expandedSourcesTurnID, librarySourceAction: librarySourceAction,
             questionExpanded: Binding(get: { expandedQuestions.contains(turn.id) }, set: { expanded in
                 if expanded { scrollPosition.pauseFollowing(); expandedQuestions.insert(turn.id) } else { expandedQuestions.remove(turn.id) }
@@ -1214,6 +1215,7 @@ private struct ChatTurnView: View {
     let onSelect: (String) -> Void
     let onShare: (String) -> Void
     var sourceBook: LocalBook? = nil
+    var reflectionBook: CloudShelfBook? = nil
     var onOpenSource: ((Int, ReadingAnchor, String) -> Void)? = nil
     var accountSourceBaseURL: URL? = nil
     var expandSources = false
@@ -1295,13 +1297,18 @@ private struct ChatTurnView: View {
                     Text(L("回答未完成 · 暂存片段")).font(.caption).foregroundStyle(.secondary)
                     Text(partialReply).textSelection(.enabled).accessibilityIdentifier("chat-partial-reply-" + turn.id)
                 }
-                if let toggleAnswerSpeech {
-                    Button(action: toggleAnswerSpeech) {
-                        Label(answerSpeaking ? L("停止播报") : L("听回答"),
-                              systemImage: answerSpeaking ? "stop.fill" : "speaker.wave.2")
-                            .font(.caption.weight(.medium)).frame(minHeight: 44).contentShape(Rectangle())
-                    }.buttonStyle(.plain).foregroundStyle(Color.leafInk)
-                        .accessibilityIdentifier("chat-listen-answer-" + turn.id)
+                HStack(spacing: 18) {
+                    if let toggleAnswerSpeech {
+                        Button(action: toggleAnswerSpeech) {
+                            Label(answerSpeaking ? L("停止播报") : L("听回答"),
+                                  systemImage: answerSpeaking ? "stop.fill" : "speaker.wave.2")
+                                .font(.caption.weight(.medium)).frame(minHeight: 44).contentShape(Rectangle())
+                        }.buttonStyle(.plain).foregroundStyle(Color.leafInk)
+                            .accessibilityIdentifier("chat-listen-answer-" + turn.id)
+                    }
+                    if !selecting, let source = ReflectionSource(turn: turn, book: sourceBook, remote: reflectionBook) {
+                        ReflectionCaptureButton(source: source).font(.caption.weight(.medium))
+                    }
                 }
                 ForEach(turn.generatedImages ?? []) { image in
                     ChatGeneratedImageView(image: image, resolve: { try await resolveImage(image) })

@@ -48,7 +48,7 @@ test('the README variants describe the same supported formats and sections',asyn
 });
 
 test('the READMEs and the MCP guides document the same adapter tools',async()=>{
-  const toolsOf=text=>[...new Set([...text.matchAll(/reader_(?:get|add)_[a-z_]+|reader_search/g)].map(match=>match[0]))].sort();
+  const toolsOf=text=>[...new Set([...text.matchAll(/reader_(?:get|add|recall|save|append)_[a-z_]+|reader_search/g)].map(match=>match[0]))].sort();
   const guideOf=locale=>({'en':'app/en/mcp.html','zh-CN':'app/zh-hans/mcp.html','zh-Hant':'app/zh-hant/mcp.html',ja:'app/ja/mcp.html'})[locale];
   const readmeTools={},guideTools={};
   for(const [locale,file]of Object.entries(readmes)){
@@ -58,5 +58,6 @@ test('the READMEs and the MCP guides document the same adapter tools',async()=>{
   }
   for(const [locale,tools]of Object.entries(readmeTools))assert.deepEqual(tools,readmeTools.en,locale+' README tool list drifted from English');
   for(const [locale,tools]of Object.entries(guideTools))assert.deepEqual(tools,guideTools.en,locale+' MCP guide tool list drifted from English');
+  for(const name of ['reader_recall_reflections','reader_save_reflection','reader_append_reflection'])assert.ok(readmeTools.en.includes(name));
   assert.ok(readmeTools.en.includes('reader_get_manifest'),'the documented tools must cover the manifest reader');
 });

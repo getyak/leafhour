@@ -9,3 +9,9 @@ My notes is available from the library sidebar and at `/library?notebook=1`. It 
 The reading page has one persistent Reading tools entry. Contents, appearance, current-book notes and listening share its first level, with the existing reading conversation beside them. More tools holds atmosphere, account, full screen, search and timing options. The optional layout waits for its own stylesheet before moving controls. Until then the original layout stays usable. The controls are the original nodes, so their action handlers and state remain owned by their existing controllers. Selection actions still appear beside the selected text. Escape returns through nested controls; closing the tray keeps the reading position.
 
 The changes do not start model requests, migrate data or publish personal records. The design, rubric and actual verification are recorded separately under `docs/superpowers/specs/2026-10-28-reading-journal-design.md` and `docs/verification/2026-10-28-reading-journal/`.
+
+## Reflections across devices
+
+A reader can mark a selection, comment, highlight, saved annotation or part of a book answer without writing immediately. My reflections groups the original question, selected context and dated additions. A return link needs a matching saved edition and passage. Review flags do not delete content. Older notebook follow-ups remain searchable independently of the saved annotation.
+
+The owner API at `/api/library/reflections` lists private records and accepts idempotent create, append and revisit operations. Account library backups include the thread and each entry. Restoring into a populated library merges by identity and rejects conflicting content. A Markdown file is for reading and reuse. Keep a library backup to restore structured records. Native device-only books and unsent drafts stay local.

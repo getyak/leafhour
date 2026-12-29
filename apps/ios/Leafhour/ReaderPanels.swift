@@ -23,6 +23,7 @@ private struct ReaderPanelSaveGate: ViewModifier {
 }
 
 struct ReaderPanelView: View {
+    @Environment(LibraryModel.self) private var model: LibraryModel?
     @Environment(\.locale) private var interfaceLocale
     let panel: ReaderPanel
     @Bindable var session: ReaderSession
@@ -89,6 +90,8 @@ struct ReaderPanelView: View {
                 case .note(let quote): NoteEditorPanel(quote: quote, session: session)
                 case .companion(let quote):
                     ReaderConversationPanel(session: session, tools: tools, cloud: cloud, selection: quote, library: library, title: L("旁注"), readingGuide: readingGuide, onOpenSource: onOpenAnswerSource)
+                case .reflection(let source):
+                    if let model { ReflectionEditor(model: model, initial: source) }
                 case .source(let quote):
                     ScrollView {
                         VStack(alignment: .leading, spacing: 18) {
@@ -357,6 +360,7 @@ struct ReaderAppearancePanel: View {
     }
 }
 struct ReaderRecordsPanel: View {
+    @Environment(LibraryModel.self) private var model: LibraryModel?
     @Environment(\.locale) private var interfaceLocale
     @Bindable var session: ReaderSession
     let onJump: (Int, ReadingAnchor?) -> Void
@@ -371,6 +375,14 @@ struct ReaderRecordsPanel: View {
     var body: some View {
         let _ = interfaceLocale
         List {
+            if let model {
+                NavigationLink {
+                    ReflectionList(model: model, book: session.book, jump: { index, anchor in
+                        if let onOriginalNoteJump { onOriginalNoteJump(index, anchor) }
+                        else { onJump(index, anchor) }
+                    })
+                } label: { Label(L("我的思考"), systemImage: "text.book.closed") }
+            }
             if accountStatus == .cached || accountStatus == .unavailable {
                 HStack {
                     Text(L(accountStatus == .cached ? "离线显示此前同步的笔记" : "暂时无法加载账号笔记"))
@@ -407,6 +419,7 @@ struct ReaderRecordsPanel: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(location(note.anchor)).font(.caption).foregroundStyle(Color.primary).fixedSize(horizontal: false, vertical: true)
                         Text(note.body).textSelection(.enabled)
+                        ReflectionCaptureButton(source: .init(book: session.book, note: note))
                         if let sync = preview?.syncStatus[note.id] {
                             let waiting = sync == .pending
                             let status = L(waiting ? "已保存在此设备 · 等待同步" : "已保存在此设备 · 同步未确认")

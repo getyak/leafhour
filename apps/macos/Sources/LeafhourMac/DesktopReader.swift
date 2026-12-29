@@ -24,9 +24,11 @@ struct DesktopReader: View {
     @State private var showReadingTime = false
     @State private var findQuery = ""
     @State private var noteRequest: DesktopNotesRequest?
+    @State private var reflectionTarget: DesktopReflectionTarget?
     @State private var notebookSelection = DesktopNotebookSelection()
     @State private var toolbarVisibility = DesktopReaderToolbarVisibility()
     @State private var pdfMode: Bool?
+    @State private var pdfSelection: DesktopReflectionTarget?
     @State private var showListeningTranslation = true
     @State private var playbackScrollDeferred = false
     @State private var listeningRestore: DesktopSourceLine.Request?
@@ -51,7 +53,7 @@ struct DesktopReader: View {
 
     private var readingActive: Bool {
         windowActive && library.listening.phase != .playing
-            && sidebar == nil && !showType && !showAtmosphere && !showFind && !showReadingTime
+            && sidebar == nil && reflectionTarget == nil && !showType && !showAtmosphere && !showFind && !showReadingTime
     }
     private var sidebarTab: Binding<DesktopReaderSidebarTab> {
         Binding(get: { sidebar ?? .conversation }, set: { openSidebar($0) })
@@ -82,7 +84,15 @@ struct DesktopReader: View {
                 if readPDF {
                     NativePDF(session: session, surround: palette.paper, onUserScroll: { offset in
                         toolbarVisibility.update(offset: offset, userDriven: true)
-                    })
+                    }, onSelection: { pdfSelection = $0 })
+                    .overlay(alignment: .bottomTrailing) {
+                        if let pdfSelection {
+                            Button("Worth Revisiting", systemImage: "bookmark") { reflect(pdfSelection) }
+                                .buttonStyle(.borderedProminent)
+                                .padding(16)
+                        }
+                    }
+                    .onDisappear { pdfSelection = nil }
                 } else {
                     ChapterPage(session: session, palette: palette, title: title, author: author, classic: library.readerClassic,
                                 conversation: conversation, listening: library.listening, library: library,
@@ -96,7 +106,7 @@ struct DesktopReader: View {
                                 onAsk: attachPassage, onAskSentence: attachSentence,
                                 onListen: { anchor, offset in
                                     library.listening.play(session, passageID: anchor.passageID, sourceOffset: offset)
-                                }, onNote: openNote)
+                                }, onNote: openNote, onReflect: reflect)
                 }
                 if listeningHere, library.listening.phase != .stopped {
                     ListeningBar(listening: library.listening, palette: palette, locate: locateListening, ask: {
@@ -134,6 +144,12 @@ struct DesktopReader: View {
         }
         .navigationTitle(title)
         .toolbar { toolbar }
+        .sheet(item: $reflectionTarget) { target in
+            if let store = library.reflections {
+                DesktopReflectionEditor(library: library, store: store, palette: palette, target: target)
+            }
+        }
+        .task { if session.book.cloud != nil { library.reflections?.refresh() } }
         .preferredColorScheme(paper == .system ? nil : paper.colorScheme(following: appearance))
         .disabled(library.working != nil)
         .onAppear {
@@ -213,11 +229,11 @@ struct DesktopReader: View {
             }, requestSignIn: requestSignIn, close: { sidebar = nil }, readerSidebarTab: sidebarTab,
                              focusRequest: composerFocusRequest, onRemoveAttachment: {
                 if selectedPassage == conversation.attachment { selectedPassage = nil }
-            })
+            }, onReflect: { reflect(.answer($0, in: session.book)) })
         case .notes:
             VStack(spacing: 0) {
                 DesktopReaderSidebarHeader(tab: sidebarTab, palette: palette, close: { sidebar = nil })
-                DesktopReadingNotes(session: session, loadAccountNotes: {
+                DesktopReadingNotes(library: library, onReflect: reflect, session: session, loadAccountNotes: {
                     try await library.readingNotesPreview(for: session)
                 }, onJump: openSavedNoteSource, onQuoteInChat: quoteNoteInChat, palette: palette,
                    request: $noteRequest, selection: $notebookSelection)
@@ -530,6 +546,12 @@ struct DesktopReader: View {
                                                     translatedUTF16Offset: position.translatedUTF16Offset)
     }
 
+    private func reflect(_ target: DesktopReflectionTarget) {
+        session.protectOpeningPosition()
+        if listeningHere { library.listening.followAlong = false }
+        reflectionTarget = library.reflections?.resume(target)
+    }
+
     private func openNote(_ anchor: ReadingAnchor) {
         guard let quote = DesktopReadingNotes.originalQuote(in: session, at: anchor) else { return }
         session.protectOpeningPosition()
@@ -618,6 +640,7 @@ private struct ChapterPage: View {
     var onAskSentence: (ReadingAnchor, String) -> Void
     var onListen: (ReadingAnchor, Int?) -> Void
     var onNote: (ReadingAnchor) -> Void
+    var onReflect: (DesktopReflectionTarget) -> Void
     @State private var pendingRestore: UUID?
     @State private var restoredNavigation: UUID?
     @State private var laidOut = false
@@ -885,7 +908,7 @@ private struct ChapterPage: View {
                        let offset = SourceTextOffsets(passage.text).scalarOffset(forUTF16Offset: sentence.sourceOffset)
                        onAskSentence(ReadingAnchor(chapterID: anchor.chapterID, passageID: anchor.passageID,
                                                    characterOffset: offset), sentence.quote)
-                   }, listen: { onListen(anchor, $0) }, addNote: { onNote(anchor) })
+                   }, listen: { onListen(anchor, $0) }, addNote: { onNote(anchor) }, reflect: onReflect)
             .id(passage.id)
             .background {
                 GeometryReader { frame in
@@ -1011,6 +1034,7 @@ private struct PassageRow: View {
     var askSentence: (DesktopSpokenSentence) -> Void
     var listen: (Int?) -> Void
     var addNote: () -> Void
+    var reflect: (DesktopReflectionTarget) -> Void
     private var preferences: ReaderPreferences { session.state.preferences }
     private var listeningHere: Bool { listening != nil }
     private var spokenClip: DesktopSpokenClip? { listening?.spokenClip }
@@ -1063,6 +1087,7 @@ private struct PassageRow: View {
             if !passage.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Button("Listen from Here", systemImage: "headphones") { listen(nil) }
                 Button("Ask About This Passage", systemImage: "bubble.left", action: ask)
+                Button("Worth Revisiting", systemImage: "bookmark", action: reflectOnPassage)
                 Button("Add Note to This Passage", systemImage: "note.text", action: addNote)
             }
         }
@@ -1133,6 +1158,7 @@ private struct PassageRow: View {
             passageAction("Copy Passage", image: "document.on.document", perform: copyPassage)
             passageAction("Ask About This Passage", image: "bubble.left", perform: ask)
             passageAction("Listen from Here", image: "headphones") { listen(nil) }
+            passageAction("Worth Revisiting", image: "bookmark", perform: reflectOnPassage)
             passageAction("Add Note to This Passage", image: "note.text", perform: addNote)
             if canShowOriginal {
                 passageAction(sourceExpanded ? "Hide Original" : "Show Original", image: "text.quote") {
@@ -1160,6 +1186,14 @@ private struct PassageRow: View {
         .buttonStyle(.plain)
         .foregroundStyle(palette.accent)
         .help(title)
+    }
+
+    private func reflectOnPassage() {
+        let translated = selectedTranslation ? layers.first(where: { $0.isTranslation }) : nil
+        let variant = spokenClip?.variant ?? preferences.translationVariant
+        reflect(.capture(session.book, kind: "passage", passageID: passage.id,
+                         excerpt: translated?.text ?? passage.text,
+                         layer: translated == nil ? "original" : variant.rawValue))
     }
 
     private func copyPassage() {
@@ -1233,6 +1267,12 @@ private struct PassageRow: View {
             onClearPassage: isSelected ? clearPassage : nil,
             copyPassage: isSelected ? copyPassage : nil,
             listen: listen, ask: ask, askSelection: askSentence,
+            reflectSelection: { selection in
+                let layer = variant?.rawValue ?? "original"
+                let source = "mac:\(layer):\(selection.sourceOffset):\(selection.quote.utf16.count)"
+                reflect(.capture(session.book, kind: "highlight", sourceID: source, passageID: passage.id,
+                                 excerpt: selection.quote, layer: layer))
+            },
             originalAction: segment.isTranslation && canShowOriginal ? { sourceExpanded.toggle() } : nil,
             originalIsExpanded: sourceExpanded, translationDetails: details, status: status
         )
@@ -1263,6 +1303,7 @@ private struct SelectablePassageProse: View {
     var listen: (Int?) -> Void
     var ask: () -> Void
     var askSelection: (DesktopSpokenSentence) -> Void
+    var reflectSelection: (DesktopSpokenSentence) -> Void
     var originalAction: (() -> Void)?
     var originalIsExpanded: Bool
     var translationDetails: String?
@@ -1313,9 +1354,9 @@ private struct SelectablePassageProse: View {
                     let available = geometry.size.width
                     let top = geometry.frame(in: .named(ChapterPage.coordinateSpace)).minY + selection.rect.minY
                     let y = top > 52 ? selection.rect.minY - 23 : selection.rect.maxY + 23
-                    let edge = min(150, available / 2)
+                    let edge = min(195, available / 2)
                     let x = min(max(selection.rect.midX, edge), available - edge)
-                    selectionTools(selection.range)
+                    selectionTools(selection.range, compact: available < 390)
                         .fixedSize()
                         .position(x: x, y: y)
                 }
@@ -1323,15 +1364,18 @@ private struct SelectablePassageProse: View {
         }
     }
 
-    @ViewBuilder private func selectionTools(_ range: NSRange) -> some View {
+    @ViewBuilder private func selectionTools(_ range: NSRange, compact: Bool) -> some View {
         let selected = original.flatMap { narration.sourceSelection(range, in: $0) }
         HStack(spacing: 1) {
             if let selected {
-                action("Listen from Selection", image: "play.fill") { listen(selected.sourceOffset) }
-                action("Ask about Selection", image: "bubble.left") { askSelection(selected) }
+                action("Listen from Selection", image: "play.fill", compact: compact) { listen(selected.sourceOffset) }
+                action("Ask about Selection", image: "bubble.left", compact: compact) { askSelection(selected) }
             } else if original == nil {
-                action("Listen to Original", image: "play.fill") { listen(0) }
-                action("Ask About This Passage", image: "bubble.left", perform: ask)
+                action("Listen to Original", image: "play.fill", compact: compact) { listen(0) }
+                action("Ask About This Passage", image: "bubble.left", compact: compact, perform: ask)
+            }
+            if let selection = narration.sourceSelection(range, in: playbackSource) {
+                action("Worth Revisiting", image: "bookmark") { reflectSelection(selection) }
             }
             if let originalAction {
                 action(originalIsExpanded ? "Hide Original" : "Show Original", image: "text.quote", perform: originalAction)
@@ -1350,7 +1394,7 @@ private struct SelectablePassageProse: View {
         .accessibilityLabel("Selection Actions")
     }
 
-    private func action(_ title: LocalizedStringKey, image: String, perform: @escaping () -> Void) -> some View {
+    private func action(_ title: LocalizedStringKey, image: String, compact: Bool = false, perform: @escaping () -> Void) -> some View {
         Button {
             perform()
             if image != "document.on.document" {
@@ -1359,7 +1403,7 @@ private struct SelectablePassageProse: View {
             }
         } label: {
             Group {
-                if image == "document.on.document" || image == "text.quote" {
+                if compact || image == "document.on.document" || image == "text.quote" || image == "bookmark" {
                     Label(title, systemImage: image).labelStyle(.iconOnly)
                 } else {
                     Label(title, systemImage: image).labelStyle(.titleAndIcon)

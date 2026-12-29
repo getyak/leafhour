@@ -7,7 +7,7 @@ const same=(a,b)=>typeof a==='string'&&typeof b==='string'&&a.length===b.length&
 const failure=(oauthError='invalid_request',status=400)=>Object.assign(Error('Reconnect Leafhour and approve access to one book.'),{status,oauthError});
 const field=(v,max=2048)=>typeof v==='string'&&v.length>0&&v.length<=max&&!/[\u0000-\u001f\u007f]/.test(v);
 const parameters=(params,allowed)=>{const out={};for(const [key,value]of params){if(!allowed.includes(key)||Object.hasOwn(out,key)||!field(value))throw failure();out[key]=value;}return out;};
-export const MCP_READING_SCOPES=['content','annotations','highlight:write','annotation:write'];
+export const MCP_READING_SCOPES=['content','annotations','highlight:write','annotation:write','reflection:read','reflection:write'];
 const parseScopes=value=>{
  if(typeof value!=='string')throw failure('invalid_scope');
  const scopes=value.split(' ');

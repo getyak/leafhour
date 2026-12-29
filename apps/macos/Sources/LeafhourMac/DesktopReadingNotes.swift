@@ -25,6 +25,12 @@ struct DesktopNotebookSelection {
 }
 
 struct DesktopReadingNotes: View {
+    let library: DesktopLibrary
+    let onReflect: (DesktopReflectionTarget) -> Void
+    @State private var browsingReflections = false
+    @State private var browsingSources = false
+    @State private var sources: [ReadingJournal.Note]?
+    @State private var sourceFailed = false
     let session: ReaderSession
     let loadAccountNotes: () async throws -> ReadingNotesPreview?
     let onJump: (ReaderNote) -> Void
@@ -96,6 +102,9 @@ struct DesktopReadingNotes: View {
                     selection.noteID = session.state.notes.contains(where: { $0.id == request.id }) ? request.id : nil
                 }
                 .id(request.id)
+            } else if browsingReflections, let store = library.reflections {
+                DesktopReflectionBrowser(library: library, store: store, palette: palette, session: session,
+                                         close: { browsingReflections = false })
             } else if let openedNote = selection.noteID, let note = savedNotes.first(where: { $0.id == openedNote }) {
                 noteDetail(note)
             } else {
@@ -124,6 +133,9 @@ struct DesktopReadingNotes: View {
                     .help("Add Note at Current Passage")
                     .accessibilityIdentifier("mac-reader-add-note")
                 }
+                Button("My Reflections", systemImage: "text.book.closed") { browsingReflections = true }
+                    .buttonStyle(.link)
+                    .accessibilityIdentifier("mac-notebook-reflections")
                 if !savedNotes.isEmpty || !drafts.isEmpty || selection.isFiltering {
                     searchAndFilters
                 }
@@ -141,6 +153,7 @@ struct DesktopReadingNotes: View {
 
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 18) {
+                    if session.book.cloud != nil { notebookSources }
                     if !filteredDrafts.isEmpty {
                         VStack(alignment: .leading, spacing: 2) {
                             sectionTitle(Text("Drafts on This Mac"))
@@ -164,7 +177,7 @@ struct DesktopReadingNotes: View {
                             noteGroup(Text("Saved"), notes: filteredNotes, showChapter: selection.chapterID == nil)
                         }
                     }
-                    if filteredDrafts.isEmpty && filteredNotes.isEmpty {
+                    if filteredDrafts.isEmpty && filteredNotes.isEmpty && !browsingSources {
                         if loadingAccount {
                             ProgressView("Loading account notes…").controlSize(.small)
                         } else {
@@ -187,6 +200,41 @@ struct DesktopReadingNotes: View {
                 .padding(.horizontal, 18)
                 .padding(.vertical, 16)
             }
+        }
+    }
+
+    private var notebookSources: some View {
+        DisclosureGroup("Highlights and AI Annotations", isExpanded: $browsingSources) {
+            if sourceFailed {
+                Text("Saved excerpts are unavailable. Reopen this section to retry.")
+                    .font(.caption).foregroundStyle(palette.muted)
+            } else if let sources {
+                if sources.isEmpty {
+                    Text("No Saved Excerpts").font(.caption).foregroundStyle(palette.muted)
+                }
+                ForEach(sources) { note in
+                    if let target = DesktopReflectionTarget.notebookSource(note, in: session.book) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(note.kind == "annotation" ? "AI Annotation" : "Highlight")
+                                .font(.caption.weight(.medium)).foregroundStyle(palette.muted)
+                            Text(verbatim: target.mutation.excerpt ?? "").font(bookFont(15)).lineLimit(4)
+                            Button("Worth Revisiting", systemImage: "bookmark") { onReflect(target) }
+                                .buttonStyle(.link)
+                            Divider()
+                        }.padding(.vertical, 6).frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+            } else { ProgressView().controlSize(.small) }
+        }
+        .task(id: browsingSources) {
+            guard browsingSources, let store = library.reflections else { return }
+            sources = nil
+            sourceFailed = false
+            do {
+                let notes = try await store.notebookSources(in: session.book)
+                guard !Task.isCancelled, store === library.reflections else { return }
+                sources = notes
+            } catch { if !Task.isCancelled { sourceFailed = true } }
         }
     }
 
@@ -318,6 +366,8 @@ struct DesktopReadingNotes: View {
                     Text(note.modifiedAt, format: .dateTime.year().month(.wide).day())
                         .font(.caption).foregroundStyle(palette.muted)
                     DesktopNoteMarkdown(source: note.body, palette: palette)
+                    Button("Worth Revisiting", systemImage: "bookmark") { onReflect(.note(note, in: session.book)) }
+                        .buttonStyle(.borderless).foregroundStyle(palette.accent)
                     if let status = accountNotes?.syncStatus[note.id] {
                         let waiting = status == .pending
                         Label(waiting ? "Saved on This Mac · Waiting to Sync" : "Saved on This Mac · Sync Unconfirmed",

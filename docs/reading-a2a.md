@@ -110,3 +110,7 @@ node server/a2a-reading-server.mjs /absolute/path/to/reading-grants.json
   "limit": 2
 }
 ```
+
+## 按书回顾自己的思考
+
+向网关发送结构化任务 `{"tour":"reflections","books":[{"bookId":"gutenberg-alice"}],"query":"时间"}`。每本书需单独授权 `content` 和 `reflection:read`，仅限章节的连接不能读取全书思考。可以一次选多本书，结果先列自己书架上的书。每条文字标明读者、Agent 或保存的上下文。要继续读某本书，下一条消息只选这本书，保留原查询，把它的 `nextCursor` 原样放进 `cursor`。A2A 只读，写入见 [MCP 工具](mcp-reading.md#reflection-tools)。

@@ -10,7 +10,7 @@ const label=value=>{
 };
 
 export function readingActivityDetails(tool,args,result,books){
- const details={...(args.query?{query:label(args.query)}:{})};
+ const details={...(args.query&&!tool.startsWith('reader_recall_')?{query:label(args.query)}:{})};
  if(!result||result.error)return details;
  const bookId=result.bookId||args.bookId,book=books.get(bookId);
  if(book){details.bookTitle=label(book.title);const chapterId=result.chapterId||args.chapterId;const title=result.chapterTitle||book.chapters?.find(c=>c.id===chapterId)?.title;if(title)details.chapterTitle=label(title);}

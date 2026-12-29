@@ -18,6 +18,8 @@ struct LibraryScreen: View {
     @State private var removalItems: [LibraryShelfItem] = []
     @State private var confirmingRemoval = false
     @State private var selecting = false
+    @State private var community = false
+    @State private var addingID: String?
     @State private var selectedIDs: Set<String> = []
     @State private var sharing: ShelfShareSelection?
     @State private var searching = false
@@ -64,6 +66,14 @@ struct LibraryScreen: View {
     private var allItems: [LibraryShelfItem] {
         LibraryPresentation.items(local: model.books, cloud: model.account == nil ? [] : model.cloudBooks, snapshot: model.accountShelf, localArchivedIDs: model.localArchivedIDs, pendingActions: model.accountActions)
     }
+    private var hasCatalog: Bool {
+        model.account != nil && model.cloudBooks.contains { $0.visibility == "public" && $0.inMyShelf != nil }
+    }
+    private var recommendations: [LibraryShelfItem] {
+        LibraryPresentation.items(local: model.books, cloud: model.cloudBooks, query: query, sort: .added,
+            snapshot: model.accountShelf, localArchivedIDs: model.localArchivedIDs, pendingActions: model.accountActions,
+            includeCatalog: true).filter { $0.cloud?.visibility == "public" }
+    }
     private var visibleItems: [LibraryShelfItem] {
         LibraryPresentation.items(local: model.books, cloud: model.account == nil ? [] : model.cloudBooks, query: query, filter: filter, sort: sort, pinnedIDs: pinnedIDs, snapshot: model.accountShelf, localActivity: model.localActivity, localArchivedIDs: model.localArchivedIDs, pendingActions: model.accountActions)
     }
@@ -98,7 +108,7 @@ struct LibraryScreen: View {
                 else { await model.synchronize(force: true) }
             }
             .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await model.synchronize() } } }
-            .onChange(of: model.account?.id) { _, _ in path = []; closeSearch(); selecting = false; selectedIDs = []; sharing = nil; confirmingRemoval = false; removalItems = [] }
+            .onChange(of: model.account?.id) { _, _ in path = []; community = false; addingID = nil; closeSearch(); selecting = false; selectedIDs = []; sharing = nil; confirmingRemoval = false; removalItems = [] }
             .onChange(of: model.accountShelf?.pinsInitialized) { _, _ in Task { await migrateCloudPinsIfNeeded() } }
             .onChange(of: visibleItems.map(\.id)) { _, ids in selectedIDs.formIntersection(Set(ids)) }
             .onChange(of: model.reader?.id) { _, current in if current == nil { Task { await loadResume() } } }
@@ -153,6 +163,8 @@ struct LibraryScreen: View {
         Group {
             if !didLoad && !model.hasLoadedShelf {
                 ProgressView(L("正在打开书房…")).frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if community && hasCatalog {
+                communityShelf
             } else if allItems.isEmpty && (model.accountShelf?.archivedBooks.isEmpty ?? true) && model.localArchivedIDs.isEmpty && model.jobs.isEmpty {
                 emptyLibrary
             } else if layout == .list {
@@ -191,8 +203,18 @@ struct LibraryScreen: View {
             }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            if searching {
-                shelfSearch
+            VStack(spacing: 0) {
+                if hasCatalog {
+                    Picker(L("书房范围"), selection: $community) {
+                        Text(L("我的书架")).tag(false)
+                        Text(L("社区推荐")).tag(true)
+                    }.pickerStyle(.segmented).disabled(selecting)
+                        .padding(.horizontal, 16).padding(.vertical, 6).background(Color.shelfPaper)
+                        .accessibilityIdentifier("library-collection")
+                }
+                if searching {
+                    shelfSearch
+                }
             }
         }
         .safeAreaInset(edge: .bottom) {
@@ -311,6 +333,57 @@ struct LibraryScreen: View {
         .accessibilityValue(L("\(layout.title)，按\(sort.title)排列"))
     }
 
+    private var communityShelf: some View {
+        let items = recommendations
+        return ScrollView {
+            LazyVStack(alignment: .leading, spacing: 18) {
+                if items.isEmpty { ContentUnavailableView.search(text: query) }
+                ForEach(items) { item in
+                    if let book = item.cloud {
+                        HStack(alignment: .top, spacing: 18) {
+                            Button { open(item) } label: {
+                                ShelfBookCover(title: item.displayTitle, author: item.displayAuthor, compact: false,
+                                               resource: model.coverResource(item)).frame(width: 94, height: 136)
+                            }.buttonStyle(.plain).accessibilityLabel(item.displayTitle)
+                            VStack(alignment: .leading, spacing: 5) {
+                                Text(item.displayTitle).font(.system(.headline, design: .serif))
+                                if !item.displayAuthor.isEmpty { Text(item.displayAuthor).font(.subheadline).foregroundStyle(.secondary) }
+                                if let summary = book.description, !summary.isEmpty {
+                                    Text(summary).font(.footnote).foregroundStyle(.secondary).lineLimit(3)
+                                }
+                                ViewThatFits {
+                                    HStack(spacing: 16) { recommendationActions(item, book) }.fixedSize()
+                                    VStack(alignment: .leading) { recommendationActions(item, book) }
+                                }
+                            }.frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        Divider()
+                    }
+                }
+            }.frame(maxWidth: 640).padding(20).frame(maxWidth: .infinity)
+        }.scrollDismissesKeyboard(.interactively).accessibilityIdentifier("library-community")
+    }
+    @ViewBuilder private func recommendationActions(_ item: LibraryShelfItem, _ book: CloudShelfBook) -> some View {
+        Button { open(item) } label: {
+            if model.openingCloudBookID == book.id { ProgressView() }
+            else { Text(L("阅读")).frame(minHeight: 44) }
+        }.disabled(model.openingCloudBookID != nil)
+        if book.belongsToMyShelf {
+            Label(L("已在书架"), systemImage: "checkmark").font(.footnote).foregroundStyle(.secondary)
+        } else {
+            Button {
+                addingID = book.id
+                Task {
+                    await model.addRecommendation(book)
+                    if addingID == book.id { addingID = nil }
+                }
+            } label: {
+                if addingID == book.id { ProgressView() }
+                else { Label(L("加入书架"), systemImage: "plus").frame(minHeight: 44) }
+            }.disabled(addingID != nil).accessibilityIdentifier("library-add-" + book.id)
+        }
+    }
+
     private var listShelf: some View {
         List {
             if let item = visibleResumeItem {
@@ -423,7 +496,7 @@ struct LibraryScreen: View {
             Text(model.syncing ? L("正在同步书房") : L("给自己留一页安静"))
                 .font(.system(.title2, design: .serif).weight(.semibold)).accessibilityAddTraits(.isHeader)
             if model.syncing { ProgressView() }
-            Text(model.account == nil ? L("带一本自己的书来。\n保存在这台设备，断网也能继续读。") : L("登录后，网页与 iOS 共用自己的书房。\n同步书房，或导入一本书。"))
+            Text(hasCatalog ? L("导入自己的书，或从社区推荐中加入书架。") : (model.account == nil ? L("带一本自己的书来。\n保存在这台设备，断网也能继续读。") : L("登录后，网页与 iOS 共用自己的书房。\n同步书房，或导入一本书。")))
                 .multilineTextAlignment(.center).foregroundStyle(.secondary)
             Button(L("选择一本书"), systemImage: "plus", action: beginImport)
                 .buttonStyle(.borderedProminent).tint(.leafFill).foregroundStyle(.white).controlSize(.large).disabled(model.busy)

@@ -35,7 +35,7 @@ function validateSourceSnapshots(scope){
   if(hash(record)!==scope.sourceHashes[noteKey])fail('Historical snapshot hash mismatch');
  }
 }
-export function createReadingWorkspaceService({library,dataDir,dataStore=null,generator=null,readSavedAnnotations,env={}}={}){
+export function createReadingWorkspaceService({library,dataDir,dataStore=null,generator=null,readSavedAnnotations,historicalForRestore,env={}}={}){
  const root=path.join(dataDir,'reading-workspaces');
  const file=user=>{const account=identity(user);return library.workspaceStateFile?library.workspaceStateFile(user):path.join(dataDir,'users',account,'notebook-workspace.json');};
  // The domain supplies the owning account path. Local lock files and documents
@@ -48,7 +48,7 @@ export function createReadingWorkspaceService({library,dataDir,dataStore=null,ge
  const visible=row=>structuredClone({revision:row.revision,topics:row.topics,recordStates:row.recordStates,relations:row.relations,candidates:row.candidates,capabilities:{generation:!!generator,maxNotes:24,maxContextBytes:24576}});
  const view=async user=>visible(await read(file(user),fresh()));
  const cas=(row,base)=>{if(!revision(base))fail('Invalid workspace revision');if(row.revision!==base)fail('Workspace changed; reload',409);if(row.revision>=Number.MAX_SAFE_INTEGER)fail('Workspace revision exhausted',409);};
- const resolve=async(user,keys)=>{try{return await library.workspaceRecords(user,keys,{readSavedAnnotations});}catch(error){if(error.status===404)fail('Selected saved notes are unavailable',403);throw error;}};
+ const resolve=async(user,keys,reader=readSavedAnnotations)=>{try{return await library.workspaceRecords(user,keys,{readSavedAnnotations:reader});}catch(error){if(error.status===404)fail('Selected saved notes are unavailable',403);throw error;}};
  const selectedMetadata=(row,noteKey)=>{const state=row.recordStates[noteKey];return {...(JSON.parse(noteKey)[1]==='question'?{status:state?.status||'open'}:{}),understandings:structuredClone(state?.understandings||[])};};
  const selectedSnapshot=(record,row)=>({...structuredClone(record),workspace:selectedMetadata(row,record.noteKey)});
  const selectedHash=(record,row)=>hash(selectedSnapshot(record,row));
@@ -109,7 +109,7 @@ export function createReadingWorkspaceService({library,dataDir,dataStore=null,ge
   const keys=new Set(Object.keys(state.recordStates));for(const record of Object.values(state.recordStates)){fields(record,['status','topicIds','understandings']);if(!['open','understood'].includes(record.status)||!Array.isArray(record.topicIds)||record.topicIds.some(t=>!topics.has(t))||new Set(record.topicIds).size!==record.topicIds.length||!Array.isArray(record.understandings)||record.understandings.length>100)fail('Invalid backup note state');const ids=new Set();for(const item of record.understandings){fields(item,['id','text','createdAt','origin']);if(!id(item.id)||ids.has(item.id)||!text(item.text,2000)||item.origin!=='user'||!Number.isFinite(Date.parse(item.createdAt)))fail('Invalid backup understanding');ids.add(item.id);}}
   const candidates=new Map();for(const candidate of state.candidates){fields(candidate,['id','kind','status','origin','createdAt','scope','items']);fields(candidate.scope,['noteKeys','sourceHashes','sourceSnapshots']);if(!id(candidate.id)||candidates.has(candidate.id)||!kinds.includes(candidate.kind)||!['candidate','adopted','dismissed'].includes(candidate.status)||candidate.origin!=='assistant'||!Number.isFinite(Date.parse(candidate.createdAt))||!Array.isArray(candidate.scope.noteKeys)||!candidate.scope.noteKeys.length||candidate.scope.noteKeys.length>24||new Set(candidate.scope.noteKeys).size!==candidate.scope.noteKeys.length||!object(candidate.scope.sourceHashes)||Object.keys(candidate.scope.sourceHashes).length!==candidate.scope.noteKeys.length||candidate.scope.noteKeys.some(k=>typeof candidate.scope.sourceHashes[k]!=='string'))fail('Invalid backup candidate');validateSourceSnapshots(candidate.scope);validateNotebookItems({items:candidate.items},candidate.kind,candidate.scope.noteKeys);for(const key of candidate.scope.noteKeys)keys.add(key);candidates.set(candidate.id,candidate);}
   const relations=new Set();for(const relation of state.relations){fields(relation,['id','candidateId','kind','origin','adoptedAt','text','noteKeys','type','next']);const candidate=candidates.get(relation.candidateId);if(!id(relation.id)||relations.has(relation.id)||!candidate||candidate.status!=='adopted'||relation.kind!==candidate.kind||relation.origin!=='assistant'||!Number.isFinite(Date.parse(relation.adoptedAt))||!candidate.items.some(item=>item.text===relation.text&&JSON.stringify(item.noteKeys)===JSON.stringify(relation.noteKeys)&&item.type===relation.type&&item.next===relation.next))fail('Invalid backup relation');relations.add(relation.id);}
-  await resolve(user,[...keys]);return mutate(file(user),fresh(),async row=>{cas(row,input.baseRevision);await resolve(user,[...keys]);Object.assign(row,state);row.revision++;return visible(row);});
+  await resolve(user,[...keys],historicalForRestore);return mutate(file(user),fresh(),async row=>{cas(row,input.baseRevision);await resolve(user,[...keys],historicalForRestore);Object.assign(row,state);row.revision++;return visible(row);});
  }
  return {view,change,analyze,exportState,importState};
 }

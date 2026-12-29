@@ -28,6 +28,14 @@ Once playback starts, press **Space** in the reading room to pause or resume. Op
 
 Use **Voice** in the listening bar to choose a Mac voice, a local model, or an online model available for the current book and text language. Signed-in readers can choose online voices in cloud books and in the bundled classics. The classics request verified catalogue passages and keep their reading position in the local copy. Changing the voice keeps the text layer, the last verified playback position, and the current play or pause state. The page follows playback by default and marks the current line in the margin. Use **Follow Along** to browse independently, then choose **Resume Following** to return to playback. Online audio may need time to prepare. When a model provides only clip-level timing, the app resumes from the last verified clip position.
 
+## My Shelf and reflections
+
+**My Shelf** opens first. Signed-in readers can browse public editions in **Community Picks** and choose **Add to My Shelf**. Adding a book requires a connection. Older shelf snapshots keep their existing books visible until the server supplies membership information.
+
+Choose **Worth Revisiting** on a passage, selection, reading note, or completed book chat answer. In an original PDF, select a single continuous range on one page with a matching text layer. For cloud books, expand **Reading Notes → Highlights and AI Annotations** to load saved sources. You can keep an excerpt without writing anything, or select just part of an AI answer. **My Reflections** in the library sidebar searches across books. Open it from **Reading Notes** to see only this edition. Reveal earlier thoughts when ready, append a dated entry, or export the current results as Markdown. **My Words Only** includes your full saved writing history. The other export choices add sources and optionally AI excerpts.
+
+Drafts stay in the current profile on this Mac. Reflections on local copies without a cloud identity, including bundled classics, stay local. Saved changes to cloud editions queue offline and retry in the same account. You can also choose **Retry** in **My Reflections**. A missing source or changed edition does not erase saved writing or link it to a similar passage.
+
 ## Publish an update
 
 Run `apps/macos/publish-release.sh /path/to/Leafhour.dmg [release-notes.md]` from the Git checkout after signing and notarizing the app and disk image. The image carries `LICENSE.txt` and `SOURCE.txt` with the build commit and source tree. The official publisher uses the existing GitHub and VPS operator access.
@@ -38,7 +46,7 @@ The command checks the signing identity, notarization, signed bundle version and
 
 Open a book and press **⌘J** for the reading conversation. To add **Claude Code**, **Codex**, **Pi**, or **OpenCode**, find it in **Settings → Reading Engines**, choose an executable and optional model, then select **Test and Connect**. This sends a short sample prompt to the configured provider. After a verified reply, the engine appears in the conversation footer. Changes to the executable or model require another connection test. Messages to a local engine include the current passage, question, and relevant turns from that engine. Usage depends on the CLI’s model provider.
 
-In **My Library**, click the leaf to see discussion points from your recent reading when the account allows Reading AI and access to reading records. Click a discussion point to put it in the draft. Press **Return** to send and open the conversation in the resizable right sidebar. Switch between **Book Details** and **Conversation** there.
+In **My Shelf**, click the leaf to see discussion points from your recent reading when the account allows Reading AI and access to reading records. Click a discussion point to put it in the draft. Press **Return** to send and open the conversation in the resizable right sidebar. Switch between **Book Details** and **Conversation** there.
 
 Choose Leafhour, Codex, Pi, or Claude Code from the composer. The library and book engine choices are saved separately. Local CLIs send the question and selected tool results to their configured providers. To save a rereading checklist, ask explicitly to save it. The saved card appears after the Mac reads the plan back from the account. Expand it to read the steps and minutes, or open it in Reading Plans.
 

@@ -33,7 +33,7 @@ test('ChatGPT ui_locales is a bounded presentation hint and cannot expand author
 const annotationScopes=['content','annotations','highlight:write','annotation:write'];
 test('requested annotation scopes require explicit browser consent and never expand old connections',async()=>{
  const f=fixture(),scope=annotationScopes.join(' ');
- assert.deepEqual(f.oauth.resourceMetadata().scopes_supported,annotationScopes);
+ assert.deepEqual(f.oauth.resourceMetadata().scopes_supported,[...annotationScopes,'reflection:read','reflection:write']);
  const flow=await approve(f,{scope},annotationScopes),token=await exchange(f,flow);
  assert.equal(token.scope,scope);assert.equal((await f.oauth.authenticate(token.access_token)).scope,scope);
  const readOnly=await approve(f,{scope}),readToken=await exchange(f,readOnly);assert.equal(readToken.scope,'content');

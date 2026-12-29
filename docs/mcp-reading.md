@@ -29,6 +29,22 @@ Resource results contain `nextUri`: follow it unchanged until null. Optional que
 
 Tool data is at most **24 KiB** of serialized UTF-8 JSON, at most **20** passages/records, with encoded MCP results at most **96 KiB** (text and structured data duplicate and escape JSON). These are byte limits, not token estimates. The adapter also bounds streamed JSON before parsing it. Source metadata is projected explicitly; oversized optional URLs/labels are named in `omittedFields`, raw correction history is represented by a count, and credentials/runtime fields are never copied. Editorial annotation and term IDs retain up to five entries each with total counts and an explicit omission flag; these are content references, not private user-note IDs.
 
+## Reflection tools
+
+Use the same tools over stdio or Streamable HTTP. Each grant binds one owner and book. Keep a community edition's existing book ID after adding it to My shelf. Granting access does not change shelf membership or progress.
+
+| Tool | Scope | Arguments |
+| --- | --- | --- |
+| `reader_recall_reflections` | `reflection:read` | `bookId` and optional `query`, `origin`, `revisit`, `passageId`, `reflectionId`, `limit` |
+| `reader_save_reflection` | `reflection:write` | `id`, `bookId`, manifest `contentVersion`, optional `passageId`, `text` |
+| `reader_append_reflection` | `reflection:write` | `id`, `bookId`, `reflectionId`, `text` |
+
+For example, send `{"bookId":"gutenberg-alice","origin":"user","query":"time"}` to the recall tool. Search uses case-insensitive normalized substring matching across threads. A matching thread includes dated entries in the selected origin. Omit the origin to see the full context. Read the per-book `inMyShelf` flag, keep each result's saved edition and treat `saved-context` as copied material. Recheck passages against that edition. A legacy entry with no verified version cannot supply a citation. Pass `nextCursor` unchanged as the next call's arguments until null. On a changed snapshot restart the query.
+
+Use a unique operation ID per write. After a lost receipt, retry the same arguments with the same ID. Retain the returned `reflectionId` for later additions. A write receipt excludes the text and other entries. Attribution is fixed to `agent`. Saved material can survive removal of its source. Revoke a grant to block subsequent access. External copies remain with their recipients.
+
+Other clients with a manual bearer grant can use `GET /api/agent/reflections`, `POST /api/agent/reflection` and `POST /api/agent/reflection-append` with the same inputs. The read takes query parameters. The writes take JSON. The [A2A gateway](reading-a2a.md) supports read-only review across separately authorized books.
+
 ## Lossless continuation
 
 Long original, literal and interpretive layers are split explicitly. `ranges` gives Unicode-code-point `charOffset`, `charEnd` and `totalChars` for each returned layer. `translationStatus` distinguishes `missing`, `draft` and `reviewed`, including layers not returned in the current chunk. A null/unreturned layer during continuation is not a declaration that its translation is missing.

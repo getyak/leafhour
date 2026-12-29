@@ -22,6 +22,7 @@
 <main id="main" class="privacy-document"><article class="public-article">
 <h1>AI アプリを接続</h1>
 <p class="public-byline">2026年11月10日更新</p><p>ChatGPT や Claude で許可した本について質問し、原文の出典を確認できます。</p>
+<p>外部の MCP アプリは一度に 1 冊に接続します。本棚への追加でアクセス権は付与されません。アプリの申請を承認すると、<code>reflection:read</code> で <code>reader_recall_reflections</code> がその本の考えや抜粋、追記を検索できます。<code>origin=user</code> なら自分が書いた内容だけを読みます。<code>reflection:write</code> で <code>reader_save_reflection</code> と <code>reader_append_reflection</code> がエージェント名義で新規作成や追記を行います。書き込み専用の場合は保存結果だけが返ります。</p>
 <h2 id="chatgpt">ChatGPT（Web）</h2><ol><li>ChatGPT の Web 版で Plugins を開き、Add custom MCP server を選びます。</li><li>下の手動設定から URL をコピーし、OAuth を選択します。Leafhour にログインして本を1冊許可します。</li><li>プラグインを作成したらインストールします。新しい会話で @ から選択し、許可した本について質問します。</li></ol><p><a href="https://chatgpt.com/plugins">ChatGPT Plugins</a> · <a href="https://developers.openai.com/api/docs/guides/custom-mcp-server">ChatGPT documentation</a></p>
 <h2 id="claude">Claude</h2><ol><li>Claude で Customize → Connectors を開き、カスタムコネクタを追加します。</li><li>手動設定の URL を入力し、OAuth client で Register automatically を選びます。Leafhour にログインして本を1冊許可します。チームや企業では Owner による追加が必要な場合があります。</li><li>会話で + → Connectors を開き、このコネクタを有効にしてから本について質問します。</li></ol><p><a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude documentation</a></p>
 <h2>本を1冊選ぶ</h2><p>明示的に選んだ本だけを共有します。初期設定では原文、保存済み翻訳、出典を1時間読み取れます。ハイライトやAI注釈の追加権限は初期状態でオフです。個人メモ、注釈への自分の返信、読書履歴は含まれません。端末内だけの本は利用できません。別の本はあとで接続できます。</p>

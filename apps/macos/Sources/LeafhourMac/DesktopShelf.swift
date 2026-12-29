@@ -3,7 +3,19 @@ import LeafhourCore
 import QuickLook
 import SwiftUI
 
-enum ShelfPage: Hashable { case library, classics, devices }
+enum ShelfPage: Hashable {
+    case library, reflections, community, classics, devices
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .library: "My Shelf"
+        case .reflections: "My Reflections"
+        case .community: "Community Picks"
+        case .classics: "Classics"
+        case .devices: "Devices"
+        }
+    }
+}
 
 enum ShelfFilter: String, CaseIterable, Identifiable {
     case all, reading, unread, finished, pinned, offline, removed
@@ -84,8 +96,9 @@ struct DesktopShelf: View {
     private var showsOpening: Bool { isLibrary && filter == .all && searchQuery.isEmpty }
     private var searchQuery: String { search.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var allBooks: [ShelfEntry] {
+        if page == .community, library.account != nil { return library.communityEntries }
         if !isLibrary { return DesktopClassic.allCases.map(ShelfEntry.sample) }
-        return isRemoved ? library.removedEntries : library.entries
+        return isRemoved ? library.removedEntries : library.myShelfEntries
     }
     private var pins: Set<String> { isLibrary ? library.shelf?.pinnedBookIDs ?? [] : [] }
 
@@ -130,9 +143,19 @@ struct DesktopShelf: View {
                 }
                 if !isLibrary {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Classics").font(bookFont(40)).accessibilityAddTraits(.isHeader)
-                        Text("Public-domain editions ready to read or listen to on this Mac.")
-                            .foregroundStyle(palette.muted)
+                        Text(page.title).font(bookFont(40)).accessibilityAddTraits(.isHeader)
+                        if page == .community {
+                            if library.account == nil {
+                                Button("Sign in to browse the full catalog and add books to your shelf", action: requestSignIn)
+                                    .buttonStyle(.link)
+                            } else {
+                                Text("Public editions to explore. Add the books you want to keep.")
+                                    .foregroundStyle(palette.muted)
+                            }
+                        } else {
+                            Text("Public-domain editions ready to read or listen to on this Mac.")
+                                .foregroundStyle(palette.muted)
+                        }
                     }
                 }
                 if isLibrary {
@@ -312,7 +335,7 @@ struct DesktopShelf: View {
     }
 
     @ViewBuilder private var shelfNotice: some View {
-        if isLibrary, let message = library.status {
+        if isLibrary || page == .community, let message = library.status {
             HStack(spacing: 10) {
                 Image(systemName: "info.circle")
                 Text(message).frame(maxWidth: .infinity, alignment: .leading)
@@ -419,6 +442,12 @@ struct DesktopShelf: View {
                 }
             }
             .frame(maxWidth: .infinity)
+        } else if page == .community {
+            ContentUnavailableView {
+                Label("No Community Picks Available", systemImage: "book.closed")
+            } actions: {
+                Button("Refresh Library") { Task { await library.refresh() } }
+            }
         } else if filter != .all && isLibrary {
             ContentUnavailableView {
                 Label("No Books Here", systemImage: "books.vertical")
@@ -428,14 +457,35 @@ struct DesktopShelf: View {
         }
     }
 
-    private func tile(_ entry: ShelfEntry, compact: Bool) -> some View {
-        ShelfBookTile(entry: entry, library: library, palette: palette, compact: compact,
+    @ViewBuilder private func tile(_ entry: ShelfEntry, compact: Bool) -> some View {
+        let tile = ShelfBookTile(entry: entry, library: library, palette: palette, compact: compact,
                       pinned: pins.contains(entry.id), removed: isRemoved,
                       isInspected: inspectorBookID == entry.id, open: { open(entry) },
                       details: { showDetails(entry) },
                       sendGift: giftAction(for: entry),
                       preview: { preview(entry) }, remove: { removal = entry }, narrowList: compact && narrowList)
             .id(entry.id)
+        if page == .community, entry.remote != nil {
+            let layout = compact ? AnyLayout(HStackLayout(spacing: 6)) : AnyLayout(VStackLayout(spacing: 4))
+            layout {
+                tile
+                Group {
+                    if entry.belongsToMyShelf {
+                        Label("On My Shelf", systemImage: "checkmark").foregroundStyle(palette.muted)
+                    } else {
+                        Button("Add to My Shelf", systemImage: "plus") {
+                            Task { await library.addToMyShelf(entry) }
+                        }
+                        .disabled(library.changingShelf || library.account == nil)
+                        .accessibilityIdentifier("mac-community-add")
+                    }
+                }
+                .controlSize(.small)
+                .font(.callout)
+                .frame(minHeight: 24)
+                .padding(.horizontal, 6)
+            }
+        } else { tile }
     }
 
     private func open(_ book: ShelfEntry) {

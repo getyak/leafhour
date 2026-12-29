@@ -2,12 +2,12 @@ import {createHash,randomBytes} from 'node:crypto';
 import {Server} from '@modelcontextprotocol/sdk/server/index.js';
 import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import {CallToolRequestSchema,ListToolsRequestSchema} from '@modelcontextprotocol/sdk/types.js';
-import {createReadingAgentTools} from './reading-agent-tools.mjs';
+import {createReadingAgentTools,reflectionCommand} from './reading-agent-tools.mjs';
 import {requestsReadingPlanWrite} from './reading-plans.mjs';
 
 const engines = new Set(['codex','pi','claude']);
 const toolsForMac = new Set([
-  'reader_list_books','reader_search','reader_get_outline','reader_read_chapter','reader_get_evidence','reader_cite',
+  'reader_recall_shelf','reader_recall_reflections','reader_save_reflection','reader_append_reflection','reader_list_books','reader_search','reader_get_outline','reader_read_chapter','reader_get_evidence','reader_cite',
   'reader_search_study_questions','reader_list_reading_plans','reader_get_reading_plan','reader_save_study_packet'
 ]);
 const savedPlanTool = 'reader_save_study_packet';
@@ -84,7 +84,7 @@ export function createMacLibraryHarness({library,readingPlans,privacy,auth,clock
     run.authorize = authorize;
     run.tools = createReadingAgentTools({
       library,user,scope:'library',readOnly:true,preferenceAccess:false,searchWeb:null,
-      readingRecordAccess:readingState.readingRecords===true,authorizeReadingRecords:authorizeRecords,readingRecordTimeZone:input.timeZone,
+      reflectionAccess:reflectionCommand(input.text,input.id),readingRecordAccess:readingState.readingRecords===true,authorizeReadingRecords:authorizeRecords,readingRecordTimeZone:input.timeZone,
       readingRecordNow:clock(),signal:controller.signal,allowPlanWrites:mayWrite,
       readingPlans:{list:readingPlans.list,get:readingPlans.get,async create(owner,plan){
         const authorizeSave = async()=>{
@@ -154,7 +154,7 @@ export function createMacLibraryHarness({library,readingPlans,privacy,auth,clock
     const server = new Server({name:'leafhour-library',version:'1.0.0'},{capabilities:{tools:{}}});
     server.setRequestHandler(ListToolsRequestSchema,async()=>({
       tools:run.definitions.map(({name,description,parameters})=>({name,description,inputSchema:parameters,
-        annotations:{readOnlyHint:name!==savedPlanTool,destructiveHint:false,idempotentHint:true,openWorldHint:false}}))
+        annotations:{readOnlyHint:![savedPlanTool,'reader_save_reflection','reader_append_reflection'].includes(name),destructiveHint:false,idempotentHint:true,openWorldHint:false}}))
     }));
     server.setRequestHandler(CallToolRequestSchema,async request=>{
       const {name,arguments:args} = request.params;

@@ -43,7 +43,7 @@ export function filterNotebookEntries(entries,{query='',bookId='',kind='',bookSe
   const needle=searchable(query.trim());return entries.filter(entry=>(!bookId||entry.bookId===bookId)&&(!kind||entry.kind===kind)&&(!needle||searchable([entry.text,entry.quote,entry.title,entry.titleEn,entry.author,bookSearchText(entry)].join('\n')).includes(needle))).sort((a,b)=>Date.parse(b.updatedAt||b.createdAt||0)-Date.parse(a.updatedAt||a.createdAt||0)||a.key.localeCompare(b.key));
 }
 const markdownTitle=value=>String(value).replace(/\r?\n/g,' ').replace(/[\\`*_[\]<>#]/g,'\\$&');
-export function notebookMarkdown(entries,{title='My notebook',labels={},baseUrl='https://leafhour.com'}={}){
+export function notebookMarkdown(entries,{title='My notebook',metadata={},labels={},baseUrl='https://leafhour.com'}={}){
   let base;try{base=new URL(baseUrl);if(!['http:','https:'].includes(base.protocol))base=new URL('https://leafhour.com');}catch{base=new URL('https://leafhour.com');}
   return '# '+markdownTitle(title)+'\n\n'+entries.map(entry=>[
     '## '+markdownTitle(entry.title),
@@ -52,6 +52,10 @@ export function notebookMarkdown(entries,{title='My notebook',labels={},baseUrl=
     entry.updatedAt?(labels.updated||'Updated')+': '+entry.updatedAt:'',
     entry.text,
     entry.quote?(labels['quote.'+entry.quoteOrigin]||labels.quote||'Quotation')+'\n\n'+entry.quote.split('\n').map(line=>'> '+line).join('\n'):'',
+    ...(metadata.recordStates?.[entry.key]?.understandings||[]).map(row=>[
+      '### '+markdownTitle(labels.understanding||'Later thoughts')+' · '+row.createdAt,
+      row.text
+    ].join('\n\n')),
     entry.sourceAvailable===false?(labels.sourceUnavailable||'Source position unavailable. Your note is kept.'):'',
     '['+(entry.sourceAvailable===false?(labels.openBook||'Open book'):(labels.source||'Open source'))+']('+new URL(entry.href,base).href.replace(/\(/g,'%28').replace(/\)/g,'%29')+')'
   ].filter(Boolean).join('\n\n')).join('\n\n---\n\n')+(entries.length?'\n':'');

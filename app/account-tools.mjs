@@ -31,6 +31,8 @@ const appCopy={
   "scopeAnnotations": "Read AI annotations",
   "scopeHighlight": "Save highlights",
   "scopeAnnotationWrite": "Save AI annotations",
+  "scopeReflections": "Read saved reflections and shelf membership",
+  "scopeRecordReflection": "Save Agent reflections",
   "scopeNotes": "Read private notes",
   "scopeActivity": "Read reading history",
   "scopeOther": "Other selected permissions",
@@ -63,6 +65,8 @@ const appCopy={
   "scopeAnnotations": "读取 AI 注解",
   "scopeHighlight": "保存划线",
   "scopeAnnotationWrite": "保存 AI 注解",
+  "scopeReflections": "读取个人思考与本书上架状态",
+  "scopeRecordReflection": "保存 Agent 的思考",
   "scopeNotes": "读取私人笔记",
   "scopeActivity": "读取阅读记录",
   "scopeOther": "其他已选权限",
@@ -95,6 +99,8 @@ const appCopy={
   "scopeAnnotations": "讀取 AI 註解",
   "scopeHighlight": "儲存劃線",
   "scopeAnnotationWrite": "儲存 AI 註解",
+  "scopeReflections": "讀取個人思考與本書上架狀態",
+  "scopeRecordReflection": "儲存 Agent 的思考",
   "scopeNotes": "讀取私人筆記",
   "scopeActivity": "讀取閱讀紀錄",
   "scopeOther": "其他已選權限",
@@ -127,6 +133,8 @@ const appCopy={
   "scopeAnnotations": "AI 注釈を読む",
   "scopeHighlight": "ハイライトを保存",
   "scopeAnnotationWrite": "AI 注釈を保存",
+  "scopeReflections": "考えと本棚への追加状況を読む",
+  "scopeRecordReflection": "エージェントの考えを保存",
   "scopeNotes": "個人メモを読む",
   "scopeActivity": "読書履歴を読む",
   "scopeOther": "その他の選択済み権限",
@@ -210,7 +218,7 @@ export function mountAccountTools({root,api,getSession}){
  }
  function paintGrants(){grants.replaceChildren();
   const active=grantData.filter(grant=>!grant.revoked&&Date.parse(grant.expiresAt)>Date.now()),expired=grantData.filter(grant=>!grant.revoked&&Date.parse(grant.expiresAt)<=Date.now()).sort((a,b)=>Date.parse(b.expiresAt)-Date.parse(a.expiresAt)).slice(0,5);if(!active.length)grants.append(el('p','none'));
-  const scopeNames={content:'scopeContent',annotations:'scopeAnnotations','highlight:write':'scopeHighlight','annotation:write':'scopeAnnotationWrite',notes:'scopeNotes',activity:'scopeActivity','comment:write':'scopeCommentWrite','audio:read':'scopeAudioRead','audio:generate':'scopeAudioGenerate'};
+  const scopeNames={'reflection:read':'scopeReflections','reflection:write':'scopeRecordReflection',content:'scopeContent',annotations:'scopeAnnotations','highlight:write':'scopeHighlight','annotation:write':'scopeAnnotationWrite',notes:'scopeNotes',activity:'scopeActivity','comment:write':'scopeCommentWrite','audio:read':'scopeAudioRead','audio:generate':'scopeAudioGenerate'};
   const grantRow=(grant,isExpired)=>{const row=el('div'),app=el('strong'),book=el('p'),permissions=el('p');app.textContent=grant.applicationName||L().otherApp;book.textContent=grant.bookTitle||L().bookFallback;permissions.textContent=grant.scopes.map(scope=>L()[scopeNames[scope]||'scopeOther']).join(', ');row.append(app,book,permissions);const unknown=grant.scopes.filter(scope=>!scopeNames[scope]);if(unknown.length){const detail=el('details'),codes=el('code');codes.textContent=unknown.join(', ');detail.append(el('summary','scopeOther'),codes);row.append(detail);}if(isExpired)row.append(el('p','expired'),guideLink('reconnect'));else row.append(button('revoke',()=>run(async call=>{await call('/api/library/grants/'+grant.id+'/revoke',{});await load(call);})));return row;};
   for(const grant of active)grants.append(grantRow(grant,false));
   if(expired.length){const history=el('details');history.append(el('summary','expiredList'));for(const grant of expired)history.append(grantRow(grant,true));grants.append(history);}
