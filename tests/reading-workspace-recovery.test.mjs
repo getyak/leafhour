@@ -218,3 +218,56 @@ test('long quotations are folded independently of the note, and no-match has a k
   assert.equal(env.root.querySelectorAll('.rw-note-pick').length,1);
  }finally{env.controller.dispose();}
 });
+
+test('unsaved words, later thoughts, and oversized UTF-8 material cannot be dispatched',async()=>{
+ const env=setup({initialMeta:{capabilities:{generation:true,maxContextBytes:12,attemptsRemaining:2}}});
+ try{
+  await tick();
+  input(env.root.querySelector('.rw-editor'),'Not submitted');
+  click(env.root.querySelector('.rw-analysis-actions').querySelector('button'));
+  const scope=env.root.querySelector('.rw-scope'),run=scope.querySelector('.rw-primary');
+  const checks=scope.querySelector('.rw-scope-list').querySelectorAll('input');
+  assert.ok(checks[0].disabled);
+  click(scope.querySelector('.rw-scope-tools').querySelector('button'));
+  assert.equal(scope.querySelector('.rw-scope-list').querySelectorAll('input')[0].checked,false);
+  const consent=scope.querySelector('.rw-checkbox').querySelector('input');
+  const agree=()=>{consent.checked=true;consent.dispatchEvent(new Event('change'));};
+  input(scope.querySelector('textarea'),'字节过长');agree();assert.ok(run.disabled);
+  input(scope.querySelector('textarea'),'short');assert.equal(consent.checked,false);
+  agree();assert.equal(run.disabled,false);
+  click(env.root.querySelectorAll('.rw-note-pick')[1]);
+  input(env.root.querySelector('.rw-understanding-form').querySelector('textarea'),'Draft followup');
+  assert.equal(consent.checked,false);agree();assert.ok(run.disabled);
+  click(run);assert.equal(env.calls.filter(c=>c.path.endsWith('/analyze')).length,0);
+ }finally{env.controller.dispose();}
+});
+
+test('a lost response survives reload as an ID only and is reconciled without a second dispatch',async()=>{
+ let request,dispatches=0,checks=0,complete=false;
+ const post=(path,body)=>{
+  if(path.endsWith('/analyze')){request=body;dispatches++;return Promise.reject(Error('transport interrupted'));}
+  if(path.endsWith('/analysis-status')){
+   checks++;assert.deepEqual(body,{id:request.id});
+   return {status:complete?'complete':'pending'};
+  }
+ };
+ const env=setup({post});let reopened;
+ try{
+  await tick();click(env.root.querySelector('.rw-analysis-actions').querySelector('button'));
+  const scope=env.root.querySelector('.rw-scope'),run=scope.querySelector('.rw-primary');
+  input(scope.querySelector('textarea'),'Private prompt');
+  const consent=scope.querySelector('.rw-checkbox').querySelector('input');
+  consent.checked=true;consent.dispatchEvent(new Event('change'));click(run);click(run);await tick();
+  assert.equal(dispatches,1);assert.equal(checks,1);assert.equal(scope.querySelector('.rw-primary').disabled,true);
+  assert.equal(env.root.querySelector('.rw-receipt').hidden,false);
+  const storageKey='marginalia-workspace-receipt:owner';
+  assert.equal(env.entries.get(storageKey),request.id);
+  assert.doesNotMatch(JSON.stringify([...env.entries]),/Private prompt/);
+  complete=true;
+  reopened=setup({post,stored:env.entries,initialMeta:{candidates:[{id:request.id,kind:'search',items:[],status:'candidate',createdAt:'2026-10-29T00:00:00Z'}]}});
+  await tick();await tick();
+  assert.equal(dispatches,1);assert.equal(checks,2);
+  assert.equal(reopened.root.querySelector('.rw-receipt').hidden,true);
+  assert.equal(reopened.entries.has(storageKey),false);
+ }finally{env.controller.dispose();reopened?.controller.dispose();}
+});

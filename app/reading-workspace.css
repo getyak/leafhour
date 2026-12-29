@@ -116,3 +116,11 @@ body[data-reading-workspace=notes] .rw-heading h1{font-size:clamp(28px,3vw,38px)
 .rw-historical summary,.rw-scope-material summary,.rw-draft-recovery summary,.rw-draft-archives summary{min-height:44px;padding:10px 0}
 .rw-historical article{padding:14px 0;border-top:1px solid var(--line-hairline)}.rw-historical h3{font:16px/1.8 var(--serif);color:var(--ink);margin:0 0 8px}.rw-historical p,.rw-historical blockquote,.rw-scope-material p,.rw-scope-material blockquote,.rw-draft-recovery>p,.rw-draft-archives pre{font:16px/1.9 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
 .rw-historical blockquote,.rw-scope-material blockquote{margin:12px 0;border-inline-start:2px solid var(--line-control);padding-inline-start:16px}.rw-review-period{width:100%;margin:8px 0 14px}
+.rw-receipt{border-block:1px solid var(--line-hairline);margin:18px 0;padding:16px 0;font:15px/1.75 var(--sans)}
+.rw-receipt .rw-link{margin-inline-start:16px}
+.rw-readiness{font:14px/1.7 var(--sans);color:var(--accent)}
+.rw-readiness:empty{display:none}
+.rw-draft-label{margin-inline-start:12px;font:13px/1.7 var(--sans);color:var(--accent)}
+.rw-scope-note>span{min-width:0;overflow-wrap:anywhere}
+.rw-scope .rw-scope-material{margin:0 0 8px 30px}
+.rw-scope .rw-scope-note{padding-bottom:0}
