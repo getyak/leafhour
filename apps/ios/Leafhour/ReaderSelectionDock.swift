@@ -46,6 +46,7 @@ struct ReaderSelectionDock: View {
     let paper: Color
     let onAI: () -> Void
     let onNote: () -> Void
+    var onReflect: (() -> Void)? = nil
     var onSave: (() -> Void)? = nil
     var saveInProgress = false
     var isSaved = false
@@ -74,6 +75,9 @@ struct ReaderSelectionDock: View {
                 .accessibilityLabel((quote.origin == "translation" ? L("选中的译文，") : L("选中的原文，")) + quote.text)
                 .accessibilityHint(L("点 AI 引用打开聊天，也可拖动选文引用"))
                 .accessibilityIdentifier("reader-selection-drag")
+                if let onReflect {
+                    action(L("留着再读"), symbol: "bookmark.circle", id: "reader-selection-reflection", action: onReflect)
+                }
                 if let onMultiple {
                     Button(action: onMultiple) {
                         Label(L("多选"), systemImage: "checklist")

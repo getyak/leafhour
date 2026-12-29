@@ -2,6 +2,14 @@
 
 This is the native iOS reader, with optional Leafhour account login and cloud synchronization. Device-local import and reading still work without a login or network connection. System listening runs locally. Already synchronized books can also use [natural cloud narration](../../docs/natural-narration.md), with an explicit choice of cloud or installed system voices; cloud voices send only the bounded selected playback text to the configured speech provider. Cloud translation and reading conversations require an explicit action. After sign-in, opening a book without a cached guide also starts a non-blocking AI reading guide from bounded opening samples; a device-local original stays on the device. See [current iPhone behavior and data boundaries](../../docs/ios-reading-experience.md) and the [November 5 verification record](../../docs/verification/2026-11-05-reading-experience/README.md). The checked-in debug identifier is for unsigned local development only; distribution must reuse the separately verified existing Leafhour App Store Connect app.
 
+## My shelf and reflections
+
+My shelf shows imports and public books added to the account. Community picks opens the public catalog, where readers can read a book or add it to their shelf. Older caches keep the original list until the server returns membership.
+
+Tap Revisit on selected text, a note, a highlight, or a completed book answer. Keep an excerpt on its own or write a thought. My Reading → My reflections lets you search, reveal previous answers and dated entries, add a new entry, and export your own words. Removing a revisit flag keeps all entries. Source jumps require the saved edition and passage. The book’s Notes panel opens the same list for that book.
+
+Drafts and pending updates live in the current profile outside the book package. Only saved reflections on account books sync. Device-only books and unfinished drafts stay on this device. Agent reading and writing require separate grants, and writing never attributes the agent’s words to the reader.
+
 ## Selected reading shares and public beta
 
 Excerpt cards keep the exact selected original or translation, with its attribution. They do not append surrounding text, notes or history. Private excerpts hide the book citation by default and have no public trial link. Adding the citation is explicit. A cookie-free catalogue resolver can verify a public book's exact version/chapter/paragraph; only its original reading URL enters the QR and system share sheet. Verification failure leaves a local selected-text card. Account changes invalidate pending sharing.

@@ -308,3 +308,21 @@ body.library-page :is(#library-books,#library-desk) [data-medium] .binding-title
 @media (prefers-reduced-motion: no-preference) {
   #library-desk .resume-action { transition: background-color 140ms, color 140ms; }
 }
+
+.library-page #shelf-sections:not([hidden]) {
+  display:flex; gap:24px; margin:-8px 0 22px; border-bottom:1px solid var(--line-hairline);
+}
+.library-page #shelf-sections button {
+  padding:8px 0; min-height:44px; font:500 15px/1.5 var(--sans);
+  border-bottom:2px solid transparent; color:var(--muted);
+}
+.library-page #shelf-sections button[aria-pressed=true] { color:var(--ink); border-color:var(--accent); }
+.library-page #library-books :is(.community-add,.community-added) {
+  display:inline-flex; align-self:flex-start; align-items:center;
+  font:13px/1.5 var(--sans); min-height:44px; color:var(--accent); padding:8px 0; text-align:start;
+}
+.library-page #library-books .community-add { position:relative; z-index:1; text-decoration:underline; text-underline-offset:4px; }
+.library-page #library-books .community-added { color:var(--muted); }
+.library-page #empty-community { min-height:44px; margin:0 12px; color:var(--accent); }
+
+.library-page #library-books .book-card:has(.community-add,.community-added) .book-label:not(:has(a)) { display:none; }

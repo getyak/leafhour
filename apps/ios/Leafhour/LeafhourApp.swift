@@ -453,9 +453,30 @@ final class LibraryModel {
             syncHasWarning = false; syncStatus = L("已退出，账号书籍与记录保留在各自的离线空间。")
         } catch { message = error.localizedDescription }
     }
+    func addRecommendation(_ book: CloudShelfBook) async {
+        guard let owner = account?.id, book.visibility == "public", book.inMyShelf == false else { return }
+        let marker = contextID
+        do {
+            _ = try await cloud.addToShelf(bookID: book.id, ownerID: owner)
+        } catch {
+            // A timeout may still have committed. Check membership before suggesting a retry.
+        }
+        guard marker == contextID else { return }
+        await synchronize(force: true)
+        if marker == contextID, !cloudBooks.contains(where: { $0.id == book.id && $0.inMyShelf == true }) {
+            message = L("暂时无法确认已加入书架，请刷新后重试。")
+        }
+    }
+
     func synchronize(force: Bool = false) async {
         guard account != nil, library != nil else { return }
         let marker = contextID
+        if let owner = account?.id, let library {
+            Task {
+                guard let current = try? await library.reflectionSnapshot(ownerID: owner), !current.pending.isEmpty else { return }
+                _ = try? await library.syncReflections(ownerID: owner, client: cloud)
+            }
+        }
         if let task = shelfSyncTask, shelfSyncContext == marker {
             if force { syncRequested = true }
             await task.value
@@ -1021,16 +1042,33 @@ final class LibraryModel {
         return source.destination(in: openedBook) != nil
     }
 
+    func openReflection(_ item: ReadingReflection, localOnly: Bool) async -> Bool {
+        guard let passage = item.passageId, reader == nil, !busy else { return false }
+        let marker = contextID
+        let destination = ReaderOpeningDestination.reflection(item, localOnly)
+        if let local = books.first(where: destination.canOpen) {
+            await open(local, destination: destination)
+        } else if !localOnly, let remote = (cloudBooks + (accountShelf?.archivedBooks ?? [])).first(where: {
+            $0.id == item.bookId && $0.contentVersion == item.contentVersion
+        }) {
+            await openCloudBook(remote, destination: destination, passageID: passage,
+                isCurrent: { self.contextID == marker && !Task.isCancelled })
+        } else { return false }
+        return marker == contextID && reader?.currentAnchor?.passageID == passage
+    }
+
     private enum ReaderOpeningDestination {
         case bookFeed(BookFeedSource)
         case answer(ChatAnswerSource)
         case passage(ReadingAnchor)
+        case reflection(ReadingReflection, Bool)
 
         var requestedAnchor: ReadingAnchor? {
             switch self {
             case .bookFeed(let source): source.anchor
             case .answer(let source): source.requestedAnchor
             case .passage(let anchor): anchor
+            case .reflection: nil
             }
         }
 
@@ -1047,6 +1085,7 @@ final class LibraryModel {
             switch self {
             case .bookFeed(let source): BookFeedCatalog.entry(for: book)?.source == source
             case .answer(let source): source.destination(in: book) != nil
+            case .reflection(let item, let local): item.reflectionAnchor(in: book, localOnly: local) != nil
             case .passage(let anchor):
                 book.chapters.contains { chapter in
                     chapter.id == anchor.chapterID && chapter.passages.contains {
@@ -1062,6 +1101,10 @@ final class LibraryModel {
             case .answer(let source):
                 guard let target = source.destination(in: session.book) else { return false }
                 session.go(to: target.chapterIndex, anchor: target.anchor)
+                return true
+            case .reflection(let item, let local):
+                guard let target = item.reflectionAnchor(in: session.book, localOnly: local) else { return false }
+                session.go(to: target.index, anchor: target.anchor)
                 return true
             case .passage(let anchor):
                 guard canOpen(session.book), let index = session.book.chapters.firstIndex(where: { $0.id == anchor.chapterID }) else { return false }
@@ -1219,7 +1262,7 @@ final class LibraryModel {
     }
     private func listeningBookIsVisible(_ id: String) -> Bool {
         LibraryPresentation.items(local: books, cloud: cloudBooks, snapshot: accountShelf,
-            localArchivedIDs: localArchivedIDs, pendingActions: accountActions).contains { $0.local?.id == id }
+            localArchivedIDs: localArchivedIDs, pendingActions: accountActions, includeCatalog: true).contains { $0.local?.id == id }
     }
     private func reconcileListeningVisibility() {
         if let session = listening.session, !listeningBookIsVisible(session.book.id) { listening.stop() }
@@ -1289,7 +1332,7 @@ final class LibraryModel {
         guard allowCloud, let shelf = accountShelf, shelf.ownerID == owner, shelf.isAuthoritative,
               !UserDefaults.standard.bool(forKey: Self.firstReadingGuideKey(owner)),
               books.isEmpty, jobs.isEmpty, shelf.archivedBooks.isEmpty,
-              shelf.books.allSatisfy({ $0.visibility == "public" && $0.readingStatus == .unread }),
+              shelf.books.allSatisfy({ $0.inMyShelf == nil && $0.visibility == "public" && $0.readingStatus == .unread }),
               let sample = shelf.books.first(where: { $0.id == "gutenberg-alice" }) else { return false }
         await openCloudBook(sample, destination: nil, introducesReading: true, isCurrent: isCurrent)
         return true

@@ -232,3 +232,25 @@ test('link and channel discovery require the current owner and never select a bo
  assert.deepEqual(calls,[fixtureLink,url,'https://www.youtube.com/feeds/videos.xml?channel_id=UCabcdefghijklmnopqrstuv']);
  assert.deepEqual(await f.portal.library.list(f.own),before);
 });
+
+test('OAuth reflections are opt-in, one-book and independently writable without exposing user words',async t=>{
+ const f=await fixture(t,{inProcess:true}),bookId=readingBook.bookId;
+ async function connect(...extra){
+  const scopes=['content',...extra],{token,html}=await f.authorize(scopes,scopes);
+  assert.doesNotMatch(html,/name="scope"[^>]+value="reflection:(?:read|write)"[^>]+checked/);
+  const c=new Client({name:'reflection-integration',version:'1'});t.after(()=>c.close());
+  await c.connect(new StreamableHTTPClientTransport(new URL(f.base+'/api/mcp'),{fetch:(url,options)=>f.call(new URL(url).pathname,options),requestInit:{headers:{Authorization:'Bearer '+token}}}));
+  return c;
+ }
+ const writer=await connect('reflection:write'),reader=await connect('reflection:read');
+ const tools=async c=>(await c.listTools()).tools.filter(t=>t.name.includes('reflection')).map(t=>t.name).sort();
+ assert.deepEqual(await tools(writer),['reader_append_reflection','reader_save_reflection']);
+ assert.deepEqual(await tools(reader),['reader_recall_reflections']);
+ const args={bookId,id:'oauth1',text:'An Agent reply',contentVersion:readingBook.contentVersion,passageId:'p1'};
+ const receipt=await writer.callTool({name:'reader_save_reflection',arguments:args});
+ assert.equal(receipt.structuredContent?.origin,'agent',JSON.stringify(receipt.content));
+ assert.ok(!JSON.stringify(receipt).includes(args.text));
+ const got=await reader.callTool({name:'reader_recall_reflections',arguments:{bookId}});
+ assert.equal(got.structuredContent.results[0].text,args.text);
+ assert.equal((await reader.callTool({name:'reader_recall_reflections',arguments:{bookId:'wrong'}})).isError,true);
+});

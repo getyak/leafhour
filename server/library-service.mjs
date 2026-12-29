@@ -13,6 +13,7 @@ import {memoryFor,recordPreference,applyMemoryChange} from './preference-memory.
 import {resolveVerifiedSource} from './verified-source.mjs';
 import {createChapterReadStore} from './chapter-read-store.mjs';
 import {createNativeReadingCopy} from './native-reading-copy.mjs';
+import {createReflections} from './reading-reflections.mjs';
 import {accountBookMetadata,shelfWithPins} from './account-shelf.mjs';
 import {readingTimestamp,READING_RECORD_PLATFORMS} from '../app/reading-session-record.mjs';
 import {renderPdfEvidence} from './pdf-source-evidence.mjs';
@@ -83,7 +84,8 @@ function validateShelfOrder(order){
 }
 function validateShelfBackup(entry){
   const shelf=entry.shelf;if(shelf===undefined)return;
-  if(!shelf||typeof shelf!=='object'||Array.isArray(shelf)||Object.keys(shelf).some(key=>!['order','archivedAt','pinned'].includes(key)))throw fail('备份中的书架信息不完整');
+  if(!shelf||typeof shelf!=='object'||Array.isArray(shelf)||Object.keys(shelf).some(key=>!['order','archivedAt','pinned','inMyShelf'].includes(key)))throw fail('备份中的书架信息不完整');
+  if(shelf.inMyShelf!==undefined&&typeof shelf.inMyShelf!=='boolean')throw fail('Invalid personal shelf membership');
   if(shelf.pinned!==undefined&&typeof shelf.pinned!=='boolean')throw fail('备份中的置顶信息不正确');
   if(shelf.order!==undefined)validateShelfOrder(shelf.order);
   if(shelf.archivedAt!==undefined&&(typeof shelf.archivedAt!=='string'||!Number.isFinite(Date.parse(shelf.archivedAt))))throw fail('备份中的移除时间不正确');
@@ -309,6 +311,28 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   const shelfFile=user=>path.join(userDir(user),'shelf.json');
   const publicRows=[...publicBooks.values()].map(brief);
   async function allShelfRows(user){const index=user?await read(path.join(userDir(user),'index.json'),{books:[]}):{books:[]};return publicRows.concat(index.books.map(({_bookAudioImport,...row})=>row));}
+  const reflections=createReflections({userDir,dataStore,getBook,allShelfRows});
+  // Public editions are shared. Only the membership and reading data belong to an account.
+  const inMyShelf=(shelf,id)=>!publicBooks.has(id)||!!shelf.added?.includes(id)||!!shelf.pinned?.includes(id);
+  async function reflectionBook(user,bookId){
+    requireUser(user);
+    const shelf=await read(shelfFile(user),emptyShelf()),book=(await allShelfRows(user)).find(b=>b.bookId===bookId);
+    if(!book)throw fail('Book unavailable',404);
+    return {bookId,contentVersion:book.contentVersion,inMyShelf:!Object.hasOwn(shelf.archived,bookId)&&inMyShelf(shelf,bookId)};
+  }
+  async function addToShelf(user,{bookId}={}){
+    requireUser(user);
+    if(!shelfId(bookId)||!publicBooks.has(bookId))throw fail('Select a community book',404);
+    return mutate(shelfFile(user),emptyShelf(),shelf=>{
+      if(!shelf.added?.includes(bookId)||Object.hasOwn(shelf.archived,bookId)){
+        checkShelfRevision(shelf,shelf.revision);
+        shelf.added=[...new Set([...(shelf.added||[]),bookId])];
+        delete shelf.archived[bookId];
+        shelf.revision++;
+      }
+      return {bookId,inMyShelf:true,shelfRevision:shelf.revision};
+    });
+  }
   const activeOrder=(shelf,rows)=>{const visible=rows.filter(row=>!Object.hasOwn(shelf.archived,row.bookId)).map(row=>row.bookId),available=new Set(visible);return [...shelf.order.filter(id=>available.has(id)),...visible.filter(id=>!shelf.order.includes(id))];};
   function visibleShelf(shelf,rows){const available=new Set(rows.map(row=>row.bookId));return {revision:shelf.revision,order:shelf.order.length?activeOrder(shelf,rows):[],archived:Object.fromEntries(Object.entries(shelf.archived).filter(([id])=>available.has(id)))};}
   async function shelfState(user){if(!user)return emptyShelf();const [shelf,rows]=await Promise.all([read(shelfFile(user),emptyShelf()),allShelfRows(user)]);return visibleShelf(shelf,rows);}
@@ -317,7 +341,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     for(let attempt=0;attempt<3;attempt++){
       const [shelf,all]=await Promise.all([read(shelfFile(user),emptyShelf()),allShelfRows(user)]),rows=[...new Map(all.map(row=>[row.bookId,row])).values()];
       const order=shelf.order.length?activeOrder(shelf,rows):[],rank=new Map(order.map((id,index)=>[id,index])),pinned=new Set(shelf.pinned||[]),items=new Array(rows.length);let cursor=0;
-      async function worker(){while(cursor<rows.length){const index=cursor++,row=rows[index],records=await read(recordFile(user,row.bookId),null);items[index]=accountBookMetadata({...row,coverImage:coverImage(row)},records,{pinned:pinned.has(row.bookId),shelfPosition:rank.get(row.bookId)});}}
+      async function worker(){while(cursor<rows.length){const index=cursor++,row=rows[index],records=await read(recordFile(user,row.bookId),null);items[index]=accountBookMetadata({...row,inMyShelf:inMyShelf(shelf,row.bookId),coverImage:coverImage(row)},records,{pinned:pinned.has(row.bookId),shelfPosition:rank.get(row.bookId)});}}
       await Promise.all(Array.from({length:Math.min(6,rows.length)},worker));
       const [after,newRows]=await Promise.all([read(shelfFile(user),emptyShelf()),allShelfRows(user)]);
       if(shelf.revision!==after.revision||digest(JSON.stringify(rows.map(row=>[row.bookId,row.contentVersion])))!==digest(JSON.stringify([...new Map(newRows.map(row=>[row.bookId,row])).values()].map(row=>[row.bookId,row.contentVersion]))))continue;
@@ -369,7 +393,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     const [all,shelf]=await Promise.all([allShelfRows(user),user?read(shelfFile(user),emptyShelf()):emptyShelf()]),order=shelf.order.length?activeOrder(shelf,all):null,positions=order&&new Map(order.map((id,index)=>[id,index])),rows=all.filter(row=>!Object.hasOwn(shelf.archived,row.bookId));
     if(positions)rows.sort((a,b)=>positions.get(a.bookId)-positions.get(b.bookId));
     return Promise.all(rows.map(async originalRow=>{
-      const row={...originalRow,coverImage:coverImage(originalRow)};
+      const row={...originalRow,inMyShelf:inMyShelf(shelf,originalRow.bookId),coverImage:coverImage(originalRow)};
       if(!user||metadataOnly)return {...row,...(positions?{shelfPosition:positions.get(row.bookId)}:{}),resume:null,journey:null,...(user?{personalizationPending:true}:{})};
       const data=await read(recordFile(user,row.bookId),{position:null});
       // Private indexes may carry an older language guess. Use the source already
@@ -966,10 +990,10 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     const {bookId,scopes}=input;await getBook(user,bookId);
     // GET-195 adds only the two explicit annotation scopes to this allowlist:
     // existing grants, defaults and the daily/audio/content scopes never expand.
-    if(!Array.isArray(scopes)||!scopes.length||scopes.some(s=>!['content','notes','activity','comment:write','highlight:write','audio:read','audio:generate','annotations','annotation:write'].includes(s)||s===DAILY_GRANT_SCOPE))throw fail('请选择授权范围');
+    if(!Array.isArray(scopes)||!scopes.length||scopes.some(s=>!['content','notes','activity','comment:write','highlight:write','audio:read','audio:generate','annotations','annotation:write','reflection:read','reflection:write'].includes(s)||s===DAILY_GRANT_SCOPE))throw fail('请选择授权范围');
     return issueGrant(user,bookId,scopes,7*86400000);
   }
-  async function createMcpGrant(user,bookId,scopes=['content']){requireUser(user);await getBook(user,bookId);if(!Array.isArray(scopes)||!scopes.includes('content')||scopes.some(s=>!['content','annotations','highlight:write','annotation:write'].includes(s)))throw fail('请选择授权范围');return issueGrant(user,bookId,scopes,3600000);}
+  async function createMcpGrant(user,bookId,scopes=['content']){requireUser(user);await getBook(user,bookId);if(!Array.isArray(scopes)||!scopes.includes('content')||scopes.some(s=>!['content','annotations','highlight:write','annotation:write','reflection:read','reflection:write'].includes(s)))throw fail('请选择授权范围');return issueGrant(user,bookId,scopes,3600000);}
   async function createDailyGrant(user,{bookId}={}){
     requireUser(user);await getBook(user,bookId);
     return issueGrant(user,bookId,[DAILY_GRANT_SCOPE],DAILY_GRANT_TTL_MS);
@@ -1019,11 +1043,11 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     return {revoked:true};
   }
   async function shelfBackup(user,id){
-    const shelf=await read(shelfFile(user),emptyShelf()),pinsInitialized=Array.isArray(shelf.pinned),pinned=pinsInitialized&&shelf.pinned.includes(id);if(!shelf.order.length&&!Object.hasOwn(shelf.archived,id)&&!pinsInitialized)return {};
+    const shelf=await read(shelfFile(user),emptyShelf()),pinsInitialized=Array.isArray(shelf.pinned),pinned=pinsInitialized&&shelf.pinned.includes(id);if(!shelf.order.length&&!Object.hasOwn(shelf.archived,id)&&!pinsInitialized&&!shelf.added?.includes(id))return {};
     const available=new Set((await allShelfRows(user)).map(row=>row.bookId));
-    return {shelf:{...(shelf.order.length?{order:shelf.order.filter(key=>available.has(key))}:{}),...(Object.hasOwn(shelf.archived,id)?{archivedAt:shelf.archived[id]}:{}),...(pinsInitialized?{pinned}:{})}};
+    return {shelf:{...(shelf.added?.includes(id)?{inMyShelf:true}:{}),...(shelf.order.length?{order:shelf.order.filter(key=>available.has(key))}:{}),...(Object.hasOwn(shelf.archived,id)?{archivedAt:shelf.archived[id]}:{}),...(pinsInitialized?{pinned}:{})}};
   }
-  async function exportLibrary(user){requireUser(user);const books=[];for(const row of await allShelfRows(user)){const book=await getBook(user,row.bookId);books.push({book,records:await records(user,row.bookId),...await shelfBackup(user,row.bookId)});}const prefs=await getPreferenceMemory(user);return {kind:'marginalia-library',schemaVersion:1,exportedAt:new Date().toISOString(),books,includesOriginalFiles:false,...(prefs.preferences?{readingPreferences:globalPreferencesMetadata(prefs)}:{})};}
+  async function exportLibrary(user){requireUser(user);const books=[];for(const row of await allShelfRows(user)){const book=await getBook(user,row.bookId);books.push({book,records:await records(user,row.bookId),...await reflections.backup(user,row.bookId),...await shelfBackup(user,row.bookId)});}const prefs=await getPreferenceMemory(user);return {kind:'marginalia-library',schemaVersion:1,exportedAt:new Date().toISOString(),books,includesOriginalFiles:false,...(prefs.preferences?{readingPreferences:globalPreferencesMetadata(prefs)}:{})};}
   async function exportManifest(user,{accountData=false,selection=false}={}){
     requireUser(user);const rows=[...new Map((await allShelfRows(user)).map(row=>[row.bookId,row])).values()];
     const extended=accountData||selection;
@@ -1034,7 +1058,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   }
   async function exportBookEntry(user,id){
     requireUser(user);const book=await getBook(user,id);if(book.visibility==='public')delete book.createdAt;
-    return {book,records:await recordsForBook(user,book),...await shelfBackup(user,id)};
+    return {book,records:await recordsForBook(user,book),...await reflections.backup(user,id),...await shelfBackup(user,id)};
   }
   async function restoreOriginal(user,id,bytes){
     requireUser(user);const book=await getBook(user,id),hash=book.source?.sha256;
@@ -1050,7 +1074,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     const book=await getBook(user,id),personal=await recordsForBook(user,book);
     // Bundled editions are rebuilt on each instance; its start time is not source metadata.
     if(book.visibility==='public')delete book.createdAt;
-    const bytes=Buffer.from(JSON.stringify({book,records:personal,...await shelfBackup(user,id)})),hash=digest(bytes);
+    const bytes=Buffer.from(JSON.stringify({book,records:personal,...await reflections.backup(user,id),...await shelfBackup(user,id)})),hash=digest(bytes);
     if(bytes.length>512*1024*1024)throw fail('这本书的备份过大，请在本机导出。',413);
     if(snapshot&&snapshot!==hash)throw fail('这本书刚刚有新记录，请重试导出。',409);
     if(offset>=bytes.length)throw fail('备份分段范围不正确。');
@@ -1059,7 +1083,7 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   }
   async function validateRestore(user,backup){
     requireUser(user);const summary=validateLibraryBackup(backup);
-    for(const entry of backup.books)validateShelfBackup(entry);
+    for(const entry of backup.books){validateShelfBackup(entry);await reflections.restore(user,entry,true);}
     const shelf=await read(shelfFile(user),emptyShelf()),incomingOrders=backup.books.flatMap(entry=>entry.shelf?.order||[]),incomingArchived=backup.books.filter(entry=>entry.shelf?.archivedAt).map(entry=>entry.book.bookId),incomingPinned=backup.books.filter(entry=>entry.shelf?.pinned===true).map(entry=>entry.book.bookId);
     if(new Set([...shelf.order,...incomingOrders]).size>shelfLimit||new Set([...Object.keys(shelf.archived),...incomingArchived]).size>shelfLimit||new Set([...(shelf.pinned||[]),...incomingPinned]).size>shelfLimit)throw fail('备份中的书架超过 1000 本，请在本机整理后恢复',413);
     // Validate the entire package before changing any persisted data.
@@ -1084,11 +1108,13 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
       await mutate(path.join(userDir(user),'translations',digest(book.bookId)+'.json'),{},data=>{for(const [id,value]of Object.entries(overlay)){const current=Object.hasOwn(data,id)?data[id]:null,next=restoreTranslationValue(value,current,basePassages.get(id),preserveExisting);Object.defineProperty(data,id,{value:next,enumerable:true,writable:true,configurable:true});}});
       await mutate(recordFile(user,book.bookId),emptyRecords(book),raw=>{const data=mergedPersonalRecords(book,raw,incoming,{preserveExisting});guardRecordSize(data);Object.assign(raw,data);});
     }
+    for(const entry of backup.books)await reflections.restore(user,entry);
     if(backup.books.some(entry=>entry.shelf))await mutate(shelfFile(user),emptyShelf(),shelf=>{
+      const added=[...new Set([...(shelf.added||[]),...backup.books.filter(e=>e.shelf?.inMyShelf&&publicBooks.has(e.book.bookId)).map(e=>e.book.bookId)])];
       const order=[...new Set([...shelf.order,...backup.books.flatMap(entry=>entry.shelf?.order||[])])],archived={...shelf.archived},pinned=[...new Set([...(shelf.pinned||[]),...backup.books.filter(entry=>entry.shelf?.pinned===true).map(entry=>entry.book.bookId)])],initializePins=!Array.isArray(shelf.pinned)&&backup.books.some(entry=>typeof entry.shelf?.pinned==='boolean');
       for(const entry of backup.books)if(entry.shelf?.archivedAt&&!Object.hasOwn(archived,entry.book.bookId))Object.defineProperty(archived,entry.book.bookId,{value:entry.shelf.archivedAt,enumerable:true,writable:true,configurable:true});
       if(order.length>shelfLimit||Object.keys(archived).length>shelfLimit||pinned.length>shelfLimit)throw fail('书架正在另一处更新，请刷新后重新恢复',409);
-      if(JSON.stringify(order)!==JSON.stringify(shelf.order)||JSON.stringify(archived)!==JSON.stringify(shelf.archived)||JSON.stringify(pinned)!==JSON.stringify(shelf.pinned||[])||initializePins){checkShelfRevision(shelf,shelf.revision);shelf.order=order;shelf.archived=archived;if(pinned.length||shelf.pinned!==undefined||initializePins)shelf.pinned=pinned;shelf.revision++;}
+      if(added.length!==(shelf.added||[]).length||JSON.stringify(order)!==JSON.stringify(shelf.order)||JSON.stringify(archived)!==JSON.stringify(shelf.archived)||JSON.stringify(pinned)!==JSON.stringify(shelf.pinned||[])||initializePins){checkShelfRevision(shelf,shelf.revision);shelf.added=added;shelf.order=order;shelf.archived=archived;if(pinned.length||shelf.pinned!==undefined||initializePins)shelf.pinned=pinned;shelf.revision++;}
     });
     if(backup.readingPreferences!==undefined)await restoreReadingPreferences(user,backup.readingPreferences,{preserveExisting});
     for(const entry of backup.books){await chapterReads.manifest(user,entry.book.bookId);await notifySourceMutation(user,entry.book.bookId,{type:'restore',bookId:entry.book.bookId});}
@@ -1153,5 +1179,5 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
     await chapterReads.manifest(user,incoming.bookId);
     return {bookId:incoming.bookId,alreadyOwned:!claim.created};
   }
-  return {publicExcerpt:input=>publicExcerpt(publicBooks,input),accountShelf,setShelfPins,nativeCopy:nativeCopies.prepare,nativeCopyPart:nativeCopies.part,verifyNativeCopy:nativeCopies.verify,getCover,introductions,sourceEvidence,sourceReview,createSourceRevision,resolveSourceAnchor,bookTransfer:async(user,id,offset,snapshot)=>transferBook(await getBook(user,id),offset,snapshot),list,shelfState,reorderShelf,archiveBook,restoreBook,trash,getBook,draftAnchors,readingView,readingManifest,readingChapter,findDuplicate,importDocument,importExtracted,importArticle,originalInfo,getOriginal,originalDownload,originalParts,originalRange,records,notebookPage,workspaceRecords,workspaceStateFile,readingSummary,accountReading,getReadingPreferences,saveReadingPreferences,getPreferenceMemory,changePreferenceMemory,addComment,editComment,addHighlight,addAgentHighlight,removeHighlight,saveProgress,saveReadingSession,recordReadingMilestone,setReadingGoal,readingActivity,arrival,discussionAnchor,translate,createGrant,createMcpGrant,createDailyGrant,createArticleGrant,authorize,authorizeDaily,authorizeArticleImport,isGrantActive,registerGrantRevocation:listener=>{grantRevocationListeners.add(listener);return()=>grantRevocationListeners.delete(listener);},registerSourceMutation:listener=>{sourceMutationListeners.add(listener);return()=>sourceMutationListeners.delete(listener);},grants,revokeGrant,exportLibrary,exportManifest,exportBookPart,exportBookEntry,restoreOriginal,validateRestore,previewRestoreBooks,restoreLibrary,receiveGift,translationUnit,translationAvailable:!!translator};
+  return {publicExcerpt:input=>publicExcerpt(publicBooks,input),accountShelf,setShelfPins,addToShelf,reflectionBook,reflections,nativeCopy:nativeCopies.prepare,nativeCopyPart:nativeCopies.part,verifyNativeCopy:nativeCopies.verify,getCover,introductions,sourceEvidence,sourceReview,createSourceRevision,resolveSourceAnchor,bookTransfer:async(user,id,offset,snapshot)=>transferBook(await getBook(user,id),offset,snapshot),list,shelfState,reorderShelf,archiveBook,restoreBook,trash,getBook,draftAnchors,readingView,readingManifest,readingChapter,findDuplicate,importDocument,importExtracted,importArticle,originalInfo,getOriginal,originalDownload,originalParts,originalRange,records,notebookPage,workspaceRecords,workspaceStateFile,readingSummary,accountReading,getReadingPreferences,saveReadingPreferences,getPreferenceMemory,changePreferenceMemory,addComment,editComment,addHighlight,addAgentHighlight,removeHighlight,saveProgress,saveReadingSession,recordReadingMilestone,setReadingGoal,readingActivity,arrival,discussionAnchor,translate,createGrant,createMcpGrant,createDailyGrant,createArticleGrant,authorize,authorizeDaily,authorizeArticleImport,isGrantActive,registerGrantRevocation:listener=>{grantRevocationListeners.add(listener);return()=>grantRevocationListeners.delete(listener);},registerSourceMutation:listener=>{sourceMutationListeners.add(listener);return()=>sourceMutationListeners.delete(listener);},grants,revokeGrant,exportLibrary,exportManifest,exportBookPart,exportBookEntry,restoreOriginal,validateRestore,previewRestoreBooks,restoreLibrary,receiveGift,translationUnit,translationAvailable:!!translator};
 }

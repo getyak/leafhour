@@ -39,6 +39,7 @@ export const UI_LOCALE_OWNERS=Object.freeze([
  'app/library-shell.mjs',
  'app/library-notebook.mjs',
  'app/reading-workspace.mjs',
+ 'app/reading-reflections.mjs',
  'app/reading-plans.mjs',
  'app/palette-bootstrap.mjs',
  'app/palette-library.mjs',
@@ -409,6 +410,7 @@ export async function buildReaderWeb({root,outputDir,html}){
  // open from the statically bundled reader-book-actions-bootstrap.mjs. The
  // prior six exceptions are unchanged.
  const lazyModules={
+  'reading-reflections.mjs':{kind:'dynamic-import',importers:['reader.js','library-chat.mjs']},
   // The reader and audio bootstrap share the same contents and chapter labels.
   'reader-navigation.mjs':{kind:'import-statement',importers:['reader.js','reader-audio-bootstrap.mjs']},
   // Immutable public editorial presentation is shared across book surfaces.
@@ -549,7 +551,7 @@ export async function buildReaderWeb({root,outputDir,html}){
    if(!candidates.some(file=>file&&file.startsWith('app/ui-catalogs/')))return undefined;
    throw Error('Non-public ui-catalogue bundle edge: '+args.path);
   });
-  b.onResolve({filter:/^\.\/(?:book-presentation|account-privacy|auth-session-activity|observability-bridge|reader-close-reading|reader-selection-original|reader-account|reader-progress-refresh|progress-sync|reader-return|reader-touch-selection|atmosphere-motion|atmosphere-audio|original-download|reader-continuous-translation|reader-mode-translation|reader-navigation|translation-state|translation-first-use|credit-client|offline-reading|offline-position|chat-book-upload|chat-stream|library-chat-markdown|library-chat-context|reader-book-actions|gift-compose|arrival-catalog|share-fonts|share-model|reader-settings-choices|reader-live-listening|reader-answer-speech|reader-page-inputs|reader-page-surface|reader-location|reader-dock|reader-chat-workspace|person-return-controller|reader-companion-loader|reader-reading-guide|command-palette)\.mjs(?:\?.*)?$/},args=>{
+  b.onResolve({filter:/^\.\/(?:reading-reflections|book-presentation|account-privacy|auth-session-activity|observability-bridge|reader-close-reading|reader-selection-original|reader-account|reader-progress-refresh|progress-sync|reader-return|reader-touch-selection|atmosphere-motion|atmosphere-audio|original-download|reader-continuous-translation|reader-mode-translation|reader-navigation|translation-state|translation-first-use|credit-client|offline-reading|offline-position|chat-book-upload|chat-stream|library-chat-markdown|library-chat-context|reader-book-actions|gift-compose|arrival-catalog|share-fonts|share-model|reader-settings-choices|reader-live-listening|reader-answer-speech|reader-page-inputs|reader-page-surface|reader-location|reader-dock|reader-chat-workspace|person-return-controller|reader-companion-loader|reader-reading-guide|command-palette)\.mjs(?:\?.*)?$/},args=>{
   const at=args.path.indexOf('?'),query=at<0?'':args.path.slice(at);
   if(query&&args.path!==paletteRetry&&args.path!==accountRetry&&args.path!==closeReadingRetry&&args.path!==selectionRetry)throw Error('Non-public lazy reader module: '+args.path);
   const entry=lazyModules[args.path.slice(2,query?at:undefined)];

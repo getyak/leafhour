@@ -2,6 +2,7 @@ import SwiftUI
 import LeafhourCore
 
 struct JournalNoteDetail: View {
+    @Environment(LibraryModel.self) private var model: LibraryModel?
     @Environment(\.locale) private var interfaceLocale
     let note: ReadingJournal.Note
     let openSource: () async -> String?
@@ -20,6 +21,9 @@ struct JournalNoteDetail: View {
                         Text(note.displayQuoteAttribution).font(.caption).foregroundStyle(.secondary)
                         Text(note.quote).font(.body).lineSpacing(7).textSelection(.enabled)
                     }.padding(.leading, 16).overlay(alignment: .leading) { Rectangle().fill(Color.secondary.opacity(0.25)).frame(width: 1) }
+                }
+                if let model, let source = ReflectionSource(note: note, books: model.books) {
+                    ReflectionCaptureButton(source: source)
                 }
                 Button {
                     busy = true

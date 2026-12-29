@@ -114,9 +114,16 @@ test('the iOS highlight route, Web notebook, saved explanation and explicit comp
  assert.deepEqual(analyzed[0].map(row=>row.origin),['user','ai']);
  assert.equal(analyzed[0][1].annotationSource,'site-agent');
  assert.ok(candidate.items.every(item=>item.noteKeys.length===2));
+ const later=await send('/api/library/notebook-workspace',{action:'add-understanding',id:'later-1',noteKey:saved.key,text:'An idea I want to revisit',baseRevision:(await (await send('/api/library/notebook-workspace')).json()).revision});
+ assert.equal(later.status,200);
  const baseUpdatedAt=firstSave.thread.savedMessages.find(row=>row.saved).updatedAt;
  assert.equal((await (await f.request(save,{saved:false,baseUpdatedAt})).json()).saved,false);
  assert.equal((await f.request(save,{saved:true,baseUpdatedAt:null})).status,409);
  assert.deepEqual((await list()).map(row=>row.kind),['highlight','highlight']);
+ const backup=await (await send('/api/library/notebook-workspace/export')).json();
+ const view=await (await send('/api/library/notebook-workspace')).json();
+ assert.equal((await send('/api/library/notebook-workspace/import',{backup,baseRevision:view.revision})).status,200);
+ const recovered=await (await send('/api/library/reflections?query=revisit')).json();
+ assert.deepEqual(recovered.items.map(r=>[r.text,r.origin]),[['An idea I want to revisit','user']]);
  assert.equal(explanationCalls,1);
 });

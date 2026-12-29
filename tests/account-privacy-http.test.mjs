@@ -28,6 +28,19 @@ test('signed-in host only supplies reading log tools after a distinct opt-in and
  const generator=async job=>{
   const available=job.tools.definitions.map(item=>item.name);
   assert.ok(!job.history.some(message=>message.content==='private answer from records'));
+  assert.ok(!JSON.stringify(job.history).includes('private reflection'));
+  if(job.text==='/remember private reflection'){
+   const receipt=await job.tools.execute('reader_save_reflection',{bookId:book.bookId,contentVersion:book.contentVersion,text:'private reflection'});
+   assert.equal(receipt.origin,'agent');
+   return {kind:'conversation',summary:'private reflection written'};
+  }
+  if(job.text==='/recall my earlier view'){
+   assert.ok(!available.includes('reader_save_reflection'));
+   const result=await job.tools.execute('reader_recall_shelf',{query:'private reflection'});
+   assert.equal(result.results[0].text,'private reflection');
+   return {kind:'conversation',summary:'private reflection found'};
+  }
+  assert.ok(!available.includes('reader_recall_shelf'));
   if(job.text==='read with permission'||job.text==='revoke during answer'){
    assert.ok(available.includes('reader_list_reading_history'));
    assert.equal((await job.tools.execute('reader_get_reading_stats',{ownerId:'other'})).error.code,'INVALID_ARGUMENTS');
@@ -60,6 +73,13 @@ test('signed-in host only supplies reading log tools after a distinct opt-in and
  assert.equal((await chat('without-scope','permission off')).answer.summary,'no permission');
  assert.equal((await save(1,{readingRecords:true},{'X-Reader-Owner':'other'})).status,409);
  assert.equal((await (await save(1,{readingRecords:true})).json()).readingRecords,true);
+ const recorded=await chat('save-reflection','/remember private reflection');
+ assert.equal(recorded.status,'completed');
+ assert.equal(recorded.readingRecordsUsed,true);
+ const found=await chat('find-reflection','/recall my earlier view');
+ assert.equal(found.answer.summary,'private reflection found');
+ assert.equal(found.readingRecordsUsed,true);
+ assert.ok(!JSON.stringify(found.activity).includes('private reflection'));
  const result=await chat('read-records','read with permission');
  assert.equal(result.status,'completed');
  assert.ok(result.activity.some(row=>row.recordSource==='reading_history'&&row.recordSourceUrl.startsWith('/library?workspace=calendar')));

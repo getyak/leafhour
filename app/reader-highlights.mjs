@@ -7,13 +7,13 @@ import {textRange} from './paragraph-anchor.mjs';
 const HIGHLIGHT_UI='reader.highlight.';
 export {textRange};
 
-export function mountReaderHighlights({document,getRecords,signedIn,available,getSession=()=>null,selectionMatches,api,onSelect,onNote,onChange,announce,loginUrl,loadAnnotationModule=()=>import('./reader-annotations.mjs')}){
+export function mountReaderHighlights({document,onReflect,getRecords,signedIn,available,getSession=()=>null,selectionMatches,api,onSelect,onNote,onChange,announce,loginUrl,loadAnnotationModule=()=>import('./reader-annotations.mjs')}){
   const root=document.getElementById('chapter-text'),save=document.getElementById('show-highlight'),status=document.getElementById('highlight-status');
   let selected=null,selectedKey=null,intentEpoch=0,busy=false,timer=null,indexed=null,index=new Map(),pending=new Map(),disposed=false;
   const annotate=document.getElementById('annotate-selection');
   let annotation,annotationEpoch=0;
   const openingIntent=(ticket=annotationEpoch)=>{const intent=intentEpoch;return ()=>!disposed&&ticket===annotationEpoch&&intent===intentEpoch;};
-  const loadAnnotations=()=>annotation??=loadAnnotationModule().then(module=>disposed?null:module.mountReaderAnnotations({document,api,getSession,getRecords,getSelection:()=>selected,signedIn,available,accept,notify,isCurrent:()=>!disposed,mountWorkspace:mountReaderChatWorkspace}));
+  const loadAnnotations=()=>annotation??=loadAnnotationModule().then(module=>disposed?null:module.mountReaderAnnotations({document,api,reflect:onReflect&&reflect,getSession,getRecords,getSelection:()=>selected,signedIn,available,accept,notify,isCurrent:()=>!disposed,mountWorkspace:mountReaderChatWorkspace}));
   function loadFailed(ticket=annotationEpoch){if(!disposed&&ticket===annotationEpoch){document.body.dataset.annotationsState='error';notify('',{error:true,reload:true,id:'reader.annotation.loadFailed'});}}
   async function openAnnotation(row,origin,ticket=annotationEpoch,validate=()=>true){
     try{if(disposed||ticket!==annotationEpoch||!validate())return;const controller=await loadAnnotations();if(!disposed&&ticket===annotationEpoch&&validate())await controller?.openHighlight(row,origin,{validate});}
@@ -82,6 +82,19 @@ export function mountReaderHighlights({document,getRecords,signedIn,available,ge
   });
   listen(document,'reader:layout',paintAll);listen(document,'reader:records-updated',paintAll);
   listen(document,'selectionchange',()=>{if(document.getSelection()?.isCollapsed)paintAll();});
+  function reflect(parent,getSource){
+    const mark=document.createElement('button');mark.type='button';write(mark,'reflection.mark');mark.setAttribute('aria-haspopup','dialog');
+    mark.addEventListener('click',event=>{
+      event.stopPropagation();
+      const source=getSource();
+      if(source?.highlightId){
+        const highlight=rows().find(row=>row.id===source.highlightId);
+        if(highlight)onReflect(highlight);
+        else notify('',{id:'reader.b1.highlightChanged'});
+      }else if(source)onReflect(source);
+    });
+    parent.append(mark);return mark;
+  }
   function recordNode(row){pruneLabels();
     const section=document.createElement('section');section.className='personal-record highlight-record';
     const label=document.createElement('p');label.className='attribution';const part=row.parts[0];write(label,HIGHLIGHT_UI+'own.'+(part.language==='en'?'original':part.variant));
@@ -89,6 +102,7 @@ export function mountReaderHighlights({document,getRecords,signedIn,available,ge
     const actions=document.createElement('div');actions.className='highlight-record-actions';
     const writeThought=async()=>{try{if(await onSelect(row)===true&&!disposed)onNote();}catch{notify('',{error:true});}};
     for(const [text,action]of [[HIGHLIGHT_UI+'return',()=>onSelect(row)],['reader.b1.writeThought',writeThought],[HIGHLIGHT_UI+'remove',()=>remove(row)]]){const button=document.createElement('button');button.type='button';write(button,text);button.addEventListener('click',event=>{event.stopPropagation();action();});actions.append(button);}
+    if(onReflect)reflect(actions,()=>row);
     section.append(label,quote,actions);return section;
   }
   return {paint,paintAll,updateTools,recordNode,notify,unmount(){if(disposed)return;disposed=true;annotation?.then(controller=>controller?.dispose()).catch(()=>{});offLocale();clearTimeout(timer);labels.clear();for(const off of listeners)off();listeners.length=0;}};

@@ -245,7 +245,7 @@ private struct ShelfBookActions: View {
     let requestRemoval: () -> Void
 
     private var canChangeAccountShelf: Bool {
-        entry.remote != nil && library.shelf?.isAuthoritative == true && library.account != nil
+        (removed || entry.belongsToMyShelf) && entry.remote != nil && library.shelf?.isAuthoritative == true && library.account != nil
     }
     private var hasLocalOriginal: Bool { entry.local?.cloud == nil && entry.local != nil && entry.bundledClassic == nil }
 
@@ -258,6 +258,10 @@ private struct ShelfBookActions: View {
                 }.disabled(library.changingShelf)
             }
         } else {
+            if !entry.belongsToMyShelf {
+                Button("Add to My Shelf", systemImage: "plus") { Task { await library.addToMyShelf(entry) } }
+                    .disabled(library.changingShelf)
+            }
             if let sendGift {
                 Button("Send as a Gift", systemImage: "envelope", action: sendGift)
             }

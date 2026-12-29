@@ -61,6 +61,7 @@ function agentCard(origin,{hasBooks,hasStudy}) {
     defaultOutputModes: ['text/plain', 'application/json'],
     skills: [...(hasBooks?[
       {id: 'reading-catalog', name: '查看可用书章', description: '列出本连接可访问的书籍和章节。', tags: ['reading', 'catalog'], examples: ['我可以查哪些书和章节？']},
+      {id: 'reading-reflections', name: '找回个人思考', description: '通过结构化 reflections 任务查授权书的摘录与补写。需要单独授权，保留个人和 Agent 的署名。', tags: ['reading','reflections']},
       {id: 'reading-notes', name: '查找个人笔记', description: '按书籍、章节和关键词查找已保存的笔记与问题。', tags: ['reading', 'notes'], examples: ['找《书名》第一章的笔记']},
       {id: 'reading-recap', name: '回顾阅读记录', description: '按书章组织你写过的笔记和问题，并附原文链接。', tags: ['reading', 'recap'], examples: ['回顾《第一本书》第一章和《第二本书》第二章']},
       {id: 'reading-chapter', name: '分页读取章节', description: '通过结构化 chapter 任务读取授权章节的原文与已有译文，沿 nextCursor 续读。', tags: ['reading', 'chapter']},

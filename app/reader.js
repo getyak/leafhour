@@ -149,9 +149,23 @@ const persistDrafts=()=>{try{if(noteDraftError)return false;if(noteDrafts.persis
 const api=async(url,data,options={})=>{const response=await readerFetch(url,{...options,...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});const body=await response.json();if(!response.ok)throw Object.assign(Error(body.error||t(READER_UI+'unknownError')),{status:response.status});return body;};
 const dailyPresence=mountReaderPresence({api,getUserId:readerOwner,enabled:()=>readerPresenceReady&&!!selectedBookId&&!readerOffline.isOffline()});
 const settingsDefaults=mountReadingDefaults({document,api,getState:()=>state,getSession:()=>readerSession,onSaved:saved=>{if(readerSession)readerSession.readingPreferences=saved;},onAnnounce:text=>announce(text)});
-const personalRecordsUI=createPersonalRecordRenderer({document,getBook:()=>book,scope:readerStorageKey('marginalia-record-edit-drafts-v1'),api,onUpdate:(record,type)=>{const key=type==='question'?'questions':'comments',index=records[key].findIndex(row=>row.id===record.id);if(index>=0&&personalRecordRevision(record)>=personalRecordRevision(records[key][index]))records[key][index]=record;dispatchReaderEvent('reader:records-updated');},onJump:async(record,type,anchor)=>{closePanel();if(await changeChapter(anchor.chapterId,record.passageId)){choosePassage(record.passageId);openPanel(type);}}});
+const personalRecordsUI=createPersonalRecordRenderer({document,onReflect:selectedBookId&&readerOwner()?reflect:null,getBook:()=>book,scope:readerStorageKey('marginalia-record-edit-drafts-v1'),api,onUpdate:(record,type)=>{const key=type==='question'?'questions':'comments',index=records[key].findIndex(row=>row.id===record.id);if(index>=0&&personalRecordRevision(record)>=personalRecordRevision(records[key][index]))records[key][index]=record;dispatchReaderEvent('reader:records-updated');},onJump:async(record,type,anchor)=>{closePanel();if(await changeChapter(anchor.chapterId,record.passageId)){choosePassage(record.passageId);openPanel(type);}}});
 const panelComposers=new WeakMap();
-const highlights=mountReaderHighlights({document,getSession:()=>readerSession,getRecords:()=>records,signedIn:()=>!selectedBookId||!!readerOwner(),available:()=>!recordsUnavailable,selectionMatches:snapshot=>{try{const native=captureDOMSelection(getSelection(),paragraphMap,book);return !!native&&highlightKey(native)===highlightKey(snapshot);}catch{return false;}},api,onSelect:selectHighlight,onNote:()=>openPanel('comment'),onChange:()=>{flow?.invalidatePrepared();if(!$('note-panel').hidden)renderPanel();dispatchReaderEvent('reader:records-updated');},announce,loginUrl:(link,entry)=>loginLink(link,entry||{bookId:selectedBookId,passageId:selectedId})});
+let reflections;
+async function reflect(source){
+  if(!readerOwner()||!selectedBookId||readerDisposed)return;
+  const epoch=readerEpoch;
+  try{
+    const module=await import('./reading-reflections.mjs');
+    const snapshot=source.thread?await module.annotationReflection(source.thread,source.message):source.parts?module.selectionReflection(source):module.noteReflection({bookId:selectedBookId,kind:'comment',...source});
+    if(readerDisposed||epoch!==readerEpoch)return;
+    reflections??=module.mountReflections({document,api,getAccount:readerOwner,getBooks:()=>[book],getTitle:b=>bookPresentation(b,getUiLocale()).title});
+    reflections.capture(snapshot);
+  }catch{if(!readerDisposed)announceUi('reflection.failed');}
+}
+const captureThought=selectedBookId&&readerOwner()?reflect:null;
+listen(document,'reader:session-changed',()=>reflections?.clear());
+const highlights=mountReaderHighlights({document,onReflect:captureThought,getSession:()=>readerSession,getRecords:()=>records,signedIn:()=>!selectedBookId||!!readerOwner(),available:()=>!recordsUnavailable,selectionMatches:snapshot=>{try{const native=captureDOMSelection(getSelection(),paragraphMap,book);return !!native&&highlightKey(native)===highlightKey(snapshot);}catch{return false;}},api,onSelect:selectHighlight,onNote:()=>openPanel('comment'),onChange:()=>{flow?.invalidatePrepared();if(!$('note-panel').hidden)renderPanel();dispatchReaderEvent('reader:records-updated');},announce,loginUrl:(link,entry)=>loginLink(link,entry||{bookId:selectedBookId,passageId:selectedId})});
 const progressKey=readerStorageKey('marginalia-focus-position-v1'),localWriterId=crypto.randomUUID();let progressSequence=0,restoringProgress=true,allowScrollSave=false;
 const progressActivity=createReadingActivityCheckpoint();
 let positionStorage=null;try{positionStorage=localStorage;}catch{}
@@ -892,6 +906,11 @@ listen($('selection-view-original'),'click',async()=>{
   }
   try{selectionOriginal.open();}catch{announceUi(READER_UI+'selectAgain');}
 });
+if(captureThought){
+  const mark=$('reflect-selection');mark.hidden=false;
+  listen(mark,'mousedown',event=>event.preventDefault());
+  listen(mark,'click',()=>{if(selectedExcerpt)void reflect(selectedExcerpt);else announceUi(READER_UI+'selectAgain');});
+}
 listen($('selection-note'),'click',()=>openPanel('comment'));
 listen($('show-annotations'),'click',()=>openPanel('annotations'));listen($('show-comment'),'click',()=>openPanel('comment'));listen($('show-question'),'click',()=>openPanel('question'));
 listen($('more-actions'),'click',()=>{$('paragraph-more').hidden=!$('paragraph-more').hidden;$('more-actions').setAttribute('aria-expanded',String(!$('paragraph-more').hidden));positionTools();});
@@ -1084,7 +1103,7 @@ boot().then(async()=>{
 listen(document,'reader:record-saved',e=>{const {type,record}=e.detail||{},field=type==='comment'?'comments':type==='question'?'questions':null;if(!field||!record||record.origin!=='user'||!paragraphMap.has(record.passageId)||record.bookId!==book?.bookId||record.contentVersion!==book?.contentVersion)return;if(!records[field].some(r=>r.id===record.id))records[field].push(record);if(!$('note-panel').hidden)renderPanel();dispatchReaderEvent('reader:records-updated');});
 listen(document,'reader:milestone-saved',e=>{const record=e.detail?.record;if(!record||record.origin!=='user'||record.bookId!==book?.bookId||record.contentVersion!==book?.contentVersion)return;records.readingMilestones??=[];if(!records.readingMilestones.some(m=>m.id===record.id))records.readingMilestones.push(record);dispatchReaderEvent('reader:records-updated');});
 
-function disposeReader(){if(readerDisposed)return;readerDisposed=true;readerObservability.dispose();ownerSubscribers.clear();for(const off of listenerDisposers)off();listenerDisposers.length=0;toolsResizeObserver.disconnect();readerEpoch++;loadGeneration++;progressAutosave.cancel();clearTimeout(excerptTimer);clearTimeout(flowIdle);offLocale();unbindShell();localeControls?.unmount();ownedLabels.clear();ownedLoginLinks.clear();bookLabels.clear();for(const owner of [parallelSettings,selectionOriginal,arrival,accountSurface,contents,chapterEntry,bookInfo,bookActions,readerDock,readerConversation,personalRecordsUI,highlights,settingsUI,settingsDefaults,closeReading,pagination,immersion,readerTools]){if(owner?.unmount)owner.unmount();else owner?.dispose?.();}}
+function disposeReader(){if(readerDisposed)return;readerDisposed=true;reflections?.clear();readerObservability.dispose();ownerSubscribers.clear();for(const off of listenerDisposers)off();listenerDisposers.length=0;toolsResizeObserver.disconnect();readerEpoch++;loadGeneration++;progressAutosave.cancel();clearTimeout(excerptTimer);clearTimeout(flowIdle);offLocale();unbindShell();localeControls?.unmount();ownedLabels.clear();ownedLoginLinks.clear();bookLabels.clear();for(const owner of [parallelSettings,selectionOriginal,arrival,accountSurface,contents,chapterEntry,bookInfo,bookActions,readerDock,readerConversation,personalRecordsUI,highlights,settingsUI,settingsDefaults,closeReading,pagination,immersion,readerTools]){if(owner?.unmount)owner.unmount();else owner?.dispose?.();}}
 listen(document,'visibilitychange',()=>{if(document.hidden)progressAutosave.flush();});
 listen(window,'pagehide',event=>{progressAutosave.flush();if(!event.persisted)disposeReader();});
 listen(document,'reader:session-changed',()=>{

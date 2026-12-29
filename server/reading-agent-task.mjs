@@ -51,7 +51,10 @@ export function readingTaskPrompt(task, definitions = [], {readingRecordAccess=f
  const records = definitions.some(tool=>tool.name==='reader_get_reading_stats')
   ? '用户问自己的阅读记录、统计或完成进度，先调用对应的阅读记录工具。阅读记录只覆盖已同步数据。书目、目录和偏好无法证明读过。区分只有续读位置、有计时和本人标记读完。统计为空、部分可用或失败要分别说明。以工具返回的时区、日期与汇总值作答。多本书或多个计时来源可能重叠，直接使用总时长，按需说明前台估计及补记口径。只在用户的问题需要时查阅。'
   : readingRecordAccess ? '如果用户问自己的阅读记录而当前工具未开放，说明可在账户隐私设置中允许 AI 查阅阅读记录。' : '';
+ const reflections=definitions.some(tool=>tool.name==='reader_recall_reflections')
+  ? '本轮用户主动选择了思考工具。未指定书名时优先用 reader_recall_shelf 从我的书架查找，查读者原话用 origin=user。指定书时用 reader_recall_reflections。原词未命中时可换读者原来的用词再查。标明日期和归属，区分保存的片段与核对过的原文。只有 /remember 且本轮明确要求时才写 Agent 补充，回执成功后再说已保存。'
+  : '';
  const study=definitions.some(tool=>tool.name==='reader_save_study_packet')
   ? '用户要求把复读清单存回书房且问题涉及过去的阅读时，先查本人问题与阅读期间，再逐本核对原文。用真实问题及原句的编号和版本保存资料，分清读者原话、作者原文、你的分析。指出一处具体分歧和其边界。条目分钟数应精确加总到目标，每项说明读什么、读后要回答什么。用所查日期安排最近的周末。先真实调用保存工具并取得链接，再向用户确认已保存。遇到空记录或证据不足时如实说明。' : '';
- return [`Leafhour ${task.id} v${task.version}`, voice, sourceRules, task.instructions, compare, records, study, image].filter(Boolean).join('\n\n');
+ return [`Leafhour ${task.id} v${task.version}`, voice, sourceRules, task.instructions, compare, records, reflections, study, image].filter(Boolean).join('\n\n');
 }

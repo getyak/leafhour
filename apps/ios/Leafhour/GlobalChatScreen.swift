@@ -25,7 +25,7 @@ struct GlobalChatScreen: View {
                 if let book, let owner = model.account?.id, case let tools = model.conversationTools(bookID: book.id) {
                     ChatConversationView(tools: tools, cloud: model.cloud, title: book.title, bookTitle: book.title,
                         source: tools.chatContext?.selection?.text ?? tools.chatContext?.original ?? "", sourceLabel: tools.chatContext.map { [$0.chapterTitle, $0.sourceLabel].filter { !$0.isEmpty }.joined(separator: " · ") } ?? L("引用的原文"),
-                        onComposerFocusChange: { composerFocused = $0 }, librarySourceAction: action(for:), load: {
+                        onComposerFocusChange: { composerFocused = $0 }, reflectionBook: book, librarySourceAction: action(for:), load: {
                             await tools.restoreConversationDraft(identity: CloudBookIdentity(ownerID: owner, bookID: book.id, contentVersion: book.contentVersion, sourceFormat: ""), library: model.library)
                             await tools.loadConversation(book: book, ownerID: owner, cloud: model.cloud)
                         }, send: { await tools.prepareConversation(cloud: model.cloud) })
@@ -143,8 +143,8 @@ struct LeafhourRootScreen: View {
             AnyView(LibraryScreen(model: model, rootReturnID: shelfReturnID, allowsArrival: { tab == 0 && !selectedAnotherTab })
                 .environment(\.rootNavigationDepthChanged, { navigationDepth[0] = $0 })),
             AnyView(GlobalChatScreen(model: model, bookID: $companionBookID, composerFocused: $chatComposerFocused)
-                .id(model.importAccountContext)),
-            AnyView(MyReadingScreen(model: model).id(model.importAccountContext).environment(\.rootNavigationDepthChanged, { navigationDepth[2] = $0 }))
+                .id(model.importAccountContext).environment(model)),
+            AnyView(MyReadingScreen(model: model).id(model.importAccountContext).environment(model).environment(\.rootNavigationDepthChanged, { navigationDepth[2] = $0 }))
         ], canSwipe: !navigationDepth[tab], reduceMotion: reduceMotion,
                      interfaceLanguage: InterfaceLanguage.resolve(selection: "system", preferred: [interfaceLocale.identifier.replacingOccurrences(of: "_", with: "-")]),
                      player: miniPlayer, hidesPlayerForComposer: tab == 1 && chatComposerFocused)
@@ -176,7 +176,7 @@ struct LeafhourRootScreen: View {
                         if readingFromAnswer { tab = 1 }
                         else { tab = 0; shelfReturnID = UUID() }
                     }, feedOwner: model.account?.id ?? "device",
-                    introducesReading: model.firstReadingGuideSessionID == session.id)
+                    introducesReading: model.firstReadingGuideSessionID == session.id).environment(model)
             }
             .fullScreenCover(item: $model.shelfBookFeed, onDismiss: continueFromShelfFeed) { request in
                 BookFeedScreen(book: request.book, owner: request.owner, entry: request.entry, cloud: model.cloud,

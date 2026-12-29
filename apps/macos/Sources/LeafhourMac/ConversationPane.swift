@@ -15,6 +15,7 @@ struct ConversationPane: View {
     var focusRequest: UUID?
     var onRemoveAttachment: () -> Void = {}
     var shelfPresentation: ShelfConversationPresentation?
+    var onReflect: ((DesktopTurn) -> Void)?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
@@ -257,7 +258,7 @@ struct ConversationPane: View {
     }
 
     private struct ReplyActionFocus: Hashable {
-        enum Control: Hashable { case listen, copy, followUps, sources }
+        enum Control: Hashable { case listen, copy, reflect, followUps, sources }
         let turnID: String
         let control: Control
     }
@@ -413,6 +414,10 @@ struct ConversationPane: View {
                             }
                         }
                         .focused($replyActionFocus, equals: ReplyActionFocus(turnID: turn.id, control: .copy))
+                        if let onReflect {
+                            iconButton("Worth Revisiting", symbol: "bookmark") { onReflect(turn) }
+                                .focused($replyActionFocus, equals: ReplyActionFocus(turnID: turn.id, control: .reflect))
+                        }
                         if !turn.followUps.isEmpty { followUpsButton(turn) }
                     }
                 }

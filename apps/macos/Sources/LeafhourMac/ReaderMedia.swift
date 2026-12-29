@@ -7,6 +7,21 @@ struct NativePDF: NSViewRepresentable {
     let session: ReaderSession
     var surround: Color = Color(nsColor: .windowBackgroundColor)
     var onUserScroll: ((CGFloat) -> Void)?
+    var onSelection: ((DesktopReflectionTarget?) -> Void)?
+
+    static func selectedExcerpt(in view: PDFView, book: LocalBook) -> DesktopReflectionTarget? {
+        guard let selection = view.currentSelection, selection.pages.count == 1,
+              let page = selection.pages.first, let document = view.document,
+              selection.numberOfTextRanges(on: page) == 1 else { return nil }
+        let index = document.index(for: page)
+        guard book.chapters.indices.contains(index), let passage = book.chapters[index].passages.first,
+              let text = page.string, text.utf16.elementsEqual(passage.text.utf16) else { return nil }
+        let bounds = selection.range(at: 0, on: page)
+        guard let range = Range(bounds, in: text),
+              let excerpt = ReflectionMutation.excerpt(String(text[range])) else { return nil }
+        return .capture(book, kind: "highlight", sourceID: "mac:original:\(bounds.location):\(bounds.length)",
+                        passageID: passage.id, excerpt: excerpt, layer: "original")
+    }
 
     func makeCoordinator() -> Coordinator { Coordinator(session: session, onUserScroll: onUserScroll) }
 
@@ -16,7 +31,7 @@ struct NativePDF: NSViewRepresentable {
         view.displayMode = .singlePageContinuous
         view.displayDirection = .vertical
         view.document = PDFDocument(url: session.original)
-        context.coordinator.observe(view)
+        context.coordinator.observe(view, onSelection: onSelection)
         return view
     }
 
@@ -56,7 +71,7 @@ struct NativePDF: NSViewRepresentable {
             self.onUserScroll = onUserScroll
         }
 
-        func observe(_ view: PDFView) {
+        func observe(_ view: PDFView, onSelection: ((DesktopReflectionTarget?) -> Void)? = nil) {
             observer = NotificationCenter.default.addObserver(forName: .PDFViewPageChanged, object: view, queue: .main) { [weak self, weak view] _ in
                 Task { @MainActor in
                     guard let self, let view, self.observer != nil, let document = view.document, let page = view.currentPage,
@@ -88,6 +103,16 @@ struct NativePDF: NSViewRepresentable {
                         }
                     }
                 }
+            }
+            if let onSelection {
+                let subscription = NotificationCenter.default.addObserver(forName: .PDFViewSelectionChanged,
+                    object: view, queue: .main) { [weak self, weak view] _ in
+                        Task { @MainActor in
+                            guard let self, let view, self.observer != nil else { return }
+                            onSelection(NativePDF.selectedExcerpt(in: view, book: self.session.book))
+                        }
+                    }
+                scrollObservers.append(subscription)
             }
         }
 

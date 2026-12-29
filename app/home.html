@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="/home-story.css">
 <link rel="stylesheet" href="/home-experience.css"><script type="module" src="/home-experience.mjs"></script>
 <link rel="stylesheet" href="/library-desk.css">
+<link rel="stylesheet" href="/reading-reflections.css">
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -188,6 +189,10 @@
       <span id="shelf-publish-label"></span>
     </button>
   </div><p id="library-description" class="sr-only">自己的书与阅读记录。</p><p id="shelf-order-help" class="sr-only">拖动整本书调整位置，触屏可长按后移动。键盘聚焦调整位置按钮后使用左右方向键；更多操作中也可向前或向后移动。</p>
+  <div id="shelf-sections" role="group" hidden>
+    <button type="button" id="shelf-mine" aria-pressed="true" aria-controls="library-books"></button>
+    <button type="button" id="shelf-community" aria-pressed="false" aria-controls="library-books"></button>
+  </div>
   <section id="library-desk" hidden>
     <section id="library-starter" hidden></section>
     <section id="library-resume" class="library-resume" hidden></section>
@@ -204,7 +209,7 @@
   </section>
   <p id="library-status" class="status" role="status"></p><button id="library-retry" class="text-link" type="button" hidden>重新打开书房</button>
   <aside id="reading-setup-invite" class="reading-setup-invite" aria-label="阅读习惯" hidden><h2>设置阅读习惯</h2><p>选好新书默认的阅读方式、译文与文字，之后打开的新书都从这里开始。每本书自己的选择仍然保留。</p><div class="reading-setup-actions"><button id="reading-setup-open" class="primary" type="button">设置阅读习惯</button><button id="reading-setup-skip" class="text-link" type="button">暂不设置</button></div><p id="reading-setup-status" class="status" role="status"></p></aside>
-  <div class="library-workspace"><div class="library-main"><section id="library-imports" hidden></section><div id="library-import-slot"><div id="pdf-ingestion-jobs" hidden></div></div><div id="reading-dashboard"><div data-reading-arrival="library"><p role="status">正在打开书房…</p></div></div><section class="daily-inbox" id="daily-reading-inbox" aria-label="每日陪读纸条" hidden></section><section class="library-shelf" id="library-shelf" aria-label="书架"><h2 id="shelf-title" hidden>书架上的其他书</h2><div id="library-books" class="book-grid library-grid" aria-busy="true"></div><div id="shelf-more" class="shelf-more" hidden></div><div id="empty-shelf" class="empty-shelf" hidden><h2>还没有自己的书</h2><p>带来一份 PDF、EPUB、TXT 或 Markdown。</p><button class="outline" id="empty-upload" type="button">带来第一本书</button><button class="text-link" id="empty-clear" type="button" hidden>清空搜索</button></div></section></div><aside id="reading-overview" hidden aria-label="阅读近况"></aside></div>
+  <div class="library-workspace"><div class="library-main"><section id="library-imports" hidden></section><div id="library-import-slot"><div id="pdf-ingestion-jobs" hidden></div></div><div id="reading-dashboard"><div data-reading-arrival="library"><p role="status">正在打开书房…</p></div></div><section class="daily-inbox" id="daily-reading-inbox" aria-label="每日陪读纸条" hidden></section><section class="library-shelf" id="library-shelf" aria-label="书架"><h2 id="shelf-title" hidden>书架上的其他书</h2><div id="library-books" class="book-grid library-grid" aria-busy="true"></div><div id="shelf-more" class="shelf-more" hidden></div><div id="empty-shelf" class="empty-shelf" hidden><h2>还没有自己的书</h2><p>带来一份 PDF、EPUB、TXT 或 Markdown。</p><button class="outline" id="empty-upload" type="button">带来第一本书</button><button class="text-link" id="empty-community" type="button" hidden></button><button class="text-link" id="empty-clear" type="button" hidden>清空搜索</button></div></section></div><aside id="reading-overview" hidden aria-label="阅读近况"></aside></div>
 </div>
 </main>
 <footer class="site-footer home-footer">

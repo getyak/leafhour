@@ -328,13 +328,15 @@ struct LeafhourMcpScreen: View {
             if !unknown.isEmpty { DisclosureGroup(L("其他已选权限")) { Text(unknown.joined(separator: ", ")).font(.caption.monospaced()).textSelection(.enabled) } }
         }
     }
-    private let knownScopes: Set<String> = ["content", "annotations", "highlight:write", "annotation:write", "notes", "activity", "comment:write", "audio:read", "audio:generate"]
+    private let knownScopes: Set<String> = ["content", "annotations", "highlight:write", "annotation:write", "reflection:read", "reflection:write", "notes", "activity", "comment:write", "audio:read", "audio:generate"]
     private func scopeName(_ scope: String) -> String {
         switch scope {
         case "content": L("读取原文与译文")
         case "annotations": L("读取 AI 注解")
         case "highlight:write": L("保存划线")
         case "annotation:write": L("保存 AI 注解")
+        case "reflection:read": L("读取我的思考、摘录和补写")
+        case "reflection:write": L("以 Agent 身份记录和补写思考")
         case "notes": L("读取私人笔记")
         case "activity": L("读取阅读记录")
         case "comment:write": L("保存读者评论")

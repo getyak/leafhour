@@ -190,6 +190,14 @@ export function createReaderAnnotationsService({library,bookFor,identity,dataDir
    return {thread:threadOf(data,book,threadId),revision:archive.revision,saved:input.saved};
   });
  }
+ // Resolves previously saved IDs only when validating the owner's backup.
+ // This path never makes an unsaved message visible in the notebook.
+ async function historicalForRestore(user,bookId){
+   const state=await readState(user,bookId);
+   return state.archive.threads.flatMap(thread=>(thread.savedMessages||[]).map(row=>({
+     id:digest(JSON.stringify([thread.id,row.messageId])),origin:'ai',bookId,contentVersion:thread.quote.contentVersion
+   })));
+ }
  async function savedForNotebook(user,bookId){
   const state=await readState(user,bookId);
   return collectSavedAnnotationMessages(state.archive).map(({thread,message,savedAt})=>{
@@ -521,5 +529,5 @@ export function createReaderAnnotationsService({library,bookFor,identity,dataDir
   }));
   await delay(0);
  }
- return {get available(){return !isClosed()&&typeof generator==='function';},view,saveExplanation,savedForNotebook,explain,cancel,remove,exportArchive,validateArchive,restoreArchive,putExternal,readExternal,grantRevoked,fence,close};
+ return {get available(){return !isClosed()&&typeof generator==='function';},view,saveExplanation,savedForNotebook,historicalForRestore,explain,cancel,remove,exportArchive,validateArchive,restoreArchive,putExternal,readExternal,grantRevoked,fence,close};
 }

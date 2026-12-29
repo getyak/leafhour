@@ -33,6 +33,7 @@ public struct ReaderOpeningRecovery: Codable, Sendable {
 /// One actor owns a profile's writes. Device-local and authenticated UUID namespaces never overlap.
 public actor OfflineLibrary {
     let root: URL
+    var syncingReflections = false
     private var activeImports: Set<UUID> = []
     private let limits: ImportLimits
     private struct CloudStartCache { var identity: CloudBookIdentity; var digest: String; var anchor: ReadingAnchor?; var stamp: Disk.FileStamp? = nil }

@@ -22,6 +22,7 @@
 <main id="main" class="privacy-document"><article class="public-article">
 <h1>連接 AI 應用程式</h1>
 <p class="public-byline">更新於 2026 年 11 月 10 日</p><p>在 ChatGPT 或 Claude 裡詢問已授權的書，並帶回原文出處。</p>
+<p>外部應用程式透過 MCP 一次連接一本書。加入書架不會授予存取權。應用程式提出額外權限要求並經你同意後，<code>reflection:read</code> 允許 <code>reader_recall_reflections</code> 查詢這本書的思考、摘錄和補寫，傳入 <code>origin=user</code> 只讀你寫的內容。<code>reflection:write</code> 允許 <code>reader_save_reflection</code> 和 <code>reader_append_reflection</code> 以 Agent 身分新增或補寫。僅授予寫入權限時只會收到儲存回執。</p>
 <h2 id="chatgpt">ChatGPT（網頁）</h2><ol><li>在 ChatGPT 網頁開啟 Plugins，選擇 Add custom MCP server。</li><li>從下方手動設定複製位址，選擇 OAuth，再登入 Leafhour 並授權一本書。</li><li>建立外掛後還需安裝。在新對話中輸入 @ 選擇它，再詢問已授權的書。</li></ol><p><a href="https://chatgpt.com/plugins">ChatGPT Plugins</a> · <a href="https://developers.openai.com/api/docs/guides/custom-mcp-server">ChatGPT documentation</a></p>
 <h2 id="claude">Claude</h2><ol><li>在 Claude 開啟 Customize → Connectors，新增自訂連接器。</li><li>填入手動設定中的位址，在 OAuth client 選擇 Register automatically，再登入 Leafhour 並授權一本書。團隊或企業帳戶可能需要 Owner 先新增。</li><li>在對話中開啟 + → Connectors，啟用這個連接器，再詢問書中內容。</li></ol><p><a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude documentation</a></p>
 <h2>選擇一本書</h2><p>只分享你明確選擇的那本書。預設唯讀原文、已有譯文和出處，有效一小時。劃線與 AI 註解等可選權限預設關閉。私人筆記、你對註解的回覆和閱讀紀錄不在此連接範圍內。僅儲存在裝置上的書無法使用；之後可再連接其他書。</p>

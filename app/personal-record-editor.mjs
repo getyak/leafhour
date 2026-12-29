@@ -4,7 +4,7 @@ import {t,getUiLocale,onUiLocaleChange} from './ui-locale.mjs';
 
 const acknowledged=(record,pending,book)=>!!pending&&record?.id===pending.id&&record.origin==='user'&&(record.bookId===undefined||record.bookId===book.bookId)&&record.contentVersion===pending.contentVersion&&record.passageId===pending.passageId&&record.text===pending.text&&record.lastEditId===pending.editId&&record.revision===pending.baseRevision+1;
 
-export function createPersonalRecordRenderer({document,getBook,scope,api,onUpdate,onJump,storage,newId=()=>crypto.randomUUID()}){
+export function createPersonalRecordRenderer({document,getBook,scope,api,onUpdate,onJump,onReflect,storage,newId=()=>crypto.randomUUID()}){
   const edits=new Map(),mountedViews=new Set(),formatters=new Map();
   let disposed=false,identity=null,epoch=0;
   const msg=(id,params)=>({id:'record.'+id,params});
@@ -62,7 +62,13 @@ export function createPersonalRecordRenderer({document,getBook,scope,api,onUpdat
           draw();area?.focus();
         }catch{row.append(el('p','form-status',msg('draftUnavailable')));}
       });trigger.dataset.editTrigger='true';
-      if(!state?.open){row.append(trigger);if(state?.notice){const status=el('p','form-status',state.notice);status.setAttribute('role','status');row.append(status);}return;}
+      if(!state?.open){
+        row.append(trigger);
+        if(onReflect){
+          const mark=button({id:'reflection.mark'},()=>onReflect({...current,bookId,kind:type}));
+          mark.setAttribute('aria-haspopup','dialog');row.append(mark);
+        }
+        if(state?.notice){const status=el('p','form-status',state.notice);status.setAttribute('role','status');row.append(status);}return;}
       const busy=state.store.busy(key),form=el('form','composer'),label=el('label','',msg('label.'+kind)),status=el('p','form-status',state.notice);
       area=el('textarea');area.id='record-edit-'+newId();area.maxLength=2000;area.value=state.store.text(key);label.htmlFor=area.id;
       const hint=el('p','form-status',msg('editHint'));

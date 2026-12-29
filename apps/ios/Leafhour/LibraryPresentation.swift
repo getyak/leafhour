@@ -99,7 +99,7 @@ struct LibraryShelfPins: Codable {
 }
 
 enum LibraryPresentation {
-    static func items(local: [LocalBook], cloud: [CloudShelfBook], query: String = "", filter: LibraryShelfFilter = .all, sort: LibraryShelfSort = .recent, pinnedIDs: Set<String> = [], snapshot: CloudShelfSnapshot? = nil, localActivity: [String: Date] = [:], localArchivedIDs: Set<String> = [], pendingActions: [PendingAccountShelfAction] = []) -> [LibraryShelfItem] {
+    static func items(local: [LocalBook], cloud: [CloudShelfBook], query: String = "", filter: LibraryShelfFilter = .all, sort: LibraryShelfSort = .recent, pinnedIDs: Set<String> = [], snapshot: CloudShelfSnapshot? = nil, localActivity: [String: Date] = [:], localArchivedIDs: Set<String> = [], pendingActions: [PendingAccountShelfAction] = [], includeCatalog: Bool = false) -> [LibraryShelfItem] {
         var archived = snapshot?.isAuthoritative == true ? snapshot!.archivedBookIDs : []
         for pending in pendingActions where !pending.conflict {
             switch pending.action {
@@ -148,6 +148,7 @@ enum LibraryPresentation {
         let search = normalized(query.trimmingCharacters(in: .whitespacesAndNewlines))
         result = result.filter {
             (filter == .archived ? $0.isArchived : !$0.isArchived)
+                && (includeCatalog || filter == .archived || $0.cloud?.belongsToMyShelf != false)
                 && (filter != .favorites || pinnedIDs.contains($0.id))
                 && (filter != .downloaded || $0.isDownloaded)
                 && (filter != .unread || $0.readingStatus == .unread)

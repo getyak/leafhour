@@ -20,6 +20,7 @@ import {createReaderCompanionService} from './reader-companion.mjs';
 import {createLibraryDiscussion} from './library-discussion.mjs';
 import {createReaderAnnotationsService} from './reader-annotations.mjs';
 import {createReadingAgentTools} from './reading-agent-tools.mjs';
+import {reflectionCommand} from './reading-agent-tools.mjs';
 import {requestsReadingPlanWrite} from './reading-plans.mjs';
 import {safeReadingActivity as safeActivity} from './reading-agent-evidence.mjs';
 import {createLibraryChatHistory} from './library-chat-history.mjs';
@@ -276,7 +277,7 @@ export async function createReaderChatService({statisticsOnly=false,library,read
           if(controller.signal.aborted||!turn||turn.runId!==runId||turn.status!=='running'||turn.expiresAt<=clock())return null;
           const item=safeActivity([activity])[0];if(!item)return null;
           if(item.status==='failed'||item.partialFailure===true)turn.evidenceIncomplete=true;
-          if(item.status==='completed'&&item.recordSource)turn.readingRecordsUsed=true;
+          if(item.status==='completed'&&(item.recordSource||item.tool==='reader_recall_shelf'||item.tool?.endsWith('_reflection')||item.tool==='reader_recall_reflections'))turn.readingRecordsUsed=true;
           const activities=turn.activity||[];
           const prior=activities.findLastIndex(a=>item.callId?a.callId===item.callId:!a.callId&&a.tool===item.tool&&a.status==='running');
           if(prior>=0)activities[prior]=item;else activities.push(item);
@@ -285,7 +286,7 @@ export async function createReaderChatService({statisticsOnly=false,library,read
         });
       };
       const readingRecordAccess=!!(!input.selectionOnly&&authorizeReadingRecords&&await authorizeReadingRecords());
-      const tools=createReadingAgentTools({library,user,people,searchWeb,generateImage:generateImage&&claimed.imageRequested?((args,options)=>generateImage(user,input.id,args,{...options,onSaved:async image=>{await mutateBook(user,bookId,data=>{const turn=data.turns.find(t=>t.id===input.id);if(turn?.runId===runId)turn.images=[normalizeChatImageReceipt(image)];return null;});},authorize:async()=>{controller.signal.throwIfAborted();if(authorizeImage&&await authorizeImage()===false)return false;const current=await read(filename(user,bookId),empty(bookId));const turn=current.turns.find(t=>t.id===input.id);if(!turn||turn.runId!==runId||turn.status!=='running'||turn.expiresAt<=clock())return false;if(book)await bookFor(user,bookId);return !controller.signal.aborted;}})):null,allowPersonWrites:input.peopleWrites===true,authorizePeople,currentBook:book,bookId,passageId:book?input.passageId:undefined,scope:input.selectionOnly?'book':claimed.scope.mode,excerpt:input.selectionOnly?input.quote:null,readOnly:libraryChat||input.selectionOnly===true,allowPreferenceWrites:input.preferenceWrites===true,readingRecordAccess,authorizeReadingRecords,readingRecordTimeZone,readingRecordNow:now,readingPlans,allowPlanWrites:libraryChat&&requestsReadingPlanWrite(input.text),signal:controller.signal,onActivity});
+      const tools=createReadingAgentTools({library,user,people,searchWeb,generateImage:generateImage&&claimed.imageRequested?((args,options)=>generateImage(user,input.id,args,{...options,onSaved:async image=>{await mutateBook(user,bookId,data=>{const turn=data.turns.find(t=>t.id===input.id);if(turn?.runId===runId)turn.images=[normalizeChatImageReceipt(image)];return null;});},authorize:async()=>{controller.signal.throwIfAborted();if(authorizeImage&&await authorizeImage()===false)return false;const current=await read(filename(user,bookId),empty(bookId));const turn=current.turns.find(t=>t.id===input.id);if(!turn||turn.runId!==runId||turn.status!=='running'||turn.expiresAt<=clock())return false;if(book)await bookFor(user,bookId);return !controller.signal.aborted;}})):null,allowPersonWrites:input.peopleWrites===true,authorizePeople,currentBook:book,bookId,passageId:book?input.passageId:undefined,scope:input.selectionOnly?'book':claimed.scope.mode,excerpt:input.selectionOnly?input.quote:null,readOnly:libraryChat||input.selectionOnly===true,allowPreferenceWrites:input.preferenceWrites===true,reflectionAccess:input.selectionOnly?null:reflectionCommand(input.text,input.id),readingRecordAccess,authorizeReadingRecords,readingRecordTimeZone,readingRecordNow:now,readingPlans,allowPlanWrites:libraryChat&&requestsReadingPlanWrite(input.text),signal:controller.signal,onActivity});
       const characterEvidence=input.quote?.purpose==='character-evidence';
       let readEvidence=false,attemptedCitation=false;
       const agentTools=characterEvidence?{...tools,async execute(name,...args){

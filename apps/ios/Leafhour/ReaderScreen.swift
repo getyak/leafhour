@@ -38,7 +38,7 @@ private struct ReaderChromeVisibility: ViewModifier {
 }
 enum ReaderPanel: Identifiable {
     case contents, search, preferences, appearance, records, tools, listening, time, autoPage, translation, pageTranslation, introduction, readingGuide, bookmarks, conversation, bookInformation, note(SelectedQuote), source(SelectedQuote), passageTranslation(SelectedQuote), companion(SelectedQuote?), share(SelectedQuote?)
-    case bookFeed(BookFeedEntry), shareParagraphs(ReaderParagraphBatch)
+    case bookFeed(BookFeedEntry), shareParagraphs(ReaderParagraphBatch), reflection(ReflectionSource)
     var isCompanion: Bool { switch self { case .companion, .conversation, .readingGuide: true; default: false } }
     var isNoteEditor: Bool { if case .note = self { true } else { false } }
     var id: String {
@@ -48,6 +48,7 @@ enum ReaderPanel: Identifiable {
         case .autoPage: "auto-page"; case .bookFeed: "book-feed"
         case .share(let quote): "share-" + (quote?.id ?? "book")
         case .shareParagraphs: "share-paragraphs"
+        case .reflection(let source): "reflection-" + source.id
         case .readingGuide: "reading-guide"; case .bookmarks: "bookmarks"
         case .introduction: "introduction"; case .conversation: "conversation"; case .bookInformation: "book-information"
         case .passageTranslation(let quote): "passage-translation-" + quote.id
@@ -99,7 +100,7 @@ struct ReaderScreen: View {
     }
     @State private var pendingHighlights: [HighlightSelection: ReaderHighlightCapture] = [:]
     @State private var highlightSaving = false
-    @State private var savedHighlights = Set<HighlightSelection>()
+    @State private var savedHighlights: [HighlightSelection: String] = [:]
     @State private var viewedTranslations = Set<String>()
     @State private var reading = ReaderReadingContent()
     @State private var guide = ReadingGuideController()
@@ -335,7 +336,7 @@ struct ReaderScreen: View {
                                     .onGeometryChange(for: CGFloat.self) { min(220, $0.size.height.rounded(.up)) } action: { paragraphDockHeight = $0 }
                             } else if let quote = session.selection {
                                 ReaderSelectionDock(quote: quote, paper: paper, onAI: { showCompanion(quote) },
-                                    onNote: { showNote(quote) }, onSave: canSaveHighlight ? { saveHighlight([quote]) } : nil,
+                                    onNote: { showNote(quote) }, onReflect: { showReflection(quote) }, onSave: canSaveHighlight ? { saveHighlight([quote]) } : nil,
                                     saveInProgress: highlightSaving, isSaved: isHighlightSaved([quote]), onTranslate: { viewedTranslations.insert(quote.anchor.passageID); present(.passageTranslation(quote)) }, onShare: { present(.share(quote)) },
                                     onClear: { session.selection = nil; hasNativeTextSelection = false; selectionDismissalID = UUID() },
                                     onMultiple: paragraphCandidate.flatMap { candidate in
@@ -1202,7 +1203,7 @@ struct ReaderScreen: View {
     }
 
     private func isHighlightSaved(_ quotes: [SelectedQuote]) -> Bool {
-        highlightSelection(quotes).map(savedHighlights.contains) ?? false
+        highlightSelection(quotes).flatMap { savedHighlights[$0] } != nil
     }
 
     private func saveHighlight(_ quotes: [SelectedQuote]) {
@@ -1230,13 +1231,18 @@ struct ReaderScreen: View {
                     session.message = L("这条原句已在其他设备移除。")
                     return
                 }
-                savedHighlights.insert(selection)
+                savedHighlights[selection] = receipt.id
                 UIAccessibility.post(notification: .announcement, argument: L("原句已保存"))
             } catch {
                 guard session.book.cloud == identity else { return }
                 session.message = L("无法确认原句已保存。请点保存重试。")
             }
         }
+    }
+
+    private func showReflection(_ quote: SelectedQuote) {
+        let id = highlightSelection([quote]).flatMap { savedHighlights[$0] }
+        present(.reflection(.init(book: session.book, selection: quote, highlightID: id)))
     }
 
     private func showNote(_ quote: SelectedQuote) {

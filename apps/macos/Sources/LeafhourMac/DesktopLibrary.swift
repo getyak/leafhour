@@ -51,6 +51,7 @@ struct ShelfEntry: Identifiable {
         let addedAt = remote?.addedAt ?? (local?.cloud == nil ? local?.importedAt : nil)
         return ReadingRecency.maximum([localActivityAt, remote?.activityAt, addedAt])
     }
+    var belongsToMyShelf: Bool { remote?.belongsToMyShelf ?? true }
     var isOffline: Bool { bundledClassic != nil || local?.hasOnlySomeChapters == false }
     var readingStatus: CloudBookReadingStatus {
         if remote?.readingStatus == .finished { return .finished }
@@ -88,6 +89,7 @@ final class DesktopLibrary {
     let atmosphere: DesktopAtmosphere
     private(set) var listeningLocationRequest: DesktopSourceLine.Request?
     private(set) var account: CloudAccount?
+    private(set) var reflections: DesktopReflections?
     var reader: ReaderSession?
     private(set) var readerPositionConflict: CloudSyncMetadata?
     private(set) var resolvingReaderPosition = false
@@ -182,6 +184,12 @@ final class DesktopLibrary {
             return identity.ownerID == account?.id && shelf?.isAuthoritative != true && !cloudIDs.contains(identity.bookID)
         }.map { ShelfEntry(id: $0.id, local: $0, remote: nil, localActivityAt: localReadingActivity[$0.id]) }
         return device + accountEntries(remote, linked: linked)
+    }
+
+    var myShelfEntries: [ShelfEntry] { entries.filter(\.belongsToMyShelf) }
+
+    var communityEntries: [ShelfEntry] {
+        entries.filter { $0.remote?.visibility == "public" }
     }
 
     var removedEntries: [ShelfEntry] {
@@ -321,6 +329,8 @@ final class DesktopLibrary {
     private func setScope(_ user: CloudAccount?, rejectedOwner: String? = nil) async throws {
         let previousReader = reader, previousConversation = conversation, previousShelfConversation = shelfConversation
         let previousSync = sync, previousToken = readerToken
+        reflections?.endSession()
+        reflections = nil
         scopeID = UUID()
         openingEntryID = nil
         openReadingNotesOnEntry = false
@@ -373,6 +383,9 @@ final class DesktopLibrary {
         } else { scope = .device }
         let library = try OfflineLibrary(root: root, scope: scope)
         self.library = library
+        let reflections = DesktopReflections(storage: library, ownerID: user?.id, cloud: cloud)
+        await reflections.load()
+        self.reflections = reflections
         sync = user == nil ? nil : CloudBookSync(client: cloud, library: library)
         if let user {
             shelfConversation = DesktopConversation(libraryOwnerID: user.id, cloud: cloud, settings: agentSettings,
@@ -459,6 +472,7 @@ final class DesktopLibrary {
             defer { if marker == scopeID { shelfRefresh = nil } }
             if needsSessionVerification, !(await verifySavedSession(owner: owner, marker: marker)) { return }
             resumeBookUploads()
+            if reflections?.snapshot.pending.isEmpty == false { reflections?.refresh() }
             do {
                 if !useCache {
                     var value = try await cloud.accountShelf(ownerID: owner)
@@ -499,6 +513,29 @@ final class DesktopLibrary {
         let pending = try await library.accountActions(ownerID: owner)
         if marker == scopeID { shelfActions = pending }
         return changed
+    }
+
+    func addToMyShelf(_ entry: ShelfEntry) async {
+        guard !changingShelf, let owner = account?.id, let library, let remote = entry.remote,
+              !entry.belongsToMyShelf, remote.visibility == "public" else { return }
+        let marker = scopeID
+        changingShelf = true
+        defer { if marker == scopeID { changingShelf = false } }
+        await shelfRefresh?.value
+        guard marker == scopeID, let shelf, shelf.ownerID == owner,
+              shelf.books.contains(where: { $0.id == remote.id && !$0.belongsToMyShelf }) else { return }
+        do {
+            _ = try await cloud.addToShelf(bookID: remote.id, ownerID: owner)
+            await shelfRefresh?.value
+            guard marker == scopeID, var updated = self.shelf,
+                  let index = updated.books.firstIndex(where: { $0.id == remote.id }) else { return }
+            // The receipt confirms membership, but only a full refresh can confirm
+            // concurrent edits to the rest of the shelf and its new revision.
+            updated.books[index].inMyShelf = true
+            self.shelf = updated
+            try await library.cacheCloudView("shelf", data: updated.cacheData())
+            if marker == scopeID { await refresh() }
+        } catch { if marker == scopeID { status = error.localizedDescription } }
     }
 
     func changeAccountShelf(_ action: AccountShelfAction) async {
@@ -681,6 +718,47 @@ final class DesktopLibrary {
         return openReadingNotesOnEntry
     }
 
+    func openReflectionSource(_ item: ReadingReflection, from store: DesktopReflections) async -> Bool {
+        guard store === reflections, working == nil, openingEntryID == nil, let library,
+              let passageID = item.passageId else { return false }
+        let marker = scopeID, local = store.snapshot.isLocal(item.id), session = reader
+        guard session == nil || session.map({ item.belongs(to: $0.book, local: local) }) == true else { return false }
+        openingEntryID = item.bookId
+        defer { if marker == scopeID { openingEntryID = nil } }
+        do {
+            let book: LocalBook
+            if let current = session?.book, item.destination(in: current, local: local) != nil {
+                book = current
+            } else if let saved = localBooks.first(where: {
+                !localArchivedIDs.contains($0.id) && $0.cloud?.ownerID == (local ? nil : account?.id)
+                    && item.destination(in: $0, local: local) != nil
+            }), local || shelf?.isAuthoritative != true ||
+                    shelf?.books.contains(where: { $0.id == item.bookId && $0.contentVersion == item.contentVersion }) == true {
+                book = saved
+            } else if !local, let owner = account?.id, let remote = shelf?.books.first(where: {
+                $0.id == item.bookId && $0.contentVersion == item.contentVersion
+            }) {
+                let copy = try await cloud.openingReadingCopy(remote, ownerID: owner, passageID: passageID)
+                guard scopeID == marker, reader === session else { return false }
+                book = try await library.importCloud(copy)
+                guard scopeID == marker, reader === session else { return false }
+                publishLocalBook(book)
+            } else { return false }
+            guard let anchor = item.destination(in: book, local: local) else { return false }
+            if session == nil {
+                try await openLocal(book)
+            } else if let session, item.destination(in: session.book, local: local) == nil {
+                guard let index = session.book.chapters.firstIndex(where: { $0.id == anchor.chapterID }),
+                      await session.loadChapterForListening(index), reader === session else { return false }
+            }
+            guard scopeID == marker, let reader, reader.packageVerificationError == nil,
+                  let verified = item.destination(in: reader.book, local: local) else { return false }
+            if listening.reader === reader { listening.followAlong = false }
+            conversation?.openSourceInReader(verified)
+            return true
+        } catch { return false }
+    }
+
     func canOpenShelfSource(_ source: DesktopSource) -> Bool {
         guard account != nil, source.layer == "original", source.chapterID != nil,
               let version = source.contentVersion, !source.quote.isEmpty else { return false }
@@ -750,14 +828,14 @@ final class DesktopLibrary {
 
     var recentEntry: ShelfEntry? {
         let editions = downloadedEditions
-        let available = entries.map { entry in
+        let available = myShelfEntries.map { entry in
             guard let remote = entry.remote, let copies = editions[remote.id] else { return entry }
             let latest = ReadingRecency.latest(copies.map { .init(id: $0.id, activityAt: localReadingActivity[$0.id]) })
             guard let saved = copies.first(where: { $0.id == (latest?.id ?? recentID) }) else { return entry }
             let alternate = ShelfEntry(id: entry.id, local: saved, remote: remote)
             return resumesSavedEdition(alternate) ? alternate : entry
         }
-        let lastOpened = available.first { $0.id == recentID || $0.local?.id == recentID }
+        let lastOpened = recentID.flatMap { id in available.first { $0.id == id || $0.local?.id == id } }
         let candidates = available.map { entry in
             let localActivity = entry.local.flatMap { localReadingActivity[$0.id] }
             return ReadingRecency.Candidate(id: entry.id, activityAt: ReadingRecency.maximum([entry.remote?.activityAt, localActivity]))

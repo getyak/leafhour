@@ -10,7 +10,7 @@ const stale = () => readingError(409, 'Leafhour 资料已更新，请重新运�
 const MAX_PAGES = 24;
 const MAX_BOOKS = 8;
 const MAX_CHAPTERS = 24;
-const tourNames = ['catalog', 'notes', 'recap', 'evidence', 'chapter'];
+const tourNames = ['catalog', 'notes', 'recap', 'evidence', 'chapter', 'reflections'];
 const noteKinds = ['comment', 'question'];
 const label = value => typeof value === 'string' ? value : value?.zh || value?.en || '';
 const normalized = value => value.normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim();
@@ -62,7 +62,7 @@ export function createReadingTours({origin, scopes}) {
         throw readingError(502, 'Leafhour 暂时无法读取这项资料。');
       }
       const page = await responseBody(response);
-      const field = {evidence: 'groups', chapter: 'passages', manifest: 'chapters', notes: 'records'}[action];
+      const field = {evidence: 'groups', chapter: 'passages', manifest: 'chapters', notes: 'records', reflections: 'results'}[action];
       if (page?.bookId !== scope.bookId || typeof page.contentVersion !== 'string' || !page.contentVersion ||
           typeof page.snapshot !== 'string' || !/^[a-f0-9]{64}$/.test(page.snapshot) || !Array.isArray(page[field]) ||
           (args.contentVersion && args.contentVersion !== page.contentVersion) || (args.snapshot && args.snapshot !== page.snapshot)) throw stale();
@@ -125,6 +125,22 @@ export function createReadingTours({origin, scopes}) {
       chapters: chapters.map(chapter => projectChapter(book, chapter)), chapterCount
     });
     for (const {book} of selection) proofs.push({bookId: book.bookId, action: 'manifest', snapshot: book.snapshot, contentVersion: book.contentVersion});
+    if(command.tour==='reflections'){
+      // The gateway may narrow a grant to chapters. Never expose a book-wide
+      // reflection through such a grant, including in previews or proofs.
+      if(chosen.some(scope=>scope.chapterIds)||command.books.some(book=>book.chapterIds))throw denied();
+      const rows=await Promise.all(selection.map(async({book})=>{
+        const args={limit:command.limit,...(command.query&&{query:command.query}),...command.cursor};
+        if(args.contentVersion&&args.contentVersion!==book.contentVersion)throw stale();
+        const page=await get(allowed.get(book.bookId),'reflections',{...args,contentVersion:book.contentVersion},signal);
+        if(page.results.some(part=>part.bookId!==book.bookId||!['user','agent','saved-context'].includes(part.origin)))throw stale();
+        return {bookId:book.bookId,title:book.title,inMyShelf:page.inMyShelf,results:page.results,nextCursor:page.nextCursor,proof:{bookId:book.bookId,action:'reflections',snapshot:page.snapshot,contentVersion:book.contentVersion,args}};
+      }));
+      for(const row of rows){proofs.push(row.proof);delete row.proof;}
+      rows.sort((a,b)=>Number(b.inMyShelf)-Number(a.inMyShelf));
+      const text=rows.map(row=>[markdown(row.title),...row.results.map(part=>'- '+part.origin+' · '+markdown(readable(part.text,180)))].join('\n')).join('\n\n');
+      return {text,data:{tour:'reflections',books:rows},proofs};
+    }
     if (command.tour === 'chapter') {
       const [{book, chapters: [chapter]}] = selection;
       const {contentVersion, snapshot, ...position} = command.cursor || {};
@@ -209,6 +225,15 @@ function structuredCommand(input) {
           (!Array.isArray(item.chapterIds) || !item.chapterIds.length || item.chapterIds.length > MAX_CHAPTERS || !item.chapterIds.every(stableReadingId)))) ||
         new Set(input.books.map(item => item.bookId)).size !== input.books.length)) || (!input.books && input.tour !== 'catalog')) {
     throw readingError(400, '请提供有效的阅读路线、书籍与章节。');
+  }
+  if(input.tour==='reflections'){
+    const cursor=input.cursor;
+    if(input.kind!==undefined||input.books.some(book=>book.chapterIds)||cursor!==undefined&&(
+       input.books.length!==1||!matchesFields(cursor,['bookId','query','snapshot','limit','offset','contentVersion'])||
+       cursor.bookId!==input.books[0].bookId||cursor.query!==input.query||!Number.isSafeInteger(cursor.offset)||cursor.offset<1||
+       !Number.isSafeInteger(cursor.limit)||cursor.limit<1||cursor.limit>12||typeof cursor.snapshot!=='string'||!/^[a-f0-9]{64}$/.test(cursor.snapshot)||
+       typeof cursor.contentVersion!=='string'||!cursor.contentVersion))throw readingError(400,'Invalid reflection request');
+    return {...input,limit:input.limit??6};
   }
   if (input.tour === 'chapter') {
     const [{bookId, chapterIds}] = input.books;

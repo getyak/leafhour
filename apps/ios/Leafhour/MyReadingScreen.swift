@@ -1,7 +1,7 @@
 import SwiftUI
 import LeafhourCore
 
-private enum JournalRoute: Hashable { case day(Date), note(String) }
+private enum JournalRoute: Hashable { case day(Date), note(String), reflections }
 
 struct MyReadingScreen: View {
     @Environment(\.locale) private var interfaceLocale
@@ -63,6 +63,7 @@ struct MyReadingScreen: View {
                 }
                 .navigationDestination(for: JournalRoute.self) { route in
                     switch route {
+                    case .reflections: ReflectionList(model: model)
                     case .day(let date): JournalDayDetail(date: date, journal: journal, scope: effectiveScope, notes: notes, openNote: showNote)
                     case .note(let id):
                         if let note = openedNotes[id], journal.matches(model) { JournalNoteDetail(note: note) { await openSource(note) } }
@@ -104,6 +105,14 @@ struct MyReadingScreen: View {
                 }.font(.subheadline).frame(minHeight: 44)
                 if showStatistics { JournalSpines(dates: days, values: values) { path.append(.day($0)) } }
             }.padding(.top, 12)
+            Divider()
+            Button { path.append(.reflections) } label: {
+                HStack {
+                    Label(L("我的思考"), systemImage: "text.book.closed").font(.system(.title3, design: .serif).weight(.medium))
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.caption)
+                }.frame(minHeight: 44).contentShape(Rectangle())
+            }.accessibilityIdentifier("journal-reflections")
             Divider()
             overviewHeading(L("最近的想法"), destination: .notes, actionLabel: L("全部笔记"),
                             identifier: "journal-all-notes")

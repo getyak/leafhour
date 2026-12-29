@@ -1,5 +1,4 @@
 import {t,getUiLocale,onUiLocaleChange,uiReady,bindUi} from './ui-locale.mjs';
-import {hasShelfFilters} from './library-workspace.mjs';
 import {shelfReadingLanguages} from './book-reading-languages.mjs';
 import {mountChoiceControl} from './choice-control.mjs';
 import {LIBRARY_TOPICS,normalizeLibraryQuery} from './library-view-state.mjs';
@@ -17,7 +16,7 @@ const languageName=value=>{
   try{return new Intl.DisplayNames([getUiLocale()],{type:'language'}).of(value)||value;}catch{return value;}
 };
 
-export function mountShelfFilters({root,onChange,onOpenChange=()=>{}}){
+export function mountShelfFilters({root,onChange,onOpenChange=()=>{},hasSections=()=>false}){
   const doc=root.ownerDocument;
   const find=id=>root.querySelector('#'+id),search=find('book-search'),panel=find('shelf-filter-panel'),trigger=find('shelf-filter-button');
   const fields={scope:find('shelf-source'),topic:find('shelf-topic'),language:find('shelf-language'),form:find('shelf-form')};
@@ -47,7 +46,12 @@ export function mountShelfFilters({root,onChange,onOpenChange=()=>{}}){
     onChange({clear:key});
     focusAfterClear(key);
   };
+  const community=()=>hasSections()&&values.scope==='public';
   const clearAll=()=>{
+    if(community()){
+      set({...defaults(),scope:'public',medium:'all',query:'',sort:values.sort});
+      search.focus?.();return;
+    }
     values={...defaults(),sort:values.sort};search.value='';
     if(lastBooks)update(lastBooks);
     onChange({clearAll:true});
@@ -89,7 +93,7 @@ export function mountShelfFilters({root,onChange,onOpenChange=()=>{}}){
     if(query)list.push(['query',query]);
     if(values.status!=='all')list.push(['status',values.status]);
     if(values.medium&&values.medium!=='all')list.push(['medium',values.medium]);
-    if(values.scope!=='all')list.push(['scope',values.scope]);
+    if(values.scope!=='all'&&!community())list.push(['scope',values.scope]);
     if(values.topic!=='all')list.push(['topic',values.topic]);
     if(values.language!=='all')list.push(['language',values.language]);
     if(values.form!=='all')list.push(['form',values.form]);
@@ -125,7 +129,7 @@ export function mountShelfFilters({root,onChange,onOpenChange=()=>{}}){
       });
       chips.replaceChildren(...summaryRows.map(row=>row.button));
     }
-    const active=hasShelfFilters(read());
+    const active=entries.length>0;
     clearButton.hidden=!active;
     selection.hidden=!entries.length;
     count.textContent=entries.length?String(entries.length):'';
@@ -144,7 +148,7 @@ export function mountShelfFilters({root,onChange,onOpenChange=()=>{}}){
       const label=key==='query'?t('filter.search.summary',{query:value}):key==='language'?languageName(value):t('filter.'+key+'.'+value);
       button.textContent=label+' ×';button.setAttribute('aria-label',t('filter.clearOne',{label}));
     }
-    trigger.setAttribute('aria-label',hasShelfFilters(read())?t('filter.active',{count:summaryRows.length}):t('filter.open'));
+    trigger.setAttribute('aria-label',summaryRows.length?t('filter.active',{count:summaryRows.length}):t('filter.open'));
   }
   const offLocale=onUiLocaleChange(updateLabels);void uiReady.then(updateLabels);updateLabels();
   return {

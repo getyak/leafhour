@@ -38,6 +38,19 @@ final class DesktopPDFReadingTests: XCTestCase {
         XCTAssertGreaterThan(match.anchor.characterOffset, 0)
         let page = try XCTUnwrap(pdf.document?.page(at: 0))
         let passage = try XCTUnwrap(book.chapters[0].passages.first)
+        let selection = try XCTUnwrap(page.selection(for: (passage.text as NSString).range(of: phrase)))
+        pdf.setCurrentSelection(selection, animate: false)
+        let beforeCapture = session.currentAnchor
+        let target = try XCTUnwrap(NativePDF.selectedExcerpt(in: pdf, book: book))
+        XCTAssertEqual(target.mutation.excerpt, phrase)
+        XCTAssertEqual(target.mutation.passageId, passage.id)
+        XCTAssertEqual(target.mutation.sourceLayer, "original")
+        XCTAssertEqual(session.currentAnchor, beforeCapture)
+        var changed = book
+        changed.chapters[0].passages[0].text = "Changed layer"
+        XCTAssertNil(NativePDF.selectedExcerpt(in: pdf, book: changed))
+        pdf.clearSelection()
+        XCTAssertNil(NativePDF.selectedExcerpt(in: pdf, book: book))
         XCTAssertNil(PDFTextAnchor.locate(match.anchor, source: "A different text layer", on: page))
         var invalid = match.anchor
         invalid.characterOffset = passage.text.unicodeScalars.count
