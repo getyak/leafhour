@@ -964,6 +964,10 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
       res.setHeader('Cache-Control','private, no-store');
       if(req.method==='GET')send(200,await readingWorkspace.view(user));else if(req.method==='POST')send(200,await readingWorkspace.change(user,body));else throw fail('Unsupported method',405);return true;
     }
+    if(p==='/api/library/notebook-workspace/analysis-status'&&req.method==='POST'){
+      res.setHeader('Cache-Control','private, no-store');
+      send(200,await readingWorkspace.analysisStatus(user,body));return true;
+    }
     if(p==='/api/library/notebook-workspace/analyze'&&req.method==='POST'){
       const controller=new AbortController(),cancel=()=>{if(!res.writableEnded)controller.abort();};res.once('close',cancel);
       try{send(200,await sponsored(user,'notebook',()=>readingWorkspace.analyze(user,body,{signal:controller.signal,authorize:()=>auth.userFor(token)})));}catch(error){throw fail('Note analysis could not finish',[400,401,403,404,409,413,429,503].includes(error?.status)?error.status:502);}finally{res.removeListener('close',cancel);}return true;

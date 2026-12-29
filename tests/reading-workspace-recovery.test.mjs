@@ -4,14 +4,14 @@ import {requestUiRoute} from '../app/ui-locale.mjs';
 const {mountReadingWorkspace}=await import(process.env.WORKSPACE_TEST_MODULE||'../app/reading-workspace.mjs');
 const tick=()=>new Promise(r=>setTimeout(r,0));
 const key=id=>JSON.stringify(['b','comment',id]);
-function setup({savedRevision=0,stored,post,get,retryEntry,initialMeta,books=[{bookId:'b',title:'Book'}],url='https://leafhour.com/library?workspace=notes',narrow=false}={}){
+function setup({getSession=()=>({user:{id:'owner'}}),getOwner=()=> 'owner:1',savedRevision=0,stored,post,get,retryEntry,initialMeta,books=[{bookId:'b',title:'Book'}],url='https://leafhour.com/library?workspace=notes',narrow=false}={}){
  const {document,win}=fixture('<body><main></main></body>');Object.defineProperties(Element.prototype,{href:{configurable:true,get(){return this.getAttribute('href')||'';},set(value){this.setAttribute('href',value);}},firstChild:{configurable:true,get(){return this.childNodes[0];}},lastChild:{configurable:true,get(){return this.childNodes.at(-1);}}});
  win.matchMedia=()=>({matches:narrow});
  win.location=new URL(url);win.history={state:{},replaceState(state,_title,url){this.state=state;win.location=new URL(url,win.location);},pushState(state,title,url){this.replaceState(state,title,url);}};
  const entries=new Map(stored||[]),storage={get length(){return entries.size;},key:i=>[...entries.keys()][i],getItem:k=>entries.get(k)||null,setItem:(k,v)=>entries.set(k,v),removeItem:k=>entries.delete(k)};
  let meta={revision:0,topics:[{id:'topic',name:'Topic'}],recordStates:{},candidates:[],relations:[],capabilities:{generation:true},...initialMeta};const calls=[];
  const api=async(path,body)=>{calls.push({path,body});if(body)return post?.(path,body,{get meta(){return meta;},set meta(v){meta=v;}})||meta;const override=get?.(path);if(override!==undefined)return override;if(path.includes('/reading-summary?'))return {month:new URL(path,'https://leafhour.com').searchParams.get('month'),days:[],books:[],durationSeconds:0,allTime:{durationSeconds:0}};if(path.includes('/notebook?'))return {books:[{bookId:'b',title:'Book'}],entries:[{book:{bookId:'b',title:'Book'},records:{bookId:'b',contentVersion:'v',comments:[{id:'one',origin:'user',text:'Saved',revision:savedRevision,contentVersion:'v',createdAt:'2026-10-29T00:00:00Z',passageId:'p'},{id:'two',origin:'user',text:'Other',revision:0,createdAt:'2026-10-28T00:00:00Z',passageId:'p'}],questions:[],highlights:[]}}],failed:[],completed:1,total:1,nextCursor:null};return meta;};
- let bookReads=0;const root=document.querySelector('main'),controller=mountReadingWorkspace({root,document,window:win,storage,api,retryEntry,getSession:()=>({user:{id:'owner'}}),getOwner:()=> 'owner:1',getBooks:()=>{bookReads++;return books;},openAuth(){}});controller.update();
+ let bookReads=0;const root=document.querySelector('main'),controller=mountReadingWorkspace({root,document,window:win,storage,api,retryEntry,getSession,getOwner,getBooks:()=>{bookReads++;return books;},openAuth(){}});controller.update();
  return {root,controller,calls,entries,storage,document,win,bookReads:()=>bookReads};
 }
 const input=(node,value)=>{node.value=value;node.dispatchEvent(new Event('input'));};const click=node=>node.dispatchEvent(new Event('click'));const draftKey='marginalia-workspace-draft:owner:'+encodeURIComponent(key('one'));
@@ -180,4 +180,160 @@ test('the empty notebook offers one next step and restores its detail pane when 
   assert.equal(detail.hidden,false);
   assert.ok(detail.querySelector('.rw-editor'));
  }finally{env.controller.dispose();}
+});
+
+test('mobile list, detail and return preserve drafts, focus, and the completed loading state',async()=>{
+ const env=setup({narrow:true});
+ try{
+  await tick();
+  const notebook=env.root.querySelector('.rw-notebook'),pick=env.root.querySelector('.rw-note-pick');
+  assert.equal(notebook.classList.contains('is-reading'),false);
+  assert.equal(pick.getAttribute('aria-pressed'),'true');
+  click(pick);
+  assert.equal(notebook.classList.contains('is-reading'),true);
+  assert.equal(env.root.querySelector('.rw-status').textContent,'');
+  input(env.root.querySelector('.rw-editor'),'Local revision');
+  click(env.root.querySelector('.rw-return'));
+  assert.equal(notebook.classList.contains('is-reading'),false);
+  assert.ok(env.document.activeElement===pick);
+  assert.equal(env.win.location.searchParams.has('note'),false);
+  click(pick);
+  assert.equal(env.root.querySelector('.rw-editor').value,'Local revision');
+ }finally{env.controller.dispose();}
+});
+
+test('long quotations are folded independently of the note, and no-match has a keyboard reset',async()=>{
+ const book={bookId:'b',title:'Book'},quote='A long excerpt. '.repeat(30);
+ const env=setup({get:path=>path.includes('/notebook?')?{books:[book],entries:[{book,records:{bookId:'b',comments:[{id:'one',origin:'user',text:'My note',quote,quoteOrigin:'original'}]}}],failed:[],completed:1,total:1,nextCursor:null}:undefined});
+ try{
+  await tick();
+  const source=env.root.querySelector('.rw-quote'),search=env.root.querySelector('.rw-tools').querySelector('input');
+  assert.equal(source.tagName,'DETAILS');
+  assert.equal(source.querySelector('blockquote').textContent,quote);
+  assert.equal(env.root.querySelector('.rw-editor').value,'My note');
+  input(search,'unmatched');
+  click(env.root.querySelector('.rw-note-list').querySelector('button'));
+  assert.equal(search.value,'');
+  assert.ok(env.document.activeElement===search);
+  assert.equal(env.root.querySelectorAll('.rw-note-pick').length,1);
+ }finally{env.controller.dispose();}
+});
+
+test('unsaved words, later thoughts, and oversized UTF-8 material cannot be dispatched',async()=>{
+ const env=setup({initialMeta:{capabilities:{generation:true,maxContextBytes:12,attemptsRemaining:2}}});
+ try{
+  await tick();
+  input(env.root.querySelector('.rw-editor'),'Not submitted');
+  click(env.root.querySelector('.rw-analysis-actions').querySelector('button'));
+  const scope=env.root.querySelector('.rw-scope'),run=scope.querySelector('.rw-primary');
+  const checks=scope.querySelector('.rw-scope-list').querySelectorAll('input');
+  assert.ok(checks[0].disabled);
+  click(scope.querySelector('.rw-scope-tools').querySelector('button'));
+  assert.equal(scope.querySelector('.rw-scope-list').querySelectorAll('input')[0].checked,false);
+  const consent=scope.querySelector('.rw-checkbox').querySelector('input');
+  const agree=()=>{consent.checked=true;consent.dispatchEvent(new Event('change'));};
+  input(scope.querySelector('textarea'),'字节过长');agree();assert.ok(run.disabled);
+  input(scope.querySelector('textarea'),'short');assert.equal(consent.checked,false);
+  agree();assert.equal(run.disabled,false);
+  click(env.root.querySelectorAll('.rw-note-pick')[1]);
+  input(env.root.querySelector('.rw-understanding-form').querySelector('textarea'),'Draft followup');
+  assert.equal(consent.checked,false);agree();assert.ok(run.disabled);
+  click(run);assert.equal(env.calls.filter(c=>c.path.endsWith('/analyze')).length,0);
+ }finally{env.controller.dispose();}
+});
+
+test('a lost response survives reload as an ID only and is reconciled without a second dispatch',async()=>{
+ let request,dispatches=0,checks=0,complete=false;
+ const post=(path,body)=>{
+  if(path.endsWith('/analyze')){request=body;dispatches++;return Promise.reject(Error('transport interrupted'));}
+  if(path.endsWith('/analysis-status')){
+   checks++;assert.deepEqual(body,{id:request.id});
+   return {status:complete?'complete':'pending'};
+  }
+ };
+ const env=setup({post});let reopened;
+ try{
+  await tick();click(env.root.querySelector('.rw-analysis-actions').querySelector('button'));
+  const scope=env.root.querySelector('.rw-scope'),run=scope.querySelector('.rw-primary');
+  input(scope.querySelector('textarea'),'Private prompt');
+  const consent=scope.querySelector('.rw-checkbox').querySelector('input');
+  consent.checked=true;consent.dispatchEvent(new Event('change'));click(run);click(run);await tick();
+  assert.equal(dispatches,1);assert.equal(checks,1);assert.equal(scope.querySelector('.rw-primary').disabled,true);
+  assert.equal(env.root.querySelector('.rw-receipt').hidden,false);
+  const storageKey='marginalia-workspace-receipt:owner';
+  assert.equal(env.entries.get(storageKey),request.id);
+  assert.doesNotMatch(JSON.stringify([...env.entries]),/Private prompt/);
+  complete=true;
+  reopened=setup({post,stored:env.entries,initialMeta:{candidates:[{id:request.id,kind:'search',items:[],status:'candidate',createdAt:'2026-10-29T00:00:00Z'}]}});
+  await tick();await tick();
+  assert.equal(dispatches,1);assert.equal(checks,2);
+  assert.equal(reopened.root.querySelector('.rw-receipt').hidden,true);
+  assert.equal(reopened.entries.has(storageKey),false);
+ }finally{env.controller.dispose();reopened?.controller.dispose();}
+});
+
+test('signing out clears pending topic and file inputs before another reader signs in',async()=>{
+ let user='owner';
+ const env=setup({getSession:()=>user?{user:{id:user}}:null,getOwner:()=>user?user+':1':'guest:2'});
+ try{
+  await tick();
+  const topic=env.root.querySelector('.rw-topic-form').querySelector('input');
+  const file=env.root.querySelector('.rw-import-label').querySelector('input');
+  input(topic,'My private topic');file.value='private-backup.json';
+  input(env.root.querySelector('.rw-editor'),'Personal draft');
+  user=null;env.controller.clear();
+  assert.equal(topic.value,'');assert.equal(file.value,'');
+  user='other';env.controller.update();await tick();
+  assert.equal(topic.value,'');assert.equal(file.value,'');
+  assert.equal(env.root.querySelector('.rw-editor').value,'Saved');
+  env.root.querySelector('.rw-topic-form').dispatchEvent(new Event('submit'));await tick();
+  assert.equal(env.calls.some(c=>c.body?.action==='create-topic'),false);
+ }finally{env.controller.dispose();}
+});
+
+for(const error of [{status:428},{status:503,preSubmit:true}]){
+ test('a request declined before dispatch leaves no receipt ('+error.status+')',async()=>{
+  const env=setup({post:path=>path.endsWith('/analyze')?Promise.reject(error):undefined});
+  try{
+   await tick();click(env.root.querySelector('.rw-analysis-actions').querySelector('button'));
+   const scope=env.root.querySelector('.rw-scope');
+   input(scope.querySelector('textarea'),'Compare these notes');
+   const consent=scope.querySelector('.rw-checkbox').querySelector('input');
+   consent.checked=true;consent.dispatchEvent(new Event('change'));click(scope.querySelector('.rw-primary'));await tick();
+   assert.equal(env.calls.filter(c=>c.path.endsWith('/analyze')).length,1);
+   assert.equal(env.calls.some(c=>c.path.endsWith('/analysis-status')),false);
+   assert.equal(env.root.querySelector('.rw-receipt').hidden,true);
+   assert.equal(env.entries.has('marginalia-workspace-receipt:owner'),false);
+   assert.equal(consent.checked,false);
+  }finally{env.controller.dispose();}
+ });
+}
+
+test('an unavailable calendar cannot hide an unresolved analysis on returning to notes',async()=>{
+ const id=crypto.randomUUID();
+ const env=setup({url:'https://leafhour.com/library?workspace=calendar',stored:[['marginalia-workspace-receipt:owner',id]],
+  get:path=>path.includes('reading-summary?')?Promise.reject(Error('Calendar offline')):undefined,
+  post:path=>path.endsWith('/analysis-status')?{status:'pending'}:undefined});
+ try{
+  await tick();click(env.root.querySelectorAll('.rw-tab')[1]);
+  click(env.root.querySelector('.rw-analysis-actions').querySelector('button'));
+  assert.equal(env.root.querySelector('.rw-scope').hidden,true);
+  assert.equal(env.root.querySelector('.rw-receipt').hidden,false);
+  assert.deepEqual(env.calls.find(c=>c.path.endsWith('/analysis-status')).body,{id});
+ }finally{env.controller.dispose();}
+});
+
+test('filtering the mobile list and reloading cannot open the automatically selected row',async()=>{
+ const env=setup({narrow:true});let reopened;
+ try{
+  await tick();
+  const book=env.root.querySelector('.rw-tools').querySelector('select');
+  book.value='b';book.dispatchEvent(new Event('change'));
+  assert.equal(env.win.location.searchParams.has('note'),false);
+  assert.equal(new URL(env.controller.returnTo(),env.win.location).searchParams.has('note'),false);
+  reopened=setup({narrow:true,url:env.win.location.href,stored:env.entries});await tick();
+  assert.equal(reopened.root.querySelector('.rw-notebook').classList.contains('is-reading'),false);
+  click(reopened.root.querySelector('.rw-note-pick'));
+  assert.equal(reopened.win.location.searchParams.has('note'),true);
+ }finally{env.controller.dispose();reopened?.controller.dispose();}
 });

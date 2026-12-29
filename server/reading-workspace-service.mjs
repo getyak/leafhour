@@ -45,7 +45,27 @@ export function createReadingWorkspaceService({library,dataDir,dataStore=null,ge
  // The local store uses OS locks shared by every factory/process; model calls
  // remain outside these short persistence transactions.
  const mutate=(key,fallback,operation)=>storeFor(key).mutate(key,fallback,async row=>{const result=await operation(row);if(Buffer.byteLength(JSON.stringify(row))>2000000)fail('Workspace capacity exceeded',413);return result;});
- const visible=row=>structuredClone({revision:row.revision,topics:row.topics,recordStates:row.recordStates,relations:row.relations,candidates:row.candidates,capabilities:{generation:!!generator,maxNotes:24,maxContextBytes:24576}});
+ const dailyLimit=Math.min(10,Math.max(1,Math.floor(Number(env.NOTEBOOK_DAILY_ATTEMPTS)||5)));
+ const attemptsLeft=(row,day)=>Math.max(0,dailyLimit-Object.values(row.requests).filter(r=>r.day===day).length);
+ const visible=row=>structuredClone({
+  revision:row.revision,topics:row.topics,recordStates:row.recordStates,relations:row.relations,candidates:row.candidates,
+  capabilities:{generation:!!generator,maxNotes:24,maxContextBytes:24576,
+   ...(env.READER_USAGE_POLICY==='metered'?{attemptsRemaining:attemptsLeft(row,new Date().toISOString().slice(0,10))}:{})}
+ });
+ // A receipt is an owner-scoped lookup. It cannot dispatch work, spend an
+ // attempt, or disclose a question, source material or internal provider ID.
+ async function analysisStatus(user,input){
+  identity(user);fields(input,['id']);
+  if(!id(input.id))fail('Invalid analysis receipt');
+  const row=await read(file(user),fresh());
+  const request=Object.hasOwn(row.requests,input.id)?row.requests[input.id]:null;
+  if(!request)return {status:'unknown'};
+  if(request.status==='complete'){
+   const candidate=row.candidates.find(item=>item.id===input.id);
+   if(!candidate||candidateProof(candidate)!==request.candidateProof)return {status:'unavailable'};
+  }
+  return {status:request.status};
+ }
  const view=async user=>visible(await read(file(user),fresh()));
  const cas=(row,base)=>{if(!revision(base))fail('Invalid workspace revision');if(row.revision!==base)fail('Workspace changed; reload',409);if(row.revision>=Number.MAX_SAFE_INTEGER)fail('Workspace revision exhausted',409);};
  const resolve=async(user,keys,reader=readSavedAnnotations)=>{try{return await library.workspaceRecords(user,keys,{readSavedAnnotations:reader});}catch(error){if(error.status===404)fail('Selected saved notes are unavailable',403);throw error;}};
@@ -86,17 +106,28 @@ export function createReadingWorkspaceService({library,dataDir,dataStore=null,ge
   const selected=await resolve(user,input.noteKeys);if(selected.some(row=>row.revision!==input.sourceRevisions[row.noteKey]))fail('Selected notes changed',409);
   const workspace=await read(file(user),fresh()),context={kind:input.kind,query:input.query,locale:input.locale,notes:selected.map(record=>selectedSnapshot(record,workspace))};if(Buffer.byteLength(JSON.stringify(context))>24576)fail('Selected context exceeds limit',413);
   const sourceSnapshots=Object.fromEntries(context.notes.map(record=>[record.noteKey,structuredClone(record)])),scope={noteKeys:[...input.noteKeys],sourceHashes:Object.fromEntries(selected.map(record=>[record.noteKey,selectedHash(record,workspace)])),sourceSnapshots};validateSourceSnapshots(scope);
-  const attemptId=randomUUID(),day=new Date().toISOString().slice(0,10),limit=Math.min(10,Math.max(1,Number(env.NOTEBOOK_DAILY_ATTEMPTS)||5));
+  const attemptId=randomUUID(),day=new Date().toISOString().slice(0,10);
   const existing=await mutate(file(user),fresh(),row=>{
    const cached=cachedCandidate(row,input.id,signature);if(cached)return cached;
-   if(row.candidates.length>=100||env.READER_USAGE_POLICY==='metered'&&Object.values(row.requests).filter(r=>r.day===day).length>=limit)fail('Notebook sponsored daily limit reached',429);
+   if(row.candidates.length>=100||env.READER_USAGE_POLICY==='metered'&&attemptsLeft(row,day)===0)fail('Notebook sponsored daily limit reached',429);
    if(row.revision!==input.workspaceRevision||workspace.revision!==input.workspaceRevision)fail('Workspace changed; reload selected notes',409);
    if(Object.keys(row.requests).length>=10000)fail('Workspace request capacity exceeded',413);row.requests[input.id]={attemptId,signature,day,status:'pending'};return null;
   });if(existing)return existing;
   try{
    // Durable global cap makes the per-owner sponsorship limit bounded across accounts too.
    await mutate(path.join(root,'sponsored-quota.json'),{day,count:0},row=>{if(row.day!==day){row.day=day;row.count=0;}const cap=Math.min(200,Math.max(1,Number(env.NOTEBOOK_GLOBAL_DAILY_ATTEMPTS)||50));if(env.READER_USAGE_POLICY==='metered'&&row.count>=cap)fail('Notebook sponsored daily limit reached',429);row.count++;});
-   await check(user,options);const dispatchState=await read(file(user),fresh());if(dispatchState.revision!==input.workspaceRevision)fail('Workspace changed before dispatch',409);const output=await withBackendExecutionAuthority(user,async()=>{await check(user,options);return true;},()=>generator({user,requestId:input.id,context,signal:options.signal}));const items=validateNotebookItems(output,input.kind,input.noteKeys);
+   // The Agent may wait for a worker. At both entry and deferred execution,
+   // check the sources after authorization as edits need not bump the workspace.
+   const authorizeDispatch=async()=>{
+    await check(user,options);
+    const state=await read(file(user),fresh());
+    if(state.revision!==input.workspaceRevision)fail('Workspace changed before dispatch',409);
+    await snapshots(user,{scope},state);
+    if(options.signal?.aborted)fail('Analysis cancelled',409);
+    return true;
+   };
+   await authorizeDispatch();
+   const output=await withBackendExecutionAuthority(user,authorizeDispatch,()=>generator({user,requestId:input.id,context,signal:options.signal}));const items=validateNotebookItems(output,input.kind,input.noteKeys);
    const candidate={id:input.id,kind:input.kind,status:'candidate',origin:'assistant',createdAt:new Date().toISOString(),scope,items};
    return await withCandidateDelivery(output,()=>mutate(file(user),fresh(),async row=>{await check(user,options);const request=row.requests[input.id];if(!request||request.attemptId!==attemptId||request.signature!==signature||request.status!=='pending'||row.candidates.some(existing=>existing.id===candidate.id))fail('Analysis publication conflicts with restored state',409);if(row.candidates.length>=100)fail('Workspace candidate capacity exceeded',429);if(row.revision>=Number.MAX_SAFE_INTEGER)fail('Workspace revision exhausted',409);await snapshots(user,candidate,row);await check(user,options);row.candidates.push(candidate);row.requests[input.id].status='complete';row.requests[input.id].candidateProof=candidateProof(candidate);row.revision++;return structuredClone(candidate);}));
   }catch(error){await mutate(file(user),fresh(),row=>{const request=row.requests[input.id];if(request?.attemptId===attemptId&&request.signature===signature&&request.status==='pending')request.status='failed';}).catch(()=>{});throw error;}
@@ -111,5 +142,5 @@ export function createReadingWorkspaceService({library,dataDir,dataStore=null,ge
   const relations=new Set();for(const relation of state.relations){fields(relation,['id','candidateId','kind','origin','adoptedAt','text','noteKeys','type','next']);const candidate=candidates.get(relation.candidateId);if(!id(relation.id)||relations.has(relation.id)||!candidate||candidate.status!=='adopted'||relation.kind!==candidate.kind||relation.origin!=='assistant'||!Number.isFinite(Date.parse(relation.adoptedAt))||!candidate.items.some(item=>item.text===relation.text&&JSON.stringify(item.noteKeys)===JSON.stringify(relation.noteKeys)&&item.type===relation.type&&item.next===relation.next))fail('Invalid backup relation');relations.add(relation.id);}
   await resolve(user,[...keys],historicalForRestore);return mutate(file(user),fresh(),async row=>{cas(row,input.baseRevision);await resolve(user,[...keys],historicalForRestore);Object.assign(row,state);row.revision++;return visible(row);});
  }
- return {view,change,analyze,exportState,importState};
+ return {view,change,analyze,analysisStatus,exportState,importState};
 }

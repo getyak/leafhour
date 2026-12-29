@@ -182,13 +182,13 @@ struct MyReadingScreen: View {
             LibrarySearchField(prompt: L("搜索书名、笔记与摘录"), query: $query, focus: $searchFocused,
                                identifier: "journal-note-search", clearIdentifier: "journal-note-search-clear")
             HStack {
-                Picker(L("笔记类型"), selection: $kind) { Text(L("全部类型")).tag("all"); Text(L("笔记")).tag("note"); Text(L("提问")).tag("question"); Text(L("摘录")).tag("highlight"); Text(L("草稿")).tag("draft") }.pickerStyle(.menu)
+                Picker(L("笔记类型"), selection: $kind) { Text(L("全部类型")).tag("all"); Text(L("笔记")).tag("note"); Text(L("提问")).tag("question"); Text(L("摘录")).tag("highlight"); Text(L("AI 内容")).tag("annotation"); Text(L("草稿")).tag("draft") }.pickerStyle(.menu)
                 Spacer()
                 if model.account != nil { NavigationLink(L("阅读摘要")) { SavedReadingSummariesScreen(model: model) }.font(.subheadline) }
             }
             let filtered = notes.filter { $0.matches(query) && (kind == "all" || $0.kind == kind) }
             ForEach(filtered) { note in
-                Button { showNote(note) } label: { JournalNotePreview(note: note) }.buttonStyle(JournalPressStyle()).accessibilityIdentifier("journal-note-" + note.id)
+                Button { showNote(note) } label: { JournalNotePreview(note: note, query: query) }.buttonStyle(JournalPressStyle()).accessibilityIdentifier("journal-note-" + note.id)
                 Divider()
             }
             if filtered.isEmpty, notesReady {

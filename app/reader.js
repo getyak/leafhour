@@ -12,7 +12,7 @@ import {confirmsPendingPosition,offlinePositionChoice,createOfflinePositionRecov
 import {createProgressAutosave,createProgressSync} from './progress-sync.mjs';
 import {createReadingActivityCheckpoint} from './reading-activity-checkpoint.mjs';
 import {chineseOriginalOnly} from './source-language.mjs';
-import {createNoteDrafts} from './note-drafts.mjs';
+import {createNoteDrafts,bindNoteSave} from './note-drafts.mjs';
 import {createReadingDraftStore} from './reading-draft-store.mjs';
 import {readerLoginUrl} from './reader-return.mjs';
 import {passagePresentation,visibleQuoteLanguage,applySourceLineation,quotePanelSourceNodes} from './passage-layers.mjs';
@@ -605,7 +605,7 @@ function renderPanel(){
   let composing=false;
   panelComposers.set(content,{form,current:()=>currentComposer()&&noteDrafts===scopeDrafts&&selectedId===p.id&&panelTab===type,refresh:()=>{const before=noteDrafts.text(draftId);if(noteDrafts.reconcile(draftId,records[key])){if(!composing&&area.value===before)area.value=noteDrafts.text(draftId);else noteDrafts.edit(draftId,area.value);persistDrafts();}updateComposer();}});
   listenNode(area,'compositionstart',()=>{composing=true;});listenNode(area,'compositionend',()=>{composing=false;noteDrafts.edit(draftId,area.value);updateComposer();persistDrafts();});
-  updateComposer();form.append(composerLabel,area,pendingHint,save,status);content.append(form);
+  bindNoteSave(area,save);updateComposer();form.append(composerLabel,area,pendingHint,save,status);content.append(form);
   listenNode(area,'input',()=>{noteDrafts.edit(draftId,area.value);updateComposer();status.textContent=draftSaveReceipt({durable:persistDrafts()},receiptFor(status));});
   listenNode(form,'submit',async e=>{
     e.preventDefault();if(!currentComposer()||noteDrafts.busy(draftId)||!area.value.trim()&&!noteDrafts.pending(draftId))return;

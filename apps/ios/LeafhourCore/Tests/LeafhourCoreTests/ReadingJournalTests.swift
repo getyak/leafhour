@@ -129,3 +129,21 @@ final class ReadingJournalTests: XCTestCase {
         XCTAssertEqual(note?.contentVersion, "v1")
     }
 }
+
+extension ReadingJournalTests {
+    func testNotebookPreviewFindsOriginalCharactersInQuotedAndPersonalText() throws {
+        let source = String(repeating: "冬天", count: 90) + "👩🏽‍🚀Café" + String(repeating: "🌊", count: 80)
+        let quote = try XCTUnwrap(ReadingJournal.searchHit(in: "Not my words", quote: source, query: " cafe "))
+        XCTAssertTrue(quote.isQuote)
+        XCTAssertEqual(quote.excerpt.match, "Café")
+        XCTAssertTrue(quote.excerpt.before.hasPrefix("…"))
+        XCTAssertTrue(quote.excerpt.before.hasSuffix("👩🏽‍🚀"))
+        XCTAssertTrue(quote.excerpt.after.hasSuffix("…"))
+        XCTAssertLessThanOrEqual(quote.excerpt.after.count, 65)
+        XCTAssertNil(ReadingJournal.searchHit(in: "", quote: source, query: "  "))
+        XCTAssertNil(ReadingJournal.searchHit(in: "冬天", quote: source, query: "spring"))
+        let thought = try XCTUnwrap(ReadingJournal.searchHit(in: "冬天", quote: source, query: "冬"))
+        XCTAssertFalse(thought.isQuote)
+        XCTAssertEqual(thought.excerpt.before + thought.excerpt.match + thought.excerpt.after, "冬天")
+    }
+}

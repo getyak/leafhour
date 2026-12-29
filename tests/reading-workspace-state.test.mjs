@@ -13,3 +13,15 @@ test('dated later understandings appear on their own day, not the original note 
 
 
 test('workspace topic URL is distinct from library shelf topics and survives overlay writes',async()=>{const{safeLibraryReturn,writeLibraryView,libraryViewDefaults}=await import('../app/library-view-state.mjs');const url=workspaceUrl({page:'notes',topicId:'custom-topic'});assert.match(url,/wtopic=custom-topic/);assert.equal(readWorkspaceView(new URL(url,'https://leafhour.com').search).topicId,'custom-topic');assert.match(safeLibraryReturn(url),/wtopic=custom-topic/);const search=writeLibraryView(new URL(url,'https://leafhour.com').search,{view:libraryViewDefaults(),overlay:{kind:'settings',tab:'appearance'}});assert.match(search,/wtopic=custom-topic/);});
+
+test('search previews retain the exact original hit, its field and surrounding graphemes',async()=>{
+ const {workspaceHit}=await import('../app/reading-workspace-state.mjs');
+ const row={text:'A thought',quote:'前'.repeat(210)+'👩🏽‍🚀Ｃafe\u0301'+'🌊'.repeat(80)};
+ const hit=workspaceHit(row,' CAFÉ ');
+ assert.equal(hit.field,'quote');assert.equal(hit.match,'Ｃafe\u0301');
+ assert.ok(hit.before.startsWith('…')&&hit.before.endsWith('👩🏽‍🚀'));
+ assert.equal(hit.after,'🌊'.repeat(60)+'…');
+ assert.equal(workspaceHit(row,'thought').field,'text');
+ assert.equal(workspaceHit(row,'after',[{text:'After reading'}]).field,'later');
+ assert.equal(workspaceHit(row,'  '),null);
+});

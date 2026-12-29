@@ -104,3 +104,50 @@ test('beta selected-note analysis keeps statistics without owner or global daily
  for(let i=0;i<3;i++)await service.analyze(owner,input('beta-'+i,i));
  assert.equal(calls,3);
 });
+
+test('an owner can reconcile a single in-flight attempt across workers without rerunning or leaking it',async t=>{
+ let calls=0,release,started;
+ const entered=new Promise(r=>started=r),gate=new Promise(r=>release=r);
+ const f=await fixture(t,async()=>{calls++;started();await gate;return {items:[]};});
+ const second=createReadingWorkspaceService({dataDir:f.dataDir,library:f.library});
+ const lookup=(user=owner)=>second.analysisStatus(user,{id:'receipt'});
+ assert.deepEqual(await lookup(),{status:'unknown'});
+ const task=f.service.analyze(owner,input('receipt'));
+ try{
+  await entered;
+  assert.deepEqual(await lookup(),{status:'pending'});
+  assert.deepEqual(await lookup(foreign),{status:'unknown'});
+  await assert.rejects(f.service.analyze(owner,input('receipt')),{status:409});
+  assert.equal((await f.service.view(owner)).capabilities.attemptsRemaining,1);
+ }finally{release();await task;}
+ assert.deepEqual(await lookup(),{status:'complete'});
+ assert.deepEqual(await second.analyze(owner,input('receipt')),await task);
+ assert.equal(calls,1);
+ assert.equal((await second.view(owner)).capabilities.attemptsRemaining,undefined);
+ await assert.rejects(second.analysisStatus(null,{id:'receipt'}),{status:401});
+ await assert.rejects(second.analysisStatus(owner,{id:'receipt',query:'not allowed'}),{status:400});
+ assert.deepEqual(await second.analysisStatus(owner,{id:'__proto__'}),{status:'unknown'});
+});
+
+test('an edit between reservation and dispatch prevents provider access to an obsolete selection',async t=>{
+ let calls=0,checks=0;
+ const f=await fixture(t,async()=>{calls++;return {items:[]};});
+ const authorize=async()=>{if(++checks===2)f.edit();return owner;};
+ await assert.rejects(f.service.analyze(owner,input('edited'),{authorize}),{status:409});
+ assert.equal(calls,0);
+ assert.deepEqual(await f.service.analysisStatus(owner,{id:'edited'}),{status:'failed'});
+ assert.equal((await f.service.view(owner)).candidates.length,0);
+});
+
+test('deferred execution revalidates the selection after the last authorization',async t=>{
+ const {executionAuthority}=await import('../packages/domain/execution-authority.mjs');
+ let providerCalls=0,checks=0;
+ const f=await fixture(t,async()=>{
+  await executionAuthority().authorize();
+  providerCalls++;return {items:[]};
+ });
+ const authorize=async()=>{if(++checks===3)f.edit();return owner;};
+ await assert.rejects(f.service.analyze(owner,input('deferred'),{authorize}),{status:409});
+ assert.equal(checks,3);assert.equal(providerCalls,0);
+ assert.deepEqual(await f.service.analysisStatus(owner,{id:'deferred'}),{status:'failed'});
+});

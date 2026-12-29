@@ -23,7 +23,7 @@ struct DesktopNoteEditor: View {
             Text("New Note")
                 .font(bookFont(25, weight: .medium))
                 .accessibilityAddTraits(.isHeader)
-            DesktopNoteSource(excerpt: quote.text, translated: quote.origin == "translation",
+            DesktopNoteSource(excerpt: quote.text, origin: quote.origin,
                               chapterTitle: chapterTitle, palette: palette)
             writingSurface
             feedback
@@ -158,7 +158,16 @@ func backButton(palette: ReadingPalette, action: @escaping () -> Void) -> some V
 
 struct DesktopNoteSource: View {
     let excerpt: String
-    let translated: Bool
+    let origin: String?
+
+    static func attribution(_ origin: String?) -> LocalizedStringKey {
+        switch origin {
+        case "translation": "Quoted Translation"
+        case "original": "Source Quotation"
+        default: "Excerpt"
+        }
+    }
+
     let chapterTitle: String?
     let palette: ReadingPalette
     @State private var expanded = false
@@ -170,7 +179,7 @@ struct DesktopNoteSource: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "quote.opening")
-                    Text(translated ? "Quoted Translation" : "Source Quotation").fontWeight(.semibold)
+                    Text(Self.attribution(origin)).fontWeight(.semibold)
                     if let chapterTitle {
                         Text(verbatim: chapterTitle).lineLimit(1)
                     }

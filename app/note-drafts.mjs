@@ -42,3 +42,18 @@ export function createNoteDrafts(saved,legacy={}){
     snapshot:()=>({version:1,entries:Object.fromEntries([...entries].map(([key,value])=>[key,structuredClone(value)]))})
   };
 }
+
+// Only bind this to a dedicated note editor. The annotation composer also
+// sends AI follow-ups and must never submit a message through this shortcut.
+export function bindNoteSave(area,save){
+  save.setAttribute('aria-keyshortcuts','Meta+Enter Control+Enter');
+  let composing=false;
+  area.addEventListener('compositionstart',()=>{composing=true;});
+  area.addEventListener('compositionend',()=>{composing=false;});
+  area.addEventListener('keydown',event=>{
+    if(event.key!=='Enter'||!(event.ctrlKey||event.metaKey)||event.shiftKey||event.altKey||
+       composing||event.isComposing||event.keyCode===229||event.defaultPrevented)return;
+    event.preventDefault();
+    if(!event.repeat&&!save.disabled)save.click();
+  });
+}

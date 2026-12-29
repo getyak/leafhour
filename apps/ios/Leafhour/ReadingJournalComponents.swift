@@ -115,19 +115,51 @@ struct JournalSpines: View {
 struct JournalNotePreview: View {
     @Environment(\.locale) private var interfaceLocale
     let note: ReadingJournal.Note
+    var query = ""
+
+    private var symbol: String {
+        switch note.kind {
+        case "draft": "pencil"
+        case "highlight": "highlighter"
+        case "annotation": "sparkles"
+        case "question": "questionmark.circle"
+        default: "text.alignleft"
+        }
+    }
+
+    private func preview(_ hit: ReadingJournal.SearchHit?) -> Text {
+        guard let hit else { return Text(verbatim: note.text.isEmpty ? note.quote : note.text) }
+        var match = AttributedString(hit.excerpt.match)
+        match.backgroundColor = Color.leafInk.opacity(0.16)
+        return Text(AttributedString(hit.excerpt.before) + match + AttributedString(hit.excerpt.after))
+    }
+
     var body: some View {
         let _ = interfaceLocale
-        VStack(alignment: .leading, spacing: 13) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(note.title).lineLimit(2)
-                Spacer(minLength: 8)
-                Text(note.isDraft ? L("草稿") : note.displayAttribution).foregroundStyle(Color.leafInk)
-            }.font(.caption).foregroundStyle(.secondary)
-            Text(note.text.isEmpty ? note.quote : note.text)
-                .font(.system(.body, design: .serif)).lineSpacing(7).lineLimit(4)
+        let hit = ReadingJournal.searchHit(in: note.text, quote: note.quote, query: query)
+        let quoting = hit?.isQuote ?? note.text.isEmpty
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Label(note.isDraft ? L("草稿") : note.displayAttribution, systemImage: symbol)
+                    .foregroundStyle(Color.leafInk)
+                Spacer(minLength: 4)
+                if let date = note.date {
+                    Text(date, format: .dateTime.month().day()).foregroundStyle(.secondary)
+                }
+            }.font(.caption)
+            if quoting { Text(note.displayQuoteAttribution).font(.caption).foregroundStyle(.secondary) }
+            preview(hit)
+                .font(.system(.body, design: .serif)).lineSpacing(5).lineLimit(3)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, 14).overlay(alignment: .leading) { Rectangle().fill(Color.leafInk.opacity(0.65)).frame(width: 2) }
-            if let date = note.date { Text(date, format: .dateTime.month().day()).font(.caption2).foregroundStyle(.secondary) }
-        }.padding(.vertical, 15).contentShape(Rectangle())
+                .padding(.leading, quoting ? 12 : 0)
+                .overlay(alignment: .leading) {
+                    if quoting { Rectangle().fill(Color.leafInk.opacity(0.5)).frame(width: 2) }
+                }
+            Text(verbatim: note.title).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+        }
+        .multilineTextAlignment(.leading)
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }

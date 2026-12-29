@@ -25,3 +25,29 @@ const localNoteDay=(value,timeZone)=>Number.isFinite(Date.parse(value))?localRea
 export function workspaceDatedUnderstandings(notes,metadata,date,timeZone){return notes.flatMap(note=>(metadata.recordStates?.[note.key]?.understandings||[]).filter(row=>localNoteDay(row.createdAt,timeZone)===date).map(understanding=>({note,understanding})));}
 export function workspaceReviewRange(date,period='week'){if(!validDate(date))throw Error('Invalid reading date');const start=new Date(date+'T12:00:00Z'),end=new Date(start);if(period==='month'){start.setUTCDate(1);end.setUTCMonth(end.getUTCMonth()+1,0);}else{start.setUTCDate(start.getUTCDate()-(start.getUTCDay()+6)%7);end.setTime(start.getTime()+6*86400000);}const format=value=>{const text=value.toISOString().slice(0,10);return validDate(text)?text:value.getUTCFullYear()<1?'0001-01-01':'9999-12-31';};return{start:format(start),end:format(end)};}
 export function workspaceRangeNotes(notes,metadata,range,timeZone,{includeUnderstandings=true}={}){const inRange=value=>{const date=localNoteDay(value,timeZone);return date&&date>=range.start&&date<=range.end;};return notes.filter(note=>inRange(note.createdAt)||includeUnderstandings&&(metadata.recordStates?.[note.key]?.understandings||[]).some(row=>inRange(row.createdAt)));}
+
+// Match the same normalized text as the filter, but display the original
+// graphemes (including full-width forms, combining marks and emoji).
+export function workspaceHit(note,query,later=[]){
+ const term=fold(query?.trim());
+ if(!term)return null;
+ const sources=[['text',note.text],['quote',note.quote],...later.map(row=>['later',row.text])];
+ for(const [field,source] of sources){
+  const offset=fold(source).indexOf(term);
+  if(offset<0)continue;
+  const segments=typeof Intl.Segmenter==='function'
+   ?new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(source)
+   :source;
+  const before=[],match=[],after=[];
+  let position=0;
+  for(const part of segments){
+   const value=part.segment??part,next=position+fold(value).length;
+   if(next<=offset)before.push(value);
+   else if(position<offset+term.length)match.push(value);
+   else if(after.push(value)>60)break;
+   position=next;
+  }
+  return {field,before:(before.length>14?'…':'')+before.slice(-14).join(''),match:match.join(''),after:after.slice(0,60).join('')+(after.length>60?'…':'')};
+ }
+ return null;
+}
