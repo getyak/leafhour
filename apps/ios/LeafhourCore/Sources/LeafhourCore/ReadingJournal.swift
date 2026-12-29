@@ -8,6 +8,20 @@ public enum ReadingJournal {
         public let end: Date
         public init(bookID: String, start: Date, end: Date) { self.bookID = bookID; self.start = start; self.end = end }
     }
+    /// A search hit always points into one original field. Keep composed
+    /// characters intact and never write the shortened text back to the note.
+    public struct SearchHit: Equatable, Sendable {
+        public let isQuote: Bool
+        public let excerpt: SearchExcerpt
+    }
+
+    public static func searchHit(in body: String, quote: String, query: String) -> SearchHit? {
+        if let excerpt = SearchExcerpt.find(in: body, query: query) {
+            return SearchHit(isQuote: false, excerpt: excerpt)
+        }
+        return SearchExcerpt.find(in: quote, query: query).map { SearchHit(isQuote: true, excerpt: $0) }
+    }
+
     public struct Note: Identifiable, Sendable {
         public let id: String
         public let bookID: String
@@ -47,7 +61,7 @@ public enum ReadingJournal {
         public var isDraft: Bool { kind == "draft" }
         public func matches(_ query: String) -> Bool {
             let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
-            return q.isEmpty || [title, text, quote].contains { $0.range(of: q, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+            return q.isEmpty || [title, text, quote].contains { $0.localizedStandardContains(q) }
         }
     }
     public static func dayKey(_ date: Date, calendar: Calendar = .current) -> String {

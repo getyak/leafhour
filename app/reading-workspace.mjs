@@ -1,3 +1,4 @@
+import {bindNoteSave} from './note-drafts.mjs';
 import {t,getUiLocale,onUiLocaleChange,uiHref} from './ui-locale.mjs';
 import {bookCoverLabel,bookCoverSearchText} from './book-cover-ui.mjs';
 import {mountReflections,noteReflection} from './reading-reflections.mjs';
@@ -5,7 +6,7 @@ import {mountReadingArrival} from './reading-arrival.mjs';
 import {calendarMonth,shiftReadingMonth,localReadingDate} from './reading-calendar.mjs';
 import {createNotebookLoader,notebookMarkdown} from './library-notebook-state.mjs';
 import {READING_TIME_SOURCES,READING_TIME_SOURCE_IDS,READING_TIME_MEANING_ID} from './reading-time-policy.mjs';
-import {readWorkspaceView,workspaceUrl,workspaceNotes,workspaceDraftKey,workspaceDayNotes,workspaceSelection,workspaceNoteRevision,workspaceAcknowledgeDraft,workspaceVisibleSelection,workspaceDatedUnderstandings,workspaceReviewRange,workspaceRangeNotes} from './reading-workspace-state.mjs';
+import {workspaceHit,readWorkspaceView,workspaceUrl,workspaceNotes,workspaceDraftKey,workspaceDayNotes,workspaceSelection,workspaceNoteRevision,workspaceAcknowledgeDraft,workspaceVisibleSelection,workspaceDatedUnderstandings,workspaceReviewRange,workspaceRangeNotes} from './reading-workspace-state.mjs';
 
 const endpoint='/api/library/notebook-workspace';
 export function mountReadingWorkspace({root,api,getSession,getOwner,getBooks,openAuth,retryEntry,document=globalThis.document,window=globalThis.window,storage=globalThis.localStorage}){
@@ -27,6 +28,7 @@ export function mountReadingWorkspace({root,api,getSession,getOwner,getBooks,ope
  const publicBook=note=>{const book=booksById.get(note.bookId);return book?.visibility==='public'&&bookCoverSearchText(book)?book:null;};
  const title=note=>{const book=publicBook(note);return book?bookCoverLabel(book,getUiLocale()).title:literalTitle(note);};
  const reflections=mountReflections({document,api,getAccount:()=>getSession()?.user?.id,getBooks:()=>[...booksById.values()],getTitle:title,storage});
+ const quoteLabel=note=>note.quoteOrigin==='original'?'original':note.quoteOrigin==='translation'?'translation':'quotation';
  const noteAliases=note=>{const book=publicBook(note);return book?bookCoverSearchText(book):'';};
  const captureBooks=()=>{const current=getBooks();booksById.clear();for(const book of current)booksById.set(book.bookId,book);return current;};
  const dateLabel=date=>new Intl.DateTimeFormat(getUiLocale(),{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'));
@@ -175,8 +177,16 @@ export function mountReadingWorkspace({root,api,getSession,getOwner,getBooks,ope
   const kind=note.kind==='question'?(stateFor(note).status==='understood'?'understood':'open'):note.kind;
   const byline=el('small','rw-row-meta');
   byline.append(ui('span','rw-kind',kind),mark(el('time'),()=>timestamp(note.updatedAt||note.createdAt)));
-  const preview=el('strong','',Array.from(note.text||note.quote).slice(0,180).join(''));
-  choose.append(byline,preview,mark(el('small','rw-note-book'),()=>title(note)));
+  const preview=el('strong'),hit=workspaceHit(note,view.query,stateFor(note).understandings);
+  choose.append(byline);
+  if(hit){
+   if(hit.field==='quote')choose.append(ui('small','rw-hit-label',quoteLabel(note)));
+   if(hit.field==='later')choose.append(ui('small','rw-hit-label','understandings'));
+   preview.append(hit.before,el('mark','',hit.match),hit.after);
+  }else preview.textContent=Array.from(note.text||note.quote).slice(0,180).join('');
+  choose.append(preview);
+  if(hit&&hit.field!=='text'&&note.text)choose.append(el('span','rw-hit-context',note.text));
+  choose.append(mark(el('small','rw-note-book'),()=>title(note)));
   choose.addEventListener('click',()=>selectNote(note.key));
   node.append(choose);
   return node;
@@ -193,11 +203,13 @@ export function mountReadingWorkspace({root,api,getSession,getOwner,getBooks,ope
   mark(filterToggle,()=>t('ws.filters')+(filterCount?' · '+number(filterCount):''));
   for(const child of [...list.children])if(!child.classList.contains('rw-note-row'))child.remove();
   const rows=workspaceNotes(notes,view,meta,noteAliases),visible=rows.slice(0,shown),visibleKeys=new Set(visible.map(n=>n.key));
-  if(!current()&&!noteLoad.loading&&rows[0])view.noteKey=rows[0].key;
+  if(!current()&&!noteLoad.loading&&rows[0]){
+   readingDetail=false;view.noteKey=rows[0].key;
+  }
   for(const [key,node]of rowNodes)if(!visibleKeys.has(key)){node.remove();rowNodes.delete(key);}
   visible.forEach((note,index)=>{
    let node=rowNodes.get(note.key);
-   const signature=JSON.stringify([note.title,note.text,note.quote,note.updatedAt,stateFor(note).status]);
+   const signature=JSON.stringify([note.title,note.text,note.quote,note.quoteOrigin,note.updatedAt,stateFor(note).status,view.query,view.query&&stateFor(note).understandings]);
    if(node&&node.dataset.signature!==signature){node.remove();rowNodes.delete(note.key);node=null;}
    if(!node){node=noteRow(note);node.dataset.signature=signature;rowNodes.set(note.key,node);}
    node.firstChild.setAttribute('aria-pressed',String(note.key===view.noteKey));
@@ -247,7 +259,7 @@ export function mountReadingWorkspace({root,api,getSession,getOwner,getBooks,ope
   renderDetailSource(location,note);
   headingLine.append(location);detail.append(headingLine);
   if(note.quote){
-   const label=note.quoteOrigin==='original'?'original':note.quoteOrigin==='translation'?'translation':'quotation';
+   const label=quoteLabel(note);
    const long=note.kind!=='highlight'&&(note.quote.length>180||note.quote.split('\n').length>3);
    const quote=el(long?'details':'div','rw-quote');
    if(long){
@@ -267,7 +279,7 @@ export function mountReadingWorkspace({root,api,getSession,getOwner,getBooks,ope
    edit.addEventListener('input',()=>{if(selected.has(note.key))consent.checked=false;const before=readDraft(note);const retained=putDraft(note,{...before,text:edit.value,baseRevision:before?.baseRevision??note.revision,contentVersion:note.contentVersion});mark(savedStatus,retained?'localDraft':'draftVolatile');updateScopeControls();});
    if(stored&&stored.baseRevision!==note.revision){const recovery=el('details','rw-draft-recovery');recovery.open=true;recovery.append(ui('summary','','conflict'),ui('p','rw-small','savedVersion'),el('p','',note.text),button('useSaved','rw-outline',()=>{const old=readDraft(note);try{const archiveKey=draftKey(note)+':archive:'+crypto.randomUUID(),value=JSON.stringify({...old,archivedAt:new Date().toISOString()});storage?.setItem(archiveKey,value);if(storage?.getItem(archiveKey)!==value)throw Error('Archive unavailable');}catch{mark(savedStatus,'error');return;}putDraft(note,null);detailKey=null;renderDetail();}),ui('p','rw-small','archiveHelp'));detail.append(recovery);}
    const archives=el('details','rw-draft-archives');archives.append(ui('summary','','recoveredVersions'));try{for(let i=0;i<(storage?.length||0);i++){const key=storage.key(i);if(key?.startsWith(draftKey(note)+':archive:')){const old=JSON.parse(storage.getItem(key));archives.append(el('p','',old.text));}}}catch{}if(archives.children.length>1)detail.append(archives);
-   const actions=el('div','rw-editor-actions'),save=button('save','rw-primary',()=>void saveNote(note,edit,savedStatus,save));actions.append(save);if(undo?.key===note.key)actions.append(button('undo','rw-link',()=>void undoEdit(note)));detail.append(edit,actions,savedStatus);}
+   const actions=el('div','rw-editor-actions'),save=button('save','rw-primary',()=>void saveNote(note,edit,savedStatus,save));bindNoteSave(edit,save);actions.append(save);if(undo?.key===note.key)actions.append(button('undo','rw-link',()=>void undoEdit(note)));detail.append(edit,actions,savedStatus);}
   const state=stateFor(note),metaTools=el('div','rw-note-tools');if(note.kind==='question'){metaTools.append(button(state.status==='understood'?'markOpen':'markUnderstood','rw-outline',()=>void change('set-question-state',{noteKey:note.key,status:state.status==='understood'?'open':'understood'})));}const markAgain=button(()=>t('reflection.mark'),'rw-outline rw-capture',()=>reflections.capture(noteReflection(note)));
   markAgain.setAttribute('aria-haspopup','dialog');metaTools.append(markAgain);
   metaTools.append(button('compare','rw-link',()=>openAnalysis('compare')),button('semantic','rw-link',()=>openAnalysis('search')));detail.append(metaTools);
@@ -285,7 +297,7 @@ export function mountReadingWorkspace({root,api,getSession,getOwner,getBooks,ope
  async function sendPending(at){const pending=pendingChange;if(!pending)return null;pending.rejected=false;storePending();abandon.hidden=true;try{const result=await api(endpoint,pending.body);if(!alive(at))return;meta=result;if(pending.body.action==='add-understanding'){const note=notes.find(n=>n.key===pending.body.noteKey);if(note&&readFollow(note)===pending.body.text)putFollow(note,'');}pendingChange=null;storePending();abandon.hidden=true;consent.checked=false;retry.hidden=true;renderDetail(true);paintNotes();renderResults();message('saved');return result;}catch(error){if(alive(at)){pending.rejected=Number.isInteger(error?.status)&&error.status>=400&&error.status<500&&error.status!==408;if(error?.status===409)pending.conflict=true;storePending();abandon.hidden=!pending.rejected;errorMessage(error);await reconcileMetadata(at);}return null;}}
  async function performChange(action,data,at){if(pendingChange){message('retryPending',true);retry.hidden=false;return null;}pendingChange={body:{action,id:crypto.randomUUID(),baseRevision:meta.revision,...data}};storePending();return sendPending(at);}
  function scopeNotes(){const rows=workspaceNotes(view.page==='calendar'?scopeNotesForCalendar():notes,view.page==='calendar'?{}:view,meta,noteAliases);return view.page==='calendar'&&analysisKind==='review'?workspaceRangeNotes(rows,meta,workspaceReviewRange(view.date,scopePeriod.value),timeZone,{includeUnderstandings:!view.platform}):rows;}
- function openAnalysis(kind){if(analysis||receipt){(receipt?receiptPanel:analysisPane).scrollIntoView({block:'start'});return;}if(!getSession()?.user){openAuth();return;}if(!meta.capabilities?.generation){message('unavailable');return;}analysisKind=kind;scopePeriod.hidden=kind!=='review'||view.page!=='calendar';scopePeriod.value='week';selected.clear();if(current()&&!hasDraft(current())&&kind!=='review'&&scopeNotes().some(n=>n.key===current().key))selected.add(current().key);scopeQuery.maxLength=kind==='review'?1800:2000;scopeQuery.value=kind==='review'?t('ws.reviewPrompt'):kind==='compare'?t('ws.comparePrompt'):view.query;consent.checked=false;mark(scopeHeading,kind==='compare'?'compare':kind==='review'?'review':'semantic');analysisPane.hidden=false;renderScope();analysisPane.scrollIntoView({block:'start',behavior:'instant'});}
+ function openAnalysis(kind){if(analysis||receipt){(receipt?receiptPanel:analysisPane).scrollIntoView({block:'start'});return;}if(!getSession()?.user){openAuth();return;}if(!meta.capabilities?.generation){message('unavailable');return;}analysisKind=kind;scopePeriod.hidden=kind!=='review'||view.page!=='calendar';scopePeriod.value='week';selected.clear();if((readingDetail||!window.matchMedia('(max-width: 760px)').matches)&&current()&&!hasDraft(current())&&kind!=='review'&&scopeNotes().some(n=>n.key===current().key))selected.add(current().key);scopeQuery.maxLength=kind==='review'?1800:2000;scopeQuery.value=kind==='review'?t('ws.reviewPrompt'):kind==='compare'?t('ws.comparePrompt'):view.query;consent.checked=false;mark(scopeHeading,kind==='compare'?'compare':kind==='review'?'review':'semantic');analysisPane.hidden=false;renderScope();analysisPane.scrollIntoView({block:'start',behavior:'instant'});}
  let scopeFingerprint='',displayedScopeIdentity='';
  const scopeIdentity=()=>JSON.stringify([analysisKind,view.page,view.date,scopePeriod.value,view.page==='calendar'?view.platform:'']);
  function hasDraft(note){
@@ -344,7 +356,7 @@ export function mountReadingWorkspace({root,api,getSession,getOwner,getBooks,ope
    label.append(check,body);scopeList.append(label);
    const material=el('details','rw-scope-material');material.append(ui('summary','','scopeMaterial'));
    if(note.text)material.append(el('p','',note.text));
-   if(note.quote)material.append(ui('span','rw-small',note.quoteOrigin==='translation'?'translation':note.quoteOrigin==='original'?'original':'quotation'),el('blockquote','',note.quote));
+   if(note.quote)material.append(ui('span','rw-small',quoteLabel(note)),el('blockquote','',note.quote));
    for(const later of stateFor(note).understandings)material.append(mark(el('time','rw-small'),()=>timestamp(later.createdAt)),el('p','',later.text));
    scopeList.append(material);
   }
@@ -432,7 +444,26 @@ export function mountReadingWorkspace({root,api,getSession,getOwner,getBooks,ope
    }
   }
  }
- function evidence(noteKey){const note=notes.find(n=>n.key===noteKey);const b=button(()=>note?title(note)+' · '+timestamp(note.createdAt):t('ws.unknownSource'),'rw-evidence',()=>{if(note){view.query='';view.bookId='';view.kind='';view.topicId='';view.questionsOnly=false;selectNote(noteKey,{push:true});}});b.disabled=!note;return b;}
+ function evidence(noteKey){
+  const note=notes.find(n=>n.key===noteKey);
+  if(!note){
+   const unavailable=button('unknownSource','rw-evidence');
+   unavailable.disabled=true;return unavailable;
+  }
+  const link=el('button','rw-evidence');
+  link.type='button';
+  link.append(mark(el('small'),()=>t('ws.'+note.kind)+' · '+title(note)+' · '+timestamp(note.createdAt)),
+   el('span','',Array.from(note.text||note.quote).slice(0,120).join('')));
+  link.addEventListener('click',()=>{
+   search.value='';view.query='';view.bookId='';view.kind='';view.topicId='';view.questionsOnly=false;
+   selectNote(noteKey,{push:true});
+   if(!window.matchMedia('(max-width: 760px)').matches){
+    const titleNode=detail.querySelector('.rw-note-title');
+    titleNode.tabIndex=-1;titleNode.focus({preventScroll:true});detail.scrollIntoView({block:'start'});
+   }
+  });
+  return link;
+ }
  function historicalEvidence(candidate){const node=el('details','rw-historical'),label=ui('summary','','historical');node.append(label);for(const [key,snapshot]of Object.entries(candidate?.scope?.sourceSnapshots||{})){const box=el('article'),known=notes.find(n=>n.key===key);box.append(el('h3','',snapshot.title?literalTitle(snapshot):known?title(known):snapshot.bookId),el('time','rw-small',timestamp(snapshot.updatedAt||snapshot.createdAt)));if(snapshot.text)box.append(el('p','',snapshot.text));const quoted=snapshot.quote||snapshot.parts?.map(p=>p.text).join('\n\n');if(quoted){box.append(ui('p','rw-small',snapshot.quoteOrigin==='original'?'original':snapshot.quoteOrigin==='translation'?'translation':'quotation'),el('blockquote','',quoted));}for(const later of snapshot.workspace?.understandings||[])box.append(mark(el('time','rw-small'),()=>timestamp(later.createdAt)),el('p','',later.text));node.append(box);}return node;}
  function nextAction(item){if(!item.next)return null;const note=notes.find(n=>item.noteKeys.includes(n.key));if(item.next==='reread'){const link=ui('a','rw-source','nextReread');if(note){link.href=uiHref(note.href);link.addEventListener('click',persist);}else link.setAttribute('aria-disabled','true');return link;}const action=button(item.next==='write'?'nextWrite':'nextQuestion','rw-link',()=>{if(!note)return;view.query='';view.bookId='';view.kind='';view.topicId='';view.questionsOnly=false;selectNote(note.key,{push:true});const target=detail.querySelector(item.next==='write'&&note.kind!=='highlight'?'.rw-editor':'.rw-understanding-form textarea');target?.focus();target?.scrollIntoView({block:'nearest'});});action.disabled=!note;return action;}
  function provenance(candidate){return mark(el('p','rw-small'),()=>t('ws.'+(candidate?.kind==='review'?'reviewKind':candidate?.kind==='compare'?'compareKind':'searchKind'))+' · '+timestamp(candidate?.createdAt));}

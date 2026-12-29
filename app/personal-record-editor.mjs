@@ -1,3 +1,4 @@
+import {bindNoteSave} from './note-drafts.mjs';
 import {createReadingDraftStore} from './reading-draft-store.mjs';
 import {personalRecordAnchor,personalRecordRevision} from './personal-records.mjs';
 import {t,getUiLocale,onUiLocaleChange} from './ui-locale.mjs';
@@ -44,7 +45,7 @@ export function createPersonalRecordRenderer({document,getBook,scope,api,onUpdat
       const anchor=personalRecordAnchor(current,book),own=current.origin==='user';
       if(anchor&&own&&!current.deletedAt&&current.contentVersion===bookVersion)row.dataset.recordId=current.id;
       if(withAnchor&&anchor)row.append(button(msg(type==='question'?'anchor.question':'anchor.thought',{section:anchor.section}),()=>onJump(current,type,anchor)));
-      row.append(el('p','attribution',msg(own?(type==='question'?(current.status==='open'?'own.question.open':'own.question.unknown'):'own.words'):'originUnknown')),el('p','',current.text));
+      row.append(el('p','attribution',msg(own?(type==='question'?(current.status==='open'?'own.question.open':'own.question.unknown'):'own.words'):'originUnknown')),el('p','record-words',current.text));
       if(current.quote){row.append(el('p','attribution',msg(current.quoteOrigin==='original'?'quote.original':current.quoteOrigin==='translation'?'quote.translation':'quote.unknown')),el('blockquote','',current.quote));}
       row.append(time('created',current.createdAt));if(personalRecordRevision(current)>0)row.append(time('modified',current.updatedAt));
       if(!anchor){row.append(el('p','form-status',msg('anchorUnknown')));return;}
@@ -72,7 +73,7 @@ export function createPersonalRecordRenderer({document,getBook,scope,api,onUpdat
       const busy=state.store.busy(key),form=el('form','composer'),label=el('label','',msg('label.'+kind)),status=el('p','form-status',state.notice);
       area=el('textarea');area.id='record-edit-'+newId();area.maxLength=2000;area.value=state.store.text(key);label.htmlFor=area.id;
       const hint=el('p','form-status',msg('editHint'));
-      const save=button(msg(busy?'saving':state.store.pending(key)?'retry':'save'),()=>{});save.type='submit';
+      const save=button(msg(busy?'saving':state.store.pending(key)?'retry':'save'),()=>{});save.type='submit';bindNoteSave(area,save);
       const cancel=button(msg(state.store.pending(key)?'closePending':'cancel'),()=>{
         if(state.store.busy(key))return;
         if(state.store.pending(key)){state.open=false;state.notice=[msg('closedPending')];if(!persist(state))state.notice.push(msg('copyFirst'));draw();trigger?.focus();return;}

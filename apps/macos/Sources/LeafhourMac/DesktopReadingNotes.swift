@@ -133,6 +133,9 @@ struct DesktopReadingNotes: View {
                     .help("Add Note at Current Passage")
                     .accessibilityIdentifier("mac-reader-add-note")
                 }
+                Text(verbatim: session.book.title)
+                    .font(.callout).foregroundStyle(palette.muted).lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Button("My Reflections", systemImage: "text.book.closed") { browsingReflections = true }
                     .buttonStyle(.link)
                     .accessibilityIdentifier("mac-notebook-reflections")
@@ -158,7 +161,7 @@ struct DesktopReadingNotes: View {
                         VStack(alignment: .leading, spacing: 2) {
                             sectionTitle(Text("Drafts on This Mac"))
                             ForEach(filteredDrafts, id: \.id) { draft in
-                                recordRow(draft.body, caption: chapterTitle(draft.anchor), date: nil) {
+                                recordRow(draft.body, quote: draft.quote, origin: draft.quoteOrigin, caption: chapterTitle(draft.anchor), date: nil) {
                                     edit(Self.quote(from: draft))
                                 }
                             }
@@ -302,14 +305,15 @@ struct DesktopReadingNotes: View {
         VStack(alignment: .leading, spacing: 2) {
             sectionTitle(title)
             ForEach(notes) { note in
-                recordRow(note.body, caption: showChapter ? chapterTitle(note.anchor) : nil, date: note.modifiedAt) {
+                recordRow(note.body, quote: note.quote, origin: note.quoteOrigin, caption: showChapter ? chapterTitle(note.anchor) : nil, date: note.modifiedAt) {
                     selection.noteID = note.id
                 }
             }
         }
     }
 
-    private func recordRow(_ body: String, caption: String?, date: Date?, action: @escaping () -> Void) -> some View {
+    private func recordRow(_ body: String, quote: String, origin: String?, caption: String?, date: Date?, action: @escaping () -> Void) -> some View {
+        let hit = ReadingJournal.searchHit(in: body, quote: quote, query: selection.query)
         let document = MarkdownDocument(source: body)
         let rendered = document.text.trimmingCharacters(in: .whitespacesAndNewlines)
         let lines = (rendered.isEmpty ? body : rendered).split(whereSeparator: \.isNewline)
@@ -317,12 +321,21 @@ struct DesktopReadingNotes: View {
         return Button(action: action) {
             HStack(alignment: .center, spacing: 10) {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(verbatim: String(lines.first ?? ""))
-                        .font(bookFont(15, weight: .semibold))
-                        .lineLimit(summary.isEmpty ? 2 : 1)
-                        .foregroundStyle(palette.ink)
-                    if !summary.isEmpty {
-                        Text(verbatim: summary).font(.callout).lineLimit(1).foregroundStyle(palette.muted)
+                    if let hit {
+                        if hit.isQuote {
+                            Label(origin == "translation" ? "Quoted Translation" : "Source Quotation",
+                                  systemImage: "quote.opening")
+                                .font(.caption).foregroundStyle(palette.accent)
+                        }
+                        matchedText(hit).font(bookFont(15)).lineLimit(3).foregroundStyle(palette.ink)
+                    } else {
+                        Text(verbatim: String(lines.first ?? ""))
+                            .font(bookFont(15, weight: .semibold))
+                            .lineLimit(summary.isEmpty ? 2 : 1)
+                            .foregroundStyle(palette.ink)
+                        if !summary.isEmpty {
+                            Text(verbatim: summary).font(.callout).lineLimit(1).foregroundStyle(palette.muted)
+                        }
                     }
                     HStack(spacing: 6) {
                         if let caption { Text(verbatim: caption).lineLimit(1) }
@@ -341,6 +354,12 @@ struct DesktopReadingNotes: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(DesktopNoteRowStyle(palette: palette))
+    }
+
+    private func matchedText(_ hit: ReadingJournal.SearchHit) -> Text {
+        var match = AttributedString(hit.excerpt.match)
+        match.backgroundColor = palette.accent.opacity(0.16)
+        return Text(AttributedString(hit.excerpt.before) + match + AttributedString(hit.excerpt.after))
     }
 
     private func noteDetail(_ note: ReaderNote) -> some View {

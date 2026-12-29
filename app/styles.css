@@ -144,3 +144,9 @@ body.is-focused .passage{scroll-margin-top:28px}
 #reading-session>.translation-notice a{margin-inline-start:8px}
 
 .translation-lineated{white-space:pre-line}
+/* Keep the reader's own words legible next to the smaller source metadata. */
+.saved-record>p.record-words,.note-panel .composer textarea{font:16px/1.85 var(--book);white-space:pre-wrap;overflow-wrap:anywhere}
+.saved-record>p.record-words{margin:0 0 12px}
+.saved-record blockquote{font:15px/1.75 var(--book);color:var(--muted);border-inline-start:2px solid var(--line-control)}
+.saved-record time{display:block;font:12px/1.7 var(--interface);color:var(--muted)}
+.note-panel .composer textarea::placeholder{color:var(--muted)}

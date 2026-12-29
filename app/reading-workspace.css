@@ -124,3 +124,12 @@ body[data-reading-workspace=notes] .rw-heading h1{font-size:clamp(28px,3vw,38px)
 .rw-scope-note>span{min-width:0;overflow-wrap:anywhere}
 .rw-scope .rw-scope-material{margin:0 0 8px 30px}
 .rw-scope .rw-scope-note{padding-bottom:0}
+.rw-note-pick mark{color:inherit;background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.rw-note-pick .rw-hit-label{display:block;margin-top:6px;color:var(--accent)}
+.rw-note-row[data-kind="annotation"] .rw-note-pick strong{color:var(--muted)}
+.reading-workspace .rw-evidence-list{display:grid;gap:10px}
+.reading-workspace .rw-evidence-list .rw-evidence{display:grid;gap:4px;min-width:0;text-decoration:none;overflow-wrap:anywhere;padding-inline-start:14px;border-inline-start:2px solid var(--line-control)}
+.rw-evidence-list .rw-evidence small{font:12px/1.7 var(--sans)}
+.rw-evidence-list .rw-evidence span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--ink);font:16px/1.7 var(--serif)}
+.rw-evidence-list .rw-evidence:hover span{text-decoration:underline;text-underline-offset:4px}
+.rw-note-pick .rw-hit-context{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:14px/1.8 var(--sans);margin-bottom:6px}

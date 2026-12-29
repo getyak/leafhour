@@ -13,13 +13,22 @@ struct JournalNoteDetail: View {
         let _ = interfaceLocale
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                Text(note.title).font(.system(.title, design: .serif).weight(.medium))
-                Text(note.displayAttribution).font(.subheadline).foregroundStyle(Color.leafInk)
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(note.displayAttribution).foregroundStyle(Color.leafInk)
+                        Spacer(minLength: 8)
+                        if let date = note.date {
+                            Text(date, format: .dateTime.year().month().day()).foregroundStyle(.secondary)
+                        }
+                    }.font(.subheadline)
+                    Text(verbatim: note.title).font(.system(.title, design: .serif).weight(.medium))
+                        .accessibilityAddTraits(.isHeader)
+                }
                 if !note.text.isEmpty { Text(note.text).font(.system(.title3, design: .serif)).lineSpacing(9).textSelection(.enabled) }
                 if !note.quote.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(note.displayQuoteAttribution).font(.caption).foregroundStyle(.secondary)
-                        Text(note.quote).font(.body).lineSpacing(7).textSelection(.enabled)
+                        Text(verbatim: note.quote).font(.system(.body, design: .serif)).lineSpacing(7).textSelection(.enabled)
                     }.padding(.leading, 16).overlay(alignment: .leading) { Rectangle().fill(Color.secondary.opacity(0.25)).frame(width: 1) }
                 }
                 if let model, let source = ReflectionSource(note: note, books: model.books) {

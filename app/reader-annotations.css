@@ -67,3 +67,11 @@ body[data-annotations-visible=false] .reader-highlight{cursor:inherit}
 .paragraph-tools[data-touch=true]>:not(.touch-actions){display:none!important}
 .touch-actions:not([hidden]){display:flex}
 .touch-actions button{flex:1;font-size:12px}
+.reader-annotation-source blockquote{padding-inline-start:14px;border-inline-start:2px solid var(--line-control);color:var(--ink);font-size:17px}
+.reader-annotation-message[data-kind=note]{width:100%;max-width:none;margin-inline:0;padding:0 0 16px;background:none;border-radius:0;border-bottom:1px solid var(--line-hairline)}
+.reader-annotation-card .reader-annotation-message[data-kind=note]>p{font:17px/1.85 var(--book)}
+.reader-annotation-message[data-kind=note] .reader-annotation-attribution{color:var(--accent)}
+.reader-annotation-form{grid-template-columns:minmax(0,1fr) minmax(0,auto)}
+.reader-annotation-form textarea{min-width:0}
+.reader-annotation-form button{overflow-wrap:anywhere}
+.reader-annotation-form .reader-annotation-save-note{justify-self:start}

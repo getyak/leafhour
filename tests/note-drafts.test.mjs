@@ -79,3 +79,21 @@ test('an oversized paragraph quote cannot drop the retry identity after a commit
   const oldCache=drafts.snapshot();oldCache.entries[draftId].pending.quote=original;
   const restored=createNoteDrafts(JSON.parse(JSON.stringify(oldCache))),retry=restored.begin(draftId,{passageId:p.id},()=> 'duplicate-note');assert.equal(retry.id,submitted.id);assert.equal(Object.hasOwn(retry,'quote'),false);await library.addComment(user,book.bookId,retry);assert.equal((await library.records(user,book.bookId)).comments.length,1);
 });
+
+test('the save shortcut ignores normal line breaks, composition, repetition and disabled saves',async()=>{
+ const {bindNoteSave}=await import('../app/note-drafts.mjs');
+ let saves=0;
+ const area=new EventTarget(),save={click(){saves++;},setAttribute(){}};
+ const press=(props={})=>area.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{key:'Enter',...props}));
+ bindNoteSave(area,save);
+ assert.ok(press());
+ assert.ok(press({metaKey:true,isComposing:true}));
+ area.dispatchEvent(new Event('compositionstart'));
+ assert.ok(press({ctrlKey:true}));
+ area.dispatchEvent(new Event('compositionend'));
+ press({metaKey:true,repeat:true});save.disabled=true;press({metaKey:true});
+ assert.equal(saves,0);
+ save.disabled=false;
+ assert.equal(press({metaKey:true}),false);press({ctrlKey:true});
+ assert.equal(saves,2);
+});
