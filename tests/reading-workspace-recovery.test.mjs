@@ -181,3 +181,40 @@ test('the empty notebook offers one next step and restores its detail pane when 
   assert.ok(detail.querySelector('.rw-editor'));
  }finally{env.controller.dispose();}
 });
+
+test('mobile list, detail and return preserve drafts, focus, and the completed loading state',async()=>{
+ const env=setup({narrow:true});
+ try{
+  await tick();
+  const notebook=env.root.querySelector('.rw-notebook'),pick=env.root.querySelector('.rw-note-pick');
+  assert.equal(notebook.classList.contains('is-reading'),false);
+  assert.equal(pick.getAttribute('aria-pressed'),'true');
+  click(pick);
+  assert.equal(notebook.classList.contains('is-reading'),true);
+  assert.equal(env.root.querySelector('.rw-status').textContent,'');
+  input(env.root.querySelector('.rw-editor'),'Local revision');
+  click(env.root.querySelector('.rw-return'));
+  assert.equal(notebook.classList.contains('is-reading'),false);
+  assert.ok(env.document.activeElement===pick);
+  assert.equal(env.win.location.searchParams.has('note'),false);
+  click(pick);
+  assert.equal(env.root.querySelector('.rw-editor').value,'Local revision');
+ }finally{env.controller.dispose();}
+});
+
+test('long quotations are folded independently of the note, and no-match has a keyboard reset',async()=>{
+ const book={bookId:'b',title:'Book'},quote='A long excerpt. '.repeat(30);
+ const env=setup({get:path=>path.includes('/notebook?')?{books:[book],entries:[{book,records:{bookId:'b',comments:[{id:'one',origin:'user',text:'My note',quote,quoteOrigin:'original'}]}}],failed:[],completed:1,total:1,nextCursor:null}:undefined});
+ try{
+  await tick();
+  const source=env.root.querySelector('.rw-quote'),search=env.root.querySelector('.rw-tools').querySelector('input');
+  assert.equal(source.tagName,'DETAILS');
+  assert.equal(source.querySelector('blockquote').textContent,quote);
+  assert.equal(env.root.querySelector('.rw-editor').value,'My note');
+  input(search,'unmatched');
+  click(env.root.querySelector('.rw-note-list').querySelector('button'));
+  assert.equal(search.value,'');
+  assert.ok(env.document.activeElement===search);
+  assert.equal(env.root.querySelectorAll('.rw-note-pick').length,1);
+ }finally{env.controller.dispose();}
+});
