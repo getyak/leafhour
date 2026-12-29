@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {parse} from 'acorn';
 import {fixture} from './annotation-dom-fixture.mjs';
-import {createNoteDrafts} from '../app/note-drafts.mjs';
+import {createNoteDrafts,bindNoteSave} from '../app/note-drafts.mjs';
 
 const source=await readFile(new URL('../app/reader.js',import.meta.url),'utf8'),tree=parse(source,{ecmaVersion:'latest',sourceType:'module'});
 const declaration=name=>{const node=tree.body.find(n=>n.type==='FunctionDeclaration'&&n.id.name===name);assert.ok(node,name);return source.slice(node.start,node.end);};
@@ -12,7 +12,7 @@ function setup({width=1400}={}){
  const $=id=>f.document.getElementById(id),el=(tag,cls,text)=>{const n=f.document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
  const announcements=[];let panelMoves=0;for(const node of f.document.querySelectorAll('.passage')){const after=node.after.bind(node);node.after=panel=>{panelMoves++;after(panel);};Object.defineProperty(node,'nextElementSibling',{get(){return node.parentNode.children[node.parentNode.children.indexOf(node)+1]||null;}});}
  const paragraphs=['p1','p2'].map(id=>({id,source:{},original:'Original '+id,annotationIds:[],termIds:[],translations:{}})),book={bookId:'synthetic',contentVersion:'v1',sections:[{paragraphs}]},records={comments:[],questions:[]},noteDrafts=createNoteDrafts();
- const scope={document:f.document,innerWidth:width,pagination:{active:false},$,el,chapterText:$('chapter-text'),closeReading:null,activeTranslationTarget:'zh',pruneLabels(){},records,paragraphMap:new Map(paragraphs.map(p=>[p.id,p])),selectedId:'p1',selectedQuote:'',selectedQuoteLanguage:'en',label:(n,id)=>{n.textContent=id;},allRecords:false,panelTab:'comment',READER_UI:'reader.b1.',READER_SHELL:'reader.shell.',ownedLabels:{forget(){}},renderPanelSource(){},syncPanelTextHighlight(){},clearPanelTextHighlight(){},recordsUnavailable:false,noteDrafts,book,readerSession:{user:{id:'synthetic'}},readerEpoch:0,readerDisposed:false,persistDrafts:()=>true,fixed:(tag,cls,id)=>el(tag,cls,id),button:()=>el('button'),listenNode:(n,name,fn)=>n.addEventListener(name,fn),recordNode:record=>el('section','personal-record',record.text),draftSaveReceipt:()=>'',receiptFor:()=>{},noteSaveReceipt:()=>'',flow:null,prepareFollowingChapter(){},anchor:()=>null,fillPassage:(n,p)=>{n.textContent=p.original;},applyAppearance(){},restoreAnchor(){},positionTools(){},persist(){},dispatchReaderEvent(){},state:{mode:'en'},announceUi:id=>announcements.push(id),listen:(n,name,fn)=>n.addEventListener(name,fn)};
+ const scope={bindNoteSave,document:f.document,innerWidth:width,pagination:{active:false},$,el,chapterText:$('chapter-text'),closeReading:null,activeTranslationTarget:'zh',pruneLabels(){},records,paragraphMap:new Map(paragraphs.map(p=>[p.id,p])),selectedId:'p1',selectedQuote:'',selectedQuoteLanguage:'en',label:(n,id)=>{n.textContent=id;},allRecords:false,panelTab:'comment',READER_UI:'reader.b1.',READER_SHELL:'reader.shell.',ownedLabels:{forget(){}},renderPanelSource(){},syncPanelTextHighlight(){},clearPanelTextHighlight(){},recordsUnavailable:false,noteDrafts,book,readerSession:{user:{id:'synthetic'}},readerEpoch:0,readerDisposed:false,persistDrafts:()=>true,fixed:(tag,cls,id)=>el(tag,cls,id),button:()=>el('button'),listenNode:(n,name,fn)=>n.addEventListener(name,fn),recordNode:record=>el('section','personal-record',record.text),draftSaveReceipt:()=>'',receiptFor:()=>{},noteSaveReceipt:()=>'',flow:null,prepareFollowingChapter(){},anchor:()=>null,fillPassage:(n,p)=>{n.textContent=p.original;},applyAppearance(){},restoreAnchor(){},positionTools(){},persist(){},dispatchReaderEvent(){},state:{mode:'en'},announceUi:id=>announcements.push(id),listen:(n,name,fn)=>n.addEventListener(name,fn)};
  const translation=tree.body.find(node=>node.type==='ExpressionStatement'&&node.expression.type==='CallExpression'&&node.expression.callee.name==='listen'&&node.expression.arguments[1]?.value==='reader:translation');
  const highlights=tree.body.flatMap(node=>node.declarations||[]).find(node=>node.id.name==='highlights');
  const highlightChange=highlights.init.arguments[0].properties.find(property=>property.key.name==='onChange').value;
@@ -52,4 +52,15 @@ for(const [name,statuses]of [['reviewed',['reviewed','reviewed']],['draft',['dra
 test('a background translation identifies the earlier passage without calling it a draft',()=>{
  const f=setup();f.controller.select('p2');f.translation({id:'p1',translations:{literal:{text:'Reviewed',status:'reviewed'},interpretive:{text:'Also reviewed',status:'reviewed'}},reveal:false});
  assert.deepEqual(f.announcements,['translation.backgroundSaved']);
+});
+
+test('a background update preserves one save shortcut and waits for composition to finish',()=>{
+ const f=setup(),area=f.input('输入中的笔记',true),save=area.parentNode.querySelector('button');
+ let clicks=0;save.click=()=>{clicks++;};
+ const submit=()=>area.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{key:'Enter',metaKey:true}));
+ f.translation();f.controller.highlightChanged();submit();
+ assert.equal(clicks,0);
+ area.dispatchEvent(new Event('compositionend'));submit();
+ assert.equal(clicks,1);
+ assert.equal(save.getAttribute('aria-keyshortcuts'),'Meta+Enter Control+Enter');
 });
