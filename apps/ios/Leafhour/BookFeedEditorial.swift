@@ -27,8 +27,6 @@ struct BookFeedCard: Identifiable {
         case reflection([Example])
     }
 
-    enum Theme { case paper, forest, sand, ink }
-
     let id: String
     let topic: BookFeedText
     let title: BookFeedText
@@ -37,7 +35,6 @@ struct BookFeedCard: Identifiable {
     let explanation: BookFeedText
     let distinction: BookFeedText
     let related: String
-    var theme: Theme = .paper
 }
 
 enum BookFeedEditorial {
@@ -59,7 +56,7 @@ enum BookFeedEditorial {
                                "Carse opens by distinguishing games by their purpose. A whistle can bring a match to a satisfying close. A weekly game continues only if people keep finding a reason to come back."),
             distinction: .init("这两种目的可以出现在同一次活动里。把比分记清楚，也可以让大家更愿意下次再来。",
                                "Both purposes can be present in the same afternoon. Keeping an honest score can be part of what makes people want to come back."),
-            related: "levels", theme: .forest),
+            related: "levels"),
         BookFeedCard(
             id: "levels", topic: .init("比较", "COMPARE"),
             title: .init("同一场球，两种目的", "One match, two purposes"),
@@ -85,7 +82,7 @@ enum BookFeedEditorial {
                                "Carse later explains the distinction through the role of rules. A result needs a standard everyone agreed to. Continuing to play sometimes needs a shared response when circumstances change."),
             distinction: .init("一人临时改规则去赢，和参与者协商如何继续玩，会带来很不同的后果。",
                                "Changing a rule to secure a win and agreeing together on a way to keep playing have different consequences."),
-            related: "limits", theme: .sand),
+            related: "limits"),
         BookFeedCard(
             id: "limits", topic: .init("故事", "STORY"),
             title: .init("一场值得赢的比赛", "A match worth winning"),
@@ -98,7 +95,7 @@ enum BookFeedEditorial {
                                "The contest names a clear winner. The two choirs can still work together to create more chances to perform. The contest can serve a purpose that lasts past its result."),
             distinction: .init("一个值得警惕的信号是，这次夺冠让原来愿意参与的人放弃下次。你可以用它来判断眼前的胜利对接下来意味着什么。",
                                "Notice when securing the result drives people away from the next round. That tells you something about what this victory costs."),
-            related: "conditions", theme: .ink),
+            related: "conditions"),
         BookFeedCard(
             id: "conditions", topic: .init("关系", "CONDITIONS"),
             title: .init("让下一场还有人来", "Make the next game possible"),

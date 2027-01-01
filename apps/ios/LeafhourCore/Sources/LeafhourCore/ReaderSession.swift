@@ -495,7 +495,9 @@ public final class ReaderSession: Identifiable {
     @discardableResult
     public func followBookFeedSource(_ source: BookFeedSource) -> Bool {
         guard packageVerificationError == nil, BookFeedCatalog.entry(for: book)?.source == source else { return false }
-        let previous = currentAnchor ?? chapter.passages.first.map {
+        // Repeated visits through cards share one way back. A normal
+        // chapter jump or the undo below clears it in moveToLoadedChapter.
+        let previous = bookFeedReturnAnchor ?? currentAnchor ?? chapter.passages.first.map {
             ReadingAnchor(chapterID: chapter.id, passageID: $0.id)
         }
         // This is an explicit navigation from a tool, even before the reader's

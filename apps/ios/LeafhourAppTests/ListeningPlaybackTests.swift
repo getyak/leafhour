@@ -88,6 +88,35 @@ import XCTest
         model.listening.stop()
     }
 
+    func testFeedListeningTargetsOriginalEvenWithSavedTranslationAndIndependentResume() async throws {
+        let (model, book, root) = try await fixture()
+        defer { try? FileManager.default.removeItem(at: root) }
+        await model.open(book)
+        let session = try XCTUnwrap(model.reader)
+        let speech = ReaderSpeech(synthesizer: RetainedListeningSynthesizer(), audioSession: RetainedListeningAudioSession())
+        let passage = session.chapter.passages[0]
+        session.updateTranslations([passage.id: ReadingTranslation(original: passage.text, literal: "合成直译。", interpretive: "合成意译。", targetLanguage: session.translationSettings.targetLanguage)])
+        session.state.preferences.viewMode = .translation
+        speech.start(session)
+        speech.pause()
+        XCTAssertNotNil(session.state.listeningPosition)
+        speech.stop()
+        speech.prefersIndependentListeningResume = true
+        let projection = ReaderListeningProjection()
+        let request = ReaderListeningProjectionRequest(session: session, speech: speech, browsingChapterID: session.chapter.id, forceOriginal: true)
+        await projection.project(request)
+        XCTAssertNil(projection.resumePosition)
+        let content = try XCTUnwrap(projection.rows.first?.content)
+        XCTAssertEqual(content.layer, "original")
+        XCTAssertEqual(content.source, passage.text)
+        XCTAssertEqual(content.passageID, passage.id)
+        XCTAssertFalse(speech.playing)
+        XCTAssertTrue(speech.seek(session, to: content.location(at: 0)))
+        XCTAssertEqual(speech.layer, "original")
+        XCTAssertEqual(speech.passageID, passage.id)
+        speech.stop()
+    }
+
     func testIndependentResumeKeepsOriginalLayerAfterReadingTranslationElsewhere() async throws {
         let (model, book, root) = try await fixture()
         defer { try? FileManager.default.removeItem(at: root) }

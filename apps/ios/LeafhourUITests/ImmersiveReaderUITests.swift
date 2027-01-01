@@ -206,6 +206,9 @@ final class ImmersiveReaderUITests: XCTestCase {
         let entry = app.buttons["reader-book-feed"]
         require(entry); entry.tap()
         require(app.staticTexts["book-feed-position-purpose"])
+        XCTAssertFalse(app.buttons["book-feed-option-purpose-1"].exists)
+        capture("book-feed-quiet")
+        app.buttons["book-feed-exercise-purpose"].tap()
         let firstChoice = app.buttons["book-feed-option-purpose-1"]
         require(firstChoice); firstChoice.tap()
         let pending = app.buttons["book-feed-agent-cancel-purpose"]
@@ -223,11 +226,13 @@ final class ImmersiveReaderUITests: XCTestCase {
         require(replay); replay.tap()
         require(firstChoice)
 
+        app.buttons["book-feed-exercise-purpose"].tap()
         let feed = app.scrollViews["book-feed-pages"]
         require(feed); feed.swipeUp()
         require(app.staticTexts["book-feed-position-levels"])
         feed.swipeUp()
         require(app.staticTexts["book-feed-position-rules"])
+        app.buttons["book-feed-exercise-rules"].tap()
         let option = app.buttons["book-feed-option-rules-1"]
         require(option); option.tap()
         let feedback = app.staticTexts["book-feed-feedback-rules-1"]
@@ -246,9 +251,15 @@ final class ImmersiveReaderUITests: XCTestCase {
         require(app.staticTexts["book-feed-interpretation-rules"])
         let source = app.buttons["book-feed-source-rules"]
         require(source); source.tap()
-        require(app.staticTexts["book-feed-source-text"])
+        require(app.textViews["leafhour-epub-reader"])
+        XCTAssertFalse(app.buttons["book-feed-continue"].exists)
+        XCTAssertFalse(app.buttons["reader-back-to-feed"].isHittable)
+        XCTAssertTrue((reader.value as? String)?.contains("A finite game is played") == true)
         capture("book-feed-source")
-        app.buttons["book-feed-sheet-close"].tap()
+        wake()
+        let back = app.buttons["reader-back-to-feed"]
+        require(back); back.tap()
+        require(app.staticTexts["book-feed-position-rules"])
         require(feedback)
         require(app.staticTexts["book-feed-interpretation-rules"])
         app.buttons["book-feed-close"].tap()
@@ -264,12 +275,51 @@ final class ImmersiveReaderUITests: XCTestCase {
         XCTAssertFalse(app.buttons["root-tab-2"].isHittable)
         capture("book-feed-shelf-fullscreen")
         require(source); source.tap()
-        let continueReading = app.buttons["book-feed-continue"]
-        require(continueReading); continueReading.tap()
         let openedSource = app.textViews["leafhour-epub-reader"]
         require(openedSource)
         XCTAssertTrue((openedSource.value as? String)?.contains("A finite game is played") == true)
     }
+    func testBookroomBackCoverAndListeningReturn() {
+        open(extra: ["--book-feed-fixture"], title: "Finite and Infinite Games", searchForBook: false)
+        wake()
+        app.buttons["返回书房"].tap()
+        let book = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "阅读，Finite and Infinite Games")).firstMatch
+        require(book)
+        capture("bookroom-shelf")
+        func openCover() {
+            book.press(forDuration: 1)
+            let cover = app.buttons["shelf-back-cover"]
+            require(cover); cover.tap()
+            require(app.buttons["back-cover-share"])
+        }
+        openCover()
+        let thought = app.descendants(matching: .any)["back-cover-thought"].firstMatch
+        require(thought); thought.tap(); thought.typeText("Keep playing.")
+        let save = app.buttons["back-cover-save"]
+        require(save); save.tap()
+        require(book)
+        openCover()
+        XCTAssertEqual(thought.value as? String, "Keep playing.")
+        capture("bookroom-back-cover")
+        app.buttons["关闭"].firstMatch.tap()
+        require(book)
+        book.press(forDuration: 1)
+        let ideas = app.buttons["shelf-book-feed"]
+        require(ideas); ideas.tap()
+        let listen = app.buttons["book-feed-listen-purpose"]
+        require(listen); listen.tap()
+        require(app.buttons["reader-speech-play"])
+        capture("bookroom-listening")
+        let read = app.buttons["reader-listening-read"]
+        require(read); read.tap()
+        require(app.textViews["leafhour-epub-reader"])
+        XCTAssertTrue((reader.value as? String)?.contains("A finite game is played") == true)
+        wake()
+        let back = app.buttons["reader-back-to-feed"]
+        require(back); back.tap()
+        require(app.staticTexts["book-feed-position-purpose"])
+    }
+
     private func expandListeningTray() {
         let reveal = app.buttons["reader-listening-reveal"]
         if reveal.exists && reveal.isHittable { reveal.tap() }

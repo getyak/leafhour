@@ -96,3 +96,15 @@ The immersive revision passed a fresh iPhone 17 Pro Simulator run. It reached th
 A choice in any of the six cards asks the Agent to play out one move. It improvises a consequence, then offers two further moves or a conclusion. The card shows the chosen move while it waits and renders the response in place. A session lasts up to three moves, and the reader can start over or continue through the feed. An editorial example remains available for the first move when the Agent cannot answer. Source, interpretation, bookmarking and scrolling work locally.
 
 The hosted route uses the existing Reading AI grant and DeepSeek runtime. Each request carries the pack, card, language, move index and, after the first move, an account-bound signed continuation with a 30-minute lifetime. The model receives only the editorial scenario, the opening's reading lens and the choices and scenes from this game. It writes a fictional scene and short actions within a schema that iOS renders natively. The scenes live in the current feed session. The separate API and Agent deployment currently serves the editorial fallback for these cards.
+
+## 书架、封底与思想活页
+
+书架采用底边对齐的封面，保留图片比例。书脊附近的压痕、书口和接触阴影聚在书本边缘。没有封面时，用书名与作者排出布面书封。续读信息和书架共用纸面。装帧参考 [Design Books](https://designbooks.directory/books) 的开本与光影处理，使用 Leafhour 的书封和字体。图像无法证明真实装订类型，书口深浅仅作视觉提示。
+
+长按一本书，选择「我的封底」。已读完的书也可以点「翻看封底」，单本完读分享默认先看封底。原有书籍卡片、文件与赠书入口在「其他分享方式」内。封底可以留白、写下感想，或主动选择一条保存过的笔记作为可编辑的文字。阅读位置来自当前版本可核对的阅读段落、书签和笔记，最多选择三个，同段合并。PDF 显示页码。只有已有的完读日期可以印出。封底不生成或代写读者感想。
+
+保存的封底按本机书房、书和版本隔离，保存在书房的 `back-covers` 目录，独立于原件、同步队列和书籍导出。清空文字和位置后保存即可移除。换设备不会自动带上封底。分享只提交用户看过的图片，书名、作者和选中的章节名会出现在图中。不会附带文件、笔记列表、书签名称、AI 对话或私有链接。
+
+「书中思想」现有六张活页都解读同一处经核对的卡斯开篇。每张标注共同出处，展开「试一试」才显示情境选择。只有主动选择一步才会按已有规则请求 AI 续写。收藏和上次阅读的卡片按原有范围保留。展开状态、选择与已完成的即兴场景只在本次阅读往返时保留。
+
+点「原文」直接打开书里的对应位置。点「听这段」打开同一处的原文听书，按播放键才发声。正文位置以章、段和 Unicode 标量偏移为准，进入听书时转换为原文 UTF-16 偏移。仅有扫描页、无已核验文字时只定位到原页。唤醒阅读工具后可回到活页，也可以返回跳转前的阅读位置。手动翻页或改变阅读位置后，普通听书继续遵守原有的跟随规则。

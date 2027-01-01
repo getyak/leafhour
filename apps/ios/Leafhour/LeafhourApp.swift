@@ -105,6 +105,7 @@ final class LibraryModel {
     @ObservationIgnored private var listeningRestoreTask: Task<Void, Never>?
     var shelfBookFeed: ShelfBookFeedRequest?
     var shelfBookFeedContinuation: ShelfBookFeedRequest?
+    private(set) var readerFeedVisit: BookFeedVisit?
     private(set) var readerOpensFromAnswer = false
     var reader: ReaderSession? {
         didSet {
@@ -118,6 +119,7 @@ final class LibraryModel {
                     refreshChapterAvailability(closed.book.id)
                 }
                 readerOpensFromAnswer = false
+                readerFeedVisit = nil
                 firstReadingGuideSessionID = nil
                 readingJournalRevision &+= 1
             }
@@ -999,13 +1001,6 @@ final class LibraryModel {
         shelfBookFeed = ShelfBookFeedRequest(book: current, entry: entry, contextID: contextID, owner: account?.id ?? "device")
     }
 
-    func bookFeedOriginal(for book: LocalBook) async -> URL? {
-        guard let library else { return nil }
-        let marker = contextID
-        guard let original = try? await library.originalURL(book.id, matching: book), marker == contextID else { return nil }
-        return original
-    }
-
     func openBookFeedSource(_ source: BookFeedSource, book: LocalBook) async -> Bool {
         let marker = contextID
         guard openingBookID == nil else { return false }
@@ -1135,6 +1130,7 @@ final class LibraryModel {
             }
             configurePublicCatalogPresentation(retained)
             readerOpensFromAnswer = destination?.opensFromAnswer == true
+            readerFeedVisit = destination?.continuesShelfFeed == true ? shelfBookFeedContinuation?.visit : nil
             reader = retained
             return
         }
@@ -1181,6 +1177,7 @@ final class LibraryModel {
                 firstReadingGuideSessionID = session.id
                 UserDefaults.standard.set(true, forKey: Self.firstReadingGuideKey(owner))
             }
+            readerFeedVisit = destination?.continuesShelfFeed == true ? shelfBookFeedContinuation?.visit : nil
             reader = session
             if let sync { readerOwnerships[book.id] = ReadingOwnership(bookID: book.id, token: token, sync: sync) }
             presented = true

@@ -83,7 +83,7 @@ struct LibraryScreen: View {
     private var shelfColumns: [GridItem] {
         dynamicTypeSize.isAccessibilitySize
             ? [GridItem(.flexible(), alignment: .top)]
-            : [GridItem(.adaptive(minimum: dynamicTypeSize >= .xxLarge ? 132 : 101, maximum: 168), spacing: 14, alignment: .top)]
+            : [GridItem(.adaptive(minimum: dynamicTypeSize >= .xxLarge ? 132 : 101, maximum: 168), spacing: 19, alignment: .top)]
     }
     private var resumeItem: LibraryShelfItem? { model.continuingShelfItem }
     private var visibleResumeItem: LibraryShelfItem? {
@@ -272,7 +272,7 @@ struct LibraryScreen: View {
                 }
             } label: {
                 HStack(spacing: 6) {
-                    Text(filter == .all ? L("全部书籍") : filter.title).font(.subheadline.weight(.semibold))
+                    Text(filter == .all ? L("全部书籍") : filter.title).font(.system(.headline, design: .serif, weight: .medium))
                     Image(systemName: "chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
                 }.frame(minHeight: 44).contentShape(Rectangle())
             }.accessibilityLabel(L("书房范围")).accessibilityValue(filter.title)
@@ -395,7 +395,7 @@ struct LibraryScreen: View {
                 if visibleItems.isEmpty { filteredEmptyState.listRowBackground(Color.clear) }
                 else {
                     ForEach(visibleItems) { item in
-                        LibraryShelfRow(item: item, downloadUnavailable: model.busy, opening: item.cloud?.id != nil && item.cloud?.id == model.openingCloudBookID, offline: offlineControl(item), isActive: isActive(item), progress: model.activityProgress, status: model.status, resource: model.coverResource(item), cancel: model.activityCanCancel ? { model.cancelImport() } : nil, selecting: selecting, selected: selectedIDs.contains(item.id), pinned: pinnedIDs.contains(item.id), select: { beginSelection(item) }, togglePin: { setPins([item.id], pinned: !pinnedIDs.contains(item.id)) }, share: { sharing = ShelfShareSelection(items: [item]) }, visibilityAction: { changeVisibility([item]) }, accountAction: model.accountShelf?.isAuthoritative == true ? { action in Task { await model.changeAccountShelf(action) } } : nil, open: { open(item) }, details: { details(item) }, ideas: ideas(item))
+                        LibraryShelfRow(item: item, downloadUnavailable: model.busy, opening: item.cloud?.id != nil && item.cloud?.id == model.openingCloudBookID, offline: offlineControl(item), isActive: isActive(item), progress: model.activityProgress, status: model.status, resource: model.coverResource(item), cancel: model.activityCanCancel ? { model.cancelImport() } : nil, selecting: selecting, selected: selectedIDs.contains(item.id), pinned: pinnedIDs.contains(item.id), select: { beginSelection(item) }, togglePin: { setPins([item.id], pinned: !pinnedIDs.contains(item.id)) }, share: { sharing = ShelfShareSelection(items: [item]) }, backCover: { sharing = ShelfShareSelection(items: [item], backCover: true) }, visibilityAction: { changeVisibility([item]) }, accountAction: model.accountShelf?.isAuthoritative == true ? { action in Task { await model.changeAccountShelf(action) } } : nil, open: { open(item) }, details: { details(item) }, ideas: ideas(item))
                             .listRowBackground(Color.clear)
                     }
                 }
@@ -423,9 +423,9 @@ struct LibraryScreen: View {
                 LibraryShelfSyncStatus(model: model)
                 if visibleItems.isEmpty { filteredEmptyState.frame(maxWidth: .infinity) }
                 else {
-                    LazyVGrid(columns: shelfColumns, alignment: .leading, spacing: 20) {
+                    LazyVGrid(columns: shelfColumns, alignment: .leading, spacing: 30) {
                         ForEach(visibleItems) { item in
-                            LibraryShelfTile(item: item, downloadUnavailable: model.busy, opening: item.cloud?.id != nil && item.cloud?.id == model.openingCloudBookID, offline: offlineControl(item), isActive: isActive(item), progress: model.activityProgress, status: model.status, resource: model.coverResource(item), cancel: model.activityCanCancel ? { model.cancelImport() } : nil, selecting: selecting, selected: selectedIDs.contains(item.id), pinned: pinnedIDs.contains(item.id), select: { beginSelection(item) }, togglePin: { setPins([item.id], pinned: !pinnedIDs.contains(item.id)) }, share: { sharing = ShelfShareSelection(items: [item]) }, visibilityAction: { changeVisibility([item]) }, accountAction: model.accountShelf?.isAuthoritative == true ? { action in Task { await model.changeAccountShelf(action) } } : nil, open: { open(item) }, details: { details(item) }, ideas: ideas(item))
+                            LibraryShelfTile(item: item, downloadUnavailable: model.busy, opening: item.cloud?.id != nil && item.cloud?.id == model.openingCloudBookID, offline: offlineControl(item), isActive: isActive(item), progress: model.activityProgress, status: model.status, resource: model.coverResource(item), cancel: model.activityCanCancel ? { model.cancelImport() } : nil, selecting: selecting, selected: selectedIDs.contains(item.id), pinned: pinnedIDs.contains(item.id), select: { beginSelection(item) }, togglePin: { setPins([item.id], pinned: !pinnedIDs.contains(item.id)) }, share: { sharing = ShelfShareSelection(items: [item]) }, backCover: { sharing = ShelfShareSelection(items: [item], backCover: true) }, visibilityAction: { changeVisibility([item]) }, accountAction: model.accountShelf?.isAuthoritative == true ? { action in Task { await model.changeAccountShelf(action) } } : nil, open: { open(item) }, details: { details(item) }, ideas: ideas(item))
                         }
                     }
                 }
@@ -548,39 +548,26 @@ struct LibraryScreen: View {
     private func resumeCard(_ item: LibraryShelfItem) -> some View {
         let chapter = item.cloud?.resume?.label ?? (item.local?.id == resumeBookID && resumeOwnerKey == pinOwner ? resumeChapter : nil)
         return Button { open(item) } label: {
-            HStack(spacing: 17) {
-                VStack(alignment: .leading, spacing: 7) {
-                    Label(L("继续读"), systemImage: "bookmark.fill")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(Color(red: 0.92, green: 0.82, blue: 0.61))
-                    Text(item.displayTitle)
-                        .font(.title3.weight(.semibold))
-                        .fontDesign(.serif)
-                        .foregroundStyle(Color.white)
-                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let chapter {
-                        Text(item.displayResumeLabel(chapter)).font(.caption)
-                            .foregroundStyle(Color.white.opacity(0.78))
-                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 21) {
                 if !dynamicTypeSize.isAccessibilitySize {
                     ShelfBookCover(title: item.displayTitle, author: item.displayAuthor, compact: true, resource: model.coverResource(item))
-                        .environment(\.colorScheme, .dark)
-                        .frame(width: 65, height: 98)
-                        .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(.white.opacity(0.18)) }
-                        .shadow(color: .black.opacity(0.38), radius: 7, x: 2, y: 6)
+                        .frame(width: 60, height: 88)
                 }
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color.white.opacity(0.75)).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 7) {
+                    Text(L("继续读")).font(.caption).tracking(1.2).foregroundStyle(Color.leafInk)
+                    Text(item.displayTitle).font(.system(.title3, design: .serif, weight: .medium))
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let chapter, item.displayResumeLabel(chapter) != item.displayTitle {
+                        Text(item.displayResumeLabel(chapter)).font(.caption).foregroundStyle(.secondary)
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                    }
+                }.frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "arrow.right").font(.footnote).foregroundStyle(.secondary).accessibilityHidden(true)
             }
-            .padding(16)
-            .frame(minHeight: 119)
-            .background(Color(red: 0.13, green: 0.26, blue: 0.21), in: RoundedRectangle(cornerRadius: 14))
-            .contentShape(RoundedRectangle(cornerRadius: 14))
+            .padding(.vertical, 18)
+            .overlay(alignment: .bottom) { Rectangle().fill(.primary.opacity(0.12)).frame(height: 0.5) }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(L("继续阅读，\(item.displayTitle)"))

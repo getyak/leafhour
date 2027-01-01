@@ -1,5 +1,6 @@
 import XCTest
 import UIKit
+import SwiftUI
 import CoreImage
 import CoreText
 @testable import Leafhour
@@ -10,6 +11,26 @@ import LeafhourCore
         let exported = try XCTUnwrap(CIImage(data: XCTUnwrap(image.pngData())))
         let detector = try XCTUnwrap(CIDetector(ofType: CIDetectorTypeQRCode, context: nil, options: [CIDetectorAccuracy: CIDetectorAccuracyHigh]))
         return detector.features(in: exported).compactMap { ($0 as? CIQRCodeFeature)?.messageString }
+    }
+
+    func testBackCoverRendersReaderWordsAndLocationsWithoutLinksAndExtendsForLongCopy() throws {
+        let copy = JacketCopy(language: .chinese)
+        let locale = Locale(identifier: "zh-Hans")
+        func render(_ thought: String) throws -> UIImage {
+            try XCTUnwrap(JacketImprint(title: "一张书页", author: "匿名", thought: thought,
+                places: ["开篇  ·  第 2 段", "终章  ·  第 3 段"], finished: nil,
+                tint: BookBinding.cloth("一张书页"), copy: copy).render(locale: locale))
+        }
+        let short = try render("读到这里，我想到下一次见面。")
+        let long = try render(String(repeating: "反复读过的地方，每次都会有新的理解。", count: 14))
+        XCTAssertEqual(short.size.width, 396, accuracy: 1)
+        XCTAssertGreaterThan(short.size.height, short.size.width)
+        XCTAssertGreaterThan(long.size.height, short.size.height)
+        XCTAssertTrue(try decodedLinks(in: short).isEmpty)
+        let proof = XCTAttachment(image: short)
+        proof.name = "Personal-back-cover"
+        proof.lifetime = .keepAlways
+        add(proof)
     }
 
     func testExcerptQRCodeIsOffUntilExplicitlySelected() throws {

@@ -53,10 +53,9 @@ struct BookFeedPlayView: View {
                 if let failed = play.failed, let problem = play.problem { failure(failed, problem: problem) }
             }
         }
-        .padding(14)
+        .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(colors.inset, in: .rect(cornerRadius: 20))
-        .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(colors.line) }
+        .overlay(alignment: .top) { Divider() }
         .onChange(of: playFocus, initial: true) { _, value in
             if isVisibleCard { focus = value }
         }
@@ -69,7 +68,7 @@ struct BookFeedPlayView: View {
     }
 
     private var agentLabel: some View {
-        Label(copy("Agent · 即兴情境", "Agent · Improvised scene"), systemImage: "sparkle")
+        Text(copy("AI 即兴情境", "AI scene"))
             .font(.caption.weight(.semibold))
             .foregroundStyle(colors.accent)
     }
@@ -132,7 +131,7 @@ struct BookFeedPlayView: View {
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                            .background(colors.inset, in: .rect(cornerRadius: 10))
+                            .overlay(alignment: .bottom) { Divider() }
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)

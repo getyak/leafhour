@@ -40,6 +40,7 @@ struct ReaderListeningContentsTarget: Equatable {
     let id = UUID()
     let chapterIndex: Int
     let anchor: ReadingAnchor?
+    var original = false
 }
 
 /// A continuous bilingual transcript with an independently expanding playback tray.
@@ -81,6 +82,8 @@ struct ReaderListeningPanel: View {
     @State private var browsingChapterID: String?
     @State private var requestedScrollID: String?
     @State private var chosenStartAnchor: ReadingAnchor?
+    @State private var appliedTargetID: UUID?
+    @State private var choosingOriginal = false
     @State private var followRevision = UUID()
     @State private var selectionDismissalID = UUID()
     private var paper: Color { Color(uiColor: session.state.preferences.paperColor) }
@@ -88,7 +91,10 @@ struct ReaderListeningPanel: View {
     private var rows: [ReaderListeningPassage] { projection.rows }
     private var chapterIndex: Int { projection.chapterIndex ?? session.chapterIndex }
     private var chapter: BookChapter { session.book.chapters[chapterIndex] }
-    private var projectionRequest: ReaderListeningProjectionRequest { ReaderListeningProjectionRequest(session: session, speech: speech, browsingChapterID: browsingChapterID) }
+    private var projectionRequest: ReaderListeningProjectionRequest {
+        ReaderListeningProjectionRequest(session: session, speech: speech, browsingChapterID: browsingChapterID,
+            forceOriginal: choosingOriginal && chosenStartAnchor != nil && !hasPlayback)
+    }
     private var projectionReady: Bool { projection.isCurrent(projectionRequest.key) }
     private var idleResumePosition: ReaderListeningPosition? {
         guard !hasPlayback, browsingChapterID == nil else { return nil }
@@ -242,9 +248,12 @@ struct ReaderListeningPanel: View {
                 speech.endSpeedBoost(); selectedLines.removeAll(); selectionDismissalID = UUID()
             }
         }
-        .onChange(of: contentsTarget) { _, request in
-            guard let request else { return }
-            changeChapter(request.chapterIndex, anchor: request.anchor); wakeNavigation()
+        .onChange(of: contentsTarget, initial: true) { _, request in
+            guard let request, request.id != appliedTargetID else { return }
+            appliedTargetID = request.id
+            changeChapter(request.chapterIndex, anchor: request.anchor)
+            choosingOriginal = request.original
+            wakeNavigation()
         }
         .onChange(of: speech.message) { _, message in if message != nil { wakeNavigation() } }
         .onChange(of: selectedLines.isEmpty) { _, empty in if !empty { wakeNavigation() } }
@@ -253,7 +262,7 @@ struct ReaderListeningPanel: View {
         }
         .onChange(of: voiceOver, initial: true) { _, enabled in
             if enabled {
-                if projection.hasProjection { browsingChapterID = chapter.id }
+                if browsingChapterID == nil, projectionReady { browsingChapterID = chapter.id }
                 followsTranscript = false; wakeNavigation()
             }
         }
@@ -261,7 +270,22 @@ struct ReaderListeningPanel: View {
             if voiceOver, browsingChapterID == nil { browsingChapterID = chapter.id }
         }
         .onChange(of: scenePhase) { _, phase in if phase != .active { speech.endSpeedBoost() } }
-        .onDisappear { projection.cancel(); speech.endSpeedBoost(); selectedLines.removeAll(); selectionDismissalID = UUID() }
+        .onDisappear {
+            projection.cancel()
+            speech.endSpeedBoost()
+            selectedLines.removeAll()
+            selectionDismissalID = UUID()
+            if choosingOriginal, chosenStartAnchor != nil {
+                // Leaving an unplayed card must not hijack a later ordinary
+                // listening request from a different page.
+                choosingOriginal = false
+                requestedScrollID = nil
+                chosenStartAnchor = nil
+                browsingChapterID = nil
+                browsedAway = false
+                resumeFollowing()
+            }
+        }
     }
     private func endListening() {
         if let onStop { onStop() } else { speech.stop() }
@@ -542,6 +566,7 @@ struct ReaderListeningPanel: View {
         guard speech.playing || projectionReady else { return }
         // Directory intent is captured before following clears the browse state.
         let explicit = chosenStartAnchor.flatMap { anchor in rows.first { $0.id == anchor.passageID && $0.content.chapterID == anchor.chapterID } }
+        guard !choosingOriginal || chosenStartAnchor == nil || explicit != nil else { return }
         let chapterStart = !hasPlayback || browsingChapterID != speech.chapterID
             ? rows.first(where: { $0.content.chapterID == browsingChapterID }) : nil
         let target = !speech.playing ? (explicit ?? chapterStart) : nil
@@ -559,6 +584,7 @@ struct ReaderListeningPanel: View {
     }
     private func changeChapter(_ index: Int, anchor: ReadingAnchor? = nil) {
         guard session.book.chapters.indices.contains(index), selectedLines.isEmpty else { return }
+        choosingOriginal = false
         browsingChapterID = session.book.chapters[index].id
         requestedScrollID = anchor?.passageID; chosenStartAnchor = anchor; browsedAway = true; followsTranscript = false
     }

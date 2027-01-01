@@ -142,6 +142,10 @@ struct ReaderScreen: View {
     @State private var recoveryExportError: String?
     @State private var selectionDismissalID = UUID()
     @State private var originalRevealNavigationID: UUID?
+    @State private var feedVisit: BookFeedVisit
+    @State private var feedLanding: BookFeedLanding?
+    @State private var feedNavigationID: UUID?
+    @State private var feedEmphasis: ReadingAnchor?
     @State private var paragraphCandidate: SelectedQuote?
     @State private var paragraphBatch: ReaderParagraphBatch?
     @State private var paragraphPageRequest: ReaderPageRequest?
@@ -155,7 +159,7 @@ struct ReaderScreen: View {
          conversationTools: ReaderCloudTools? = nil,
          playback: ListeningPlayback? = nil, initialMode: ReaderSurfaceMode = .reading, opensContents: Bool = false,
          returnToConversation: Bool = false, onReturnToShelf: (() -> Void)? = nil, feedOwner: String = "device",
-         introducesReading: Bool = false) {
+         introducesReading: Bool = false, feedVisit: BookFeedVisit? = nil) {
         self.session = session; self.systemColorScheme = systemColorScheme; self.cloud = cloud; self.library = library
         self.loadAccountNotes = loadAccountNotes
         self.positionConflict = positionConflict
@@ -166,11 +170,15 @@ struct ReaderScreen: View {
         self.feedOwner = feedOwner
         _speech = State(initialValue: playback?.speech(for: session) ?? ReaderSpeech())
         _surfaceMode = State(initialValue: initialMode)
-        _showsFirstReadingTip = State(initialValue: introducesReading)
+        let landing = feedVisit?.landing
+        _feedVisit = State(initialValue: feedVisit ?? BookFeedVisit())
+        _feedLanding = State(initialValue: landing)
+        _feedNavigationID = State(initialValue: landing == nil ? nil : session.navigationID)
+        _showsFirstReadingTip = State(initialValue: introducesReading && landing == nil)
         _hasOpenedListening = State(initialValue: initialMode == .listening)
         _panel = State(initialValue: opensContents ? .contents : nil)
         _tools = State(initialValue: conversationTools ?? ReaderCloudTools())
-        _originalRevealNavigationID = State(initialValue: returnToConversation ? session.navigationID : nil)
+        _originalRevealNavigationID = State(initialValue: returnToConversation || landing != nil ? session.navigationID : nil)
     }
     private var hasPDFText: Bool { session.chapter.passages.contains { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
     private var needsPDFSourceFallback: Bool { session.book.kind == .pdf && session.state.preferences.viewMode != .source && !hasPDFText }
@@ -313,7 +321,7 @@ struct ReaderScreen: View {
             }
             VStack(spacing: 0) {
                 navigationHeader(compact: compact).padding(.horizontal, 10)
-                    .background { LinearGradient(colors: [paper.opacity(0.94), paper.opacity(0.76), paper.opacity(0)], startPoint: .top, endPoint: .bottom).allowsHitTesting(false) }
+                    .background(paper)
                     .background { chromeTapTarget }
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
                     .modifier(ReaderChromeVisibility(isVisible: showingTop)).allowsHitTesting(showingTop).disabled(!showingTop).accessibilityHidden(!showingTop)
@@ -323,6 +331,7 @@ struct ReaderScreen: View {
                                 .accessibilityLabel(L("显示书名、返回与阅读设置"))
                         }
                     }
+                if showingTop { feedReturnControls }
                 Spacer()
                 ZStack(alignment: .bottom) {
                     ReaderGlassGroup {
@@ -448,7 +457,7 @@ struct ReaderScreen: View {
                 speechHighlight: speech.inlineHighlight, followsSpeech: speech.following && !speech.readerIsInteracting,
                 onReadingPosition: { speech.updateVisible($0) }, onTouchActivity: readingTouchChanged,
                 isReadingSurfaceActive: !returningToLibrary && surfaceMode == .reading && panel == nil && !fullScreenAI && !voiceDrawerPresented && scenePhase == .active,
-                isSurfaceVisible: surfaceMode == .reading, translatedPassageIDs: viewedTranslations, originalRevealNavigationID: originalRevealNavigationID,
+                isSurfaceVisible: surfaceMode == .reading, translatedPassageIDs: viewedTranslations, originalRevealNavigationID: originalRevealNavigationID, feedEmphasis: feedEmphasis,
                 pageRequest: paragraphPageRequest ?? autoPage.pageRequest, onPageRequestResult: receivePageRequest, onBookmark: addBookmark, onBookmarkPull: receiveBookmarkPull, onBookmarkViewport: { bookmarkRanges = $0 }, onBookmarkCapture: { addBookmark(capture: $0) },
                 onAIPullBegin: beginAIPull, onAIPull: receiveAIPull, onAIPullCommit: commitAIPull, onAIPullCancel: cancelAIPullPreview)
         }
@@ -523,10 +532,25 @@ struct ReaderScreen: View {
             }
         }
     }
+    private func settleAtFeedSource(_ landing: BookFeedLanding) {
+        showsFirstReadingTip = false
+        progressVisible = false
+        chrome = .asleep
+        speech.pause()
+        speech.userNavigated()
+        if landing.listen { present(.listening) }
+    }
+
     private func returnToReading() {
         VideoAcceptanceFixture.traceReaderNavigation("reader.return-to-reading")
         guard !returningToLibrary else { return }
-        speech.pause(); surfaceMode = .reading; panel = nil; chrome = .tools; clockID = UUID()
+        speech.pause(); surfaceMode = .reading; panel = nil; clockID = UUID()
+        chrome = feedLanding == nil ? .tools : .asleep
+        if listeningContentsTarget?.original == true, speech.highlight == nil, !speech.paused,
+           feedLanding?.source.anchor == listeningContentsTarget?.anchor {
+            feedNavigationID = session.navigationID
+        }
+        listeningContentsTarget = nil
         playback?.preferReader(true, for: speech)
         locateSpokenSentence()
         session.setReadingVisible(scenePhase == .active && !fullScreenAI)
@@ -570,20 +594,38 @@ struct ReaderScreen: View {
             if panel == nil { followVisiblePage() }
         }) { entry in
             BookFeedScreen(book: session.book, owner: feedOwner, entry: entry, cloud: cloud,
-                           original: { session.packageVerificationError == nil ? session.original : nil },
-                           onContinue: {
-                               guard session.followBookFeedSource(entry.source) else { return false }
+                           visit: feedVisit, onContinue: { landing in
+                               guard session.followBookFeedSource(landing.source) else { return false }
                                readingNavigationID = UUID()
-                               speech.userNavigated()
+                               feedLanding = landing
+                               feedNavigationID = session.navigationID
+                               originalRevealNavigationID = session.navigationID
                                panel = nil
+                               settleAtFeedSource(landing)
                                return true
                            })
             .preferredColorScheme(session.state.preferences.colorScheme(following: systemColorScheme))
         }
+        .onAppear {
+            if let pending = feedVisit.landing {
+                feedVisit.landing = nil
+                settleAtFeedSource(pending)
+            }
+        }
         .modifier(ReaderTimeTracking(session: session, visible: !returningToLibrary && scenePhase == .active && surfaceMode == .reading && panel == nil && !fullScreenAI && !speech.playing))
         .safeAreaInset(edge: .top, spacing: 0) { remotePositionNotice }
+        .task(id: feedNavigationID) {
+            guard let id = feedNavigationID, id == session.navigationID, surfaceMode == .reading else {
+                feedEmphasis = nil
+                return
+            }
+            feedEmphasis = feedLanding?.source.anchor
+            do { try await Task.sleep(for: .milliseconds(1600)) } catch { return }
+            if feedNavigationID == id { feedEmphasis = nil }
+        }
         .onChange(of: autoPageConditions, initial: true) { _, conditions in autoPage.update(conditions, navigationID: session.navigationID) }
         .onChange(of: session.navigationID) { _, id in
+            if feedNavigationID != id { feedNavigationID = nil }
             invalidateAIVoiceSource()
             reading.suspendForUserNavigation()
             bookmarkRanges = []; bookmarkPull = .idle; bookmarkMessage = nil; bookmarkSavedID = nil; bookmarkConfigurationID = nil
@@ -765,6 +807,30 @@ struct ReaderScreen: View {
         reading.stop(); reading.cancelAutomatic(disarm: true); guide.cancel()
         reading.requestPreparation = nil; reading.requestPassagePreparation = nil; reading.confirmPreparation = nil; reading.requestFollowingPreparation = nil
     }
+    @ViewBuilder private var feedReturnControls: some View {
+        if chrome == .tools, surfaceMode == .reading, panel == nil, !fullScreenAI,
+                  feedLanding != nil, !positionConflict, let entry = BookFeedCatalog.entry(for: session.book) {
+            HStack {
+                Button(BookFeedText("回到活页", "Back to cards")(InterfaceLanguage.current())) {
+                    reading.suspendForUserNavigation()
+                    reading.setForeground(false)
+                    present(.bookFeed(entry))
+                }.frame(minHeight: 44).accessibilityIdentifier("reader-back-to-feed")
+                Spacer()
+                if session.bookFeedReturnAnchor != nil {
+                    Button(BookFeedText("回到之前的位置", "Previous position")(InterfaceLanguage.current())) {
+                        reading.suspendForUserNavigation()
+                        speech.userNavigated()
+                        session.returnFromBookFeedSource()
+                        feedLanding = nil
+                        chrome = .asleep
+                    }.frame(minHeight: 44).accessibilityIdentifier("reader-book-feed-undo")
+                }
+            }.font(.subheadline).buttonStyle(.borderless)
+                .frame(minHeight: 44).padding(.horizontal, 20).background(paper)
+        }
+    }
+
     @ViewBuilder private var remotePositionNotice: some View {
         if let turnID = citationReturnTurnID, surfaceMode == .reading, panel == nil, !fullScreenAI {
             HStack(spacing: 8) {
@@ -776,22 +842,6 @@ struct ReaderScreen: View {
                     .font(.caption).frame(minHeight: 44)
                     .accessibilityIdentifier("reader-keep-source")
             }.padding(.horizontal, 16).background(paper)
-        } else if session.bookFeedReturnAnchor != nil, panel == nil {
-            HStack(spacing: 8) {
-                Text(BookFeedText("已定位到思想原文", "Opened the idea's source")(InterfaceLanguage.current()))
-                    .font(.caption).foregroundStyle(.secondary)
-                Spacer(minLength: 0)
-                Button(BookFeedText("回到刚才", "Go back")(InterfaceLanguage.current())) {
-                    reading.suspendForUserNavigation()
-                    session.returnFromBookFeedSource()
-                }.font(.caption.weight(.semibold)).frame(minHeight: 44)
-                    .accessibilityIdentifier("reader-book-feed-undo")
-            }.padding(.horizontal, 16).background(paper)
-                .task(id: session.bookFeedReturnAnchor?.key) {
-                    let anchor = session.bookFeedReturnAnchor
-                    do { try await Task.sleep(for: .seconds(10)) } catch { return }
-                    if session.bookFeedReturnAnchor == anchor { session.bookFeedReturnAnchor = nil }
-                }
         } else if positionConflict, let resolvePosition, surfaceMode == .reading, panel == nil, !fullScreenAI {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 3) {
@@ -1117,7 +1167,20 @@ struct ReaderScreen: View {
         hasNativeTextSelection = false; session.clearTransientSelection(); selectionDismissalID = UUID(); chrome = .tools; clockID = UUID()
     }
     private func revealProgress() { progressVisible = true; progressPulse = UUID() }
-    private func readingDidScroll() { guard !returningToLibrary else { return }; reading.suspendForUserNavigation(); readingNavigationID = UUID(); revealProgress(); autoPage.pause(.interaction); session.recordReadingInteraction(); speech.userNavigated(); hasNativeTextSelection = false; session.clearTransientSelection(); selectionDismissalID = UUID(); sleepChrome() }
+    private func readingDidScroll() {
+        guard !returningToLibrary else { return }
+        feedNavigationID = nil
+        reading.suspendForUserNavigation()
+        readingNavigationID = UUID()
+        revealProgress()
+        autoPage.pause(.interaction)
+        session.recordReadingInteraction()
+        speech.userNavigated()
+        hasNativeTextSelection = false
+        session.clearTransientSelection()
+        selectionDismissalID = UUID()
+        sleepChrome()
+    }
     private func wake(_: ReaderChrome) {
         guard paragraphBatch == nil else { return }
         showsFirstReadingTip = false
@@ -1154,6 +1217,14 @@ struct ReaderScreen: View {
         if value.id == "listening" {
             closeParagraphSelection()
             session.clearTransientSelection(); hasNativeTextSelection = false; selectionDismissalID = UUID()
+            if let source = feedLanding?.source, source.excerpt != nil, feedNavigationID == session.navigationID {
+                // Entering from an idea is an explicit source choice. Never let
+                // independent resume or a previous translation override it.
+                if speech.playing || speech.paused { speech.stop() }
+                listeningContentsTarget = ReaderListeningContentsTarget(chapterIndex: source.chapterIndex,
+                    anchor: source.anchor, original: true)
+                feedNavigationID = nil
+            }
             hasOpenedListening = true; surfaceMode = .listening; panel = nil; chrome = .tools
             playback?.preferReader(false, for: speech)
             reading.setForeground(false)
@@ -1426,6 +1497,9 @@ struct ReaderScreen: View {
     }
 
     private func receivePageRequest(_ id: UUID, _ outcome: ReaderPageRequestOutcome) {
+        if case .settled = outcome, paragraphPageRequest?.id == id || autoPage.pageRequest?.id == id {
+            feedNavigationID = nil
+        }
         if paragraphPageRequest?.id == id {
             VideoAcceptanceFixture.traceReaderNavigation("paragraph turn result \(outcome)")
             paragraphPageRequest = nil

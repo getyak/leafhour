@@ -2,45 +2,10 @@ import SwiftUI
 import LeafhourCore
 
 struct BookFeedPalette {
-    let ink: Color
-    let secondary: Color
-    let accent: Color
-    let inset: Color
-    let line: Color
-
-    static func surface(_ theme: BookFeedCard.Theme, scheme: ColorScheme) -> Color {
-        switch theme {
-        case .forest: Color(red: 0.08, green: 0.19, blue: 0.16)
-        case .ink: Color(red: 0.15, green: 0.16, blue: 0.27)
-        case .sand:
-            scheme == .dark ? Color(red: 0.23, green: 0.18, blue: 0.13) : Color(red: 0.96, green: 0.90, blue: 0.79)
-        case .paper:
-            scheme == .dark ? Color(red: 0.14, green: 0.16, blue: 0.14) : Color(red: 0.91, green: 0.94, blue: 0.89)
-        }
-    }
-
-    init(theme: BookFeedCard.Theme, scheme: ColorScheme) {
-        switch theme {
-        case .forest:
-            ink = Color(white: 0.97)
-            secondary = Color(red: 0.79, green: 0.86, blue: 0.81)
-            accent = Color(red: 0.76, green: 0.94, blue: 0.71)
-        case .ink:
-            ink = Color(white: 0.98)
-            secondary = Color(red: 0.83, green: 0.83, blue: 0.91)
-            accent = Color(red: 0.86, green: 0.84, blue: 1)
-        case .sand:
-            ink = .primary
-            secondary = scheme == .dark ? Color(red: 0.88, green: 0.81, blue: 0.72) : Color(red: 0.36, green: 0.29, blue: 0.23)
-            accent = scheme == .dark ? Color(red: 1, green: 0.79, blue: 0.57) : Color(red: 0.44, green: 0.24, blue: 0.10)
-        case .paper:
-            ink = .primary
-            secondary = scheme == .dark ? Color(red: 0.75, green: 0.82, blue: 0.76) : Color(red: 0.30, green: 0.36, blue: 0.31)
-            accent = .leafInk
-        }
-        inset = accent.opacity(0.10)
-        line = accent.opacity(0.26)
-    }
+    let ink = Color.primary
+    let secondary = Color.secondary
+    let accent = Color.leafInk
+    let line = Color.primary.opacity(0.17)
 }
 
 struct BookFeedCardView: View {
@@ -59,52 +24,64 @@ struct BookFeedCardView: View {
     let related: BookFeedCard?
     let onExpand: () -> Void
     let onSave: () -> Void
+    let interacting: Bool
+    let onInteraction: () -> Void
     let onSource: () -> Void
+    let onListen: (() -> Void)?
     let onJump: (String) -> Void
 
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .largeTitle) private var sceneValueSize = 47.0
+    @ScaledMetric(relativeTo: .largeTitle) private var sceneValueSize = 32.0
 
-    private var colors: BookFeedPalette { BookFeedPalette(theme: card.theme, scheme: colorScheme) }
+    private let colors = BookFeedPalette()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(card.topic(language))
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(colors.accent)
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(card.topic(language)).tracking(1.6).font(.caption)
+                Spacer()
+                Text(BookFeedEditorial.sourceLabel(language)).font(.system(.caption, design: .serif))
+            }.foregroundStyle(colors.accent)
             Text(card.title(language))
                 .font(BookFeedType.heading(language))
                 .foregroundStyle(colors.ink)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("book-feed-card-\(card.id)")
-            Text(card.summary(language)).font(.body)
-                .lineSpacing(4).foregroundStyle(colors.secondary)
+            Text(card.summary(language))
+                .font(BookFeedType.prose(language)).lineSpacing(8).foregroundStyle(colors.ink)
+                .fixedSize(horizontal: false, vertical: true)
 
-            VStack(alignment: .leading, spacing: 8) {
+            if expanded { interpretation }
+            Spacer(minLength: 4)
+            Button(action: onInteraction) {
+                HStack {
+                    Text(interacting ? copy("收起情境", "Close exercise") : copy("试一试", "Try an exercise"))
+                    Spacer()
+                    Image(systemName: interacting ? "minus" : "plus").font(.caption)
+                }.font(.subheadline).frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain).foregroundStyle(colors.secondary)
+            .accessibilityIdentifier("book-feed-exercise-\(card.id)")
+            if interacting {
                 if let play {
                     BookFeedPlayView(cardID: card.id, language: language, colors: colors, play: play, isVisibleCard: isVisibleCard,
                                      submit: onMove, cancel: onCancelPlay, restart: onRestartPlay, privacy: onPrivacy)
                 }
                 if play?.pending == nil && play?.beat == nil {
-                    Text(agentAvailable && play == nil ? copy("选一步，Agent 即兴接招", "Make a move. The Agent plays it out.")
+                    Text(agentAvailable && play == nil ? copy("选择后由 AI 续写", "AI continues after your choice")
                          : copy("编辑示例", "Editorial example"))
                         .font(.caption.weight(.medium))
                         .foregroundStyle(colors.secondary)
                     interaction
                 }
             }
-            .padding(.top, 4)
-            .sensoryFeedback(.selection, trigger: choice)
-            .sensoryFeedback(.selection, trigger: play?.beat?.step)
-
+            Divider()
             actions
-
-            if expanded { interpretation }
         }
-        .padding(.horizontal, 20).padding(.vertical, 21)
+        .padding(.horizontal, 23).padding(.top, 26).padding(.bottom, 12)
         .frame(maxWidth: .infinity, alignment: .topLeading)
-        .fixedSize(horizontal: false, vertical: true)
+        .sensoryFeedback(.selection, trigger: choice)
+        .sensoryFeedback(.selection, trigger: play?.beat?.step)
     }
 
     @ViewBuilder private var interaction: some View {
@@ -141,7 +118,7 @@ struct BookFeedCardView: View {
                 ForEach(examples.indices, id: \.self) { option(examples[$0], index: $0, selected: index, compact: true) }
             }
         }
-        .padding(14).background(colors.inset, in: .rect(cornerRadius: 20))
+        .padding(.vertical, 6)
     }
 
     private func comparison(_ examples: [BookFeedCard.Example]) -> some View {
@@ -151,8 +128,7 @@ struct BookFeedCardView: View {
                 ForEach(examples.indices, id: \.self) { option(examples[$0], index: $0, selected: index, compact: false) }
             }
             feedback(examples[index], index: index)
-                .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-                .background(colors.inset, in: .rect(cornerRadius: 12))
+                .padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -163,8 +139,7 @@ struct BookFeedCardView: View {
             }
             if let choice {
                 feedback(examples[choice], index: choice)
-                    .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(colors.inset, in: .rect(cornerRadius: 12))
+                    .padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
@@ -192,8 +167,7 @@ struct BookFeedCardView: View {
             }
             .padding(.horizontal, 9).padding(.vertical, 5)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .background(active ? colors.inset : Color.clear, in: .rect(cornerRadius: 12))
-            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(active ? colors.accent.opacity(0.8) : colors.line) }
+            .overlay(alignment: .bottom) { Rectangle().fill(active ? colors.accent : colors.line).frame(height: 0.5) }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -213,12 +187,14 @@ struct BookFeedCardView: View {
             HStack(spacing: 13) {
                 interpretationButton
                 sourceButton
+                listenButton
                 Spacer(minLength: 0)
                 saveButton
             }
             VStack(alignment: .leading, spacing: 1) {
                 interpretationButton
                 sourceButton
+                listenButton
                 saveButton
             }
         }
@@ -228,21 +204,28 @@ struct BookFeedCardView: View {
 
     private var interpretationButton: some View {
         Button(action: onExpand) {
-            Label(expanded ? copy("收起解读", "Hide interpretation") : copy("解读", "Interpretation"),
-                  systemImage: expanded ? "chevron.up" : "chevron.down")
-                .font(.subheadline.weight(.semibold))
-                .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
+            Text(expanded ? copy("收起解读", "Hide notes") : copy("解读", "Notes"))
+                .font(.subheadline).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
                 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }.accessibilityIdentifier("book-feed-deep-\(card.id)")
     }
 
     private var sourceButton: some View {
         Button(action: onSource) {
-            Label(copy("原文", "Source"), systemImage: "text.book.closed")
-                .font(.subheadline.weight(.medium))
+            Text(copy("原文", "Source")).font(.subheadline.weight(.medium))
                 .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
                 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }.accessibilityIdentifier("book-feed-source-\(card.id)")
+    }
+
+    @ViewBuilder private var listenButton: some View {
+        if let onListen {
+            Button(action: onListen) {
+                Text(copy("听这段", "Listen")).font(.subheadline)
+                    .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
+                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+            }.accessibilityIdentifier("book-feed-listen-\(card.id)")
+        }
     }
 
     private var saveButton: some View {
@@ -256,7 +239,7 @@ struct BookFeedCardView: View {
     private var interpretation: some View {
         VStack(alignment: .leading, spacing: 12) {
             Rectangle().fill(colors.line).frame(height: 1)
-            Text(card.explanation(language)).font(.body).foregroundStyle(colors.ink).lineSpacing(4)
+            Text(card.explanation(language)).font(BookFeedType.prose(language)).foregroundStyle(colors.ink).lineSpacing(7)
                 .accessibilityIdentifier("book-feed-interpretation-\(card.id)")
             Text(card.distinction(language)).font(.subheadline).foregroundStyle(colors.secondary).lineSpacing(3)
             if let related {

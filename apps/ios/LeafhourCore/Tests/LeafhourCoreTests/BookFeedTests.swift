@@ -70,6 +70,15 @@ final class BookFeedTests: XCTestCase {
         XCTAssertEqual(savedSource?.anchor, source.anchor)
         XCTAssertNotEqual(savedSource?.lastActivityAt, state.lastActivityAt)
 
+        // Source → card → listen must preserve the *original* way back,
+        // including when layout reported a nearby visible scalar in between.
+        XCTAssertTrue(session.followBookFeedSource(source))
+        XCTAssertEqual(session.bookFeedReturnAnchor, previous)
+        session.recordVisible(ReadingAnchor(chapterID: "first", passageID: "first-passage", characterOffset: 2),
+                              navigationID: session.navigationID)
+        XCTAssertTrue(session.followBookFeedSource(source))
+        XCTAssertEqual(session.currentAnchor, source.anchor)
+        XCTAssertEqual(session.bookFeedReturnAnchor, previous)
         session.returnFromBookFeedSource()
         let restored = await session.flush()
         XCTAssertTrue(restored.succeeded)
