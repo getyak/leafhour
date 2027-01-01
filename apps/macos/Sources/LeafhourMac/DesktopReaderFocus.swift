@@ -59,4 +59,10 @@ struct DesktopSentenceHit: Equatable {
 struct DesktopReaderFocus: Equatable {
     var passage: String
     var sentence: DesktopSentenceHit?
+
+    static func initial(_ passages: ArraySlice<Passage>, requested: String?, backwards: Bool = false) -> String? {
+        if backwards { return passages.last?.id }
+        if let requested, passages.contains(where: { $0.id == requested }) { return requested }
+        return passages.first?.id
+    }
 }

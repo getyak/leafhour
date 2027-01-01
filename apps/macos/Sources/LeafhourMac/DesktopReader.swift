@@ -715,6 +715,8 @@ private struct ChapterPage: View {
         parallelColumns ? options.columns(width: proseWidth, preferences: session.state.preferences) : nil
     }
     @State private var focus: DesktopReaderFocus?
+    @State private var crossing: (chapter: Int, step: DesktopReadingStep)?
+    @State private var pageWindow: DesktopPagePlan.Window?
     @State private var hoveredPassage: String?
     @State private var preview = false
     @State private var pageStep: DesktopPageTurn?
@@ -786,7 +788,9 @@ private struct ChapterPage: View {
             }
             .onChange(of: options.mode) { previous, mode in
                 focus = nil
-                if mode == .focus, let id = session.currentAnchor?.passageID ?? pagePassages.first?.id {
+                crossing = nil
+                pageWindow = nil
+                if mode == .focus, let id = DesktopReaderFocus.initial(pagePassages, requested: session.currentAnchor?.passageID) {
                     focus = DesktopReaderFocus(passage: id)
                 }
                 guard previous == .pages || mode == .pages else { return }
@@ -837,11 +841,10 @@ private struct ChapterPage: View {
             options: options, revealed: revealedOriginal?.passageID, spoken: spokenLayers)
         return DesktopPagedChapter(session: session, start: pagePassages.startIndex, layout: layout,
             title: translation.title(session.chapter, in: session, library: library), palette: palette, turn: pageStep,
-            following: followedPassage == nil ? nil : spokenAnchor,
-            translatedPoint: followedPassage == nil ? nil : listening.spokenClip.flatMap { $0.variant == nil ? nil : $0.sourceRange.location },
-            cursor: DesktopTranslatedCursor(defaults: library.readingDefaults,
+            playback: { followedPassage == nil ? nil : listening.pageLocation },
+            cursor: DesktopPageCursor(defaults: library.readingDefaults,
                 key: DesktopReadingOptions.key(owner: library.account?.id, book: session.book.id) + ".translatedCursor"),
-            progress: $progress, manual: detachPlayback, navigateChapter: navigateChapter,
+            window: $pageWindow, progress: $progress, manual: detachPlayback, navigateChapter: navigateChapter,
             row: { passageRow($0, part: $1) })
         .coordinateSpace(name: Self.coordinateSpace)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
@@ -852,6 +855,7 @@ private struct ChapterPage: View {
                 requestTranslation()
             }
         }
+        .onChange(of: pageWindow) { _, _ in requestTranslation() }
         .onChange(of: translation.activation) { _, _ in requestTranslation() }
         .onChange(of: translationActive) { _, active in
             if active { requestTranslation() } else { translation.invalidateWindow() }
@@ -894,7 +898,10 @@ private struct ChapterPage: View {
         case .page: return
         }
         guard passages.indices.contains(index) else {
-            navigateChapter(session.chapterIndex + (index < passages.startIndex ? -1 : 1))
+            let destination = session.chapterIndex + (index < passages.startIndex ? -1 : 1)
+            guard session.book.chapters.indices.contains(destination) else { return }
+            crossing = (destination, step)
+            navigateChapter(destination)
             return
         }
         detachPlayback()
@@ -913,54 +920,59 @@ private struct ChapterPage: View {
         }
     }
 
-    private func scrolling(_ proxy: ScrollViewProxy) -> some View {
-            trackingUserScroll(ScrollView {
-                LazyVStack(alignment: .leading, spacing: 20) {
-                    VStack(alignment: .leading, spacing: 15) {
-                        Text(title).font(bookFont(16)).italic().foregroundStyle(palette.muted)
-                        Text(translation.title(session.chapter, in: session, library: library))
-                            .font(bookFont(39, weight: .medium)).accessibilityAddTraits(.isHeader)
-                        if !author.isEmpty { Text(author).font(.system(size: 12)).foregroundStyle(palette.muted) }
-                        Rectangle().fill(palette.accent.opacity(0.38)).frame(width: 33, height: 1)
-                    }
-                    .padding(.bottom, 17)
-                    .id("chapter-heading")
-                    if parallelColumns {
-                        comparisonHeadings
-                    }
-                    if flowingColumns {
-                        ForEach(spreads) { spread in
-                            if spread.passages.count > 1 {
-                                DesktopReadingSpreadLayout(spacing: 20, heightLimit: max(420, viewportHeight - 48)) {
-                                    ForEach(spread.passages) { passageRow($0) }
-                                }
-                                .id(spread.id)
-                            } else {
-                                passageRow(spread.passages[spread.passages.startIndex])
+    private var scrollingContent: some View {
+        trackingUserScroll(ScrollView {
+            LazyVStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 15) {
+                    Text(title).font(bookFont(16)).italic().foregroundStyle(palette.muted)
+                    Text(translation.title(session.chapter, in: session, library: library))
+                        .font(bookFont(39, weight: .medium)).accessibilityAddTraits(.isHeader)
+                    if !author.isEmpty { Text(author).font(.system(size: 12)).foregroundStyle(palette.muted) }
+                    Rectangle().fill(palette.accent.opacity(0.38)).frame(width: 33, height: 1)
+                }
+                .padding(.bottom, 17)
+                .id("chapter-heading")
+                if parallelColumns {
+                    comparisonHeadings
+                }
+                if flowingColumns {
+                    ForEach(spreads) { spread in
+                        if spread.passages.count > 1 {
+                            DesktopReadingSpreadLayout(spacing: 20, heightLimit: max(420, viewportHeight - 48)) {
+                                ForEach(spread.passages) { passageRow($0) }
                             }
+                            .id(spread.id)
+                        } else {
+                            passageRow(spread.passages[spread.passages.startIndex])
                         }
-                    } else {
-                        ForEach(pagePassages) { passageRow($0) }
                     }
-                    Spacer().frame(height: 150)
+                } else {
+                    ForEach(pagePassages) { passageRow($0) }
                 }
-                .frame(maxWidth: pageWidth)
-                .padding(.horizontal, Self.pageInset).padding(.top, 43)
-                .frame(maxWidth: .infinity, minHeight: viewportHeight, alignment: .top)
-                .background {
-                    if let selectedPassage {
-                        Color.clear
-                            .contentShape(Rectangle())
-                            .onTapGesture { onClearPassage(selectedPassage) }
-                            .accessibilityHidden(true)
-                    }
+                Spacer().frame(height: 150)
+            }
+            .frame(maxWidth: pageWidth)
+            .padding(.horizontal, Self.pageInset).padding(.top, 43)
+            .frame(maxWidth: .infinity, minHeight: viewportHeight, alignment: .top)
+            .background {
+                if let selectedPassage {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture { onClearPassage(selectedPassage) }
+                        .accessibilityHidden(true)
                 }
-                .coordinateSpace(name: DesktopSourceLine.contentSpace)
-                .modifier(LegacyReaderScrollOffset { offset in
-                    toolbarVisibility.update(offset: offset, userDriven: laidOut && pendingRestore == nil)
-                })
+            }
+            .coordinateSpace(name: DesktopSourceLine.contentSpace)
+            .modifier(LegacyReaderScrollOffset { offset in
+                toolbarVisibility.update(offset: offset, userDriven: laidOut && pendingRestore == nil)
             })
+        })
+    }
+
+    private var translationViewport: some View {
+        scrollingContent
             .onChange(of: session.chapter.id) { _, _ in toolbarVisibility.reveal() }
+            .onChange(of: session.chapterLoadError) { _, error in if error != nil { crossing = nil } }
             .coordinateSpace(name: Self.coordinateSpace)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                 viewportHeight = height
@@ -987,6 +999,10 @@ private struct ChapterPage: View {
                 translation.invalidateWindow()
                 requestTranslation()
             }
+    }
+
+    private func scrolling(_ proxy: ScrollViewProxy) -> some View {
+        translationViewport
             .onChange(of: followedPassage, initial: true) { _, passage in
                 guard let passage else { return }
                 let visible = passageFrames[passage].map { $0.maxY > 0 && $0.minY < viewportHeight } == true
@@ -996,87 +1012,111 @@ private struct ChapterPage: View {
                 }
             }
             .onPreferenceChange(PassageBounds.self) { frames in
-                let previousFrames = passageFrames
-                passageFrames = frames
-                preserveTranslationAnchor(from: previousFrames, using: proxy)
-                if let mountedJump, frames[mountedJump] != nil {
-                    self.mountedJump = nil
-                    proxy.scrollTo(mountedJump, anchor: .top)
-                }
-                if #available(macOS 15, *) {
-                    if !userScrolling, translation.needsWindow { requestTranslation() }
-                } else if translation.needsWindow || topPassage(in: frames, flowing: flowingColumns)?.key != lastTracked {
-                    requestTranslation()
-                }
-                guard laidOut, pendingRestore == nil,
-                      let visible = topPassage(in: frames, flowing: flowingColumns),
-                      visible.key != lastTracked else { return }
-                // Geometry callbacks also report reflows. With scroll phases,
-                // only a gesture or its momentum owns checkpoints.
-                if #available(macOS 15, *) {
-                    guard userScrolling else { return }
-                } else if followedPassage != nil {
-                    return
-                }
-                if options.mode == .focus { focus = DesktopReaderFocus(passage: visible.key) }
-                lastTracked = visible.key
-                progress = chapterMeasure.progress(visible.key)
-                session.protectOpeningPosition()
-                session.recordVisible(ReadingAnchor(chapterID: session.chapter.id, passageID: visible.key), navigationID: session.navigationID)
-                session.recordReadingInteraction()
+                updatePassages(frames, using: proxy)
             }
-            .task(id: navigationLayout) {
-                let revision = navigationLayout.navigationID
-                guard navigationLayout.ready, restoredNavigation != revision else { return }
-                translation.invalidateWindow()
-                pendingRestore = revision
-                // The split view can briefly propose its minimum width when the book opens.
-                // Let the real column tree mount before a lazy scroll attempts to find its target.
-                do { try await Task.sleep(for: .milliseconds(40)) } catch { return }
-                let anchor = session.currentAnchor
-                sourceRestore = nil
-                mountedJump = nil
-                lastTracked = anchor?.passageID
-                let initial = anchor?.passageID ?? pagePassages.first?.id ?? ""
-                progress = DesktopChapterMeasure(session.chapter).progress(initial)
-                if options.mode == .focus { focus = DesktopReaderFocus(passage: initial) }
-                if let anchor, anchor.chapterID == session.chapter.id, session.chapter.passages.contains(where: { $0.id == anchor.passageID }) {
-                    let firstProse = session.chapterIndex == 1 ? classic?.firstProse(in: session.chapter)?.id : nil
-                    let atStart = anchor.passageID == pagePassages.first?.id || anchor.passageID == firstProse
-                    if !pagePassages.contains(where: { $0.id == anchor.passageID }) || (atStart && anchor.characterOffset == 0) {
-                        proxy.scrollTo("chapter-heading", anchor: .top)
-                    } else {
-                        jump(to: anchor.passageID, using: proxy)
-                    }
-                } else { proxy.scrollTo("chapter-heading", anchor: .top) }
-                // Mount the target row before reading its exact layout so the
-                // paragraph jump cannot overwrite the last source-line restore.
-                var lineRestore: DesktopSourceLine.Request?
-                if #available(macOS 15, *), !userScrolling, let listeningRestore,
-                   listeningRestore.navigationID == revision, listeningRestore.anchor.chapterID == session.chapter.id {
-                    lineRestore = listeningRestore
-                } else if #available(macOS 15, *), !userScrolling, let anchor, anchor.chapterID == session.chapter.id,
-                   anchor.characterOffset > 0, anchor.pageY == nil, anchor.resourceY == nil,
-                   let passage = pagePassages.first(where: { $0.id == anchor.passageID }) {
-                    let layers = ReadingLayers.segments(passage: passage, preferences: session.state.preferences,
-                                                        translation: session.translations[passage.id])
-                    if spokenAnchor?.passageID == anchor.passageID || revealedOriginal == anchor
-                        || layers.contains(where: { !$0.isTranslation }) {
-                        lineRestore = DesktopSourceLine.Request(navigationID: revision, anchor: anchor)
-                    }
+            .task(id: navigationLayout) { await restoreNavigation(using: proxy) }
+    }
+
+    private func updatePassages(_ frames: [String: CGRect], using proxy: ScrollViewProxy) {
+        let previousFrames = passageFrames
+        passageFrames = frames
+        preserveTranslationAnchor(from: previousFrames, using: proxy)
+        if let mountedJump, frames[mountedJump] != nil {
+            self.mountedJump = nil
+            proxy.scrollTo(mountedJump, anchor: .top)
+        }
+        if #available(macOS 15, *) {
+            if !userScrolling, translation.needsWindow { requestTranslation() }
+        } else if translation.needsWindow || topPassage(in: frames, flowing: flowingColumns)?.key != lastTracked {
+            requestTranslation()
+        }
+        guard laidOut, pendingRestore == nil,
+              let visible = topPassage(in: frames, flowing: flowingColumns),
+              visible.key != lastTracked else { return }
+        // Geometry callbacks also report reflows. With scroll phases,
+        // only a gesture or its momentum owns checkpoints.
+        if #available(macOS 15, *) {
+            guard userScrolling else { return }
+        } else if followedPassage != nil {
+            return
+        }
+        if options.mode == .focus { focus = DesktopReaderFocus(passage: visible.key) }
+        lastTracked = visible.key
+        progress = chapterMeasure.progress(visible.key)
+        session.protectOpeningPosition()
+        session.recordVisible(ReadingAnchor(chapterID: session.chapter.id, passageID: visible.key), navigationID: session.navigationID)
+        session.recordReadingInteraction()
+    }
+
+    private func restoreNavigation(using proxy: ScrollViewProxy) async {
+        let revision = navigationLayout.navigationID
+        guard navigationLayout.ready, restoredNavigation != revision else { return }
+        translation.invalidateWindow()
+        pendingRestore = revision
+        // The split view can briefly propose its minimum width when the book opens.
+        // Let the real column tree mount before a lazy scroll attempts to find its target.
+        do { try await Task.sleep(for: .milliseconds(40)) } catch { return }
+        let anchor = session.currentAnchor
+        sourceRestore = nil
+        mountedJump = nil
+        lastTracked = anchor?.passageID
+        let step = crossing?.chapter == session.chapterIndex ? crossing?.step : nil
+        crossing = nil
+        let backwards = step == .paragraph(-1) || step == .sentence(-1)
+        let initial = DesktopReaderFocus.initial(pagePassages, requested: anchor?.passageID, backwards: backwards)
+        progress = DesktopChapterMeasure(session.chapter).progress(initial ?? "")
+        if options.mode == .focus, let initial {
+            focus = DesktopReaderFocus(passage: initial)
+            if let step {
+                pendingRestore = nil
+                restoredNavigation = revision
+                laidOut = true
+                if case .sentence = step {
+                    jump(to: initial, using: proxy)
+                    moveFocus(step, using: proxy)
+                } else {
+                    moveFocus(.paragraph(0), using: proxy)
                 }
-                if !flowingColumns { sourceRestore = lineRestore }
-                do { try await Task.sleep(for: .milliseconds(140)) } catch { return }
-                if pendingRestore == revision {
-                    // A lazy spread can report estimated source-line coordinates until the
-                    // passage has been brought into view and the preceding spreads are measured.
-                    if flowingColumns, !userScrolling { sourceRestore = lineRestore }
-                    pendingRestore = nil
-                    restoredNavigation = revision
-                    laidOut = true
-                    requestTranslation()
-                }
+                requestTranslation()
+                return
             }
+        }
+        if let anchor, anchor.chapterID == session.chapter.id, session.chapter.passages.contains(where: { $0.id == anchor.passageID }) {
+            let firstProse = session.chapterIndex == 1 ? classic?.firstProse(in: session.chapter)?.id : nil
+            let atStart = anchor.passageID == pagePassages.first?.id || anchor.passageID == firstProse
+            if !pagePassages.contains(where: { $0.id == anchor.passageID }) || (atStart && anchor.characterOffset == 0) {
+                proxy.scrollTo("chapter-heading", anchor: .top)
+            } else {
+                jump(to: anchor.passageID, using: proxy)
+            }
+        } else { proxy.scrollTo("chapter-heading", anchor: .top) }
+        // Mount the target row before reading its exact layout so the
+        // paragraph jump cannot overwrite the last source-line restore.
+        var lineRestore: DesktopSourceLine.Request?
+        if #available(macOS 15, *), !userScrolling, let listeningRestore,
+           listeningRestore.navigationID == revision, listeningRestore.anchor.chapterID == session.chapter.id {
+            lineRestore = listeningRestore
+        } else if #available(macOS 15, *), !userScrolling, let anchor, anchor.chapterID == session.chapter.id,
+           anchor.characterOffset > 0, anchor.pageY == nil, anchor.resourceY == nil,
+           let passage = pagePassages.first(where: { $0.id == anchor.passageID }) {
+            let layers = ReadingLayers.segments(passage: passage, preferences: session.state.preferences,
+                                                translation: session.translations[passage.id])
+            if spokenAnchor?.passageID == anchor.passageID || revealedOriginal == anchor
+                || layers.contains(where: { !$0.isTranslation }) {
+                lineRestore = DesktopSourceLine.Request(navigationID: revision, anchor: anchor)
+            }
+        }
+        if !flowingColumns { sourceRestore = lineRestore }
+        do { try await Task.sleep(for: .milliseconds(140)) } catch { return }
+        if pendingRestore == revision {
+            // A lazy spread can report estimated source-line coordinates until the
+            // passage has been brought into view and the preceding spreads are measured.
+            if flowingColumns, !userScrolling { sourceRestore = lineRestore }
+            pendingRestore = nil
+            restoredNavigation = revision
+            laidOut = true
+            requestTranslation()
+        }
     }
 
     private func jump(to passageID: String, using proxy: ScrollViewProxy) {
@@ -1145,7 +1185,9 @@ private struct ChapterPage: View {
 
     private func requestTranslation() {
         guard laidOut, pendingRestore == nil, translationActive else { return }
-        translation.request(.init(height: viewportHeight, width: proseWidth, frames: passageFrames),
+        if options.mode == .pages, pageWindow?.chapter != session.chapter.id { return }
+        translation.request(.init(height: viewportHeight, width: proseWidth, frames: passageFrames,
+                                  options: options, pages: options.mode == .pages ? pageWindow : nil),
                             session: session, library: library, contentsVisible: contentsVisible, contentsChapters: contentsChapters)
     }
 

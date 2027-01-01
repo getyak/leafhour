@@ -107,7 +107,7 @@ struct DesktopColumnDivider: View {
 
 /// An oversized translated paragraph can span pages without another source
 /// character. Keep that extra cursor local, scoped to this exact translation.
-struct DesktopTranslatedCursor {
+struct DesktopPageCursor {
     let defaults: UserDefaults
     let key: String
 
@@ -115,18 +115,21 @@ struct DesktopTranslatedCursor {
         DesktopReadingOptions.key(owner: "\(anchor.chapterID)\u{0}\(anchor.passageID)\u{0}\(anchor.characterOffset)", book: text)
     }
 
-    func save(_ anchor: ReadingAnchor, text: String?, offset: Int?) {
-        guard let text, let offset, offset > 0, offset < text.utf16.count else {
+    func save(_ location: DesktopPageLocation, text: String?) {
+        guard let text, location.translationOffset != nil || location.anchor.characterOffset == 0 else {
             defaults.removeObject(forKey: key)
             return
         }
-        defaults.set(["match": fingerprint(anchor, text), "offset": offset], forKey: key)
+        var record: [String: Any] = ["match": fingerprint(location.anchor, text)]
+        if let offset = location.translationOffset { record["offset"] = offset }
+        defaults.set(record, forKey: key)
     }
 
-    func offset(_ anchor: ReadingAnchor, text: String?) -> Int? {
+    func restore(_ anchor: ReadingAnchor, text: String?) -> DesktopPageLocation? {
         guard let text, let record = defaults.dictionary(forKey: key),
-              record["match"] as? String == fingerprint(anchor, text),
-              let value = record["offset"] as? Int, value > 0, value < text.utf16.count else { return nil }
-        return value
+              record["match"] as? String == fingerprint(anchor, text) else { return nil }
+        let offset = record["offset"] as? Int
+        if let offset, !(0 ..< text.utf16.count).contains(offset) { return nil }
+        return .init(anchor: anchor, translationOffset: offset)
     }
 }

@@ -306,6 +306,13 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         return playbackUTF16Offset
     }
 
+    var pageLocation: DesktopPageLocation? {
+        guard let anchor else { return nil }
+        guard let activeSource else { return .init(anchor: anchor) }
+        return .playback(anchor, source: activeSource.source, variant: activeSource.variant,
+                         word: playbackUTF16Offset, clipStart: spokenClip?.sourceRange.location)
+    }
+
     func locationRequest() -> DesktopSourceLine.Request? {
         guard let anchor else { return nil }
         let translationOffset = spokenClip.flatMap { $0.variant == nil ? nil : $0.sourceRange.location }

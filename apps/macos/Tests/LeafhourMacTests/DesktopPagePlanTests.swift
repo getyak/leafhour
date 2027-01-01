@@ -66,18 +66,79 @@ final class DesktopPagePlanTests: XCTestCase {
         let suite = "LeafhourPageTests." + UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let cursor = DesktopTranslatedCursor(defaults: defaults, key: "cursor")
-        cursor.save(part.anchor, text: translated, offset: part.translation?.location)
-        let offset = try XCTUnwrap(cursor.offset(part.anchor, text: translated))
-        XCTAssertNil(cursor.offset(part.anchor, text: translated + "新"))
-        XCTAssertEqual(result.index(for: part.anchor, translationOffset: offset), result.pages.count - 1)
+        let cursor = DesktopPageCursor(defaults: defaults, key: "cursor")
+        cursor.save(part.location, text: translated)
+        let position = try XCTUnwrap(cursor.restore(part.anchor, text: translated))
+        XCTAssertNil(cursor.restore(part.anchor, text: translated + "新"))
+        XCTAssertEqual(result.index(for: position), result.pages.count - 1)
         layout.spoken?.showBoth = true
         let both = try await DesktopPagePlan.make(layout: layout, chapter: chapter, start: 0,
                                                   markdown: false, translations: translations)
         XCTAssertNotNil(both.pages.first?.first?.original)
-        XCTAssertGreaterThan(both.index(for: part.anchor, translationOffset: offset), 0)
-        cursor.save(part.anchor, text: nil, offset: nil)
-        XCTAssertNil(cursor.offset(part.anchor, text: translated))
+        XCTAssertGreaterThan(both.index(for: position), 0)
+        cursor.save(part.location, text: nil)
+        XCTAssertNil(cursor.restore(part.anchor, text: translated))
+    }
+
+    @MainActor func testTranslationFirstOpeningAndWordTrackingAcrossOneLongSentence() async throws {
+        let raw = String(repeating: "drifting 🐬 downriver ", count: 155)
+        let translated = String(repeating: "沿河漂流", count: 250)
+        let chapter = try chapter([raw, "Another paragraph."])
+        var prefs = ReaderPreferences()
+        prefs.parallelOrder = .translationFirst
+        prefs.parallelLayout = .stack
+        prefs.viewMode = .parallel
+        prefs.translationVariant = .literal
+        let layout = DesktopPagePlan.Layout(navigation: UUID(), revision: 0, width: 560, height: 300,
+                                            preferences: prefs, options: .init())
+        let plan = try await DesktopPagePlan.make(layout: layout, chapter: chapter, start: 0, markdown: false,
+            translations: ["p0": ReadingTranslation(original: raw, literal: translated)])
+        let anchor = ReadingAnchor(chapterID: chapter.id, passageID: "p0")
+        XCTAssertEqual(plan.index(for: .init(anchor: anchor, exactSource: false)), 0)
+        let sourcePage = plan.index(for: .init(anchor: anchor))
+        XCTAssertGreaterThan(sourcePage, 2)
+        let suite = "LeafhourPageTests." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let cursor = DesktopPageCursor(defaults: defaults, key: "cursor")
+        for (index, page) in plan.pages.enumerated() {
+            let part = try XCTUnwrap(page.first)
+            guard part.passage == 0 else { continue }
+            if index == 0 || index == sourcePage {
+                cursor.save(part.location, text: translated)
+                let restored = try XCTUnwrap(cursor.restore(part.anchor, text: translated))
+                XCTAssertEqual(plan.index(for: restored), index)
+            }
+            if let range = part.translation {
+                let located = DesktopPageLocation.playback(anchor, source: translated, variant: .literal,
+                                                            word: range.location, clipStart: 0)
+                XCTAssertEqual(plan.index(for: located), index)
+            }
+            if let range = part.original {
+                let located = DesktopPageLocation.playback(anchor, source: raw, variant: nil,
+                                                            word: range.location, clipStart: 0)
+                XCTAssertEqual(plan.index(for: located), index)
+            }
+        }
+        XCTAssertEqual(plan.index(for: .playback(anchor, source: raw, variant: nil, word: nil, clipStart: 0)), sourcePage)
+        XCTAssertEqual(plan.index(for: .playback(anchor, source: translated, variant: .literal, word: nil, clipStart: 0)), 0)
+    }
+
+    @MainActor func testFocusBoundariesAndFivePageTranslationWindow() async throws {
+        let chapter = try chapter((0..<50).map { "Paragraph number " + String($0) + " beside the river." })
+        let body = chapter.passages.dropFirst()
+        XCTAssertEqual(DesktopReaderFocus.initial(body, requested: "p0"), "p1")
+        XCTAssertEqual(DesktopReaderFocus.initial(body, requested: "p0", backwards: true), "p49")
+        XCTAssertEqual(DesktopReaderFocus.initial(body, requested: "p10"), "p10")
+        let layout = DesktopPagePlan.Layout(navigation: UUID(), revision: 0, width: 620, height: 310,
+                                            preferences: .init(), options: .init())
+        let plan = try await DesktopPagePlan.make(layout: layout, chapter: chapter, start: 1,
+                                                  markdown: false, translations: [:])
+        XCTAssertGreaterThan(plan.pages.count, 8)
+        let window = try XCTUnwrap(plan.window(at: 1))
+        XCTAssertEqual(window.pageCount, 6)
+        XCTAssertEqual(window.lastPassage, plan.pages[6].last?.passage)
+        XCTAssertEqual(plan.window(at: plan.pages.count - 1)?.pageCount, 1)
     }
 
     func testInputsAreModeScopedAndSwipeTurnsOnce() {
@@ -142,14 +203,14 @@ final class DesktopPagePlanTests: XCTestCase {
                 let location = try XCTUnwrap(part.original).location
                 let offset = SourceTextOffsets(raw).utf16Offset(forScalarOffset: part.anchor.characterOffset)
                 XCTAssertEqual(source.displayOffset(offset), location)
-                let page = result.index(for: part.anchor)
+                let page = result.index(for: part.location)
                 XCTAssertTrue(result.pages[page].contains(part))
                 layout.width = 660
                 layout.options.sourceShare = 60
                 layout.options.sourceScale = 110
                 let resized = try await DesktopPagePlan.make(layout: layout, chapter: chapter, start: 0, markdown: true,
                                                              translations: translations)
-                let resumed = resized.pages[resized.index(for: part.anchor)]
+                let resumed = resized.pages[resized.index(for: part.location)]
                 XCTAssertTrue(resumed.contains { $0.passage == 1 && $0.original.map { NSLocationInRange(location, $0) } == true })
             }
         }
@@ -176,7 +237,7 @@ final class DesktopPagePlanTests: XCTestCase {
             XCTAssertEqual(ranges.map { (other as NSString).substring(with: $0) }.joined(), other)
             for (index, page) in plan.pages.enumerated() {
                 if let part = page.first, let range = part.translation {
-                    XCTAssertEqual(plan.index(for: part.anchor, translationOffset: range.location), index)
+                    XCTAssertEqual(plan.index(for: .init(anchor: part.anchor, translationOffset: range.location)), index)
                 }
             }
         }

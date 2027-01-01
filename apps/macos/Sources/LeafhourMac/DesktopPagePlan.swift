@@ -28,16 +28,43 @@ struct DesktopSpokenLayers: Equatable {
     }
 }
 
+/// A chapter start and the first original character can be several pages apart
+/// when the translation comes first. Keep that distinction out of cloud anchors.
+struct DesktopPageLocation: Equatable {
+    var anchor: ReadingAnchor
+    var translationOffset: Int?
+    var exactSource = true
+
+    static func playback(_ anchor: ReadingAnchor, source: String, variant: ReaderTranslationVariant?,
+                         word: Int?, clipStart: Int?) -> Self {
+        if variant != nil {
+            return Self(anchor: anchor, translationOffset: word ?? clipStart ?? 0)
+        }
+        var result = anchor
+        if let word { result.characterOffset = SourceTextOffsets(source).scalarOffset(forUTF16Offset: word) }
+        return Self(anchor: result)
+    }
+}
+
+extension DesktopPageSlice {
+    var location: DesktopPageLocation {
+        .init(anchor: anchor, translationOffset: original == nil ? translation?.location : nil)
+    }
+}
+
 struct DesktopPagePlan {
     var pages: [[DesktopPageSlice]] = []
     var navigation: UUID?
     var measure = DesktopChapterMeasure()
 
-    func index(for anchor: ReadingAnchor?, translationOffset: Int? = nil) -> Int {
-        guard let anchor else { return 0 }
+    func index(for target: DesktopPageLocation?) -> Int {
+        guard let target else { return 0 }
+        let anchor = target.anchor
+        let translationOffset = target.translationOffset
         var fallback: Int?
         for (index, page) in pages.enumerated() {
             for part in page where part.anchor.passageID == anchor.passageID {
+                if !target.exactSource && anchor.characterOffset == 0 && translationOffset == nil { return index }
                 if fallback == nil { fallback = index }
                 if let translationOffset, let range = part.translation {
                     if NSLocationInRange(translationOffset, range) { return index }
@@ -47,6 +74,21 @@ struct DesktopPagePlan {
             }
         }
         return fallback ?? 0
+    }
+
+    struct Window: Equatable {
+        let chapter: String
+        let visible: Set<String>
+        let lastPassage: Int
+        let pageCount: Int
+    }
+
+    func window(at index: Int) -> Window? {
+        guard pages.indices.contains(index), let first = pages[index].first else { return nil }
+        let last = min(index + 5, pages.count - 1)
+        guard let end = pages[last].last else { return nil }
+        return Window(chapter: first.anchor.chapterID, visible: Set(pages[index].map { $0.anchor.passageID }),
+                      lastPassage: end.passage, pageCount: last - index + 1)
     }
 
     struct Layout: Equatable {
