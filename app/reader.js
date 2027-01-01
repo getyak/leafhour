@@ -95,8 +95,8 @@ for(const [event,disabled] of [['reader:ready',false],['reader:failed',true],['r
 }
 listen(document,'reader:ready',()=>readerOffline.mount({document,getBook:()=>book,t,subscribe:onUiLocaleChange}));
 let readerDock=null;
-const offLocale=onUiLocaleChange(()=>{refreshLabels();refreshBookPresentation();closeReading?.refresh();readerDock?.updateLabels();for(const [link,params]of ownedLoginLinks){if(link.isConnected===false)ownedLoginLinks.delete(link);else link.href=readerLoginUrl({...params,ui:getUiLinkLocale()});}for(const link of document.querySelectorAll('[data-reader-ui-link]'))link.href=uiHref(link.dataset.readerUiLink);});
-for(const link of document.querySelectorAll('a[href="/library"],a[href="/library?calendar=1"],[data-reader-ui-link]')){link.dataset.readerUiLink??=link.getAttribute('href');link.href=uiHref(link.dataset.readerUiLink);}
+const offLocale=onUiLocaleChange(()=>{refreshLabels();refreshBookPresentation();closeReading?.refresh();readerDock?.updateLabels();for(const [link,params]of ownedLoginLinks){if(link.isConnected===false)ownedLoginLinks.delete(link);else link.href=readerLoginUrl({...params,ui:getUiLinkLocale()});}for(const link of document.querySelectorAll('[data-reader-ui-link]'))link.href=uiHref(link.dataset.readerUiLink,{keepPageLocale:true});});
+for(const link of document.querySelectorAll('a[href="/library"],a[href="/library?calendar=1"],[data-reader-ui-link]')){link.dataset.readerUiLink??=link.getAttribute('href');link.href=uiHref(link.dataset.readerUiLink,{keepPageLocale:true});}
 const receiptFor=node=>(id,params)=>{label(node,id,params);return t(id,params);};
 const arrival=mountReaderLoading($('loading'));
 const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};

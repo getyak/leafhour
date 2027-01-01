@@ -9,7 +9,7 @@ import {LIBRARY_CHAT_VERSION} from '../app/library-chat-context.mjs';
 import {getUiLocale,requestUiRoute,t} from '../app/ui-locale.mjs';
 import {
   annotationReflection,answerReflection,filterReflections,mountReflections,noteReflection,
-  reflectionHref,reflectionsMarkdown,sameReflection,selectionReflection
+  reflectionHref,reflectionIndex,reflectionsMarkdown,sameReflection,selectionReflection
 } from '../app/reading-reflections.mjs';
 
 const book={bookId:'book',contentVersion:'v1',title:'The river'};
@@ -149,4 +149,21 @@ test('the actual shelf renders owned books by default and only public books in c
   render();assert.deepEqual(visible.sort(),['added','private']);
   scope='public';render();assert.deepEqual(visible.sort(),['added','catalog']);
   scope='private';render();assert.deepEqual(visible,['private']);assert.equal(books.length,3);
+});
+
+test('a just-written follow-up resolves to its notebook note before any reflection reload',()=>{
+  const note={...book,kind:'comment',id:'n',key:JSON.stringify([book.bookId,'comment','n']),text:'I paused here.'};
+  const first={text:'What about the pocket?',createdAt:item.createdAt};
+  const projection={...first,id:'later-1',bookId:book.bookId,sourceKind:note.kind,sourceId:note.id,contentVersion:'legacy-unverified',entries:[]};
+  const index=reflectionIndex([note],{recordStates:{[note.key]:{understandings:[first]}}},[]);
+  assert.equal(index.linkedNote(projection),note);
+  assert.equal(index.linkedNote({...projection,text:'Unrelated thought'}),undefined);
+  assert.equal(index.linkedNote({...projection,bookId:'other'}),undefined);
+});
+
+test('an agent-only entry retains its author in a collection preview',async()=>{
+  const env=harness(async()=>({items:[{...book,id:'agent',sourceKind:'note',text:'Another reading',origin:'agent',createdAt:item.createdAt,entries:[]}]}));
+  env.reflections.review();await tick();
+  assert.equal(env.find('.reflection-clue').textContent,'AI · Another reading');
+  env.reflections.clear();
 });

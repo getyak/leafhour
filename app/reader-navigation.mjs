@@ -13,6 +13,11 @@ export function readerBackTarget(referrer,origin){
   try{source=new URL(referrer);}catch{return fallback;}
   if(source.origin!==origin||source.username||source.password)return fallback;
   if(source.pathname==='/library'){
+    const workspace=source.searchParams.get('workspace');
+    if(source.searchParams.getAll('workspace').length===1&&['notes','calendar'].includes(workspace)){
+      // The notebook restores its own selection locally. Do not echo a note or query.
+      return fallback+'?workspace='+workspace;
+    }
     const {view}=parseLibraryView(source.search);
     const query=new URLSearchParams(libraryViewParams({view})).toString();
     return query?fallback+'?'+query:fallback;

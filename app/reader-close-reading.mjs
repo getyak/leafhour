@@ -46,7 +46,10 @@ export function mountCloseReading({document,getBook,getLocale,getPassage,transla
   function clearLocation(){
     location?.clear?.();
     location=null;
-    if(returnButton)returnButton.hidden=true;
+    if(returnButton){
+      returnButton.hidden=true;
+      document.getElementById('open-book-info').after(returnButton);
+    }
   }
 
   function close({focus=true}={}){
@@ -123,9 +126,17 @@ export function mountCloseReading({document,getBook,getLocale,getPassage,transla
       const clear=locateSource(id,note.quote);
       if(!clear){clearLocation();marker(id)?.focus({preventScroll:true});return;}
       location.clear=clear;
-      location.scrollTop=view.scrollY;
       returnButton.textContent=translate(ui+'back');
       returnButton.hidden=false;
+      // Fullscreen and immersion have no running head. Keep the control in
+      // the existing passage tools, outside the selectable book text.
+      if(!returnButton.getClientRects().length){
+        const cue=marker(id);
+        cue.after(returnButton);
+        cue.hidden=true;
+        location.clear=()=>{cue.hidden=false;clear();};
+      }
+      location.scrollTop=view.scrollY;
       returnButton.focus({preventScroll:true});
     });
     citation.append(source);
@@ -159,7 +170,7 @@ export function mountCloseReading({document,getBook,getLocale,getPassage,transla
       close({focus:false});
       write(id,note.quote);
     });
-    const actions=make('footer','close-reading-actions');
+    const actions=make('footer','close-reading-footer');
     actions.append(pencil,question);
     dialog.replaceChildren(header,title,make('p','close-reading-body',note.body),citation,compare,actions);
     if(dialog.open){

@@ -113,7 +113,7 @@ let returnToLibrary=!returnToReader?safeLibraryReturn(entryReturn):null;
 let pendingSettings=isLibrary&&location.hash==='#agent';
 let pendingAuthEntry=isLibrary&&entryQuery.get('login')==='1';
 if(isLibrary&&workspacePage){$('library-view').hidden=true;document.body.classList.add('workspace-active');$('reading-workspace').hidden=false;}
-if(isLibrary&&workspacePage)for(const control of document.querySelectorAll('.shelf-tabs [data-shelf]'))control.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();const scope=control.dataset.shelf;location.assign(uiHref('/library'+(scope==='private'?'?scope=private':'')));},true);
+if(isLibrary&&workspacePage)for(const control of document.querySelectorAll('.shelf-tabs [data-shelf]'))control.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();const scope=control.dataset.shelf;location.assign(uiHref('/library'+(scope==='private'?'?scope=private':''),{keepPageLocale:true}));},true);
 const openReadingWorkspace=page=>location.assign(uiHref('/library?workspace='+page,{keepPageLocale:true}));
 async function ensureReadingWorkspace(){
  if(!isLibrary||!workspacePage)return;

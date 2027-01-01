@@ -67,16 +67,19 @@ export function filterReflections(items,{query='',revisit=false,title=item=>item
 // search only. Never expand the material selected for analysis or writes.
 export function reflectionIndex(notes,metadata,items){
   const byKey=new Map(notes.map(note=>[note.key,note]));
-  const recordStates={...metadata.recordStates},linked=new Map(),independent=[],marked=new Map();
-  for(const item of items){
+  const recordStates={...metadata.recordStates},independent=[],marked=new Map();
+  function resolve(item){
     const key=JSON.stringify([item.bookId,item.sourceKind,item.sourceId]);
     const note=byKey.get(key),original=metadata.recordStates?.[key]?.understandings||[];
     const projection=item.contentVersion==='legacy-unverified'&&item.id.startsWith('later-')&&
       original.length&&item.text===original[0].text&&item.createdAt===original[0].createdAt;
-    if(!note||!projection&&!sameReflection(item,noteReflection(note))){
-      independent.push(item);continue;
-    }
-    linked.set(item,note);
+    if(note&&(projection||sameReflection(item,noteReflection(note))))return {note,original,projection};
+    return null;
+  }
+  for(const item of items){
+    const match=resolve(item);
+    if(!match){independent.push(item);continue;}
+    const {note:{key},projection,original}=match;
     if(item.revisit)marked.set(key,item);
     const extra=projection?item.entries.filter(row=>!original.some(old=>old.id===row.id)):historyOf(item);
     if(!extra.length)continue;
@@ -84,7 +87,7 @@ export function reflectionIndex(notes,metadata,items){
     const understandings=[...(previous.understandings||[]),...extra].sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
     recordStates[key]={...previous,understandings};
   }
-  return {linked,marked,independent,display:{recordStates}};
+  return {linkedNote:item=>resolve(item)?.note,marked,independent,display:{recordStates}};
 }
 
 const md=value=>String(value).replace(/[\\`*_\[\]<>#!|~]/g,'\\$&').replace(/\r?\n/g,'  \n');
@@ -271,7 +274,7 @@ export function mountReflections({document,api,getAccount,getBooks=()=>[],getTit
       if(note&&visitNote&&!editor.value){
         // There is one composer for a notebook note. Leave older drafts recoverable.
         save.remove();
-        actions.append(button('ws.viewNote',()=>{dialog.close();visitNote(note);}));
+        actions.append(button('ws.viewNote',()=>{dialog.close();visitNote(note);},'reflection-open-note'));
       }else block.append(editor);
       block.append(actions,status);
       async function submit(action){
@@ -300,7 +303,8 @@ export function mountReflections({document,api,getAccount,getBooks=()=>[],getTit
           }
           const replacement=edit(updated,{saved:append});
           block.replaceWith(replacement);
-          replacement.querySelector(append?'textarea':'.reflection-mark').focus({preventScroll:true});
+          const focus=append&&replacement.querySelector('textarea,.reflection-open-note');
+          (focus||replacement.querySelector('.reflection-mark')).focus({preventScroll:true});
         }catch{
           if(!live())return;
           mark.disabled=editor.disabled=false;update();status.textContent=t('reflection.failed');
@@ -317,7 +321,8 @@ export function mountReflections({document,api,getAccount,getBooks=()=>[],getTit
         results.replaceChildren();
         for(const item of rows){
           const container=el('details','reflection-item'),summary=el('summary');
-          const clue=item.question||(!aiSource(item)&&item.excerpt)||item.text||sourceName(item);
+          const clue=item.question||(!aiSource(item)&&item.excerpt)||
+            (item.text?authorship(item)+' · '+item.text:sourceName(item));
           if(item.question||!aiSource(item)&&item.excerpt)container.classList.add('reflection-has-context');
           summary.append(el('span','reflection-clue',clue),el('span','reflection-label',summaryLabel(item)),date(item.createdAt));
           const needle=query.trim().normalize('NFKC').toLowerCase();

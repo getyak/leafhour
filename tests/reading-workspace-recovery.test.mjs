@@ -346,7 +346,8 @@ test('one search finds linked and standalone additions without duplicating proje
   {...base,id:'later-one',contentVersion:'legacy-unverified',text:first.text,entries:[{...first,id:'second',text:'在旧窗口续写'}]},
   {...base,id:'mark',revisit:true,text:'',entries:[{...first,id:'third',origin:'agent',text:'另一种读法'}]},
   {...base,id:'stray',sourceId:'other',sourceKind:'passage',text:'散在页边的想法'},
-  {...base,id:'old',contentVersion:'v0',text:'旧版本的怀表'}
+  {...base,id:'old',contentVersion:'v0',text:'旧版本的怀表'},
+  {...base,id:'agent',origin:'agent',sourceKind:'note',text:'Generated addition'}
  ];
  const env=setup({initialMeta:{recordStates:{[key('one')]:{understandings:[first],topicIds:[]}}},
   get:path=>path==='/api/library/reflections'?{items}:undefined});
@@ -363,6 +364,9 @@ test('one search finds linked and standalone additions without duplicating proje
    if(term==='另一种读法')assert.equal(picks[0].querySelector('.rw-hit-label').textContent,'AI');
    assert.equal(!!picks[0].closest('.rw-reflection-row'),['散在页边','旧版本'].includes(term));
   }
+  input(search,'Book');
+  const writtenByAgent=env.root.querySelectorAll('.rw-reflection-row').find(row=>row.textContent.includes('Generated addition'));
+  assert.match(writtenByAgent.querySelector('.rw-kind').textContent,/AI/);
   assert.equal(env.calls.filter(row=>row.body).length,0);
  }finally{env.controller.dispose();}
 });

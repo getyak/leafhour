@@ -1,7 +1,7 @@
 import {bindNoteSave} from './note-drafts.mjs';
 import {t,getUiLocale,onUiLocaleChange,uiHref} from './ui-locale.mjs';
 import {bookCoverLabel,bookCoverSearchText} from './book-cover-ui.mjs';
-import {mountReflections,noteReflection,reflectionIndex,historyOf,filterReflections} from './reading-reflections.mjs';
+import {mountReflections,noteReflection,reflectionIndex,historyOf,filterReflections,reflectionsMarkdown} from './reading-reflections.mjs';
 import {mountReadingArrival} from './reading-arrival.mjs';
 import {calendarMonth,shiftReadingMonth,localReadingDate} from './reading-calendar.mjs';
 import {createNotebookLoader,notebookMarkdown} from './library-notebook-state.mjs';
@@ -42,7 +42,7 @@ export function mountReadingWorkspace({root,api,getSession,getOwner,getBooks,ope
    reflectionRows=[item,...reflectionRows.filter(row=>row.bookId!==item.bookId||row.id!==item.id)];
    paintNotes();
   },
-  linkedNote:item=>index.linked.get(reflectionRows.find(row=>row.bookId===item.bookId&&row.id===item.id)),
+  linkedNote:item=>{refreshIndex();return index.linkedNote(item);},
   visitNote:note=>{resetFilters();selectNote(note.key,{push:true});}
  });
  const quoteLabel=note=>note.quoteOrigin==='original'?'original':note.quoteOrigin==='translation'?'translation':'quotation';
@@ -178,7 +178,7 @@ export function mountReadingWorkspace({root,api,getSession,getOwner,getBooks,ope
  }
  function sourceLink(note){
   const a=mark(el('a','rw-source'),()=>t(note.sourceAvailable?'ws.source':'notebook.openBook'));
-  a.href=uiHref(note.href,{keepPageLocale:true});a.addEventListener('click',persist);return a;
+  a.referrerPolicy='same-origin';a.href=uiHref(note.href,{keepPageLocale:true});a.addEventListener('click',persist);return a;
  }
  function noteTeaser(note){const box=el('article','rw-day-note'),metaLine=el('div','rw-meta');metaLine.append(ui('span','',note.kind),mark(el('span'),()=>title(note)));box.append(metaLine,el('p','',note.text||note.quote),button('viewNote','rw-link',()=>{view.query='';view.bookId='';view.kind='';view.topicId='';view.questionsOnly=false;selectNote(note.key,{push:true});}),sourceLink(note));return box;}
  function renderDay(){dayBody.replaceChildren(mark(el('h2'),()=>dateLabel(view.date)));const scopedNotes=scopeNotesForCalendar(),day=scopeSummary()?.days.find(d=>d.date===view.date),fromDay=workspaceDayNotes(scopedNotes,view.date,timeZone),later=understandingsForDay(view.date);
@@ -215,12 +215,13 @@ export function mountReadingWorkspace({root,api,getSession,getOwner,getBooks,ope
   pick.type='button';pick.setAttribute('aria-haspopup','dialog');
   const ai=item.sourceKind==='answer'||item.sourceKind==='annotation';
   const hit=workspaceHit({text:item.excerpt,quote:item.quote},view.query,[...historyOf(item),{text:item.question||''}]);
-  const byAI=hit?.origin==='agent'||hit?.field==='text'&&ai;
+  const context=item.question||(!ai&&item.excerpt);
+  const byAI=hit?hit.origin==='agent'||hit.field==='text'&&ai:!context&&(item.origin==='agent'||!item.text&&ai);
   const preview=el('strong'),byline=el('small','rw-row-meta');
   byline.append(mark(el('span','rw-kind'),()=>byAI?t('reflection.answer'):t('reflection.title')),
     mark(el('time'),()=>timestamp(item.updatedAt||item.createdAt)));
   if(hit)preview.append(hit.before,el('mark','',hit.match),hit.after);
-  else preview.textContent=item.question||(!ai&&item.excerpt)||item.text||t('reflection.answer');
+  else preview.textContent=context||item.text||t('reflection.answer');
   pick.append(byline,preview,mark(el('small','rw-note-book'),()=>title(booksById.get(item.bookId)||item)));
   pick.addEventListener('click',()=>reflections.show(item));node.append(pick);
   return node;
@@ -229,6 +230,15 @@ export function mountReadingWorkspace({root,api,getSession,getOwner,getBooks,ope
   Object.assign(view,{query:'',bookId:'',kind:'',topicId:'',questionsOnly:false});
   search.value='';shown=100;updateUrl();paintNotes();search.focus();
  }
+ const reflectionTitle=item=>title(booksById.get(item.bookId)||item);
+ function matchingNotes(){
+  refreshIndex();
+  const rows=workspaceNotes(notes,view,index.display,noteAliases);
+  const extra=view.query.trim()&&!view.topicId&&!view.questionsOnly?
+    filterReflections(index.independent,{query:view.query,title:reflectionTitle})
+      .filter(item=>(!view.bookId||item.bookId===view.bookId)&&(!view.kind||item.sourceKind===view.kind)):[];
+  return {rows,extra};
+ }
  function paintNotes(){
   if(disposed||!getSession()?.user)return;
   if(!analysisPane.hidden)renderScope();
@@ -236,11 +246,8 @@ export function mountReadingWorkspace({root,api,getSession,getOwner,getBooks,ope
   const filterCount=[view.bookId,view.kind,view.topicId].filter(Boolean).length;
   mark(filterToggle,()=>t('ws.filters')+(filterCount?' · '+number(filterCount):''));
   for(const child of [...list.children])if(!child.classList.contains('rw-note-row'))child.remove();
-  refreshIndex();
-  const rows=workspaceNotes(notes,view,index.display,noteAliases),visible=rows.slice(0,shown),visibleKeys=new Set(visible.map(n=>n.key));
-  const extra=view.query.trim()&&!view.topicId&&!view.questionsOnly?
-    filterReflections(index.independent,{query:view.query,title:item=>title(booksById.get(item.bookId)||item)})
-      .filter(item=>(!view.bookId||item.bookId===view.bookId)&&(!view.kind||item.sourceKind===view.kind)):[];
+  const {rows,extra}=matchingNotes();
+  const visible=rows.slice(0,shown),visibleKeys=new Set(visible.map(n=>n.key));
   const count=rows.length+extra.length;
   if(!current()&&!noteLoad.loading&&rows[0]){
    readingDetail=false;view.noteKey=rows[0].key;
@@ -537,7 +544,18 @@ export function mountReadingWorkspace({root,api,getSession,getOwner,getBooks,ope
  function provenance(candidate){return mark(el('p','rw-small'),()=>t('ws.'+(candidate?.kind==='review'?'reviewKind':candidate?.kind==='compare'?'compareKind':'searchKind'))+' · '+timestamp(candidate?.createdAt));}
  function renderResults(){results.replaceChildren();savedResults.replaceChildren();const pending=(meta.candidates||[]).filter(c=>c.status==='candidate');if(pending.length)results.append(ui('h2','','candidate'));for(const candidate of pending){const box=el('article','rw-candidate');box.append(provenance(candidate));for(const item of candidate.items){const row=el('div','rw-candidate-item');if(item.type)row.append(ui('span','rw-meta',item.type));row.append(el('p','',item.text));const refs=el('div','rw-evidence-list');refs.append(...item.noteKeys.map(evidence));row.append(refs);const action=nextAction(item);if(action)row.append(action);box.append(row);}if(!candidate.items.length)box.append(ui('p','','noEvidence'));const actions=el('div','rw-candidate-actions'),adopt=button('adopt','rw-outline',()=>void change('adopt-candidate',{candidateId:candidate.id}));adopt.disabled=!candidate.items.length;actions.append(adopt,button('dismiss','rw-link',()=>void change('dismiss-candidate',{candidateId:candidate.id})));box.append(historicalEvidence(candidate),actions);results.append(box);}if(meta.relations?.length){savedResults.append(ui('h2','','adopted'));for(const item of meta.relations){const row=el('article','rw-adopted'),candidate=meta.candidates.find(c=>c.id===item.candidateId);row.append(provenance(candidate));if(item.type)row.append(ui('span','rw-meta',item.type));row.append(el('p','',item.text));const action=nextAction(item);if(action)row.append(action);const refs=el('div','rw-evidence-list');refs.append(...item.noteKeys.map(evidence));row.append(historicalEvidence(meta.candidates.find(c=>c.id===item.candidateId)),refs,button('removeRelation','rw-link',()=>void change('remove-relation',{relationId:item.id})));savedResults.append(row);}}prune();}
  function download(contents,type,name){const url=URL.createObjectURL(new Blob([contents],{type})),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
- function exportMarkdown(){const rows=workspaceNotes(notes,view,meta,noteAliases);download(notebookMarkdown(rows,{title:t('ws.notesTitle'),metadata:meta,baseUrl:window.location.origin,labels:{understanding:t('ws.understandings'),annotation:t('ws.annotation'),comment:t('ws.comment'),question:t('ws.question'),highlight:t('ws.highlight'),quote:t('ws.quotation'),'quote.original':t('ws.original'),'quote.translation':t('ws.translation'),source:t('ws.source'),openBook:t('notebook.openBook'),sourceUnavailable:t('ws.unknownSource')}}),'text/markdown;charset=utf-8','leafhour-notes.md');}
+ function exportMarkdown(){
+  const {rows,extra}=matchingNotes(),baseUrl=window.location.origin;
+  const labels={
+   understanding:t('ws.understandings'),annotation:t('ws.annotation'),comment:t('ws.comment'),
+   question:t('ws.question'),highlight:t('ws.highlight'),quote:t('ws.quotation'),
+   'quote.original':t('ws.original'),'quote.translation':t('ws.translation'),
+   source:t('ws.source'),openBook:t('notebook.openBook'),sourceUnavailable:t('ws.unknownSource')
+  };
+  const sections=[notebookMarkdown(rows,{title:t('ws.notesTitle'),metadata:index.display,baseUrl,labels})];
+  if(extra.length)sections.push(reflectionsMarkdown(extra,{baseUrl,title:reflectionTitle,book:item=>booksById.get(item.bookId)}));
+  download(sections.join('\n'),'text/markdown;charset=utf-8','leafhour-notes.md');
+ }
  async function exportState(){const at=ticket();try{const result=await api(endpoint+'/export');if(alive(at))download(JSON.stringify(result,null,2),'application/json','leafhour-reading-workspace.json');}catch(error){if(alive(at))errorMessage(error);}}
  async function importState(file){if(!file)return;if(file.size>2500000){message('reduceScope',true);return;}if(!window.confirm(t('ws.restoreConfirm')))return;const at=ticket();try{const backup=JSON.parse(await file.text());if(!alive(at))return;const result=await api(endpoint+'/import',{backup,baseRevision:meta.revision});if(!alive(at))return;meta=result;detailKey=null;paint();message('saved');}catch(error){if(alive(at))errorMessage(error);}finally{importFile.value='';}}
  async function loadSummary(){const at=ticket(),revision=++loadRevision;paint();try{const result=await api('/api/library/reading-summary?'+new URLSearchParams({month:view.month,timeZone}));if(!alive(at)||revision!==loadRevision)return;summary=result;paint();}catch(error){if(alive(at)&&revision===loadRevision){failed=true;errorMessage(error);retry.hidden=false;paint();}}}
