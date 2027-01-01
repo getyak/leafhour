@@ -185,6 +185,8 @@ struct ListeningBar: View {
     @Bindable var listening: DesktopListening
     var palette: ReadingPalette
     var detached = false
+    var compact = false
+    @State private var showFullControls = false
     var locate: () -> Void
     var ask: (() -> Void)?
     var showTranslation: Binding<Bool>?
@@ -205,8 +207,19 @@ struct ListeningBar: View {
             } else {
                 HStack(spacing: 12) {
                     transport
-                    nowPlaying
-                    tools
+                    if compact && !showFullControls {
+                        Button(action: locate) { icon("location.circle") }
+                            .accessibilityLabel(Text(locateTitle)).help(locateTitle)
+                    } else {
+                        nowPlaying
+                        tools
+                    }
+                    if compact {
+                        Button { showFullControls.toggle() } label: {
+                            icon(showFullControls ? "chevron.down" : "ellipsis")
+                        }
+                        .accessibilityLabel(showFullControls ? Text("Compact player") : Text("Show player controls"))
+                    }
                 }
             }
         }
@@ -214,7 +227,7 @@ struct ListeningBar: View {
         .foregroundStyle(palette.accent)
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
-        .frame(maxWidth: 820, minHeight: 58)
+        .frame(maxWidth: compact && !showFullControls && listening.error == nil ? 200 : 820, minHeight: 58)
         .background(palette.panel, in: .rect(cornerRadius: 16))
         .overlay {
             RoundedRectangle(cornerRadius: 16)

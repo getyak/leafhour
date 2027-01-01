@@ -51,6 +51,7 @@ struct LeafhourMacApp: App {
         .commands {
             SidebarCommands()
             LibraryImportCommands()
+            DesktopReadingCommands()
             DesktopReleaseCommands(updater: releaseUpdater, downloadsURL: leafhourDownloadsURL)
             ListeningWindowCommands(library: library, presentation: listeningCompanion)
         }

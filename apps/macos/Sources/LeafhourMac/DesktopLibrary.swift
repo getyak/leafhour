@@ -110,6 +110,7 @@ final class DesktopLibrary {
     let offlineSaves = OfflineBookSaves()
     let bookUploads = DesktopBookUploads()
     private(set) var bookImport: DesktopBookImport?
+    let readingDefaults: UserDefaults
     let agentSettings: AgentSettings
     let covers: CloudCoverCache
     let shelfThumbnails = ShelfThumbnails()
@@ -136,6 +137,7 @@ final class DesktopLibrary {
          cloud: CloudLibraryClient? = nil, resources: Bundle = .main, defaults: UserDefaults = .standard) {
         self.root = root
         self.resources = resources
+        self.readingDefaults = defaults
         self.agentSettings = AgentSettings(defaults: defaults)
         self.atmosphere = DesktopAtmosphere(defaults: defaults, resources: resources)
         self.covers = CloudCoverCache(directory: root.appendingPathComponent("Covers", isDirectory: true))

@@ -10,9 +10,11 @@ struct DesktopTranslationViewport {
     let height: CGFloat
     let width: CGFloat
     let frames: [String: CGRect]
+    var options = DesktopReadingOptions()
+    var pages: DesktopPagePlan.Window?
 
     static func usesColumns(width: CGFloat, preferences: ReaderPreferences) -> Bool {
-        preferences.parallelLayout == .columns && width >= max(560, preferences.fontSize * 24 + columnGap)
+        DesktopReadingOptions().columns(width: width, preferences: preferences) != nil
     }
 
     static func columnWidth(_ width: CGFloat) -> CGFloat { max(1, (width - columnGap) / 2) }
@@ -24,6 +26,12 @@ struct DesktopTranslationViewport {
     func futurePassages(in chapter: BookChapter, startingAt index: Int, bottom: inout CGFloat,
                         in book: LocalBook, preferences: ReaderPreferences) -> [Passage] {
         guard width > 0 else { return [] }
+        if let pages, pages.chapter == chapter.id {
+            bottom = CGFloat(pages.pageCount) * height
+            return chapter.passages.prefix(pages.lastPassage + 1).dropFirst(index).filter {
+                ReadingTranslationPlan.isPageText($0, in: book)
+            }
+        }
         let limit = height * 6
         var result: [Passage] = []
         for passage in chapter.passages.dropFirst(index) {
@@ -42,14 +50,14 @@ struct DesktopTranslationViewport {
     private func rowHeight(_ passage: Passage, book: LocalBook, preferences: ReaderPreferences) -> CGFloat {
         if passage.resourcePath != nil { return 450 }
         let font = desktopReadingFont(preferences.fontStyle,
-                                      size: preferences.fontSize + (passage.heading ? 3 : 0),
+                                      size: options.textSize(preferences, translated: false, heading: passage.heading),
                                       weight: passage.heading ? .semibold : .regular)
         let document = DesktopProseDocument(narration: DesktopNarrationText(passage.text, usesMarkdown: book.rendersMarkdown),
                                              font: font, lineSpacing: preferences.lineSpacing, color: .labelColor)
         let storage = NSTextStorage(attributedString: document.text)
         let layout = NSLayoutManager()
-        let measuredWidth = !passage.heading && Self.usesColumns(width: width, preferences: preferences)
-            ? Self.columnWidth(width) : width
+        let columns = options.columns(width: width, preferences: preferences)
+        let measuredWidth = passage.heading ? width : (columns?.original ?? width)
         let container = NSTextContainer(containerSize: NSSize(width: measuredWidth, height: .greatestFiniteMagnitude))
         container.lineFragmentPadding = 0
         storage.addLayoutManager(layout)
@@ -65,6 +73,7 @@ final class DesktopReadingTranslation {
         let chapter: String
         let visible: [String]
         let navigation: UUID
+        var pages: DesktopPagePlan.Window?
     }
 
     struct Unit: Sendable {
@@ -172,12 +181,12 @@ final class DesktopReadingTranslation {
         guard activation != nil, session.state.preferences.viewMode != .source,
               !session.loadingChapter, viewport.height > 0, viewport.width > 0 else { return }
         let chapter = session.chapter
-        let visibleIDs = viewport.visible
+        let visibleIDs = viewport.pages.map { viewport.visible.intersection($0.visible) } ?? viewport.visible
         let visible = chapter.passages.filter { visibleIDs.contains($0.id) }
         guard let last = visible.last,
               let index = chapter.passages.firstIndex(where: { $0.id == last.id }),
               let frame = viewport.frames[last.id] else { return }
-        let next = Window(chapter: chapter.id, visible: visible.map(\.id), navigation: session.navigationID)
+        let next = Window(chapter: chapter.id, visible: visible.map(\.id), navigation: session.navigationID, pages: viewport.pages)
         guard next != window else { return }
         invalidateWindow()
         window = next
