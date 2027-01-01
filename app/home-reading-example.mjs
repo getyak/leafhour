@@ -5,23 +5,23 @@ import {sampleForLocale,sampleSourceUrl} from './home-sample.mjs';
 const examples={
  en:{
   label:'Sample answer',
-  tao:['Why does the opening repeat “Way”?','The first “way” can be described. The enduring Way slips past any one description. Repeating the word makes you hear the difference.'],
-  alice:['Why does Alice want pictures or conversations?','She wants something to look at or a voice to listen to. A moment later, a talking rabbit gives her both.']
+  tao:['Where does “Way” turn into a verb?', 'I tried “speak” for the second “way.” Then I reached the next line. Can I do the same with “name”?'],
+  alice:['When does Alice get her conversation?', 'I was waiting for Alice to answer the Rabbit. Then I went back two words. Who is it talking to?']
  },
  'zh-Hans':{
   label:'回答示例',
-  tao:['两个“道”有什么不同？','第一个“道”指我们要谈的道。第二个“道”是动词，意思是说出来。试着把“可道”读成“能说清楚”，再看后半句。'],
-  alice:['爱丽丝为什么想看图画、听对话？','姐姐的书让她觉得无聊。她想有点东西可看，有个声音可听。紧接着，一只会说话的白兔就跑了过来。']
+  tao:['哪个“道”能读成“说”？', '我把“可道”念成“能说”。念到下一句又停住了。“名可名”，后一个“名”怎么念？'],
+  alice:['白兔开口，就算有对话了吗？', '我等着爱丽丝接话。往回看，才留意到白兔开口前那两个词，to itself。']
  },
  'zh-Hant':{
   label:'回答範例',
-  tao:['兩個「道」有什麼不同？','第一個「道」指我們要談的道。第二個「道」是動詞，意思是說出來。試著把「可道」讀成「能說清楚」，再看後半句。'],
-  alice:['愛麗絲為什麼想看圖畫、聽對話？','姊姊的書讓她覺得無聊。她想有些東西可看，有個聲音可聽。緊接著，一隻會說話的白兔就跑了過來。']
+  tao:['哪個「道」能讀成「說」？', '我把「可道」念成「能說」。念到下一句又停住了。「名可名」，後一個「名」怎麼念？'],
+  alice:['白兔開口，就算有對話了嗎？', '我等著愛麗絲接話。往回看，才留意到白兔開口前那兩個詞，to itself。']
  },
  ja:{
   label:'回答例',
-  tao:['二つの「道」はどう違う？','最初の「道」は、ここで語ろうとしている道を指します。次の「道」は「言葉で表す」という動詞です。「可道」を「言葉にできる」と読んでみてください。'],
-  alice:['アリスはなぜ絵や会話を欲しがるの？','姉の本に退屈したアリスは、目で楽しめるものや、耳を傾けたくなる声を求めています。そこへ、言葉を話す白ウサギが現れます。']
+  tao:['どの「道」を「語る」と読む？', '「可道」を「語れる」と読んでみた。次の「名可名」でまた立ち止まった。二つ目の「名」はどう読もう。'],
+  alice:['ウサギが口をきけば、もう会話？', 'アリスの返事を待っていた。少し戻ってみると、ウサギのせりふの直前に to itself とある。']
  }
 };
 

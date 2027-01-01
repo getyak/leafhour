@@ -226,7 +226,12 @@ export function createUiLocale({
     return state.effective;
   };
   const getUiLinkLocale=()=>(firstSettled?state.preference:resolveTarget().preference)==='system'?null:getUiNavigationLocale();
-  const uiHref=url=>getUiLinkLocale()===null?withoutUiParam(url):withUiParam(url,getUiNavigationLocale());
+  const uiHref=(url,{keepPageLocale=false}={})=>{
+    // A reader following a citation can carry the explicit page language
+    // without persisting a preference or freezing the browser's system mode.
+    const page=keepPageLocale&&state.source==='page'&&readUiParam(getLocation().href).code===getUiNavigationLocale();
+    return !page&&getUiLinkLocale()===null?withoutUiParam(url):withUiParam(url,getUiNavigationLocale());
+  };
   const readSessionPreference=()=>{try{const value=sessionStorage?.getItem?.(UI_SESSION_PREFERENCE_KEY);return isUiPreference(value)?value:null;}catch{return null;}};
   const readPreference=()=>{
     const session=readSessionPreference();if(session)return session;
@@ -640,7 +645,7 @@ export const onUiLocaleChange=fn=>uiLocale.onUiLocaleChange(fn);
 export const onUiLocaleStateChange=fn=>browserAccountUi.onUiLocaleStateChange(fn);
 export const onUiLocaleFault=fn=>uiLocale.onUiLocaleFault(fn);
 export const onBeforeUiPopstate=fn=>uiLocale.onBeforeUiPopstate(fn);
-export const uiHref=url=>uiLocale.uiHref(url);
+export const uiHref=(url,options)=>uiLocale.uiHref(url,options);
 export const bindUi=root=>uiLocale.bindUi(root);
 export const retryUiLocale=()=>browserAccountUi.retryUiLocale();
 export const requestAccountUiLocale=(code,options)=>uiLocale.requestAccountUiLocale(code,options);

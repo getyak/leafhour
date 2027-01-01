@@ -4,6 +4,7 @@ import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createLibraryService} from '../server/library-service.mjs';
+import {sampleForLocale,sampleSource} from '../app/home-sample.mjs';
 import {closeReadingFor} from '../app/reader-close-reading.mjs';
 import {hasEncounteredRabbit,passageReadingCues,rabbitReadingContext,rabbitSourcePassages,uniqueQuoteRange,watchQuote} from '../app/reader-close-reading-source.mjs';
 
@@ -13,6 +14,8 @@ test('the editorial note resolves to one exact passage in the public Alice editi
   const library=await createLibraryService({dataDir});
   const book=await library.getBook(null,'gutenberg-alice');
   const passages=book.sections.flatMap(section=>section.paragraphs.map(passage=>({...passage,chapterId:section.chapterId})));
+  const sample=sampleSource(sampleForLocale('zh-Hans'));
+  assert.ok(passages.find(p=>p.id===sample.passageId).original.includes(sample.text));
   const matches=passages.filter(passage=>closeReadingFor(book,passage,'en'));
   assert.deepEqual(matches.map(passage=>passage.id),['01b38ea4c710a84b-p00010']);
   const [passage]=matches;

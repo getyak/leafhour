@@ -32,8 +32,10 @@ dialog.reader-close-reading {
   margin: 5px 0 12px;
   font: 500 clamp(22px, 3vw, 28px)/1.35 var(--book, var(--font-serif));
   letter-spacing: 0;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
+.reader-close-reading .close-reading-body { text-wrap: balance; }
 .reader-close-reading .close-reading-body, .close-reading-translation p {
   margin: 0;
   color: var(--ink);
@@ -67,21 +69,19 @@ dialog.reader-close-reading {
 .close-reading-translation { margin: 0 0 18px; }
 .close-reading-translation h3 { margin: 0 0 6px; color: var(--muted); font: 550 12px/1.4 var(--interface); }
 .close-reading-translation .close-reading-unavailable { color: var(--muted); }
-.close-reading-return {
-  position: fixed;
-  z-index: 12;
-  inset: auto auto max(20px, env(safe-area-inset-bottom)) 50%;
-  transform: translateX(-50%);
-  max-width: calc(100vw - 40px);
+.close-reading-actions { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.close-reading-actions button + button { color: var(--muted); font-weight: 400; }
+.reader-rail #open-book-info:has(+ .close-reading-return:not([hidden])) { display: none; }
+.reader-rail .close-reading-return {
+  justify-self: center;
   min-height: 44px;
-  padding: 0 17px;
-  border: 1px solid var(--line);
-  border-radius: 30px;
-  background: var(--panel);
-  box-shadow: var(--shadow-popover);
+  padding: 0 8px;
+  background: none;
+  border: 0;
   color: var(--accent);
-  font: 550 13px/1.4 var(--interface);
+  font: 550 14px/1.4 var(--interface);
 }
+.close-reading-return::before { content: '↩ '; }
 ::highlight(close-reading-source) {
   background: color-mix(in srgb, var(--accent) 20%, var(--paper));
   color: var(--ink);

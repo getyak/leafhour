@@ -10,7 +10,7 @@ function setup({getSession=()=>({user:{id:'owner'}}),getOwner=()=> 'owner:1',sav
  win.location=new URL(url);win.history={state:{},replaceState(state,_title,url){this.state=state;win.location=new URL(url,win.location);},pushState(state,title,url){this.replaceState(state,title,url);}};
  const entries=new Map(stored||[]),storage={get length(){return entries.size;},key:i=>[...entries.keys()][i],getItem:k=>entries.get(k)||null,setItem:(k,v)=>entries.set(k,v),removeItem:k=>entries.delete(k)};
  let meta={revision:0,topics:[{id:'topic',name:'Topic'}],recordStates:{},candidates:[],relations:[],capabilities:{generation:true},...initialMeta};const calls=[];
- const api=async(path,body)=>{calls.push({path,body});if(body)return post?.(path,body,{get meta(){return meta;},set meta(v){meta=v;}})||meta;const override=get?.(path);if(override!==undefined)return override;if(path.includes('/reading-summary?'))return {month:new URL(path,'https://leafhour.com').searchParams.get('month'),days:[],books:[],durationSeconds:0,allTime:{durationSeconds:0}};if(path.includes('/notebook?'))return {books:[{bookId:'b',title:'Book'}],entries:[{book:{bookId:'b',title:'Book'},records:{bookId:'b',contentVersion:'v',comments:[{id:'one',origin:'user',text:'Saved',revision:savedRevision,contentVersion:'v',createdAt:'2026-10-29T00:00:00Z',passageId:'p'},{id:'two',origin:'user',text:'Other',revision:0,createdAt:'2026-10-28T00:00:00Z',passageId:'p'}],questions:[],highlights:[]}}],failed:[],completed:1,total:1,nextCursor:null};return meta;};
+ const api=async(path,body)=>{calls.push({path,body});if(body)return post?.(path,body,{get meta(){return meta;},set meta(v){meta=v;}})||meta;const override=get?.(path);if(override!==undefined)return override;if(path==='/api/library/reflections')return {items:[]};if(path.includes('/reading-summary?'))return {month:new URL(path,'https://leafhour.com').searchParams.get('month'),days:[],books:[],durationSeconds:0,allTime:{durationSeconds:0}};if(path.includes('/notebook?'))return {books:[{bookId:'b',title:'Book'}],entries:[{book:{bookId:'b',title:'Book'},records:{bookId:'b',contentVersion:'v',comments:[{id:'one',origin:'user',text:'Saved',revision:savedRevision,contentVersion:'v',createdAt:'2026-10-29T00:00:00Z',passageId:'p'},{id:'two',origin:'user',text:'Other',revision:0,createdAt:'2026-10-28T00:00:00Z',passageId:'p'}],questions:[],highlights:[]}}],failed:[],completed:1,total:1,nextCursor:null};return meta;};
  let bookReads=0;const root=document.querySelector('main'),controller=mountReadingWorkspace({root,document,window:win,storage,api,retryEntry,getSession,getOwner,getBooks:()=>{bookReads++;return books;},openAuth(){}});controller.update();
  return {root,controller,calls,entries,storage,document,win,bookReads:()=>bookReads};
 }
@@ -336,4 +336,33 @@ test('filtering the mobile list and reloading cannot open the automatically sele
   click(reopened.root.querySelector('.rw-note-pick'));
   assert.equal(reopened.win.location.searchParams.has('note'),true);
  }finally{env.controller.dispose();reopened?.controller.dispose();}
+});
+
+
+test('one search finds linked and standalone additions without duplicating projected notebook history',async()=>{
+ const createdAt='2026-10-29T12:00:00Z',first={id:'first',createdAt,text:'在笔记里写下'};
+ const base={bookId:'b',sourceKind:'comment',sourceId:'one',contentVersion:'v',entries:[],createdAt,origin:'user'};
+ const items=[
+  {...base,id:'later-one',contentVersion:'legacy-unverified',text:first.text,entries:[{...first,id:'second',text:'在旧窗口续写'}]},
+  {...base,id:'mark',revisit:true,text:'',entries:[{...first,id:'third',origin:'agent',text:'另一种读法'}]},
+  {...base,id:'stray',sourceId:'other',sourceKind:'passage',text:'散在页边的想法'},
+  {...base,id:'old',contentVersion:'v0',text:'旧版本的怀表'}
+ ];
+ const env=setup({initialMeta:{recordStates:{[key('one')]:{understandings:[first],topicIds:[]}}},
+  get:path=>path==='/api/library/reflections'?{items}:undefined});
+ try{
+  await tick();
+  const search=env.root.querySelector('.rw-tools').querySelector('input');
+  assert.equal(env.root.querySelector('.rw-history').children.length,3);
+  assert.equal(env.root.querySelector('.rw-capture').getAttribute('aria-pressed'),'true');
+  for(const term of ['在旧窗口','在笔记里','另一种读法','散在页边','旧版本']){
+   input(search,term);
+   const picks=env.root.querySelectorAll('.rw-note-pick');
+   assert.equal(picks.length,1,term);
+   assert.equal(picks[0].querySelector('mark').textContent,term);
+   if(term==='另一种读法')assert.equal(picks[0].querySelector('.rw-hit-label').textContent,'AI');
+   assert.equal(!!picks[0].closest('.rw-reflection-row'),['散在页边','旧版本'].includes(term));
+  }
+  assert.equal(env.calls.filter(row=>row.body).length,0);
+ }finally{env.controller.dispose();}
 });
