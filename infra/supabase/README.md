@@ -71,3 +71,11 @@ Before producing the final trusted receipts:
 5. Only after all gates pass, perform the separately recorded production environment/deployment change and same-origin HTTPS/book/account acceptance. Retain the old environment and source. Any rollback after new target writes must reconcile those writes first; switching back blindly can discard new reading history.
 
 Temporary export roles must again be retired and read back absent after the final export. The existing iPhone production origin can remain `https://leafhour.com`; server-only dependency changes do not require a new native package. No final freeze, complete-file activation or production acceptance has been performed yet.
+
+## PostgREST memory
+
+The REST container has a 256 MiB RAM limit. Podman's 384 MiB combined limit keeps the swap allowance at 128 MiB on hosts with swap. Neither setting reserves memory or enables host swap. Shelf reads can overlap across books and a single document can be large, so a row limit alone cannot bound memory use.
+
+For an existing deployment, compare the installed REST Quadlet with the reviewed source and check host headroom first. Stage the new unit with its network file and validate it with `QUADLET_UNIT_DIRS=<staging-directory> /usr/lib/systemd/system-generators/podman-system-generator --dryrun`. Install just the REST Quadlet in the configuration mirror and system unit directory, then run `systemctl daemon-reload`. For a running container, apply the same limits with `podman update --memory=256m --memory-swap=384m leafhour-data-rest`. Reloading systemd alone leaves the running container's limit unchanged.
+
+Verify the generated unit and inspect the running container's own cgroup v2 directory using its PID and `/proc/<pid>/cgroup`. Check `memory.max` (268435456), `memory.swap.max` (134217728), `memory.current`, `memory.peak` and `memory.events`. Compare the container ID, process start time and OOM counters before and after a normal shelf read. For rollback, restore the previous Quadlet copies and reload systemd. Only lower the live limit when usage is safely below the previous ceiling.

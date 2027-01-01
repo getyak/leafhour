@@ -12,7 +12,7 @@ Network=leafhour-data.network
 NetworkAlias=rest
 EnvironmentFile=/etc/leafhour-data/rest.env
 LogDriver=none
-PodmanArgs=--memory=128m --pids-limit=256
+PodmanArgs=--memory=256m --memory-swap=384m --pids-limit=256
 
 [Service]
 Restart=on-failure
