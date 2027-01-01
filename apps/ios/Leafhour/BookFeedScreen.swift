@@ -7,11 +7,12 @@ struct ShelfBookFeedRequest: Identifiable {
     let entry: BookFeedEntry
     let contextID: UUID
     let owner: String
+    let visit = BookFeedVisit()
 }
 
 struct BookFeedScreen: View {
     private enum Sheet: String, Identifiable {
-        case index, source, privacy
+        case index, privacy
         var id: String { rawValue }
     }
 
@@ -23,8 +24,7 @@ struct BookFeedScreen: View {
     @State private var visibleID: String?
     @State private var sheet: Sheet?
     @State private var pendingSelection: String?
-    @State private var pendingContinuation = false
-    @State private var openingReader = false
+    @State private var interacting: Set<String>
     @State private var readerError = false
     @State private var choices: [String: Int] = [:]
     @State private var expanded: Set<String> = []
@@ -34,8 +34,8 @@ struct BookFeedScreen: View {
     let entry: BookFeedEntry
     let owner: String
     let cloud: CloudLibraryClient?
-    let original: () async -> URL?
-    let onContinue: () async -> Bool
+    let visit: BookFeedVisit
+    let onContinue: (BookFeedLanding) -> Bool
 
     private let cards = BookFeedEditorial.cards
     private let endID = "end-of-chapter"
@@ -44,11 +44,15 @@ struct BookFeedScreen: View {
     private var progress: BookFeedProgress { (try? JSONDecoder().decode(BookFeedProgress.self, from: storedProgress)) ?? BookFeedProgress() }
 
     init(book: LocalBook, owner: String, entry: BookFeedEntry, cloud: CloudLibraryClient?,
-         original: @escaping () async -> URL?, onContinue: @escaping () async -> Bool) {
+         visit: BookFeedVisit, onContinue: @escaping (BookFeedLanding) -> Bool) {
+        self.visit = visit
+        _expanded = State(initialValue: visit.expanded)
+        _choices = State(initialValue: visit.choices)
+        _interacting = State(initialValue: visit.interacting)
+        _plays = State(initialValue: visit.plays)
         self.entry = entry
         self.owner = owner
         self.cloud = owner == "device" ? nil : cloud
-        self.original = original
         self.onContinue = onContinue
         let storageKey = "leafhour.book-feed.v1.\(owner).\(book.id).\(book.sourceVersion).\(entry.id)"
         _storedProgress = AppStorage(wrappedValue: Data(), storageKey)
@@ -61,7 +65,7 @@ struct BookFeedScreen: View {
             bar
             GeometryReader { geometry in
                 let deck = typeSize <= .xLarge && geometry.size.height >= 570
-                stream(cardHeight: deck ? min(470, geometry.size.height * 0.61) : 0, snaps: deck)
+                stream(cardHeight: deck ? min(414, geometry.size.height * 0.55) : 0, snaps: deck)
             }
         }
         .background(Color.shelfPaper.ignoresSafeArea())
@@ -73,20 +77,7 @@ struct BookFeedScreen: View {
         .sheet(item: $sheet, onDismiss: finishSheetDismissal) { destination in
             sheetContent(destination)
         }
-        .onDisappear { cancelPlay() }
-        .disabled(openingReader)
-        .overlay {
-            if openingReader {
-                ProgressView(copy("正在打开原文…", "Opening the reader…"))
-                    .padding(20).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
-            }
-        }
-        .task(id: openingReader) {
-            guard openingReader else { return }
-            let opened = await onContinue()
-            if !Task.isCancelled { readerError = !opened }
-            openingReader = false
-        }
+        .onDisappear { rememberVisit() }
         .alert(copy("暂时无法继续阅读", "Couldn't open the reader"), isPresented: $readerError) {
             Button(copy("好", "OK"), role: .cancel) {}
         } message: {
@@ -103,8 +94,8 @@ struct BookFeedScreen: View {
                 .accessibilityIdentifier("book-feed-close")
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(copy("书中思想", "Book Ideas")).font(.subheadline.weight(.semibold))
-                Text(BookFeedEditorial.title(language)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(BookFeedEditorial.title(language)).font(.system(.subheadline, design: .serif)).lineLimit(1)
+                Text(BookFeedEditorial.chapter(language)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 4)
             if let activeIndex {
@@ -118,12 +109,12 @@ struct BookFeedScreen: View {
             }.accessibilityLabel(copy("思想目录", "Ideas index"))
                 .accessibilityIdentifier("book-feed-index")
         }.buttonStyle(.plain)
-            .padding(.horizontal, 12).padding(.vertical, 4)
+            .padding(.horizontal, 14).padding(.vertical, 6)
     }
 
     private func stream(cardHeight: CGFloat, snaps: Bool) -> some View {
         ScrollView(.vertical) {
-            LazyVStack(spacing: 10) {
+            LazyVStack(spacing: 18) {
                 ForEach(cards) { card in
                     BookFeedCardView(
                         card: card,
@@ -141,30 +132,57 @@ struct BookFeedScreen: View {
                         related: cards.first { $0.id == card.related },
                         onExpand: { toggleExplanation(for: card.id) },
                         onSave: { saveProgress { $0.toggleSaved(card.id) } },
-                        onSource: { sheet = .source },
+                        interacting: interacting.contains(card.id),
+                        onInteraction: { if interacting.remove(card.id) == nil { interacting.insert(card.id) } },
+                        onSource: { open(card.id, listen: false) },
+                        onListen: entry.source.excerpt == nil ? nil : { open(card.id, listen: true) },
                         onJump: move
                     )
                     .frame(minHeight: cardHeight, alignment: .topLeading)
-                    .background(BookFeedPalette.surface(card.theme, scheme: colorScheme), in: .rect(cornerRadius: 28))
+                    .background {
+                        Rectangle().fill(Color.shelfTile)
+                            .overlay { Rectangle().strokeBorder(.primary.opacity(0.09), lineWidth: 0.5) }
+                            .shadow(color: .black.opacity(0.08), radius: 1, y: 1)
+                            .shadow(color: .black.opacity(0.07), radius: 6, x: 1, y: 4)
+                    }
                     .id(card.id)
                 }
                 ending.frame(minHeight: cardHeight, alignment: .topLeading).id(endID)
             }
             .scrollTargetLayout()
             .frame(maxWidth: 640)
-            .padding(.horizontal, 10)
+            .padding(.horizontal, 18)
             .frame(maxWidth: .infinity)
         }
         .contentMargins(.vertical, 6, for: .scrollContent)
         .scrollPosition(id: $visibleID, anchor: .top)
-        .modifier(BookFeedScrollBehavior(isEnabled: snaps && !(visibleID.map { expanded.contains($0) || plays[$0] != nil } ?? false)))
+        .modifier(BookFeedScrollBehavior(isEnabled: snaps && !(visibleID.map { expanded.contains($0) || interacting.contains($0) } ?? false)))
         .scrollIndicators(snaps ? .hidden : .visible)
         .accessibilityIdentifier("book-feed-pages")
         .accessibilityAction(named: Text(copy("下一条思想", "Next idea"))) { navigateBy(1) }
         .accessibilityAction(named: Text(copy("上一条思想", "Previous idea"))) { navigateBy(-1) }
     }
 
-    @Environment(\.colorScheme) private var colorScheme
+    private func rememberVisit() {
+        cancelPlay()
+        visit.expanded = expanded
+        visit.interacting = interacting
+        visit.choices = choices
+        visit.plays = plays
+    }
+
+    private func open(_ cardID: String, listen: Bool) {
+        // All six perspectives in the opening pack cite exactly this verified
+        // passage. Use the tapped card, never the scroll view's leading ID.
+        guard cards.contains(where: { $0.id == cardID }) else { return }
+        rememberVisit()
+        let landing = BookFeedLanding(cardID: cardID, source: entry.source, listen: listen)
+        if onContinue(landing) {
+            saveProgress { $0.lastCardID = landing.cardID }
+        } else {
+            readerError = true
+        }
+    }
 
     private func navigateBy(_ offset: Int) {
         let index = activeIndex ?? (visibleID == endID ? cards.count : 0)
@@ -180,7 +198,7 @@ struct BookFeedScreen: View {
                 .accessibilityAddTraits(.isHeader)
             Text(copy("回到开篇，看看卡斯是怎样提出这两种游戏的。", "Return to the opening to see how Carse introduced the two kinds of games."))
                 .font(.body).foregroundStyle(.secondary)
-            Button { sheet = .source } label: {
+            Button { if let last = cards.last { open(last.id, listen: false) } } label: {
                 Label(copy("读开篇原文", "Read the opening"), systemImage: "text.book.closed").frame(minHeight: 44)
             }.buttonStyle(.plain).foregroundStyle(Color.leafInk)
         }
@@ -193,11 +211,6 @@ struct BookFeedScreen: View {
             Group {
                 switch destination {
                 case .index: index
-                case .source:
-                    BookFeedSourceScreen(source: entry.source, language: language, original: original) {
-                        pendingContinuation = true
-                        sheet = nil
-                    }
                 case .privacy:
                     if let cloud { AccountPrivacyScreen(cloud: cloud, ownerID: owner) }
                 }
@@ -314,10 +327,6 @@ struct BookFeedScreen: View {
     private func finishSheetDismissal() {
         if let pendingSelection { move(pendingSelection) }
         pendingSelection = nil
-        if pendingContinuation {
-            pendingContinuation = false
-            openingReader = true
-        }
     }
 }
 
@@ -335,20 +344,12 @@ private struct BookFeedScrollBehavior: ViewModifier {
 }
 
 enum BookFeedType {
-    static func heading(_ language: InterfaceLanguage) -> Font {
-        if language == .chinese { return .custom("NotoSerifSC-Regular", size: 35, relativeTo: .largeTitle) }
-        return .system(.largeTitle, design: .serif, weight: .semibold)
+    static func prose(_ language: InterfaceLanguage) -> Font {
+        language == .chinese ? .custom("NotoSerifSC-Regular", size: 18, relativeTo: .body) : .system(.body, design: .serif)
     }
-}
 
-struct BookFeedActionStyle: ButtonStyle {
-    @Environment(\.colorScheme) private var colorScheme
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.body.weight(.semibold))
-            .padding(.horizontal, 16)
-            .foregroundStyle(colorScheme == .dark ? Color.black : Color.white)
-            .background(Color.leafInk.opacity(configuration.isPressed ? 0.80 : 1), in: Capsule())
+    static func heading(_ language: InterfaceLanguage) -> Font {
+        if language == .chinese { return .custom("NotoSerifSC-Regular", size: 29, relativeTo: .title) }
+        return .system(.title, design: .serif, weight: .medium)
     }
 }

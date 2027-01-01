@@ -176,17 +176,15 @@ struct LeafhourRootScreen: View {
                         if readingFromAnswer { tab = 1 }
                         else { tab = 0; shelfReturnID = UUID() }
                     }, feedOwner: model.account?.id ?? "device",
-                    introducesReading: model.firstReadingGuideSessionID == session.id).environment(model)
+                    introducesReading: model.firstReadingGuideSessionID == session.id, feedVisit: model.readerFeedVisit).environment(model)
             }
             .fullScreenCover(item: $model.shelfBookFeed, onDismiss: continueFromShelfFeed) { request in
                 BookFeedScreen(book: request.book, owner: request.owner, entry: request.entry, cloud: model.cloud,
-                               original: {
-                                   guard model.importAccountContext == request.contextID else { return nil }
-                                   return await model.bookFeedOriginal(for: request.book)
-                               },
-                               onContinue: {
+                               visit: request.visit, onContinue: { landing in
                                    guard model.importAccountContext == request.contextID,
                                          model.shelfBookFeed?.id == request.id else { return false }
+                                   guard request.entry.source == landing.source else { return false }
+                                   request.visit.landing = landing
                                    model.shelfBookFeedContinuation = request
                                    model.shelfBookFeed = nil
                                    return true
@@ -201,7 +199,8 @@ struct LeafhourRootScreen: View {
                 if model.shelfBookFeedContinuation?.id == request.id { model.shelfBookFeedContinuation = nil }
             }
             guard model.importAccountContext == request.contextID else { return }
-            if await !model.openBookFeedSource(request.entry.source, book: request.book),
+            guard let source = request.visit.landing?.source else { return }
+            if await !model.openBookFeedSource(source, book: request.book),
                model.importAccountContext == request.contextID {
                 model.message = L("书籍暂不可用")
             }

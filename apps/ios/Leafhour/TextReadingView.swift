@@ -37,6 +37,7 @@ struct TextReadingView: UIViewRepresentable {
     var isSurfaceVisible = true
     var translatedPassageIDs: Set<String> = []
     var originalRevealNavigationID: UUID? = nil
+    var feedEmphasis: ReadingAnchor? = nil
     var pageRequest: ReaderPageRequest? = nil
     var onPageRequestResult: ((UUID, ReaderPageRequestOutcome) -> Void)? = nil
     var onBookmark: ((ReadingAnchor) -> Void)? = nil
@@ -1578,12 +1579,19 @@ struct TextReadingView: UIViewRepresentable {
             guard let manager = textView.layoutManager as? ReaderPageLayoutManager else { return }
             let selected = parent.paragraphBatch?.quotes.filter { $0.anchor.chapterID == parent.session.chapter.id } ?? []
             let selectedIDs = Set(selected.map(\.anchor.passageID))
+            manager.isFeedArrival = false
             manager.paragraphHighlightRanges = spans.compactMap { span in
                 guard selectedIDs.contains(span.passage.id),
                       let range = paragraphRange(containing: NSRange(location: span.range.location, length: 1)),
                       let visible = selectedQuote(in: textView, range: range),
                       selected.contains(visible) else { return nil }
                 return range
+            }
+            if parent.paragraphBatch == nil, textView.selectedRange.length == 0,
+               let anchor = parent.feedEmphasis, anchor.chapterID == parent.session.chapter.id,
+               let span = spans.first(where: { !$0.isTranslation && $0.passage.id == anchor.passageID }) {
+                manager.isFeedArrival = true
+                manager.paragraphHighlightRanges = [span.range]
             }
             if UIAccessibility.isVoiceOverRunning { refreshParagraphAccessibility(in: textView) }
             let selectable = parent.paragraphBatch == nil
@@ -1792,6 +1800,7 @@ private final class ReaderPageLayoutManager: NSLayoutManager, ReaderSpeechPainti
             }
         }
     }
+    var isFeedArrival = false
     var paragraphHighlightRanges: [NSRange] = [] {
         didSet {
             guard oldValue != paragraphHighlightRanges else { return }
@@ -1816,8 +1825,11 @@ private final class ReaderPageLayoutManager: NSLayoutManager, ReaderSpeechPainti
         if let readingClip { context.clip(to: readingClip.offsetBy(dx: origin.x, dy: origin.y)) }
         super.drawBackground(forGlyphRange: glyphsToShow, at: origin)
         if let container = textContainers.first, !paragraphHighlightRanges.isEmpty {
+            let arrival = isFeedArrival
             UIColor { traits in
-                UIColor(red: 0.33, green: 0.59, blue: 0.48, alpha: traits.userInterfaceStyle == .dark ? 0.43 : 0.25)
+                let dark = traits.userInterfaceStyle == .dark
+                let alpha: CGFloat = arrival ? (dark ? 0.14 : 0.08) : (dark ? 0.43 : 0.25)
+                return UIColor(red: 0.33, green: 0.59, blue: 0.48, alpha: alpha)
             }.setFill()
             for range in paragraphHighlightRanges where NSMaxRange(range) <= (textStorage?.length ?? 0) {
                 let glyphs = NSIntersectionRange(glyphRange(forCharacterRange: range, actualCharacterRange: nil), glyphsToShow)

@@ -198,6 +198,7 @@ struct RecordsDocument: FileDocument {
 struct ShelfShareSelection: Identifiable {
     let id = UUID()
     let items: [LibraryShelfItem]
+    var backCover = false
 }
 
 struct ShelfSharePanel: View {
@@ -205,15 +206,24 @@ struct ShelfSharePanel: View {
     let selection: ShelfShareSelection
     @Bindable var model: LibraryModel
     @Environment(\.dismiss) private var dismiss
+    @State private var ordinaryShare = false
     @State private var preparation = ShelfShareFilePreparation()
     @State private var folder: URL?
     var body: some View {
         let _ = interfaceLocale
+        if !ordinaryShare, selection.items.count == 1, let item = selection.items.first,
+           selection.backCover || item.readingStatus == .finished {
+            BookBackCoverPanel(item: item, model: model, otherSharing: { ordinaryShare = true })
+        } else {
+            shareOptions
+        }
+    }
+    private var shareOptions: some View {
         let first = selection.items.first
         let single = selection.items.count == 1
         let content = NativeShareContent(title: single ? first?.title ?? L("书籍") : L("\(selection.items.count) 本书"), author: single ? first?.author ?? "" : "",
             text: single ? "" : selection.items.map(\.shareText).joined(separator: "\n\n"), attribution: L("书籍信息"), location: "", url: single ? first?.cloud?.publicReadingURL(origin: model.cloud.baseURL) : nil)
-        NativeBookSharePanel(initial: content, cloud: model.account == nil ? nil : model.cloud,
+        return NativeBookSharePanel(initial: content, cloud: model.account == nil ? nil : model.cloud,
             cloudBookID: single ? first?.cloud?.id ?? first?.local?.cloud?.bookID : nil,
             contentVersion: single ? first?.cloud?.contentVersion ?? first?.local?.cloud?.contentVersion : nil,
             allowsGift: single, giftCover: single ? first.map { model.coverResource($0) } : nil, files: preparation.files,

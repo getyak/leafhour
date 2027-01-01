@@ -23,14 +23,14 @@ struct ReaderListeningProjectionRequest: Sendable {
     let original: URL
     let translations: [String: ReadingTranslation]
 
-    @MainActor init(session: ReaderSession, speech: ReaderSpeech, browsingChapterID: String?) {
+    @MainActor init(session: ReaderSession, speech: ReaderSpeech, browsingChapterID: String?, forceOriginal: Bool = false) {
         let hasPlayback = speech.playing || speech.paused
         let independent = speech.prefersIndependentListeningResume
-        let mayResume = !hasPlayback && browsingChapterID == nil && (speech.allowsPositionResume || independent)
+        let mayResume = !forceOriginal && !hasPlayback && browsingChapterID == nil && (speech.allowsPositionResume || independent)
         key = Key(sessionID: ObjectIdentifier(session), sourceVersion: session.book.sourceVersion,
             chapterIndex: session.chapterIndex,
             requestedChapterID: browsingChapterID ?? (hasPlayback ? speech.chapterID : nil),
-            playbackLayer: hasPlayback ? speech.requestedLayer : (mayResume && independent ? session.state.listeningPosition?.layer : nil),
+            playbackLayer: forceOriginal ? "original" : hasPlayback ? speech.requestedLayer : (mayResume && independent ? session.state.listeningPosition?.layer : nil),
             viewMode: session.state.preferences.viewMode, translationVariant: session.state.preferences.translationVariant,
             contentRevision: session.contentRevision,
             savedPosition: mayResume ? session.state.listeningPosition : nil,
