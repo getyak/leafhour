@@ -24,6 +24,10 @@ struct DesktopSelectableProse: NSViewRepresentable {
     var onPassageClick: (() -> Void)? = nil
     var onClearPassage: (() -> Void)? = nil
     var copyPassage: (() -> Void)? = nil
+    var visibleText: DesktopVisibleText? = nil
+    var sourcePassage: String? = nil
+    var emphasis: NSRange? = nil
+    var onPoint: ((Int?) -> Void)? = nil
 
     func makeNSView(context: Context) -> DesktopProseTextView {
         let storage = NSTextStorage()
@@ -49,6 +53,8 @@ struct DesktopSelectableProse: NSViewRepresentable {
 
     func updateNSView(_ view: DesktopProseTextView, context: Context) {
         view.onSelection = onSelection
+        view.onPoint = onPoint
+        visibleText?.track(view, passage: sourcePassage)
         view.onSourceLine = onSourceLine
         view.originalTitle = originalTitle
         view.onOriginal = onOriginal
@@ -60,16 +66,20 @@ struct DesktopSelectableProse: NSViewRepresentable {
         if let storage = view.textStorage, !storage.isEqual(to: text) {
             let selection = view.selectedRange()
             let sameText = storage.string == text.string
+            view.setEmphasis(nil)
+            view.applyingDocument = true
             storage.setAttributedString(text)
             if sameText, selection.length > 0, NSMaxRange(selection) <= storage.length {
                 view.setSelectedRange(selection)
             }
+            view.applyingDocument = false
             view.invalidateIntrinsicContentSize()
         }
         if view.selectionReset != selectionReset {
             view.selectionReset = selectionReset
             view.clearSelection()
         }
+        view.setEmphasis(emphasis)
         view.sourcePoint = sourcePoint
         view.playbackPoint = playbackPoint
         view.followsPlayback = followsPlayback
@@ -102,9 +112,52 @@ final class DesktopProseTextView: NSTextView {
     var copyPassage: (() -> Void)?
     private var layoutReportPending = false
     private var reportedPlaybackLine: CGRect?
+    var onPoint: ((Int?) -> Void)?
+    var sourcePassage: String?
+    private var hoverArea: NSTrackingArea?
+    private var emphasis: NSRange?
+    var applyingDocument = false
     private var trackingMouse = false
     private var trackingTextAction = false
     private var clearingSelection = false
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let hoverArea { removeTrackingArea(hoverArea) }
+        let area = NSTrackingArea(rect: .zero, options: [.activeInKeyWindow, .inVisibleRect, .mouseMoved, .mouseEnteredAndExited],
+                                  owner: self, userInfo: nil)
+        addTrackingArea(area)
+        hoverArea = area
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        super.mouseMoved(with: event)
+        guard !trackingMouse, let onPoint, let manager = layoutManager, let container = textContainer else { return }
+        var point = convert(event.locationInWindow, from: nil)
+        point.x -= textContainerOrigin.x
+        point.y -= textContainerOrigin.y
+        let glyph = manager.glyphIndex(for: point, in: container)
+        guard glyph < manager.numberOfGlyphs, manager.lineFragmentUsedRect(forGlyphAt: glyph, effectiveRange: nil).contains(point)
+            else { onPoint(nil); return }
+        onPoint(manager.characterIndexForGlyph(at: glyph))
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        super.mouseExited(with: event)
+        onPoint?(nil)
+    }
+
+    func setEmphasis(_ range: NSRange?) {
+        guard range != emphasis, let manager = layoutManager else { return }
+        if let emphasis, NSMaxRange(emphasis) <= (string as NSString).length {
+            manager.removeTemporaryAttribute(.backgroundColor, forCharacterRange: emphasis)
+        }
+        emphasis = range
+        if let range, NSMaxRange(range) <= (string as NSString).length {
+            manager.addTemporaryAttribute(.backgroundColor, value: NSColor.controlAccentColor.withAlphaComponent(0.14),
+                                          forCharacterRange: range)
+        }
+    }
 
     override func menu(for event: NSEvent) -> NSMenu? {
         let standard = super.menu(for: event)
@@ -143,7 +196,7 @@ final class DesktopProseTextView: NSTextView {
     override func setSelectedRanges(_ ranges: [NSValue], affinity: NSSelectionAffinity, stillSelecting: Bool) {
         super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelecting)
         if trackingMouse && ranges.contains(where: { $0.rangeValue.length > 0 }) { trackingTextAction = true }
-        if !trackingMouse && !clearingSelection && !stillSelecting { reportSelection() }
+        if !applyingDocument && !trackingMouse && !clearingSelection && !stillSelecting { reportSelection() }
     }
 
     override func clicked(onLink link: Any, at charIndex: Int) {

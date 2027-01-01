@@ -4,10 +4,12 @@ import SwiftUI
 
 struct DesktopReadingSettings: View {
     private enum Tab: CaseIterable {
-        case paper, typography, translation
+        case paper, typography, translation, layout, comparison
 
         var title: LocalizedStringKey {
             switch self {
+            case .layout: "Layout"
+            case .comparison: "Compare"
             case .typography: "Text"
             case .paper: "Paper"
             case .translation: "Translation"
@@ -19,6 +21,7 @@ struct DesktopReadingSettings: View {
     var selectMode: (ReaderViewMode) -> Void
     var selectTarget: (ReadingLanguage) -> Void
     var selectLayout: (ReaderParallelLayout) -> Void
+    @Binding var options: DesktopReadingOptions
     var columnsFit: Bool
     var translationProblem: String?
     @Environment(\.colorScheme) private var systemAppearance
@@ -54,6 +57,8 @@ struct DesktopReadingSettings: View {
             .pickerStyle(.segmented)
             Group {
                 switch tab {
+                case .layout: layoutOptions
+                case .comparison: comparisonOptions
                 case .typography: typography
                 case .paper: papers
                 case .translation: translation
@@ -65,6 +70,61 @@ struct DesktopReadingSettings: View {
         .frame(width: 386)
         .fixedSize(horizontal: false, vertical: true)
         .tint(palette.accent)
+    }
+
+    private var layoutOptions: some View {
+        VStack(alignment: .leading, spacing: 13) {
+            choices("Reading mode", selection: $options.mode) {
+                Text("Scroll").tag(DesktopReadingOptions.Mode.scroll)
+                Text("Pages").tag(DesktopReadingOptions.Mode.pages)
+                Text("Focus").tag(DesktopReadingOptions.Mode.focus)
+            }
+            .accessibilityIdentifier("mac-reading-mode")
+            if options.mode == .pages {
+                choices("Page transition", selection: $options.motion) {
+                    Text("Slide").tag(DesktopReadingOptions.Motion.slide)
+                    Text("Fade").tag(DesktopReadingOptions.Motion.fade)
+                    Text("None").tag(DesktopReadingOptions.Motion.instant)
+                }
+                Text("Use ← →, swipe sideways or click a margin.").font(.caption).foregroundStyle(palette.muted)
+            } else if options.mode == .focus {
+                Text("Use ↑ ↓ for paragraphs and ← → for sentences.").font(.caption).foregroundStyle(palette.muted)
+            }
+            slider("Reading width (%)", value: $options.width, range: 75...145, identifier: "mac-reading-width")
+            Toggle("Immersive reading", isOn: $options.immersive)
+            if options.immersive {
+                Text("Move the pointer to the top to show the toolbar.").font(.caption).foregroundStyle(palette.muted)
+            }
+            Toggle("Compact player", isOn: $options.miniPlayer)
+        }
+    }
+
+    private var comparisonOptions: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("Original column width").font(.caption)
+                Spacer()
+                Text(options.sourceShare / 100, format: .percent).monospacedDigit()
+                Button("Equal columns") { options.sourceShare = 50 }.controlSize(.small)
+            }
+            Slider(value: $options.sourceShare, in: 30...70, step: 1) { Text("Original column width") }
+                .labelsHidden().controlSize(.small).accessibilityIdentifier("mac-column-width")
+            Grid(horizontalSpacing: 16, verticalSpacing: 8) {
+                GridRow {
+                    slider("Original size (%)", value: $options.sourceScale, range: 80...130, identifier: "mac-original-size")
+                    slider("Translation size (%)", value: $options.translationScale, range: 80...130, identifier: "mac-translation-size")
+                }
+                GridRow {
+                    slider("Original ink (%)", value: $options.sourceInk, range: 65...100, identifier: "mac-original-ink")
+                    slider("Translation ink (%)", value: $options.translationInk, range: 65...100, identifier: "mac-translation-ink")
+                }
+            }
+            if preferences.viewMode != .parallel || preferences.parallelLayout != .columns {
+                Text("Column widths apply to parallel text in two columns.").font(.caption).foregroundStyle(palette.muted)
+            }
+            Toggle("Highlight matching sentences", isOn: $options.linkSentences)
+            Text("Hold Option over a paragraph to preview its saved translation.").font(.caption).foregroundStyle(palette.muted)
+        }
     }
 
     private var typography: some View {

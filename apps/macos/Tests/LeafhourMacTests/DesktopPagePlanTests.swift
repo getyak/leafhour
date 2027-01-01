@@ -1,0 +1,265 @@
+import AppKit
+import SwiftUI
+import LeafhourCore
+import XCTest
+@testable import LeafhourMac
+
+final class DesktopPagePlanTests: XCTestCase {
+    func testRoleBasedSplitAndNarrowWindowFallback() throws {
+        var options = DesktopReadingOptions()
+        var preferences = ReaderPreferences()
+        preferences.parallelLayout = .columns
+        preferences.viewMode = .parallel
+        options.sourceShare = 65
+        let pair = try XCTUnwrap(options.columns(width: 1100, preferences: preferences))
+        XCTAssertEqual(pair.left + pair.right + DesktopTranslationViewport.columnGap, 1100)
+        XCTAssertGreaterThan(pair.left, pair.right)
+        XCTAssertEqual(pair.share(after: 900), 70)
+        preferences.parallelOrder = .translationFirst
+        let reversed = try XCTUnwrap(options.columns(width: 1100, preferences: preferences))
+        XCTAssertEqual(reversed.right, pair.left)
+        XCTAssertLessThan(reversed.share(after: 40), 65)
+        XCTAssertNil(options.columns(width: 450, preferences: preferences))
+        XCTAssertEqual(options.sourceShare, 65)
+        preferences.fontSize = 39
+        options.translationScale = 130
+        XCTAssertNil(options.columns(width: 750, preferences: preferences))
+        XCTAssertEqual(options.maximumWidth(preferences), 1000)
+    }
+
+    func testSettingsStayWithBookAndAccount() throws {
+        let suite = "LeafhourPageTests." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let key = DesktopReadingOptions.key(owner: "account-a", book: "one")
+        var options = DesktopReadingOptions()
+        options.mode = .pages
+        options.sourceShare = 62
+        options.motion = .fade
+        options.save(defaults, key: key)
+        XCTAssertEqual(DesktopReadingOptions.read(defaults, key: key), options)
+        for different in [DesktopReadingOptions.key(owner: "account-b", book: "one"),
+                          DesktopReadingOptions.key(owner: "account-a", book: "two"),
+                          DesktopReadingOptions.key(owner: nil, book: "one")] {
+            XCTAssertEqual(DesktopReadingOptions.read(defaults, key: different), DesktopReadingOptions())
+        }
+        defaults.set(Data([0,1]), forKey: key)
+        XCTAssertEqual(DesktopReadingOptions.read(defaults, key: key).mode, .scroll)
+    }
+
+    @MainActor func testSpokenLayerPaginationAndTranslationOnlyCursor() async throws {
+        let original = "Two brief words."
+        let translated = String(repeating: "这段译文很长。", count: 120)
+        let chapter = try chapter([original])
+        let translations = ["p0": ReadingTranslation(original: original, literal: "短句。", interpretive: translated)]
+        var preferences = ReaderPreferences()
+        preferences.viewMode = .source
+        preferences.parallelLayout = .columns
+        var layout = DesktopPagePlan.Layout(navigation: UUID(), revision: 0, width: 852, height: 300,
+            preferences: preferences, options: DesktopReadingOptions(),
+            spoken: DesktopSpokenLayers(passage: "p0", variant: .interpretive, showBoth: false))
+        let result = try await DesktopPagePlan.make(layout: layout, chapter: chapter, start: 0,
+                                                    markdown: false, translations: translations)
+        XCTAssertGreaterThan(result.pages.count, 2)
+        XCTAssertTrue(result.pages.joined().allSatisfy { $0.original == nil && $0.translation != nil })
+        let part = try XCTUnwrap(result.pages.last?.first)
+        let suite = "LeafhourPageTests." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let cursor = DesktopTranslatedCursor(defaults: defaults, key: "cursor")
+        cursor.save(part.anchor, text: translated, offset: part.translation?.location)
+        let offset = try XCTUnwrap(cursor.offset(part.anchor, text: translated))
+        XCTAssertNil(cursor.offset(part.anchor, text: translated + "新"))
+        XCTAssertEqual(result.index(for: part.anchor, translationOffset: offset), result.pages.count - 1)
+        layout.spoken?.showBoth = true
+        let both = try await DesktopPagePlan.make(layout: layout, chapter: chapter, start: 0,
+                                                  markdown: false, translations: translations)
+        XCTAssertNotNil(both.pages.first?.first?.original)
+        XCTAssertGreaterThan(both.index(for: part.anchor, translationOffset: offset), 0)
+        cursor.save(part.anchor, text: nil, offset: nil)
+        XCTAssertNil(cursor.offset(part.anchor, text: translated))
+    }
+
+    func testInputsAreModeScopedAndSwipeTurnsOnce() {
+        XCTAssertEqual(DesktopReadingStep.key(123, mode: .pages), .page(-1))
+        XCTAssertEqual(DesktopReadingStep.key(124, mode: .focus), .sentence(1))
+        XCTAssertEqual(DesktopReadingStep.key(125, mode: .focus), .paragraph(1))
+        XCTAssertNil(DesktopReadingStep.key(124, mode: .scroll))
+        XCTAssertNil(DesktopReadingStep.key(49, mode: .pages))
+        var gesture = DesktopPageSwipe()
+        XCTAssertNil(gesture.consume(x: -12, y: 3, phase: .began, momentum: []))
+        XCTAssertEqual(gesture.consume(x: -36, y: 1, phase: .changed, momentum: []), 1)
+        XCTAssertNil(gesture.consume(x: -90, y: 1, phase: .changed, momentum: []))
+        XCTAssertNil(gesture.consume(x: -100, y: 1, phase: [], momentum: .changed))
+        XCTAssertNil(gesture.consume(x: -10, y: 18, phase: .began, momentum: []))
+        XCTAssertNil(gesture.consume(x: -100, y: 0, phase: .changed, momentum: []))
+        XCTAssertEqual(gesture.consume(x: 70, y: 2, phase: .began, momentum: []), -1)
+    }
+
+    func testSentenceHintRespectsSliceAndFallsBackOnMismatch() throws {
+        let original = DesktopNarrationText("First. Second.", usesMarkdown: false)
+        let hit = try XCTUnwrap(DesktopSentenceHit.at(9, in: original, translated: false))
+        let translated = DesktopNarrationText("第一句。第二句。", usesMarkdown: false)
+        let slice = NSRange(location: 4, length: 4)
+        XCTAssertEqual(hit.range(in: translated, slice: slice, translated: true, linked: true), NSRange(location: 0, length: 4))
+        XCTAssertNil(hit.range(in: translated, slice: slice, translated: true, linked: false))
+        XCTAssertNil(hit.range(in: DesktopNarrationText("只有一句。", usesMarkdown: false), slice: slice, translated: true, linked: true))
+    }
+
+    private func chapter(_ texts: [String]) throws -> BookChapter {
+        let object: [String: Any] = ["id": "test", "title": "Chapter", "sourcePath": "fixture.txt",
+            "passages": texts.enumerated().map { ["id": "p\($0.offset)", "text": $0.element, "heading": false] as [String: Any] }]
+        return try JSONDecoder().decode(BookChapter.self, from: JSONSerialization.data(withJSONObject: object))
+    }
+
+    @MainActor func testBilingualPagesReconstructBothLayersWithoutLossAndResumeAfterResize() async throws {
+        let raw = String(repeating: "A **long** walk 👩🏽‍🚀 with e\u{301}choes. ", count: 56)
+        let other = String(repeating: "走在清晨的河岸。", count: 17)
+        let chapter = try chapter(["Opening.", raw, "Next."])
+        let source = DesktopNarrationText(raw, usesMarkdown: true)
+        let translations = ["p1": ReadingTranslation(original: raw, literal: other)]
+        for order in [ReaderParallelOrder.sourceFirst, .translationFirst] {
+            for columns in [ReaderParallelLayout.columns, .stack] {
+                var preferences = ReaderPreferences()
+                preferences.viewMode = .parallel
+                preferences.parallelOrder = order
+                preferences.parallelLayout = columns
+                var layout = DesktopPagePlan.Layout(navigation: UUID(), revision: 0, width: 876, height: 315,
+                    preferences: preferences, options: DesktopReadingOptions())
+                let result = try await DesktopPagePlan.make(layout: layout, chapter: chapter, start: 0, markdown: true,
+                                                            translations: translations)
+                XCTAssertGreaterThan(result.pages.count, 3)
+                let parts = result.pages.flatMap { $0 }
+                XCTAssertEqual(parts.first?.passage, 0)
+                XCTAssertEqual(parts.last?.passage, 2)
+                let middle = parts.filter { $0.passage == 1 }
+                XCTAssertEqual(middle.count, parts.count - 2)
+                let text = middle.compactMap(\.original).map { (source.displayedText as NSString).substring(with: $0) }.joined()
+                let translation = middle.compactMap(\.translation).map { (other as NSString).substring(with: $0) }.joined()
+                XCTAssertEqual(text, source.displayedText)
+                XCTAssertEqual(translation, other)
+                let part = try XCTUnwrap(middle.last { $0.original != nil })
+                let location = try XCTUnwrap(part.original).location
+                let offset = SourceTextOffsets(raw).utf16Offset(forScalarOffset: part.anchor.characterOffset)
+                XCTAssertEqual(source.displayOffset(offset), location)
+                let page = result.index(for: part.anchor)
+                XCTAssertTrue(result.pages[page].contains(part))
+                layout.width = 660
+                layout.options.sourceShare = 60
+                layout.options.sourceScale = 110
+                let resized = try await DesktopPagePlan.make(layout: layout, chapter: chapter, start: 0, markdown: true,
+                                                             translations: translations)
+                let resumed = resized.pages[resized.index(for: part.anchor)]
+                XCTAssertTrue(resumed.contains { $0.passage == 1 && $0.original.map { NSLocationInRange(location, $0) } == true })
+            }
+        }
+    }
+
+    @MainActor func testSingleLanguageSpreadsAndLongerTranslationContinueInOrder() async throws {
+        let raw = String(repeating: "Original. ", count: 12)
+        let other = String(repeating: "长译文也不能丢失正文。", count: 120)
+        let chapter = try chapter([raw, "Last paragraph."])
+        var preferences = ReaderPreferences()
+        preferences.parallelLayout = .columns
+        let translations = ["p0": ReadingTranslation(original: raw, literal: other)]
+        for mode in [ReaderViewMode.parallel, .translation] {
+            preferences.viewMode = mode
+            let layout = DesktopPagePlan.Layout(navigation: UUID(), revision: 0, width: 860, height: 310,
+                preferences: preferences, options: DesktopReadingOptions())
+            let plan = try await DesktopPagePlan.make(layout: layout, chapter: chapter, start: 0, markdown: false, translations: translations)
+            let parts = plan.pages.flatMap { $0 }
+            XCTAssertGreaterThan(plan.pages.count, 2)
+            XCTAssertEqual(parts.last?.passage, 1)
+            XCTAssertTrue(parts.dropLast().allSatisfy { $0.passage == 0 })
+            XCTAssertEqual(parts.contains { $0.column == 1 }, mode == .translation)
+            let ranges = parts.compactMap(\.translation)
+            XCTAssertEqual(ranges.map { (other as NSString).substring(with: $0) }.joined(), other)
+            for (index, page) in plan.pages.enumerated() {
+                if let part = page.first, let range = part.translation {
+                    XCTAssertEqual(plan.index(for: part.anchor, translationOffset: range.location), index)
+                }
+            }
+        }
+    }
+
+    @MainActor func testNativeBilingualWindowTurnsResizesAndReturnsToSource() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let suite = "LeafhourReader." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer {
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: root)
+        }
+        let library = DesktopLibrary(root: root, cloud: CloudLibraryClient(baseURL: URL(string: "https://fixture.invalid")!),
+                                     defaults: defaults)
+        await library.start()
+        let url = root.appendingPathComponent("Estuary.txt")
+        let source = (1...100).map { "At marker \($0) the path curves toward the river. Two boats are waiting." }.joined(separator: " ")
+        try Data(source.utf8).write(to: url)
+        await library.importFile(url)
+        try await library.open(XCTUnwrap(library.entries.first { $0.local?.originalFilename == url.lastPathComponent }))
+        let session = try XCTUnwrap(library.reader)
+        let conversation = try XCTUnwrap(library.conversation)
+        let first = try XCTUnwrap(session.chapter.passages.first)
+        let other = (1...100).map { "走到第\($0)块路标，小径折向河边。两条船正停在岸旁。" }.joined()
+        session.updateTranslations([first.id: ReadingTranslation(original: first.text, literal: other,
+                                                                targetLanguage: session.translationSettings.targetLanguage)])
+        var prefs = session.state.preferences
+        prefs.viewMode = .parallel
+        prefs.parallelLayout = .columns
+        prefs.translationVariant = .literal
+        session.changePreferences(prefs)
+        var options = DesktopReadingOptions()
+        options.mode = .pages
+        options.motion = .instant
+        options.sourceShare = 60
+        options.save(defaults, key: DesktopReadingOptions.key(owner: nil, book: session.book.id))
+
+        _ = NSApplication.shared
+        let window = NSWindow(contentRect: NSRect(x: 50, y: 50, width: 1120, height: 700), styleMask: [.titled, .resizable],
+                              backing: .buffered, defer: false)
+        window.identifier = NSUserInterfaceItemIdentifier("reading-room")
+        window.isReleasedWhenClosed = false
+        let host = NSHostingView(rootView: DesktopReader(library: library, session: session, conversation: conversation,
+                                                        requestSignIn: {}))
+        window.contentView = host
+        window.display()
+        window.orderBack(nil)
+        defer { window.close() }
+        func descendants<T: NSView>(_ view: NSView, _ type: T.Type) -> [T] {
+            if let result = view as? T { return [result] }
+            return view.subviews.flatMap { descendants($0, type) }
+        }
+        func visible() -> [DesktopProseTextView] {
+            descendants(host, DesktopProseTextView.self).filter { !$0.visibleRect.isEmpty }
+        }
+        for _ in 0..<60 where visible().count < 2 { try await Task.sleep(for: .milliseconds(40)) }
+        let input = try XCTUnwrap(descendants(host, DesktopReaderInput.Surface.self).first)
+        XCTAssertEqual(input.input?.mode, .pages)
+        let original = try XCTUnwrap(visible().first { $0.string.contains("At marker 1 ") })
+        let translated = try XCTUnwrap(visible().first { $0.string.contains("路标") })
+        XCTAssertGreaterThan(original.frame.width, translated.frame.width)
+        XCTAssertLessThanOrEqual(original.frame.height, original.visibleRect.height + 1)
+        let initialSize = host.bounds.size
+        let firstText = original.string
+        input.input?.step(.page(1))
+        try await Task.sleep(for: .milliseconds(250))
+        let anchor = try XCTUnwrap(session.currentAnchor)
+        XCTAssertGreaterThan(anchor.characterOffset, 0)
+        let second = try XCTUnwrap(visible().first { $0.string.contains("At marker") })
+        XCTAssertTrue(source.hasPrefix(firstText + second.string))
+        let point = String(second.string.prefix(15))
+        window.setContentSize(NSSize(width: 810, height: 620))
+        try await Task.sleep(for: .milliseconds(350))
+        XCTAssertTrue(visible().contains { $0.string.contains(point) })
+        XCTAssertEqual(session.currentAnchor, anchor)
+        window.setContentSize(initialSize)
+        try await Task.sleep(for: .milliseconds(350))
+        input.input?.step(.page(-1))
+        try await Task.sleep(for: .milliseconds(250))
+        XCTAssertEqual(host.bounds.size, initialSize)
+        XCTAssertTrue(visible().contains { $0.string == firstText }, "First page length \(firstText.count), after returning \(visible().map { $0.string.count })")
+        XCTAssertEqual(session.currentAnchor?.characterOffset, 0)
+        await library.returnToShelf()
+    }
+}
