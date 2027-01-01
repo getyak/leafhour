@@ -83,7 +83,7 @@ export function mountReaderHighlights({document,onReflect,getRecords,signedIn,av
   listen(document,'reader:layout',paintAll);listen(document,'reader:records-updated',paintAll);
   listen(document,'selectionchange',()=>{if(document.getSelection()?.isCollapsed)paintAll();});
   function reflect(parent,getSource){
-    const mark=document.createElement('button');mark.type='button';write(mark,'reflection.mark');mark.setAttribute('aria-haspopup','dialog');
+    const mark=document.createElement('button');mark.type='button';write(mark,'reflection.mark');
     mark.addEventListener('click',event=>{
       event.stopPropagation();
       const source=getSource();

@@ -44,7 +44,7 @@
 .sample-pages .sample-original { font-size: clamp(25px,2.55vw,40px); line-height: 1.45; text-wrap: balance; }
 .sample-pages :is(span,.sample-languages) { font: 13px/1.55 var(--sans); color: var(--muted); }
 .sample-pages h3 { font: 550 clamp(21px,1.8vw,29px)/1.4 var(--serif); margin-bottom: 16px; }
-#demo-ask p { font-size: clamp(19px,1.45vw,23px); }
+#demo-ask p { text-wrap: balance; font-size: clamp(19px,1.45vw,23px); }
 #demo-ask button,.sample-footer a,.experience-action {
   display: inline-flex;
   align-items: center;

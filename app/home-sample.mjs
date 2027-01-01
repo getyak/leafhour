@@ -26,7 +26,7 @@ export const sampleInterpretations=[
   }}
 ];
 
-const aliceSource={author:'LEWIS CARROLL',bookId:'gutenberg-alice',passageId:'01b38ea4c710a84b-p00008',lang:'en',text:'“What is the use of a book,” thought Alice, “without pictures or conversations?”',titles:{en:'Alice’s Adventures in Wonderland · English original','zh-Hans':'《爱丽丝梦游仙境》· 英文原文','zh-Hant':'《愛麗絲夢遊仙境》· 英文原文',ja:'『不思議の国のアリス』· 英語原文'}};
+const aliceSource={author:'LEWIS CARROLL',bookId:'gutenberg-alice',passageId:'01b38ea4c710a84b-p00008',lang:'en',text:'“and what is the use of a book,” thought Alice “without pictures or conversations?”',titles:{en:'Alice’s Adventures in Wonderland · English original','zh-Hans':'《爱丽丝梦游仙境》· 英文原文','zh-Hant':'《愛麗絲夢遊仙境》· 英文原文',ja:'『不思議の国のアリス』· 英語原文'}};
 export const sampleSource=entry=>entry?.source||aliceSource;
 export const sampleSourceUrl=entry=>{const source=sampleSource(entry);return '/read?'+new URLSearchParams({book:source.bookId,passage:source.passageId,layer:'original'});};
 export const sampleForLocale=locale=>sampleInterpretations.find(entry=>entry.code===locale)||sampleInterpretations.find(entry=>entry.code==='en');

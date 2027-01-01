@@ -53,7 +53,7 @@ export function notebookMarkdown(entries,{title='My notebook',metadata={},labels
     entry.text,
     entry.quote?(labels['quote.'+entry.quoteOrigin]||labels.quote||'Quotation')+'\n\n'+entry.quote.split('\n').map(line=>'> '+line).join('\n'):'',
     ...(metadata.recordStates?.[entry.key]?.understandings||[]).map(row=>[
-      '### '+markdownTitle(labels.understanding||'Later thoughts')+' · '+row.createdAt,
+      '### '+(row.origin==='agent'?'AI · ':'')+markdownTitle(labels.understanding||'Later thoughts')+' · '+row.createdAt,
       row.text
     ].join('\n\n')),
     entry.sourceAvailable===false?(labels.sourceUnavailable||'Source position unavailable. Your note is kept.'):'',

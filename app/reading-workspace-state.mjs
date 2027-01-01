@@ -31,8 +31,8 @@ export function workspaceRangeNotes(notes,metadata,range,timeZone,{includeUnders
 export function workspaceHit(note,query,later=[]){
  const term=fold(query?.trim());
  if(!term)return null;
- const sources=[['text',note.text],['quote',note.quote],...later.map(row=>['later',row.text])];
- for(const [field,source] of sources){
+ const sources=[['text',note.text],['quote',note.quote],...later.map(row=>['later',row.text,row.origin])];
+ for(const [field,source,origin] of sources){
   const offset=fold(source).indexOf(term);
   if(offset<0)continue;
   const segments=typeof Intl.Segmenter==='function'
@@ -47,7 +47,7 @@ export function workspaceHit(note,query,later=[]){
    else if(after.push(value)>60)break;
    position=next;
   }
-  return {field,before:(before.length>14?'…':'')+before.slice(-14).join(''),match:match.join(''),after:after.slice(0,60).join('')+(after.length>60?'…':'')};
+  return {field,...(origin?{origin}:{}),before:(before.length>14?'…':'')+before.slice(-14).join(''),match:match.join(''),after:after.slice(0,60).join('')+(after.length>60?'…':'')};
  }
  return null;
 }

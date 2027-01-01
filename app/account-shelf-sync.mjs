@@ -35,15 +35,16 @@ export function createForegroundRefresh({capture,isCurrent,read,apply}){
 }
 // This controller is loaded after an account is confirmed. Its outbox codec
 // waits until that owner's lightweight shelf metadata has been verified.
-export function createAccountShelfRefresh({scope,current,api,storage,begin,apply,loadDrain=()=>import('./account-reading-drain.mjs')}){
+export function createAccountShelfRefresh({scope,current,api,storage,begin,apply,desk=false,loadDrain=()=>import('./account-reading-drain.mjs')}){
  return createForegroundRefresh({
   capture:()=>({...scope.capture(),generation:current().generation}),
   isCurrent:ticket=>{const state=current();return scope.isCurrent(ticket)&&ticket.generation===state.generation&&!!state.accountID&&state.accountID===ticket.owner&&!state.busy;},
   read:async ticket=>{
-   begin();let snapshot=await api('/api/library?view=account',undefined,ticket);
+   const path=desk?'/api/library?view=account&desk=1':'/api/library?view=account';
+   begin();let snapshot=await api(path,undefined,ticket);
    mergeAccountShelf(current().books,snapshot,ticket.owner);let drained={sent:0};
    if(storage)try{const {drainAccountReading}=await loadDrain();drained=await drainAccountReading({storage,owner:ticket.owner,books:[...snapshot.books,...snapshot.archivedBooks],isCurrent:()=>scope.isCurrent(ticket)&&ticket.generation===current().generation,send:(id,row)=>api('/api/library/books/'+encodeURIComponent(id)+'/reading-sessions',row,ticket)});}catch{}
-   if(drained.sent&&scope.isCurrent(ticket))snapshot=await api('/api/library?view=account',undefined,ticket);
+   if(drained.sent&&scope.isCurrent(ticket))snapshot=await api(path,undefined,ticket);
    return snapshot;
   },apply:(snapshot,ticket)=>apply(snapshot,mergeAccountShelf(current().books,snapshot,ticket.owner))
  });

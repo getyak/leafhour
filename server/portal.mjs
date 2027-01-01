@@ -854,7 +854,13 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
     }
     if(p==='/api/auth/local'&&req.method==='POST'){if(!localAllowed)throw fail('本机书房只在本机模式可用',403);const session=await auth.localSession({client:sessionClient(body.client)});setSession(session.token);send(200,{user:session.user});return true;}
     if(p==='/api/library'&&req.method==='GET'){
-      if(url.searchParams.get('view')==='account'){const snapshot=await library.accountShelf(user);send(200,{...snapshot,user:await visibleUser(user)});return true;}
+      if(url.searchParams.get('view')==='account'){
+        const desk=url.searchParams.get('desk')==='1';
+        if(desk&&(!user?.id||req.headers['x-reader-owner']!==user.id))throw fail('请重新核对当前书房账户',409);
+        res.setHeader('Cache-Control','private, no-store');
+        const snapshot=await library.accountShelf(user,{desk});
+        send(200,{...snapshot,user:await visibleUser(user)});return true;
+      }
       const view=await shelfView(user,owner=>library.list(owner,{metadataOnly:url.searchParams.get('view')==='books'}));send(200,{books:view.books,user:await visibleUser(user),shelfRevision:view.revision});return true;
     }
     if(p==='/api/library/local-chat'||p.startsWith('/api/library/local-chat/')){

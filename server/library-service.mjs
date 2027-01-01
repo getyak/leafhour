@@ -336,17 +336,41 @@ export async function createLibraryService({dataDir,catalogDir=path.resolve('cat
   const activeOrder=(shelf,rows)=>{const visible=rows.filter(row=>!Object.hasOwn(shelf.archived,row.bookId)).map(row=>row.bookId),available=new Set(visible);return [...shelf.order.filter(id=>available.has(id)),...visible.filter(id=>!shelf.order.includes(id))];};
   function visibleShelf(shelf,rows){const available=new Set(rows.map(row=>row.bookId));return {revision:shelf.revision,order:shelf.order.length?activeOrder(shelf,rows):[],archived:Object.fromEntries(Object.entries(shelf.archived).filter(([id])=>available.has(id)))};}
   async function shelfState(user){if(!user)return emptyShelf();const [shelf,rows]=await Promise.all([read(shelfFile(user),emptyShelf()),allShelfRows(user)]);return visibleShelf(shelf,rows);}
-  async function accountShelf(user){
+  // Keep excerpts out of general shelf metadata, including archived rows.
+  function latestDeskNote(book,records,latest){
+    if(!records||records.bookId!==book.bookId||!book.contentVersion)return latest;
+    for(const [field,kind] of [['comments','comment'],['questions','question']]){
+      if(!Array.isArray(records[field]))continue;
+      for(const row of records[field]){
+        if(row?.origin!=='user'||row.deletedAt||row.contentVersion!==book.contentVersion||
+           row.bookId&&row.bookId!==book.bookId||typeof row.text!=='string'||!row.text.trim()||
+           ![row.id,row.passageId].every(id=>typeof id==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(id)))continue;
+        const stamp=Date.parse(row.updatedAt||row.createdAt);
+        if(!Number.isFinite(stamp)||latest&&stamp<=latest.stamp)continue;
+        const excerpt=Array.from(row.text.trim());
+        latest={bookId:book.bookId,contentVersion:book.contentVersion,passageId:row.passageId,
+          id:row.id,kind,stamp,text:excerpt.slice(0,140).join('')+(excerpt.length>140?'…':'')};
+      }
+    }
+    return latest;
+  }
+  async function accountShelf(user,{desk=false}={}){
     requireUser(user);
     for(let attempt=0;attempt<3;attempt++){
       const [shelf,all]=await Promise.all([read(shelfFile(user),emptyShelf()),allShelfRows(user)]),rows=[...new Map(all.map(row=>[row.bookId,row])).values()];
       const order=shelf.order.length?activeOrder(shelf,rows):[],rank=new Map(order.map((id,index)=>[id,index])),pinned=new Set(shelf.pinned||[]),items=new Array(rows.length);let cursor=0;
-      async function worker(){while(cursor<rows.length){const index=cursor++,row=rows[index],records=await read(recordFile(user,row.bookId),null);items[index]=accountBookMetadata({...row,inMyShelf:inMyShelf(shelf,row.bookId),coverImage:coverImage(row)},records,{pinned:pinned.has(row.bookId),shelfPosition:rank.get(row.bookId)});}}
+      let recentNote=null;
+      async function worker(){while(cursor<rows.length){
+        const index=cursor++,row=rows[index],records=await read(recordFile(user,row.bookId),null);
+        if(desk&&!Object.hasOwn(shelf.archived,row.bookId)){
+          recentNote=latestDeskNote(row,records,recentNote);
+        }
+        items[index]=accountBookMetadata({...row,inMyShelf:inMyShelf(shelf,row.bookId),coverImage:coverImage(row)},records,{pinned:pinned.has(row.bookId),shelfPosition:rank.get(row.bookId)});}}
       await Promise.all(Array.from({length:Math.min(6,rows.length)},worker));
       const [after,newRows]=await Promise.all([read(shelfFile(user),emptyShelf()),allShelfRows(user)]);
       if(shelf.revision!==after.revision||digest(JSON.stringify(rows.map(row=>[row.bookId,row.contentVersion])))!==digest(JSON.stringify([...new Map(newRows.map(row=>[row.bookId,row])).values()].map(row=>[row.bookId,row.contentVersion]))))continue;
       const books=items.filter(row=>!Object.hasOwn(shelf.archived,row.bookId));if(order.length)books.sort((a,b)=>rank.get(a.bookId)-rank.get(b.bookId));
-      return {kind:'leafhour-account-shelf-v1',books,archivedBooks:items.filter(row=>Object.hasOwn(shelf.archived,row.bookId)).map(row=>({...row,archivedAt:shelf.archived[row.bookId]})),shelfRevision:shelf.revision,shelf:shelfWithPins(shelf,visibleShelf(shelf,rows),rows)};
+      return {kind:'leafhour-account-shelf-v1',...(desk?{recentNote}:{}),books,archivedBooks:items.filter(row=>Object.hasOwn(shelf.archived,row.bookId)).map(row=>({...row,archivedAt:shelf.archived[row.bookId]})),shelfRevision:shelf.revision,shelf:shelfWithPins(shelf,visibleShelf(shelf,rows),rows)};
     }
     throw fail('书架正在另一处更新，请稍后刷新',409);
   }

@@ -2,10 +2,10 @@ import {mountReaderCharacterContext} from './reader-character-context.mjs';
 import {mountReaderIllustration} from './reader-illustration.mjs';
 import {hasCloseReading,uniqueQuoteRange,watchQuote} from './reader-close-reading-source.mjs';
 const watchNote={
-  en:{title:'Why is Alice only surprised when she sees the watch?',body:'The Rabbit’s voice seems ordinary to Alice at first. It is the familiar gesture of taking a watch from a pocket that makes her realise she has never seen a rabbit do this. Then she gets up and follows it.'},
-  'zh-Hans':{title:'她为什么直到看到怀表才觉得奇怪？',body:'兔子开口时，爱丽丝还觉得理所当然。直到它从背心口袋掏出怀表，这个太像人的动作才让她意识到，自己从没见过这样的兔子。她这才起身追了上去。'},
-  'zh-Hant':{title:'她為什麼直到看到懷錶才覺得奇怪？',body:'兔子開口時，愛麗絲還覺得理所當然。直到牠從背心口袋掏出懷錶，這個太像人的動作才讓她意識到，自己從沒見過這樣的兔子。她這才起身追了上去。'},
-  ja:{title:'なぜアリスは懐中時計を見て初めて驚いたのか？',body:'ウサギが口をきいても、アリスは初めのうち当然のように受け止めます。ところが、チョッキのポケットから懐中時計を出すという人間らしい仕草を見て、こんなウサギは見たことがないと気づき、立ち上がって追いかけます。'},
+  en:{title:'Why the watch?',body:'I’d have jumped when the Rabbit spoke. Alice stays put. A few lines down, she takes stock of two things, and the pocket comes first.'},
+  'zh-Hans':{title:'怎么偏偏是怀表？',body:'换了我，兔子一开口就跳起来了。爱丽丝还坐着。我光记得那块怀表，重读才发现，她先想到的居然是兔子的背心口袋。'},
+  'zh-Hant':{title:'怎麼偏偏是懷錶？',body:'換了我，兔子一開口就跳起來了。愛麗絲還坐著。我光記得那塊懷錶，重讀才發現，她先想到的居然是兔子的背心口袋。'},
+  ja:{title:'なぜ懐中時計で？',body:'私ならウサギがしゃべったところで飛び上がる。アリスはまだ座っている。少し先で、見たことがないと彼女が思ったものを順に拾うと、時計の前にチョッキのポケットが来る。'},
 };
 
 export function closeReadingFor(book,passage,locale){
@@ -27,7 +27,7 @@ export function loadCloseReadingStyles(document){
   });
 }
 
-export function mountCloseReading({document,getBook,getLocale,getPassage,translate,beforeOpen,captureAnchor,restoreAnchor,textRange,pagination,ask,onClose,announce,closeContents,askEvidence}){
+export function mountCloseReading({document,getBook,getLocale,getPassage,translate,beforeOpen,captureAnchor,restoreAnchor,textRange,pagination,ask,write,onClose,announce,closeContents,askEvidence}){
   const view=document.defaultView;
   const illustration=mountReaderIllustration({document,getBook,getPassage,translate});
   let activeId,location,dialog,returnButton;
@@ -44,9 +44,24 @@ export function mountCloseReading({document,getBook,getLocale,getPassage,transla
   const marker=id=>document.getElementById(id)?.querySelector('.close-reading-marker');
 
   function clearLocation(){
-    location?.clear?.();
+    if(!location)return;
+    location.clear?.();
     location=null;
-    if(returnButton)returnButton.hidden=true;
+    if(returnButton){
+      returnButton.hidden=true;
+      document.getElementById('open-book-info').after(returnButton);
+    }
+  }
+
+  function followLocation(){
+    if(!location)return;
+    if(!location.inline){clearLocation();return;}
+    const node=document.getElementById(location.id);
+    const rect=node&&(pagination.active?pagination.visibleRect(node):node.getBoundingClientRect());
+    if(!rect||rect.bottom<=0||rect.top>=view.innerHeight){clearLocation();return;}
+    // A long passage may require scrolling to reach its tools. Let progress
+    // follow the reader without losing the original return position.
+    location.moved=true;
   }
 
   function close({focus=true}={}){
@@ -86,14 +101,16 @@ export function mountCloseReading({document,getBook,getLocale,getPassage,transla
     dialog.addEventListener('close',onClose);
     returnButton=make('button','close-reading-return');
     returnButton.hidden=true;
-    returnButton.addEventListener('click',()=>{
+    returnButton.addEventListener('click',event=>{
+      event.stopPropagation();
       if(!location)return;
       const {id,anchor}=location;
       clearLocation();
       restoreAnchor(anchor);
       open(id);
     });
-    document.body.append(dialog,returnButton);
+    document.body.append(dialog);
+    document.getElementById('open-book-info').after(returnButton);
   }
 
   function render(note,passage){
@@ -122,9 +139,18 @@ export function mountCloseReading({document,getBook,getLocale,getPassage,transla
       const clear=locateSource(id,note.quote);
       if(!clear){clearLocation();marker(id)?.focus({preventScroll:true});return;}
       location.clear=clear;
-      location.scrollTop=view.scrollY;
       returnButton.textContent=translate(ui+'back');
       returnButton.hidden=false;
+      // Fullscreen and immersion have no running head. Keep the control in
+      // the existing passage tools, outside the selectable book text.
+      if(!returnButton.getClientRects().length){
+        const cue=marker(id);
+        location.inline=true;
+        cue.after(returnButton);
+        cue.hidden=true;
+        location.clear=()=>{cue.hidden=false;clear();};
+      }
+      location.scrollTop=view.scrollY;
       returnButton.focus({preventScroll:true});
     });
     citation.append(source);
@@ -151,7 +177,16 @@ export function mountCloseReading({document,getBook,getLocale,getPassage,transla
       marker(id)?.focus({preventScroll:true});
       ask(id,note.title);
     });
-    dialog.replaceChildren(header,title,make('p','close-reading-body',note.body),citation,compare,question);
+    const pencil=make('button','close-reading-ask',translate('reader.selection.note'));
+    pencil.dataset.closeReadingFocus='write';
+    pencil.addEventListener('click',()=>{
+      const id=activeId;
+      close({focus:false});
+      write(id,note.quote);
+    });
+    const actions=make('footer','close-reading-footer');
+    actions.append(pencil,question);
+    dialog.replaceChildren(header,title,make('p','close-reading-body',note.body),citation,compare,actions);
     if(dialog.open){
       dialog.scrollTop=scrollTop;
       (dialog.querySelector('[data-close-reading-focus="'+previousFocus+'"]')||closeButton).focus({preventScroll:true});
@@ -179,9 +214,9 @@ export function mountCloseReading({document,getBook,getLocale,getPassage,transla
   }
 
   return {
-    open,openIllustration:illustration.open,openCharacter:character.open,openEncountered:character.openEncountered,refresh,clearLocation,
-    onScroll(){if(location&&!pagination.active&&Math.abs(view.scrollY-location.scrollTop)>1)clearLocation();},
-    get progressAnchor(){return location?.anchor;},
+    open,openIllustration:illustration.open,openCharacter:character.open,openEncountered:character.openEncountered,refresh,clearLocation,followLocation,
+    onScroll(){if(location&&!pagination.active&&Math.abs(view.scrollY-location.scrollTop)>1)followLocation();},
+    get progressAnchor(){return location?.moved?undefined:location?.anchor;},
     reset(){illustration.reset();character.reset();close({focus:false});clearLocation();},
     dispose(){this.reset();character.dispose();dialog?.remove();returnButton?.remove();},
   };

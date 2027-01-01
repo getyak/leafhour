@@ -222,7 +222,7 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
         const sourceBook=identityBook||(citedId&&turn.answer.sourceRefs.every(ref=>ref.bookId===citedId)&&available.find(book=>book.bookId===citedId));
         if(sourceBook?.contentVersion&&turn.status==='completed'){
           const mark=ui('button','library-chat-text-button library-chat-reflect','reflection.mark'),captured=owner;
-          mark.type='button';mark.setAttribute('aria-haspopup','dialog');
+          mark.type='button';
           live(mark,'mousedown',event=>event.preventDefault());
           live(mark,'click',async()=>{
             const selection=document.getSelection?.();
@@ -230,8 +230,9 @@ export function mountLibraryChat({root,api,getSession,getBooks,getOwner,openAuth
             try{
               const module=await import('./reading-reflections.mjs');
               if(!isCurrent(captured)||!mark.isConnected)return;
-              reflections??=module.mountReflections({document,api,getAccount:()=>getSession()?.user?.id,getBooks:books,getTitle:bookTitle});
-              reflections.capture(module.answerReflection(turn,sourceBook,excerpt));
+              reflections??=module.mountReflections({document,api,getAccount:()=>getSession()?.user?.id,getBooks:books,getTitle:bookTitle,onNotice:(id,error)=>statusMsg.set(id,null,error)});
+              const saved=await reflections.capture(module.answerReflection(turn,sourceBook,excerpt));
+              if(isCurrent(captured)&&saved&&mark.isConnected)mark.textContent=t('reflection.marked');
             }catch{if(isCurrent(captured))statusMsg.set('reflection.failed',null,true);}
           });
           answer.append(mark);

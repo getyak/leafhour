@@ -34,6 +34,7 @@ test('unsupported/empty navigator and system URL are bounded',()=>{
 test('selected mode, actual language and page override are independent and opening never writes',async()=>{
  const f=fixture({preference:'system',href:'https://leafhour.com/read?book=b&passage=p3&ui=zh-Hant#note'});await f.runtime.initialize();
  const s=f.runtime.getUiLocaleState();assert.equal(s.preference,'system');assert.equal(s.effective,'zh-Hant');assert.equal(s.source,'page');assert.deepEqual(f.writes,[]);
+ assert.equal(f.runtime.uiHref('/read?book=b&passage=p3#note',{keepPageLocale:true}),'/read?book=b&passage=p3&ui=zh-Hant#note');
  assert.equal(f.runtime.uiHref('/read?book=b&passage=p3&ui=zh-Hant#note'),'/read?book=b&passage=p3#note');
  await f.runtime.requestAccountUiLocale('ja');assert.equal(f.runtime.getUiLocale(),'zh-Hant');assert.equal(f.runtime.getUiLocaleState().preference,'ja');
  f.location.href='https://leafhour.com/read?book=b&passage=p3#note';await f.runtime.handlePopstate();assert.equal(f.runtime.getUiLocale(),'ja');assert.deepEqual(f.writes,[]);

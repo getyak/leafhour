@@ -326,3 +326,19 @@ body.library-page :is(#library-books,#library-desk) [data-medium] .binding-title
 .library-page #empty-community { min-height:44px; margin:0 12px; color:var(--accent); }
 
 .library-page #library-books .book-card:has(.community-add,.community-added) .book-label:not(:has(a)) { display:none; }
+
+#library-desk .desk-note-text {
+  margin: 16px 0 0;
+  font: 400 clamp(17px,2cqw,21px)/1.8 var(--font-serif);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.desk-note-link { display: block; padding-block: 12px; color: var(--muted); text-decoration: none; }
+.desk-note-link .desk-row-title { margin: 0; font: 14px/1.6 var(--sans); }
+.desk-note-return { display: block; margin-top: 14px; color: var(--accent); font: 14px/1.5 var(--sans); }
+.desk-note-link:hover .desk-note-return { text-decoration: underline; text-underline-offset: 4px; }

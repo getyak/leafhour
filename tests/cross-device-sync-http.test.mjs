@@ -14,6 +14,17 @@ test('account shelf HTTP is owner scoped and two independent reading streams uni
  assert.equal((await fetch(base+'/api/library?view=account')).status,401);
  assert.equal((await fetch(base+'/api/library?view=account',{headers:{...headers,'X-Reader-Owner':'another-owner'}})).status,409);
  let response=await fetch(base+'/api/library?view=account',{headers}),snapshot=await response.json();assert.equal(response.status,200);assert.equal(snapshot.kind,'leafhour-account-shelf-v1');assert.equal(snapshot.user.id,owner.id);
+ const words='This note belongs only to the reader.';
+ await server.portal.library.addComment(owner,book.bookId,{id:'desk-comment',passageId:anchor.passageId,contentVersion:book.contentVersion,text:words},'comments');
+ const deskPath=base+'/api/library?view=account&desk=1';
+ assert.equal((await fetch(deskPath,{headers:{Cookie:headers.Cookie}})).status,409);
+ const deskResponse=await fetch(deskPath,{headers}),desk=await deskResponse.json();
+ assert.match(deskResponse.headers.get('cache-control'),/no-store/);
+ assert.equal(desk.recentNote.text,words);
+ assert.equal(desk.recentNote.passageId,anchor.passageId);
+ assert.equal(desk.recentNote.contentVersion,book.contentVersion);
+ assert.equal(JSON.stringify(desk.books).includes(words),false);
+ assert.equal((await (await fetch(base+'/api/library?view=account',{headers})).text()).includes(words),false);
  response=await fetch(base+'/api/library/pins',{method:'POST',headers,body:JSON.stringify({bookIds:[book.bookId],pinned:true,baseRevision:snapshot.shelfRevision})});assert.equal(response.status,200);assert.deepEqual((await response.json()).pinned,[book.bookId]);
  const start=Date.now()-180000,stamp=offset=>new Date(start+offset*1000).toISOString();
  for(const [id,a,b]of [['synthetic-web-reading',0,60],['synthetic-ios-reading',30,90]]){

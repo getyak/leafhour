@@ -61,7 +61,7 @@ let cardPruneScheduled=false;
 function scheduleCardPrune(){if(cardPruneScheduled)return;cardPruneScheduled=true;queueMicrotask(()=>{cardPruneScheduled=false;for(const node of [...cardLabels.keys()])if(node.isConnected===false)cardLabels.delete(node);});}
 function registerCardNode(node,spec){cardLabels.set(node,spec);applySpec(node,spec);scheduleCardPrune();}
 function ownedHref(node,target){
-  node.href=uiHref(target);
+  node.href=uiHref(target,{keepPageLocale:true});
   node.setAttribute('data-ui-owned-href',target);
   // Only same-origin reader links carry the source needed by the reader's Back action.
   if(target.startsWith('/read?'))node.setAttribute('referrerpolicy','same-origin');
@@ -113,8 +113,8 @@ let returnToLibrary=!returnToReader?safeLibraryReturn(entryReturn):null;
 let pendingSettings=isLibrary&&location.hash==='#agent';
 let pendingAuthEntry=isLibrary&&entryQuery.get('login')==='1';
 if(isLibrary&&workspacePage){$('library-view').hidden=true;document.body.classList.add('workspace-active');$('reading-workspace').hidden=false;}
-if(isLibrary&&workspacePage)for(const control of document.querySelectorAll('.shelf-tabs [data-shelf]'))control.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();const scope=control.dataset.shelf;location.assign(uiHref('/library'+(scope==='private'?'?scope=private':'')));},true);
-const openReadingWorkspace=page=>location.assign(uiHref('/library?workspace='+page));
+if(isLibrary&&workspacePage)for(const control of document.querySelectorAll('.shelf-tabs [data-shelf]'))control.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();const scope=control.dataset.shelf;location.assign(uiHref('/library'+(scope==='private'?'?scope=private':''),{keepPageLocale:true}));},true);
+const openReadingWorkspace=page=>location.assign(uiHref('/library?workspace='+page,{keepPageLocale:true}));
 async function ensureReadingWorkspace(){
  if(!isLibrary||!workspacePage)return;
  if(workspacePage==='plans'){
@@ -417,10 +417,15 @@ function renderBooks(){
     $('shelf-community').setAttribute('aria-pressed',String(community));
     $('empty-community').hidden=community||filtered||!session?.user;
   }
-  renderReadingBookmark(mine);importShelf?.update();
+  const quiet=!!session?.user&&!community&&!filtered&&!mine.length;
+  const controls=$('library-filter-controls');
+  if(controls)controls.hidden=quiet;
+  for(const id of ['room-count','sidebar-book-count'])if($(id))$(id).hidden=quiet;
+  if(quiet&&typeof publishTrigger!=='undefined'&&publishTrigger)publishTrigger.hidden=true;
+  renderReadingBookmark(books);importShelf?.update();
   shelfControls?.update(inventory);shelfControls?.setPending(personalizationPending);
   if(typeof feeds!=='undefined')feeds?.update(books);
-  if(typeof readingDesk!=='undefined')readingDesk?.update(mine,{owner:getOwner(),hidden:community||filtered||!!dashboard?.isLoading(),pending:personalizationPending||!bootstrapped});
+  if(typeof readingDesk!=='undefined')readingDesk?.update(mine,{inventory:books,owner:getOwner(),hidden:community||filtered||!!dashboard?.isLoading(),pending:personalizationPending||!bootstrapped});
   const anchorId=document.activeElement?.closest('[data-book-id]')?.dataset.bookId;
   $('library-books').dataset.sort=filters.sort||'recent';
   if(shelfList)shelfList.setItems(room.books,{key:JSON.stringify([getOwner(),filters]),anchorId});else $('library-books').replaceChildren();
@@ -429,7 +434,7 @@ function renderBooks(){
   const currentBook=dashboard?.getCurrentBook(),todayHeading=$('reading-dashboard').querySelector('.today-heading');if(currentBook&&todayHeading)bookActions?.decorate(todayHeading,currentBook);
   const mixed=inventory.some(b=>['article','transcript'].includes(b.source?.kind));
   own($('room-title'),{render:()=>query?t('portal.room.search'):filters.scope==='private'?t('portal.room.private'):t('portal.room.library')});own($('room-count'),{render:()=>roomLoading?'':filtered?t(mixed?'desk.filtered':'portal.count.filtered',{shown:num(room.total),total:num(bookCount)}):t(mixed?'desk.count':'portal.count.books',{count:num(room.total)})});$('sidebar-book-count').textContent=num(mine.length);$('search-clear').hidden=!query;
-  $('empty-shelf').hidden=!bootstrapped||roomLoading||!!room.total;const signedIn=!!session?.user;own($('empty-shelf').querySelector('h2'),{render:()=>filtered?t('portal.empty.filtered'):t('portal.empty.none')});own($('empty-shelf').querySelector('p'),{render:()=>filtered?t(shelfEmptyHelpId(filters)):signedIn?t('desk.uploadHelp'):t('desk.signInHelp')});$('empty-upload').hidden=filtered;$('empty-clear').hidden=!filtered;own($('empty-clear'),{render:()=>query?t('portal.empty.clearSearch'):t('portal.empty.clearFilters')});
+  $('empty-shelf').hidden=!bootstrapped||roomLoading||!!room.total||quiet&&!!$('library-desk')&&!$('library-desk').hidden;const signedIn=!!session?.user;own($('empty-shelf').querySelector('h2'),{render:()=>filtered?t('portal.empty.filtered'):t('portal.empty.none')});own($('empty-shelf').querySelector('p'),{render:()=>filtered?t(shelfEmptyHelpId(filters)):signedIn?t('desk.uploadHelp'):t('desk.signInHelp')});$('empty-upload').hidden=filtered;$('empty-clear').hidden=!filtered;own($('empty-clear'),{render:()=>query?t('portal.empty.clearSearch'):t('portal.empty.clearFilters')});
   chat?.update();
 }
 function adoptPreferenceMemory(view){
@@ -593,7 +598,7 @@ function updatePortalLabels(){
   // and no input value changes.
   for(const [n,spec] of chromeLabels){if(n.isConnected===false){chromeLabels.delete(n);continue;}applySpec(n,spec);}
   for(const [n,spec] of cardLabels){if(n.isConnected===false){cardLabels.delete(n);continue;}applySpec(n,spec);}
-  for(const link of [...ownedLinks]){if(link.isConnected===false){ownedLinks.delete(link);continue;}link.href=uiHref(link.getAttribute('data-ui-owned-href')||'');}
+  for(const link of [...ownedLinks]){if(link.isConnected===false){ownedLinks.delete(link);continue;}link.href=uiHref(link.getAttribute('data-ui-owned-href')||'',{keepPageLocale:true});}
   if(isLibrary)document.title=t('portal.title.library');
   for(const [id,key] of [['library-retry','portal.retry.open'],['empty-upload','portal.empty.bringFirst']])$(id).textContent=t(key);
   $('shelf-order-help').textContent=t('portal.drag.help');
@@ -634,9 +639,11 @@ function refreshAccountForeground(){
  if(!session?.user)return Promise.resolve(null);
  accountForegroundLoad??=loadAccountShelfSync().then(({createAccountShelfRefresh})=>{
   accountForeground=createAccountShelfRefresh({
-   scope:ownerScope,current:()=>({generation:refreshGeneration,accountID:session?.user?.id,books,busy:orderOperation}),api,storage:taskStorage,
+   desk:typeof readingDesk!=='undefined'&&!!readingDesk,scope:ownerScope,current:()=>({generation:refreshGeneration,accountID:session?.user?.id,books,busy:orderOperation}),api,storage:taskStorage,
    begin:()=>{accountStateEpoch++;},
-   apply:(snapshot,rows)=>{accountStateEpoch++;books=rows;shelfRevision=snapshot.shelfRevision;personalizationPending=books.some(book=>book.personalizationPending);shelfDrag?.reset();dashboard.update(null);renderBooks();homeMenu?.update(ownerScope.capture());readingWorkspace?.refreshSummary?.();libraryArrival?.update();}
+   apply:(snapshot,rows)=>{
+    if(typeof readingDesk!=='undefined')readingDesk?.adoptNote(snapshot.recentNote,getOwner());
+    accountStateEpoch++;books=rows;shelfRevision=snapshot.shelfRevision;personalizationPending=books.some(book=>book.personalizationPending);shelfDrag?.reset();dashboard.update(null);renderBooks();homeMenu?.update(ownerScope.capture());readingWorkspace?.refreshSummary?.();libraryArrival?.update();}
   });
   return accountForeground;
  });

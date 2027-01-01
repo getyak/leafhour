@@ -153,6 +153,9 @@ test('returning from the reader restores the shelf view or the known local entry
   const origin='https://leafhour.example';
   const target=referrer=>navigation.readerBackTarget(referrer,origin);
   assert.equal(target(origin+'/library?q=Ki%E1%BB%81u&scope=public&notebook=1&login=1&next=elsewhere'),'/library?q=Ki%E1%BB%81u&scope=public');
+  assert.equal(target(origin+'/library?workspace=notes&note=private&ui=ja&q=private'),'/library?workspace=notes');
+  assert.equal(target(origin+'/library?workspace=calendar&login=1'),'/library?workspace=calendar');
+  assert.equal(target(origin+'/library?workspace=notes&workspace=calendar'),'/library');
   assert.equal(target(origin+'/people/nguyen-du'),'/people/nguyen-du');
   assert.equal(target(origin+'/'),'/');
   for(const source of ['', 'https://elsewhere.example/people/nguyen-du',origin+'/read?book=alice',origin+'/gift/something']){

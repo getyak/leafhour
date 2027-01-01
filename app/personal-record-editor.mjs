@@ -67,7 +67,7 @@ export function createPersonalRecordRenderer({document,getBook,scope,api,onUpdat
         row.append(trigger);
         if(onReflect){
           const mark=button({id:'reflection.mark'},()=>onReflect({...current,bookId,kind:type}));
-          mark.setAttribute('aria-haspopup','dialog');row.append(mark);
+          row.append(mark);
         }
         if(state?.notice){const status=el('p','form-status',state.notice);status.setAttribute('role','status');row.append(status);}return;}
       const busy=state.store.busy(key),form=el('form','composer'),label=el('label','',msg('label.'+kind)),status=el('p','form-status',state.notice);

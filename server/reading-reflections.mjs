@@ -73,7 +73,7 @@ export function createReflections({userDir,dataStore,getBook,allShelfRows}){
       const [bookId,kind,sourceId]=JSON.parse(noteKey);
       const item={id:'later-'+digest([noteKey,first.id]),bookId,contentVersion:'legacy-unverified',
         sourceKind:kind,sourceId,text:first.text,origin:'user',createdAt:first.createdAt,
-        updatedAt:entries.at(-1)?.createdAt||first.createdAt,revisit:true,entries};
+        updatedAt:entries.at(-1)?.createdAt||first.createdAt,revisit:false,entries};
       if(!groups.has(bookId))groups.set(bookId,[]);
       groups.get(bookId).push(item);
     }

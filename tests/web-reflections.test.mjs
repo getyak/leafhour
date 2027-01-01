@@ -9,7 +9,7 @@ import {LIBRARY_CHAT_VERSION} from '../app/library-chat-context.mjs';
 import {getUiLocale,requestUiRoute,t} from '../app/ui-locale.mjs';
 import {
   annotationReflection,answerReflection,filterReflections,mountReflections,noteReflection,
-  reflectionHref,reflectionsMarkdown,sameReflection,selectionReflection
+  reflectionHref,reflectionIndex,reflectionsMarkdown,sameReflection,selectionReflection
 } from '../app/reading-reflections.mjs';
 
 const book={bookId:'book',contentVersion:'v1',title:'The river'};
@@ -98,27 +98,33 @@ test('retry reuses request IDs, interrupted additions stay account scoped, reope
     return {item:saved};
   });
   const {reflections,find,click,write,adopt,values}=env;
-  reflections.capture(passage);await tick();find('.reflection-body').querySelector('button').dispatchEvent(new Event('click'));await tick();
+  await reflections.capture(passage);
+  assert.equal(find('dialog'),null);
+  const marked=await reflections.capture(passage);
+  assert.equal(find('dialog'),null);
+  reflections.show(marked);await tick();
+  assert.equal(find('a').rel,'noopener');assert.equal(find('a').referrerPolicy,'same-origin');
   assert.equal(calls[0].id,calls[1].id);assert.equal(calls[1].text,'');assert.equal(calls[1].revisit,true);
   write('Private draft');click('.primary');await tick();
   assert.equal(find('textarea').value,'Private draft');adopt('two');
-  reflections.capture(passage);await tick();assert.equal(find('textarea').value,'');
-  adopt('one');reflections.capture(passage);await tick();assert.equal(find('textarea').value,'Private draft');
+  reflections.show(saved);await tick();assert.equal(find('textarea').value,'');
+  adopt('one');reflections.show(saved);await tick();assert.equal(find('textarea').value,'Private draft');
   click('.primary');await tick();assert.equal(calls[2].id,calls[3].id);assert.equal(values.size,0);
   assert.equal(find('.reflection-history').open,true);
-  click('.reflection-close');reflections.capture(passage);await tick();
-  assert.equal(calls.length,4);assert.equal(find('.reflection-history').open,false);
+  click('.reflection-close');await reflections.capture(passage);
+  assert.equal(find('dialog'),null);reflections.show(saved);await tick();
+  assert.equal(calls.length,4);assert.equal(find('.reflection-history').open,true);
   assert.equal(find('.reflection-text').textContent,'Private draft');reflections.clear();
 });
 
-test('quickly dismissing the optional editor keeps a single mark in flight',async()=>{
+test('marking twice shares one write without opening a dialog',async()=>{
   let release,reads=0,posts=0;
   const env=harness(async(path,body)=>{
     if(!body){reads++;return new Promise(resolve=>{release=resolve;});}
     posts++;return {item:{...item,...body}};
   });
-  env.reflections.capture(passage);env.click('.reflection-close');
-  env.reflections.capture(passage);env.click('.reflection-close');
+  env.reflections.capture(passage);assert.equal(env.find('dialog'),null);
+  env.reflections.capture(passage);assert.equal(env.find('dialog'),null);
   release({items:[]});await tick();
   assert.equal(reads,1);assert.equal(posts,1);assert.equal(env.find('dialog'),null);
 });
@@ -144,4 +150,21 @@ test('the actual shelf renders owned books by default and only public books in c
   render();assert.deepEqual(visible.sort(),['added','private']);
   scope='public';render();assert.deepEqual(visible.sort(),['added','catalog']);
   scope='private';render();assert.deepEqual(visible,['private']);assert.equal(books.length,3);
+});
+
+test('a just-written follow-up resolves to its notebook note before any reflection reload',()=>{
+  const note={...book,kind:'comment',id:'n',key:JSON.stringify([book.bookId,'comment','n']),text:'I paused here.'};
+  const first={text:'What about the pocket?',createdAt:item.createdAt};
+  const projection={...first,id:'later-1',bookId:book.bookId,sourceKind:note.kind,sourceId:note.id,contentVersion:'legacy-unverified',entries:[]};
+  const index=reflectionIndex([note],{recordStates:{[note.key]:{understandings:[first]}}},[]);
+  assert.equal(index.linkedNote(projection),note);
+  assert.equal(index.linkedNote({...projection,text:'Unrelated thought'}),undefined);
+  assert.equal(index.linkedNote({...projection,bookId:'other'}),undefined);
+});
+
+test('an agent-only entry retains its author in a collection preview',async()=>{
+  const env=harness(async()=>({items:[{...book,id:'agent',sourceKind:'note',text:'Another reading',origin:'agent',createdAt:item.createdAt,entries:[]}]}));
+  env.reflections.review();await tick();
+  assert.equal(env.find('.reflection-clue').textContent,'AI · Another reading');
+  env.reflections.clear();
 });

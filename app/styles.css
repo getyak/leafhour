@@ -147,3 +147,8 @@ body.is-focused .passage{scroll-margin-top:28px}
 #reading-session>.translation-notice a{margin-inline-start:8px}
 
 .translation-lineated{white-space:pre-line}
+
+#panel-content .annotation-source{padding:10px 0;color:var(--accent);font:500 16px/1.6 var(--interface)}
+#panel-content .composer textarea{min-height:92px}
+
+.reread-receipt{position:fixed;top:var(--reader-rail-height,54px);inset-inline-end:16px;z-index:40;margin:0;padding:10px 14px;font:14px/1.6 var(--interface);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;pointer-events:none}
