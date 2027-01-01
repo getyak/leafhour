@@ -103,6 +103,7 @@ test('retry reuses request IDs, interrupted additions stay account scoped, reope
   const marked=await reflections.capture(passage);
   assert.equal(find('dialog'),null);
   reflections.show(marked);await tick();
+  assert.equal(find('a').rel,'noopener');assert.equal(find('a').referrerPolicy,'same-origin');
   assert.equal(calls[0].id,calls[1].id);assert.equal(calls[1].text,'');assert.equal(calls[1].revisit,true);
   write('Private draft');click('.primary');await tick();
   assert.equal(find('textarea').value,'Private draft');adopt('two');

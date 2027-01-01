@@ -242,7 +242,7 @@ export function mountReflections({document,api,getAccount,getBooks=()=>[],getTit
       const note=linkedNote(item);
       const href=note?.sourceAvailable?note.href:reflectionHref(item,book(item));
       if(href){
-        const link=el('a','',t('ws.source'));link.href=uiHref(href,{keepPageLocale:true});link.target='_blank';link.rel='noopener noreferrer';block.append(link);
+        const link=el('a','',t('ws.source'));link.href=uiHref(href,{keepPageLocale:true});link.target='_blank';link.rel='noopener';link.referrerPolicy='same-origin';block.append(link);
       }else if(missingSource(item))block.append(el('p','reflection-label',t(missingSource(item))));
       const editor=el('textarea'),actions=el('div','reflection-actions'),status=el('p','reflection-status');
       editor.maxLength=12000;editor.rows=3;editor.value=read(key)?.text||'';

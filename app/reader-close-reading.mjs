@@ -44,12 +44,24 @@ export function mountCloseReading({document,getBook,getLocale,getPassage,transla
   const marker=id=>document.getElementById(id)?.querySelector('.close-reading-marker');
 
   function clearLocation(){
-    location?.clear?.();
+    if(!location)return;
+    location.clear?.();
     location=null;
     if(returnButton){
       returnButton.hidden=true;
       document.getElementById('open-book-info').after(returnButton);
     }
+  }
+
+  function followLocation(){
+    if(!location)return;
+    if(!location.inline){clearLocation();return;}
+    const node=document.getElementById(location.id);
+    const rect=node&&(pagination.active?pagination.visibleRect(node):node.getBoundingClientRect());
+    if(!rect||rect.bottom<=0||rect.top>=view.innerHeight){clearLocation();return;}
+    // A long passage may require scrolling to reach its tools. Let progress
+    // follow the reader without losing the original return position.
+    location.moved=true;
   }
 
   function close({focus=true}={}){
@@ -89,7 +101,8 @@ export function mountCloseReading({document,getBook,getLocale,getPassage,transla
     dialog.addEventListener('close',onClose);
     returnButton=make('button','close-reading-return');
     returnButton.hidden=true;
-    returnButton.addEventListener('click',()=>{
+    returnButton.addEventListener('click',event=>{
+      event.stopPropagation();
       if(!location)return;
       const {id,anchor}=location;
       clearLocation();
@@ -132,6 +145,7 @@ export function mountCloseReading({document,getBook,getLocale,getPassage,transla
       // the existing passage tools, outside the selectable book text.
       if(!returnButton.getClientRects().length){
         const cue=marker(id);
+        location.inline=true;
         cue.after(returnButton);
         cue.hidden=true;
         location.clear=()=>{cue.hidden=false;clear();};
@@ -200,9 +214,9 @@ export function mountCloseReading({document,getBook,getLocale,getPassage,transla
   }
 
   return {
-    open,openIllustration:illustration.open,openCharacter:character.open,openEncountered:character.openEncountered,refresh,clearLocation,
-    onScroll(){if(location&&!pagination.active&&Math.abs(view.scrollY-location.scrollTop)>1)clearLocation();},
-    get progressAnchor(){return location?.anchor;},
+    open,openIllustration:illustration.open,openCharacter:character.open,openEncountered:character.openEncountered,refresh,clearLocation,followLocation,
+    onScroll(){if(location&&!pagination.active&&Math.abs(view.scrollY-location.scrollTop)>1)followLocation();},
+    get progressAnchor(){return location?.moved?undefined:location?.anchor;},
     reset(){illustration.reset();character.reset();close({focus:false});clearLocation();},
     dispose(){this.reset();character.dispose();dialog?.remove();returnButton?.remove();},
   };

@@ -5,7 +5,8 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createLibraryService} from '../server/library-service.mjs';
 import {sampleForLocale,sampleSource} from '../app/home-sample.mjs';
-import {closeReadingFor} from '../app/reader-close-reading.mjs';
+import {fixture} from './annotation-dom-fixture.mjs';
+import {closeReadingFor,mountCloseReading} from '../app/reader-close-reading.mjs';
 import {hasEncounteredRabbit,passageReadingCues,rabbitReadingContext,rabbitSourcePassages,uniqueQuoteRange,watchQuote} from '../app/reader-close-reading-source.mjs';
 
 test('the editorial note resolves to one exact passage in the public Alice edition',async t=>{
@@ -24,6 +25,28 @@ test('the editorial note resolves to one exact passage in the public Alice editi
   assert.equal(passage.original.slice(start,end),'took a watch out of its waistcoat-pocket');
   assert.notEqual(passage.translations.literal.text,passage.translations.interpretive.text);
   assert.match(note.title,/怀表/);
+  await t.test('immersive readers can scroll to the inline return without pinning progress',()=>{
+    const {document,win}=fixture('<body><button id="open-book-info"></button><section id="'+passage.id+'"><button class="close-reading-marker"></button></section></body>');
+    const anchor={passageId:passage.id,offset:42};
+    let restored;
+    const reader=mountCloseReading({document,getBook:()=>book,getLocale:()=>'zh-Hans',getPassage:()=>passage,
+      translate:key=>key,beforeOpen(){},onClose(){},pagination:{active:false},
+      captureAnchor:()=>anchor,restoreAnchor:value=>{restored=value;}});
+    reader.open(passage.id);
+    const back=document.querySelector('.close-reading-return'),cue=document.querySelector('.close-reading-marker');
+    back.getClientRects=()=>[];
+    const locate=()=>document.querySelector('.close-reading-text-button').dispatchEvent(new Event('click'));
+    locate();
+    assert.equal(reader.progressAnchor,anchor);assert.ok(cue.hidden);
+    win.scrollY+=160;reader.onScroll();
+    assert.equal(reader.progressAnchor,undefined);assert.equal(back.hidden,false);
+    back.dispatchEvent(new Event('click'));
+    assert.equal(restored,anchor);assert.equal(cue.hidden,false);assert.ok(document.querySelector('dialog').open);
+    locate();
+    document.getElementById(passage.id).getBoundingClientRect=()=>({top:-400,bottom:-1});
+    win.scrollY+=400;reader.onScroll();
+    assert.ok(back.hidden);assert.equal(cue.hidden,false);
+  });
   for(const locale of ['zh-Hant','ja','en'])assert.notEqual(closeReadingFor(book,passage,locale).title,note.title);
   assert.equal(closeReadingFor({...book,visibility:'private'},passage,'en'),null);
   assert.equal(closeReadingFor({...book,contentVersion:'different'},passage,'en'),null);
