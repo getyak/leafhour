@@ -262,7 +262,7 @@ struct ReaderListeningPanel: View {
         }
         .onChange(of: voiceOver, initial: true) { _, enabled in
             if enabled {
-                if projection.hasProjection { browsingChapterID = chapter.id }
+                if browsingChapterID == nil, projectionReady { browsingChapterID = chapter.id }
                 followsTranscript = false; wakeNavigation()
             }
         }
@@ -281,6 +281,8 @@ struct ReaderListeningPanel: View {
                 choosingOriginal = false
                 requestedScrollID = nil
                 chosenStartAnchor = nil
+                browsingChapterID = nil
+                browsedAway = false
                 resumeFollowing()
             }
         }

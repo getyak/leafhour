@@ -1497,6 +1497,9 @@ struct ReaderScreen: View {
     }
 
     private func receivePageRequest(_ id: UUID, _ outcome: ReaderPageRequestOutcome) {
+        if case .settled = outcome, paragraphPageRequest?.id == id || autoPage.pageRequest?.id == id {
+            feedNavigationID = nil
+        }
         if paragraphPageRequest?.id == id {
             VideoAcceptanceFixture.traceReaderNavigation("paragraph turn result \(outcome)")
             paragraphPageRequest = nil

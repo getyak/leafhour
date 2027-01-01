@@ -251,7 +251,7 @@ final class ImmersiveReaderUITests: XCTestCase {
         require(app.staticTexts["book-feed-interpretation-rules"])
         let source = app.buttons["book-feed-source-rules"]
         require(source); source.tap()
-        require(reader)
+        require(app.textViews["leafhour-epub-reader"])
         XCTAssertFalse(app.buttons["book-feed-continue"].exists)
         XCTAssertFalse(app.buttons["reader-back-to-feed"].isHittable)
         XCTAssertTrue((reader.value as? String)?.contains("A finite game is played") == true)
@@ -312,7 +312,7 @@ final class ImmersiveReaderUITests: XCTestCase {
         capture("bookroom-listening")
         let read = app.buttons["reader-listening-read"]
         require(read); read.tap()
-        require(reader)
+        require(app.textViews["leafhour-epub-reader"])
         XCTAssertTrue((reader.value as? String)?.contains("A finite game is played") == true)
         wake()
         let back = app.buttons["reader-back-to-feed"]

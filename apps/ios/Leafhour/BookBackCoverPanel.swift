@@ -28,6 +28,7 @@ struct BookBackCoverPanel: View {
     @State private var proof: UIImage?
     @State private var printed: JacketImprint?
     @State private var contextID: UUID?
+    @State private var failedContextID: UUID?
     @State private var saving = false
     @State private var error: String?
     @State private var activity: NativeActivityItems?
@@ -65,11 +66,13 @@ struct BookBackCoverPanel: View {
                                 .accessibilityIdentifier("back-cover-preview")
                         }
                         editor
+                    } else if error == nil { ProgressView().frame(maxWidth: .infinity) }
+                    if let error { Text(error).font(.callout).foregroundStyle(.red) }
+                    if current || failedContextID == model.importAccountContext {
                         Button(action: otherSharing) {
                             Text(copy("其他分享方式", "Other sharing options", "ほかの共有方法")).font(.subheadline).frame(minHeight: 44)
                         }.disabled(saved != cover)
-                    } else if error == nil { ProgressView().frame(maxWidth: .infinity) }
-                    if let error { Text(error).font(.callout).foregroundStyle(.red) }
+                    }
                 }
                 .padding(22).frame(maxWidth: 580).frame(maxWidth: .infinity)
             }
@@ -207,6 +210,8 @@ struct BookBackCoverPanel: View {
             contextID = marker
             if let art = await model.coverResource(item).load() { tint = Self.printColor(art) }
         } catch {
+            guard marker == model.importAccountContext, !Task.isCancelled else { return }
+            failedContextID = marker
             self.error = copy("无法读取封底，请重新打开。", "Could not load the back cover.", "裏表紙を読み込めません。")
         }
     }
