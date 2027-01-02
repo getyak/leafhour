@@ -1813,5 +1813,12 @@
   "tests/shelf-projects.test.mjs",
   "tests/shelf-publish.test.mjs",
   "tests/public-shelf.test.mjs",
-  "tests/shelf-routing.test.mjs"
+  "tests/shelf-routing.test.mjs",
+  "app/reader-page-progress.mjs",
+  "tests/reader-page-replay.test.mjs",
+  "tools/verify-page-turn-browser.mjs",
+  "apps/ios/LeafhourCore/Sources/LeafhourCore/PageTurnDecision.swift",
+  "apps/ios/LeafhourCore/Sources/LeafhourCore/PageTurnSwipe.swift",
+  "apps/ios/LeafhourCore/Tests/LeafhourCoreTests/PageTurnDecisionTests.swift",
+  "apps/ios/LeafhourCore/Tests/LeafhourCoreTests/PageTurnSwipeTests.swift"
 ]

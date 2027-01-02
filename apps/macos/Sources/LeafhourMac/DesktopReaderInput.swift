@@ -1,4 +1,5 @@
 import AppKit
+import LeafhourCore
 import SwiftUI
 
 enum DesktopReadingStep: Equatable {
@@ -65,28 +66,20 @@ struct DesktopChapterScrollMarker: NSViewRepresentable {
 }
 
 struct DesktopPageSwipe {
-    private var x: CGFloat = 0
-    private var y: CGFloat = 0
-    private var finished = false
+    private var state = PageTurnSwipeState()
 
-    var pull: CGFloat {
-        guard !finished, abs(x) > max(5, 1.6 * y) else { return 0 }
-        return -x / 45
-    }
+    var pull: CGFloat { CGFloat(state.pull) }
 
-    mutating func consume(x dx: CGFloat, y dy: CGFloat, phase: NSEvent.Phase, momentum: NSEvent.Phase) -> Int? {
-        if !momentum.isEmpty || phase.contains(.cancelled) || phase.contains(.ended) {
-            finished = true
-            return nil
-        }
-        if phase.contains(.began) { self = Self() }
-        guard !finished, phase.contains(.began) || phase.contains(.changed) else { return nil }
-        x += dx
-        y += abs(dy)
-        if y > 12 && y > abs(x) { finished = true }
-        guard !finished, abs(x) >= 45, abs(x) > 1.6 * y else { return nil }
-        finished = true
-        return x < 0 ? 1 : -1
+    mutating func consume(x dx: CGFloat, y dy: CGFloat, phase: NSEvent.Phase, momentum: NSEvent.Phase,
+                          timestamp: TimeInterval = 0, width: CGFloat = 390) -> Int? {
+        let mapped: PageTurnSwipeState.Phase
+        if phase.contains(.began) { mapped = .began }
+        else if phase.contains(.cancelled) { mapped = .cancelled }
+        else if phase.contains(.ended) { mapped = .ended }
+        else if phase.contains(.changed) || !momentum.isEmpty { mapped = .changed }
+        else { return nil }
+        return state.consume(deltaX: Double(dx), deltaY: Double(dy), phase: mapped,
+                             momentum: !momentum.isEmpty, timestamp: timestamp, width: Double(width))
     }
 }
 
@@ -96,6 +89,7 @@ struct DesktopReaderInput: NSViewRepresentable {
     var mode: DesktopReadingOptions.Mode
     var enabled: Bool
     var ready: Bool
+    var pageWidth: CGFloat = 0
     var step: (DesktopReadingStep) -> Void
     var pull: (CGFloat) -> Void
     var showShortcuts: () -> Void
@@ -138,7 +132,7 @@ struct DesktopReaderInput: NSViewRepresentable {
                 return false
             }
             if swipe.pull != 0 && (event.type == .keyDown || !bounds.contains(point)
-                || event.phase.contains(.cancelled) || event.phase.contains(.ended)) {
+                || event.phase.contains(.cancelled)) {
                 swipe = DesktopPageSwipe()
                 input.pull(0)
             }
@@ -148,12 +142,20 @@ struct DesktopReaderInput: NSViewRepresentable {
                 guard text is DesktopProseTextView, !text.isEditable, text.selectedRange().length == 0 else { return false }
             } else if window.firstResponder is NSControl { return false }
             if event.type == .scrollWheel, !event.modifierFlags.contains(.shift), input.mode == .pages, bounds.contains(point), event.hasPreciseScrollingDeltas {
+                let pageWidth = input.pageWidth > 0 ? input.pageWidth : bounds.width
                 let direction = swipe.consume(x: event.scrollingDeltaX, y: event.scrollingDeltaY,
-                                              phase: event.phase, momentum: event.momentumPhase)
+                                              phase: event.phase, momentum: event.momentumPhase,
+                                              timestamp: event.timestamp, width: pageWidth)
                 input.pull(swipe.pull)
                 if let direction {
+                    swipe = DesktopPageSwipe()
+                    input.pull(0)
                     input.step(.page(direction))
                     return true
+                }
+                if event.phase.contains(.ended) || event.phase.contains(.cancelled) || !event.momentumPhase.isEmpty {
+                    swipe = DesktopPageSwipe()
+                    input.pull(0)
                 }
             }
             guard event.type == .keyDown else { return false }

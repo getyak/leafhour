@@ -1,0 +1,474 @@
+{
+  "platform": "Web",
+  "fixture": "390x700, snapshot budget 840 elements / 47580 chars",
+  "events": [
+    {
+      "t": 327,
+      "type": "class",
+      "name": "light-flick"
+    },
+    {
+      "t": 334.2000000476837,
+      "type": "pointermove",
+      "x": 368,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 367.39999997615814,
+      "type": "pointerdown",
+      "x": 368,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 381.60000002384186,
+      "type": "pointermove",
+      "x": 288,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 404.39999997615814,
+      "type": "pointerup",
+      "x": 288,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 797.2000000476837,
+      "type": "class",
+      "name": "pullback"
+    },
+    {
+      "t": 815,
+      "type": "pointermove",
+      "x": 368,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 816.8999999761581,
+      "type": "pointerdown",
+      "x": 368,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 831.2000000476837,
+      "type": "pointermove",
+      "x": 336,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 881.6000000238419,
+      "type": "pointermove",
+      "x": 304,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 931.6000000238419,
+      "type": "pointermove",
+      "x": 272,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 981.1000000238419,
+      "type": "pointermove",
+      "x": 240,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 1031.2999999523163,
+      "type": "pointermove",
+      "x": 208,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 1080.8999999761581,
+      "type": "pointermove",
+      "x": 176,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 1131.2999999523163,
+      "type": "pointermove",
+      "x": 144,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 1180.8999999761581,
+      "type": "pointermove",
+      "x": 112,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 1231.5,
+      "type": "pointermove",
+      "x": 80,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 1281.2000000476837,
+      "type": "pointermove",
+      "x": 48,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 1330.8999999761581,
+      "type": "pointermove",
+      "x": 55,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 1364,
+      "type": "pointermove",
+      "x": 62,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 1398.1000000238419,
+      "type": "pointermove",
+      "x": 69,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 1423,
+      "type": "pointerup",
+      "x": 69,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 1903.7999999523163,
+      "type": "class",
+      "name": "consecutive"
+    },
+    {
+      "t": 1914.2000000476837,
+      "type": "pointermove",
+      "x": 368,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 1915.2999999523163,
+      "type": "pointerdown",
+      "x": 368,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 1930.7999999523163,
+      "type": "pointermove",
+      "x": 288,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 1949.8999999761581,
+      "type": "pointerup",
+      "x": 288,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 2048.2999999523163,
+      "type": "pointermove",
+      "x": 368,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 2049.7000000476837,
+      "type": "pointerdown",
+      "x": 368,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 2063.899999976158,
+      "type": "pointermove",
+      "x": 288,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 2084.7999999523163,
+      "type": "pointerup",
+      "x": 288,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 2181.100000023842,
+      "type": "pointermove",
+      "x": 368,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 2182.5,
+      "type": "pointerdown",
+      "x": 368,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 2198.100000023842,
+      "type": "pointermove",
+      "x": 288,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 2218.2000000476837,
+      "type": "pointerup",
+      "x": 288,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 2729.399999976158,
+      "type": "class",
+      "name": "cross-chapter"
+    },
+    {
+      "t": 2797.2999999523163,
+      "type": "pointermove",
+      "x": 368,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 2798.2000000476837,
+      "type": "pointerdown",
+      "x": 368,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 2814.2999999523163,
+      "type": "pointermove",
+      "x": 288,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 2834.7999999523163,
+      "type": "pointerup",
+      "x": 288,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 3256.899999976158,
+      "type": "class",
+      "name": "selection"
+    },
+    {
+      "t": 3381.600000023842,
+      "type": "pointermove",
+      "x": 368,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 3382.600000023842,
+      "type": "pointerdown",
+      "x": 368,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 3785.7000000476837,
+      "type": "class",
+      "name": "reduced-motion"
+    },
+    {
+      "t": 3863.7999999523163,
+      "type": "pointermove",
+      "x": 368,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 3864.600000023842,
+      "type": "pointerdown",
+      "x": 368,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 3881.399999976158,
+      "type": "pointermove",
+      "x": 288,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 3900.7000000476837,
+      "type": "pointerup",
+      "x": 288,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 4098,
+      "type": "pointermove",
+      "x": 368,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 4099.100000023842,
+      "type": "pointerdown",
+      "x": 368,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 4114.799999952316,
+      "type": "pointermove",
+      "x": 336,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 4147.700000047684,
+      "type": "pointermove",
+      "x": 304,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 4181.399999976158,
+      "type": "pointermove",
+      "x": 272,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 4231.399999976158,
+      "type": "pointermove",
+      "x": 240,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 4280.600000023842,
+      "type": "pointermove",
+      "x": 208,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 4314.799999952316,
+      "type": "pointermove",
+      "x": 176,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 4363.799999952316,
+      "type": "pointermove",
+      "x": 144,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 4414.799999952316,
+      "type": "pointermove",
+      "x": 112,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 4463.799999952316,
+      "type": "pointermove",
+      "x": 80,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 4497.200000047684,
+      "type": "pointermove",
+      "x": 48,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 4530.700000047684,
+      "type": "pointermove",
+      "x": 55,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 4563.899999976158,
+      "type": "pointermove",
+      "x": 62,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 4597.600000023842,
+      "type": "pointermove",
+      "x": 69,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 4620.899999976158,
+      "type": "pointerup",
+      "x": 69,
+      "handle": "paper-turn-handle is-next"
+    },
+    {
+      "t": 4863.700000047684,
+      "type": "class",
+      "name": "done"
+    }
+  ],
+  "commits": [
+    {
+      "direction": 1,
+      "chapter": 0,
+      "page": 1,
+      "trusted": false,
+      "at": 405.2000000476837
+    },
+    {
+      "direction": 1,
+      "chapter": 0,
+      "page": 2,
+      "trusted": false,
+      "at": 1950.5
+    },
+    {
+      "direction": 1,
+      "chapter": 0,
+      "page": 3,
+      "trusted": false,
+      "at": 2085.399999976158
+    },
+    {
+      "direction": 1,
+      "chapter": 0,
+      "page": 4,
+      "trusted": false,
+      "at": 2218.7000000476837
+    },
+    {
+      "direction": 1,
+      "chapter": 1,
+      "page": 0,
+      "trusted": false,
+      "at": 2834.7999999523163
+    },
+    {
+      "direction": 1,
+      "chapter": 1,
+      "page": 1,
+      "trusted": false,
+      "at": 3900.7000000476837
+    }
+  ],
+  "progress": [
+    {
+      "chapter": 0,
+      "page": 1,
+      "at": 405.2000000476837
+    },
+    {
+      "chapter": 0,
+      "page": 2,
+      "at": 1950.5
+    },
+    {
+      "chapter": 0,
+      "page": 3,
+      "at": 2085.399999976158
+    },
+    {
+      "chapter": 0,
+      "page": 4,
+      "at": 2218.7000000476837
+    },
+    {
+      "chapter": 1,
+      "page": 0,
+      "at": 2834.7999999523163
+    },
+    {
+      "chapter": 1,
+      "page": 1,
+      "at": 3900.7000000476837
+    }
+  ],
+  "selectionKept": true,
+  "state": {
+    "page": 1,
+    "chapter": 1,
+    "commits": 6,
+    "progress": 6,
+    "guardWrites": 0
+  },
+  "errors": []
+}
