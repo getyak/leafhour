@@ -27,13 +27,89 @@ final class DesktopPagePlanTests: XCTestCase {
         XCTAssertEqual(options.maximumWidth(preferences), 1000)
     }
 
+    func testFreshBookFacesAcrossSpineAndKeepsExplicitChoices() throws {
+        var options = DesktopReadingOptions()
+        var prefs = ReaderPreferences()
+        XCTAssertEqual(options.mode, .pages)
+        XCTAssertEqual(options.motion, .paper)
+        for motion in [DesktopReadingOptions.Motion.paper, .slide, .fade, .instant] {
+            options.motion = motion
+            XCTAssertEqual(options.resolvedMotion(reduced: true), .instant)
+            XCTAssertEqual(options.resolvedMotion(reduced: false), motion)
+        }
+        XCTAssertNil(options.columns(width: 660, preferences: prefs))
+        let pair = try XCTUnwrap(options.columns(width: 1000, preferences: prefs))
+        XCTAssertEqual(pair.left + pair.right + DesktopReadingOptions.gutter, 1000)
+        XCTAssertEqual(pair.left, pair.right)
+        options.facing = .single
+        XCTAssertNil(options.columns(width: 1100, preferences: prefs))
+        options.facing = .double
+        XCTAssertNotNil(options.columns(width: 760, preferences: prefs))
+        prefs.fontSize = 39
+        XCTAssertNil(options.columns(width: 760, preferences: prefs))
+        prefs.viewMode = .parallel
+        XCTAssertNil(options.columns(width: 1100, preferences: prefs))
+        var old = DesktopReadingOptions()
+        old.mode = .scroll
+        old.motion = .slide
+        let prior = try JSONDecoder().decode(DesktopReadingOptions.self, from: JSONEncoder().encode(old))
+        XCTAssertEqual(prior.mode, .scroll)
+        XCTAssertEqual(prior.motion, .slide)
+        XCTAssertNil(prior.facing)
+    }
+
+    @MainActor func testAutoReflowKeepsSourceAcrossBothLeavesAndLargeType() async throws {
+        let raw = String(repeating: "过了渡口，远处青山还笼在薄雾中。 A boat 🛶 drifts by. ", count: 80)
+        let chapter = try chapter([raw])
+        var layout = DesktopPagePlan.Layout(navigation: UUID(), revision: 0, width: 980, height: 640,
+                                            preferences: ReaderPreferences(), options: DesktopReadingOptions())
+        let wide = try await DesktopPagePlan.make(layout: layout, chapter: chapter, start: 0, markdown: false, translations: [:])
+        XCTAssertTrue(layout.flowing)
+        XCTAssertGreaterThan(wide.pages.count, 2)
+        layout.width = 525
+        layout.preferences.fontSize = 35
+        let narrow = try await DesktopPagePlan.make(layout: layout, chapter: chapter, start: 0, markdown: false, translations: [:])
+        XCTAssertFalse(layout.flowing)
+        for plan in [wide, narrow] {
+            let parts = plan.pages.flatMap { $0 }.compactMap(\.original)
+            XCTAssertEqual(parts.map { (raw as NSString).substring(with: $0) }.joined(), raw)
+        }
+        for part in wide.pages.flatMap({ $0 }) {
+            let offset = try XCTUnwrap(part.original).location
+            let resumed = narrow.pages[narrow.index(for: part.location)]
+            XCTAssertTrue(resumed.compactMap(\.original).contains { NSLocationInRange(offset, $0) })
+        }
+    }
+
+    @MainActor func testPaperContrastInBothAppearances() throws {
+        func luminance(_ color: Color) throws -> CGFloat {
+            let rgb = try XCTUnwrap(NSColor(color).usingColorSpace(.sRGB))
+            func linear(_ value: CGFloat) -> CGFloat {
+                value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * linear(rgb.redComponent) + 0.7152 * linear(rgb.greenComponent)
+                 + 0.0722 * linear(rgb.blueComponent)
+        }
+        for paper in DesktopPaper.allCases {
+            for appearance in [ColorScheme.light, .dark] {
+                let palette = ReadingPalette(theme: paper.rawValue, appearance: appearance)
+                let background = try luminance(palette.paper)
+                for color in [palette.ink, palette.muted, palette.accent] {
+                    let ink = try luminance(color)
+                    let ratio = (max(ink, background) + 0.05) / (min(ink, background) + 0.05)
+                    XCTAssertGreaterThanOrEqual(ratio, 4.5, paper.rawValue)
+                }
+            }
+        }
+    }
+
     func testSettingsStayWithBookAndAccount() throws {
         let suite = "LeafhourPageTests." + UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let key = DesktopReadingOptions.key(owner: "account-a", book: "one")
         var options = DesktopReadingOptions()
-        options.mode = .pages
+        options.mode = .scroll
         options.sourceShare = 62
         options.motion = .fade
         options.save(defaults, key: key)
@@ -44,7 +120,7 @@ final class DesktopPagePlanTests: XCTestCase {
             XCTAssertEqual(DesktopReadingOptions.read(defaults, key: different), DesktopReadingOptions())
         }
         defaults.set(Data([0,1]), forKey: key)
-        XCTAssertEqual(DesktopReadingOptions.read(defaults, key: key).mode, .scroll)
+        XCTAssertEqual(DesktopReadingOptions.read(defaults, key: key).mode, .pages)
     }
 
     @MainActor func testSpokenLayerPaginationAndTranslationOnlyCursor() async throws {
@@ -160,8 +236,14 @@ final class DesktopPagePlanTests: XCTestCase {
         XCTAssertEqual(DesktopReadingStep.key(125, mode: .pages), .page(1))
         XCTAssertEqual(DesktopReadingStep.key(126, mode: .pages), .page(-1))
         var gesture = DesktopPageSwipe()
+        XCTAssertNil(gesture.consume(x: 21, y: 2, phase: .began, momentum: []))
+        XCTAssertLessThan(gesture.pull, 0)
+        XCTAssertNil(gesture.consume(x: 0, y: 0, phase: .cancelled, momentum: []))
+        XCTAssertEqual(gesture.pull, 0)
         XCTAssertNil(gesture.consume(x: -12, y: 3, phase: .began, momentum: []))
+        XCTAssertGreaterThan(gesture.pull, 0)
         XCTAssertEqual(gesture.consume(x: -36, y: 1, phase: .changed, momentum: []), 1)
+        XCTAssertEqual(gesture.pull, 0)
         XCTAssertNil(gesture.consume(x: -90, y: 1, phase: .changed, momentum: []))
         XCTAssertNil(gesture.consume(x: -100, y: 1, phase: [], momentum: .changed))
         XCTAssertNil(gesture.consume(x: -10, y: 18, phase: .began, momentum: []))
@@ -300,6 +382,9 @@ final class DesktopPagePlanTests: XCTestCase {
         await library.importFile(url)
         try await library.open(XCTUnwrap(library.entries.first { $0.local?.originalFilename == url.lastPathComponent }))
         let session = try XCTUnwrap(library.reader)
+        var options = DesktopReadingOptions()
+        options.mode = .scroll
+        options.save(defaults, key: DesktopReadingOptions.key(owner: nil, book: session.book.id))
         let conversation = try XCTUnwrap(library.conversation)
         _ = NSApplication.shared
         let window = NSWindow(contentRect: NSRect(x: 50, y: 50, width: 1120, height: 700), styleMask: [.titled, .resizable],

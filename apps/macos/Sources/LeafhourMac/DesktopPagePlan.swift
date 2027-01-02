@@ -101,6 +101,8 @@ struct DesktopPagePlan {
         var revealed: String?
         var spoken: DesktopSpokenLayers?
         var columns: DesktopColumnPair? { options.columns(width: width, preferences: preferences) }
+        var topMargin: CGFloat { min(34, max(14, height * 0.043)) }
+        var bodyHeight: CGFloat { max(100, height - 2 * topMargin - 44) }
         var flowing: Bool { columns != nil && preferences.viewMode != .parallel }
     }
 
@@ -149,12 +151,19 @@ struct DesktopPagePlan {
 
         mutating func take(_ budget: CGFloat, forceFirst: Bool) -> (range: NSRange?, height: CGFloat) {
             guard let start = lines.first?.range.location else { return (nil, 0) }
+            let initial = lines
             var used = padding
             var end = start
             while let next = lines.first, used + next.height <= budget || (forceFirst && end == start) {
                 used += next.height
                 end = NSMaxRange(next.range)
                 lines.removeFirst()
+            }
+            if lines.count == 1 && initial.count >= 4 {
+                // Do not strand a single last line on the next page.
+                lines = initial.suffix(2)
+                used -= lines.first!.height
+                end = lines.first!.range.location
             }
             guard end > start else { return (nil, 0) }
             return (NSRange(location: start, length: end - start), used)
@@ -166,7 +175,7 @@ struct DesktopPagePlan {
     @MainActor static func make(layout: Layout, chapter: BookChapter, start: Int, markdown: Bool,
                                 translations: [String: ReadingTranslation]) async throws -> Self {
         var plan = Self(navigation: layout.navigation, measure: DesktopChapterMeasure(chapter))
-        let limit = max(100, layout.height - 68)
+        let limit = layout.bodyHeight
         var remaining = limit
         var column = 0
         var page: [DesktopPageSlice] = []
@@ -192,7 +201,14 @@ struct DesktopPagePlan {
             let stacked = !sideBySide && !original.lines.isEmpty && !translation.lines.isEmpty
             let total = passage.resourcePath != nil ? min(limit, 450) : stacked
                 ? original.height + translation.height + 10 : max(original.height, translation.height, 22)
-            if remaining < min(limit, total) { advance() }
+            if remaining < min(limit, total) {
+                // A long monolingual paragraph can use the foot of a leaf.
+                // Keep pairs, headings and illustrations together.
+                let lines = original.lines.isEmpty ? translation.lines : original.lines
+                let canSplit = preferences.viewMode != .parallel && !passage.heading && passage.resourcePath == nil
+                    && lines.count >= 4 && remaining >= lines.prefix(2).reduce(CGFloat.zero) { $0 + $1.height }
+                if !canSplit { advance() }
+            }
             let translatedFirst = stacked && preferences.parallelOrder == .translationFirst
             repeat {
                 var sourcePart: (range: NSRange?, height: CGFloat)

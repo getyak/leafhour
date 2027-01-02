@@ -57,7 +57,7 @@ test('reading appearance travels with exported records, rejects invalid imports 
   }
   assert.equal((await post(other,'/api/progress',legacy)).status,200);
   const migrated=await (await fetch(other+'/api/records')).json();
-  assert.equal(migrated.position.pageLayout,'scroll');assert.equal(migrated.position.fontFamily,'song');assert.equal(migrated.position.lineHeight,1.98);assert.equal(migrated.position.indent,false);
+  assert.equal(migrated.position.pageLayout,'spread');assert.equal(migrated.position.fontFamily,'song');assert.equal(migrated.position.lineHeight,1.98);assert.equal(migrated.position.indent,false);
   assert.equal(migrated.position.parallelLayout,'stack');assert.equal(migrated.position.parallelStyle,'plain');
   assert.equal(migrated.position.readingPurpose,'manual');assert.equal(migrated.position.preferredLanguage,'source');
 });

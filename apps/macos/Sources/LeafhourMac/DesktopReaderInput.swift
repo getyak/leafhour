@@ -69,8 +69,16 @@ struct DesktopPageSwipe {
     private var y: CGFloat = 0
     private var finished = false
 
+    var pull: CGFloat {
+        guard !finished, abs(x) > max(5, 1.6 * y) else { return 0 }
+        return -x / 45
+    }
+
     mutating func consume(x dx: CGFloat, y dy: CGFloat, phase: NSEvent.Phase, momentum: NSEvent.Phase) -> Int? {
-        guard momentum.isEmpty else { return nil }
+        if !momentum.isEmpty || phase.contains(.cancelled) || phase.contains(.ended) {
+            finished = true
+            return nil
+        }
         if phase.contains(.began) { self = Self() }
         guard !finished, phase.contains(.began) || phase.contains(.changed) else { return nil }
         x += dx
@@ -89,6 +97,7 @@ struct DesktopReaderInput: NSViewRepresentable {
     var enabled: Bool
     var ready: Bool
     var step: (DesktopReadingStep) -> Void
+    var pull: (CGFloat) -> Void
     var showShortcuts: () -> Void
     var preview: (Bool) -> Void
     var reveal: (Bool) -> Void
@@ -128,14 +137,21 @@ struct DesktopReaderInput: NSViewRepresentable {
                 input.preview(input.enabled && event.modifierFlags.intersection([.command,.option,.control,.shift]) == .option)
                 return false
             }
+            if swipe.pull != 0 && (event.type == .keyDown || !bounds.contains(point)
+                || event.phase.contains(.cancelled) || event.phase.contains(.ended)) {
+                swipe = DesktopPageSwipe()
+                input.pull(0)
+            }
             guard input.enabled, window.attachedSheet == nil,
                   event.modifierFlags.intersection([.command,.option,.control]).isEmpty else { return false }
             if let text = window.firstResponder as? NSTextView {
                 guard text is DesktopProseTextView, !text.isEditable, text.selectedRange().length == 0 else { return false }
             } else if window.firstResponder is NSControl { return false }
             if event.type == .scrollWheel, !event.modifierFlags.contains(.shift), input.mode == .pages, bounds.contains(point), event.hasPreciseScrollingDeltas {
-                if let direction = swipe.consume(x: event.scrollingDeltaX, y: event.scrollingDeltaY,
-                                                 phase: event.phase, momentum: event.momentumPhase) {
+                let direction = swipe.consume(x: event.scrollingDeltaX, y: event.scrollingDeltaY,
+                                              phase: event.phase, momentum: event.momentumPhase)
+                input.pull(swipe.pull)
+                if let direction {
                     input.step(.page(direction))
                     return true
                 }

@@ -20,7 +20,7 @@ export default function mountReaderPageSurface({document,viewport,text,getGeomet
   const blocked=()=>disposed||document.hidden||isBlocked()||selected();
   const reduced=()=>!!view.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const listen=(node,event,fn,options)=>{node.addEventListener(event,fn,options);removers.push(()=>node.removeEventListener(event,fn,options));};
-  const clear=()=>{presentation?.root.remove();presentation=null;host.removeAttribute('data-paper-turning');};
+  const clear=()=>{if(presentation?.frame!=null)view.cancelAnimationFrame(presentation.frame);presentation?.root.remove();presentation=null;host.removeAttribute('data-paper-turning');};
   function copyAt(container,offset,shape){
     const copy=text.cloneNode(true);copy.removeAttribute('id');
     for(const node of copy.querySelectorAll('[id],[data-id],[autofocus]')){node.removeAttribute('id');node.removeAttribute('data-id');node.removeAttribute('autofocus');}
@@ -53,6 +53,13 @@ export default function mountReaderPageSurface({document,viewport,text,getGeomet
     const peek=document.createElement('div');peek.className='paper-turn-peek';
     const peekStart=geometry.columns===2?(direction===1?origin:-outer):-outer;
     Object.assign(peek.style,{left:peekStart+'px',width:width+'px'});copyAt(peek,destination*geometry.step+peekStart,shape);root.append(peek);
+    // Keep the other half of the original spread beneath the moving leaf.
+    if(geometry.columns===2){
+      const fixed=document.createElement('div');fixed.className='paper-turn-peek';
+      const fixedStart=direction===1?-outer:origin;
+      Object.assign(fixed.style,{left:fixedStart+'px',width:width+'px'});
+      copyAt(fixed,geometry.page*geometry.step+fixedStart,shape);root.append(fixed);
+    }
     const strips=[],count=4,stripWidth=width/count;
     for(let i=0;i<count;i++){
       const strip=document.createElement('div');strip.className='paper-turn-strip';strip.style.width=(stripWidth+.6)+'px';
@@ -72,6 +79,31 @@ export default function mountReaderPageSurface({document,viewport,text,getGeomet
     if(previous)ignoreClickUntil=(view.performance?.now?.()||previous.time)+500;
     if(previous?.node.hasPointerCapture?.(previous.id))previous.node.releasePointerCapture(previous.id);
     motion.cancel();clear();
+  }
+  // Keyboard input owns the logical turn synchronously. Animate only the
+  // inert copy so an immediate second press cannot coalesce or undo a turn.
+  function keyboardTurn(direction,source){
+    if(blocked())return false;
+    const interrupted=!!presentation;
+    cancel();
+    if(interrupted||!prepare(direction))return onTurn(direction,source);
+    const copy=presentation;
+    presentation=null;
+    copy.root.remove();
+    host.removeAttribute('data-paper-turning');
+    if(!onTurn(direction,source))return false;
+    presentation=copy;
+    host.append(copy.root);host.dataset.paperTurning='true';
+    const start=view.performance.now();
+    const paint=time=>{
+      if(presentation!==copy)return;
+      const t=Math.max(0,(time-start)/320);
+      if(t>=1||reduced()){clear();return;}
+      draw(t*t*(3-2*t),direction);
+      copy.frame=view.requestAnimationFrame(paint);
+    };
+    copy.frame=view.requestAnimationFrame(paint);
+    return true;
   }
   function turn(direction,provenance={}){
     if(blocked())return false;
@@ -117,5 +149,5 @@ export default function mountReaderPageSurface({document,viewport,text,getGeomet
   });
   const sync=()=>{const g=getGeometry();for(const {node,direction} of handles){node.hidden=!g?.active;node.disabled=!g?.active||(direction===1?!g.next:!g.previous);}};
   sync();
-  return {turn,cancel,sync,dispose(){if(disposed)return;cancel();disposed=true;motion.dispose();for(const remove of removers)remove();for(const {node}of handles)node.remove();}};
+  return {turn,keyboardTurn,cancel,sync,dispose(){if(disposed)return;cancel();disposed=true;motion.dispose();for(const remove of removers)remove();for(const {node}of handles)node.remove();}};
 }

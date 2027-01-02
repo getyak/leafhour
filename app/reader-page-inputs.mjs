@@ -236,8 +236,8 @@ export function mountReaderPageInputs({document,onScrollKey,onShortcuts,viewport
     event.preventDefault();
     if(event.repeat)return;
     // A distinct press commits one spread even during a paper animation.
-    surface?.cancel();
-    onTurn(direction,{trusted:event.isTrusted===true});
+    if(surface?.keyboardTurn)surface.keyboardTurn(direction,{trusted:event.isTrusted===true});
+    else onTurn(direction,{trusted:event.isTrusted===true});
   };
   document.addEventListener('keydown',key);
   async function enhance(){

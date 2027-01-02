@@ -1255,8 +1255,13 @@ final class DesktopReadingFlowTests: XCTestCase {
         XCTAssertEqual(point.characterOffset, prefix.unicodeScalars.count + (markdown ? 2 : 0))
         session.go(to: hit.chapterIndex, anchor: point)
         let cloud = CloudLibraryClient(baseURL: URL(string: "https://reader-fixture.invalid")!)
-        let library = DesktopLibrary(root: root.appendingPathComponent("desktop"), cloud: cloud)
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: "leafhour-source-line-" + UUID().uuidString))
+        let suite = "leafhour-source-line-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let library = DesktopLibrary(root: root.appendingPathComponent("desktop"), cloud: cloud, defaults: defaults)
+        var options = DesktopReadingOptions()
+        options.mode = .scroll
+        options.save(defaults, key: DesktopReadingOptions.key(owner: nil, book: book.id))
         let conversation = DesktopConversation(session: session, cloud: cloud, settings: AgentSettings(defaults: defaults), ownerID: nil)
         let reader = DesktopReader(library: library, session: session, conversation: conversation, requestSignIn: {})
         _ = NSApplication.shared

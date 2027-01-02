@@ -35,3 +35,31 @@ test('successful trusted drags retain provenance, cancelled drags and programmat
   const f=fixture({reduced:true});f.event('pointerdown',620,1,{trusted:true});f.event('pointermove',610,17,{trusted:true});f.event('pointercancel',610,200,{trusted:true});assert.equal(f.commits.length,0);
   f.event('pointerdown',620,300,{trusted:true});f.event('pointermove',180,316,{trusted:true});f.event('pointerup',180,332,{trusted:true});assert.deepEqual(f.provenance,[true]);f.surface.turn(-1);assert.deepEqual(f.provenance,[true,false]);f.surface.dispose();
 });
+test('keyboard commits each spread immediately and retires the old paper on interruption',()=>{
+  const make=()=>Object.assign(new Element(),{
+    dataset:{},getBoundingClientRect:()=>({left:0,top:0,width:960,height:700}),clientHeight:700,
+    classList:{add(){}},querySelectorAll:()=>[],style:{setProperty(){}}
+  });
+  const host=make(),viewport=make(),text=Object.assign(make(),{cloneNode:make,textContent:'Sample chapter'});
+  host.append(viewport);
+  const commits=[],cancelled=[];
+  const view=Object.assign(new EventTarget(),{getSelection:()=>'',performance:{now:()=>0},
+    requestAnimationFrame:()=>42,cancelAnimationFrame:id=>cancelled.push(id)});
+  const document=Object.assign(new EventTarget(),{defaultView:view,createElement:make});
+  const surface=mountReaderPageSurface({document,viewport,text,
+    getGeometry:()=>({active:true,page:commits.length,count:4,columns:2,gap:40,step:1000,previous:true,next:true}),
+    onTurn:(direction,source)=>{commits.push([direction,source.trusted]);return true;}});
+  const paper=()=>host.children.find(child=>child.className==='paper-turn-layer');
+  assert.equal(surface.keyboardTurn(1,{trusted:true}),true);
+  assert.equal(paper().inert,true);
+  assert.equal(paper().children.filter(child=>child.className==='paper-turn-peek').length,2);
+  assert.deepEqual(commits,[[1,true]]);
+  surface.keyboardTurn(1,{trusted:false});
+  assert.equal(paper(),undefined);
+  assert.deepEqual(cancelled,[42]);
+  assert.deepEqual(commits,[[1,true],[1,false]]);
+  view.getSelection=()=>'selected text';
+  assert.equal(surface.keyboardTurn(-1,{trusted:true}),false);
+  assert.equal(commits.length,2);
+  surface.dispose();
+});

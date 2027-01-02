@@ -75,7 +75,10 @@ struct DesktopReader: View {
     private var pageWidth: CGFloat {
         options.maximumWidth(session.state.preferences)
     }
-    private var proseWidth: CGFloat { min(pageWidth, max(0, readerWidth - 2 * ChapterPage.pageInset)) }
+    private var proseWidth: CGFloat {
+        let inset = options.mode == .pages ? min(86, max(34, readerWidth * 0.069)) : ChapterPage.pageInset
+        return options.pageWidth(available: max(0, readerWidth - 2 * inset), preferences: session.state.preferences)
+    }
     private var usesColumns: Bool {
         options.columns(width: proseWidth, preferences: session.state.preferences) != nil
     }
@@ -453,10 +456,14 @@ struct DesktopReader: View {
 
     private var progressLabel: some View {
         HStack(spacing: 10) {
-            Text("\(session.chapterIndex + 1) of \(session.book.chapters.count) sections")
+            if progress.pages == 0 || readPDF || readerWidth > 680 {
+                Text("\(session.chapterIndex + 1) of \(session.book.chapters.count) sections")
+            }
             if !readPDF && progress.chapter == session.chapter.id {
                 if progress.pages > 0 {
-                    Text("Page \(progress.index + 1) of \(progress.pages)")
+                    if usesColumns && session.state.preferences.viewMode != .parallel {
+                        Text("Spread \(progress.index + 1) of \(progress.pages)")
+                    } else { Text("Page \(progress.index + 1) of \(progress.pages)") }
                 } else {
                     Text(progress.fraction, format: .percent.precision(.fractionLength(0)))
                 }
@@ -470,10 +477,21 @@ struct DesktopReader: View {
         .accessibilityIdentifier("mac-reading-progress")
     }
 
+    private func chapterLink(previous: Bool) -> some View {
+        let caption = previous ? Text("Previous chapter") : Text("Next chapter")
+        return HStack(spacing: 4) {
+            if previous { Image(systemName: "chevron.left") }
+            if options.mode == .pages && !readPDF && readerWidth >= 620 { caption.lineLimit(1) }
+            if !previous { Image(systemName: "chevron.right") }
+        }
+        .frame(minWidth: 38, minHeight: 32)
+        .contentShape(Rectangle())
+    }
+
     private var readerFooter: some View {
         HStack(spacing: 10) {
             Button { navigate(to: session.chapterIndex - 1) } label: {
-                Image(systemName: "chevron.left").frame(width: 38, height: 32).contentShape(Rectangle())
+                chapterLink(previous: true)
             }
                 .disabled(session.chapterIndex == 0)
                 .accessibilityLabel("Previous chapter")
@@ -501,7 +519,7 @@ struct DesktopReader: View {
             }
             Spacer()
             Button { navigate(to: session.chapterIndex + 1) } label: {
-                Image(systemName: "chevron.right").frame(width: 38, height: 32).contentShape(Rectangle())
+                chapterLink(previous: false)
             }
                 .disabled(session.chapterIndex + 1 == session.book.chapters.count)
                 .accessibilityLabel("Next chapter")
@@ -745,6 +763,7 @@ private struct ChapterPage: View {
     @State private var pageWindow: DesktopPagePlan.Window?
     @State private var hoveredPassage: String?
     @State private var preview = false
+    @State private var edgePull: CGFloat = 0
     @State private var pageStep: DesktopPageTurn?
     @State private var chapterMeasure = DesktopChapterMeasure()
     @State private var priorWidth: CGFloat = 0
@@ -796,7 +815,7 @@ private struct ChapterPage: View {
                 }, step: { perform($0, using: proxy) }))
             .background {
                 DesktopReaderInput(mode: options.mode, enabled: acceptsInput,
-                                   ready: options.mode == .pages || scrollReady, step: { perform($0, using: proxy) }, showShortcuts: showShortcuts, preview: { preview = $0 }, reveal: { if options.immersive { chromeRevealed = $0 } })
+                                   ready: options.mode == .pages || scrollReady, step: { perform($0, using: proxy) }, pull: { edgePull = $0 }, showShortcuts: showShortcuts, preview: { preview = $0 }, reveal: { if options.immersive { chromeRevealed = $0 } })
             }
             .overlay {
                 if let columns { DesktopColumnDivider(columns: columns, share: $options.sourceShare, color: palette.muted) }
@@ -807,7 +826,7 @@ private struct ChapterPage: View {
                     previewCard(passage)
                 }
             }
-            .onChange(of: acceptsInput) { _, enabled in if !enabled { preview = false } }
+            .onChange(of: acceptsInput) { _, enabled in if !enabled { preview = false; edgePull = 0 } }
             .onChange(of: session.navigationID, initial: true) { _, _ in
                 hoveredPassage = nil
                 keyboardMove = nil
@@ -815,6 +834,7 @@ private struct ChapterPage: View {
                 chapterMeasure = DesktopChapterMeasure(session.chapter)
             }
             .onChange(of: options.mode) { previous, mode in
+                edgePull = 0
                 focus = nil
                 keyboardMove = nil
                 crossing = nil
@@ -893,7 +913,7 @@ private struct ChapterPage: View {
             width: proseWidth, height: viewportHeight, preferences: session.state.preferences,
             options: options, revealed: revealedOriginal?.passageID, spoken: spokenLayers)
         return DesktopPagedChapter(session: session, start: pagePassages.startIndex, layout: layout,
-            title: translation.title(session.chapter, in: session, library: library), palette: palette, turn: pageStep,
+            title: translation.title(session.chapter, in: session, library: library), bookTitle: title, palette: palette, turn: pageStep, edgePull: edgePull,
             playback: { followedPassage == nil ? nil : listening.pageLocation },
             cursor: DesktopPageCursor(defaults: library.readingDefaults,
                 key: DesktopReadingOptions.key(owner: library.account?.id, book: session.book.id) + ".translatedCursor"),
