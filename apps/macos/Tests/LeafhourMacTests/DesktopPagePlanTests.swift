@@ -145,8 +145,20 @@ final class DesktopPagePlanTests: XCTestCase {
         XCTAssertEqual(DesktopReadingStep.key(123, mode: .pages), .page(-1))
         XCTAssertEqual(DesktopReadingStep.key(124, mode: .focus), .sentence(1))
         XCTAssertEqual(DesktopReadingStep.key(125, mode: .focus), .paragraph(1))
-        XCTAssertNil(DesktopReadingStep.key(124, mode: .scroll))
-        XCTAssertNil(DesktopReadingStep.key(49, mode: .pages))
+        for mode in [DesktopReadingOptions.Mode.scroll, .pages, .focus] {
+            XCTAssertEqual(DesktopReadingStep.key(49, mode: mode), .page(1))
+            XCTAssertEqual(DesktopReadingStep.key(49, mode: mode, modifiers: .shift), .page(-1))
+            XCTAssertEqual(DesktopReadingStep.key(116, mode: mode, modifiers: .function), .page(-1))
+            XCTAssertEqual(DesktopReadingStep.key(121, mode: mode), .page(1))
+            XCTAssertNil(DesktopReadingStep.key(49, mode: mode, modifiers: [.command, .shift]))
+            XCTAssertNil(DesktopReadingStep.key(125, mode: mode, modifiers: .shift))
+            XCTAssertNil(DesktopReadingStep.key(124, mode: mode, modifiers: [.command, .option]))
+        }
+        XCTAssertEqual(DesktopReadingStep.key(124, mode: .scroll), .page(1))
+        XCTAssertEqual(DesktopReadingStep.key(125, mode: .scroll), .line(1))
+        XCTAssertEqual(DesktopReadingStep.key(126, mode: .scroll), .line(-1))
+        XCTAssertEqual(DesktopReadingStep.key(125, mode: .pages), .page(1))
+        XCTAssertEqual(DesktopReadingStep.key(126, mode: .pages), .page(-1))
         var gesture = DesktopPageSwipe()
         XCTAssertNil(gesture.consume(x: -12, y: 3, phase: .began, momentum: []))
         XCTAssertEqual(gesture.consume(x: -36, y: 1, phase: .changed, momentum: []), 1)
@@ -241,6 +253,92 @@ final class DesktopPagePlanTests: XCTestCase {
                 }
             }
         }
+    }
+
+    @MainActor func testPartialKeyboardScreenPinsExactEdgeBeforeCrossingChapters() throws {
+        final class Document: NSView { override var isFlipped: Bool { true } }
+        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 500, height: 600))
+        let document = Document(frame: NSRect(x: 0, y: 0, width: 500, height: 800))
+        scroll.documentView = document
+        let marker = NSView()
+        document.addSubview(marker)
+        let chapter = DesktopChapterScroll()
+        chapter.marker = marker
+        for direction in [1, -1] {
+            XCTAssertEqual(chapter.move(direction: direction, line: false), .moved)
+            XCTAssertEqual(scroll.contentView.bounds.minY, direction > 0 ? 200 : 0, accuracy: 1)
+            XCTAssertEqual(chapter.move(direction: direction, line: false), .boundary)
+        }
+        scroll.contentView.scroll(to: CGPoint(x: 0, y: DesktopChapterScroll.headingInset))
+        XCTAssertEqual(chapter.move(direction: -1, line: false), .boundary)
+    }
+
+    @MainActor func testScrollWindowTracksConsecutiveKeyboardScreens() async throws {
+        try await checkKeyboardScreens(paragraphs: 65, repetitions: 6)
+    }
+
+    @MainActor func testShortChapterTracksConsecutiveKeyboardScreens() async throws {
+        try await checkKeyboardScreens(paragraphs: 32, repetitions: 11)
+    }
+
+    @MainActor private func checkKeyboardScreens(paragraphs: Int, repetitions: Int) async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let suite = "LeafhourReader." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer {
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: root)
+        }
+        let library = DesktopLibrary(root: root, cloud: CloudLibraryClient(baseURL: URL(string: "https://fixture.invalid")!),
+                                     defaults: defaults)
+        await library.start()
+        let url = root.appendingPathComponent("Estuary.txt")
+        let source = (1...paragraphs).map { index in
+            String(repeating: "At marker \(index) the path curves toward the river. Two boats are waiting. ", count: 1 + index % repetitions)
+        }.joined(separator: "\n\n")
+        try Data(source.utf8).write(to: url)
+        await library.importFile(url)
+        try await library.open(XCTUnwrap(library.entries.first { $0.local?.originalFilename == url.lastPathComponent }))
+        let session = try XCTUnwrap(library.reader)
+        let conversation = try XCTUnwrap(library.conversation)
+        _ = NSApplication.shared
+        let window = NSWindow(contentRect: NSRect(x: 50, y: 50, width: 1120, height: 700), styleMask: [.titled, .resizable],
+                              backing: .buffered, defer: false)
+        window.identifier = NSUserInterfaceItemIdentifier("reading-room")
+        window.isReleasedWhenClosed = false
+        let host = NSHostingView(rootView: DesktopReader(library: library, session: session, conversation: conversation,
+                                                        requestSignIn: {}))
+        window.contentView = host
+        window.display()
+        window.orderBack(nil)
+        defer { window.close() }
+        func descendants<T: NSView>(_ view: NSView, _ type: T.Type) -> [T] {
+            if let result = view as? T { return [result] }
+            return view.subviews.flatMap { descendants($0, type) }
+        }
+        for _ in 0..<120 where descendants(host, DesktopReaderInput.Surface.self).first?.input?.ready != true {
+            try await Task.sleep(for: .milliseconds(40))
+        }
+        let input = try XCTUnwrap(descendants(host, DesktopReaderInput.Surface.self).first)
+        XCTAssertEqual(input.input?.mode, .scroll)
+        XCTAssertEqual(input.input?.ready, true)
+        let scroll = try XCTUnwrap(descendants(host, NSScrollView.self).first)
+        var position = scroll.documentVisibleRect.minY
+        for direction in [1, 1, 1, 1, 1, 1, 1, -1] {
+            let before = session.currentAnchor
+            input.input?.step(.page(direction))
+            // A tall paragraph can span screens. Wait for the actual source
+            // checkpoint, including its character offset, on slower runners.
+            for _ in 0..<60 where session.currentAnchor == before || scroll.documentVisibleRect.minY == position {
+                try await Task.sleep(for: .milliseconds(40))
+            }
+            let next = scroll.documentVisibleRect.minY
+            XCTAssertGreaterThan((next - position) * CGFloat(direction), 0, "position \(position) next \(next) bounds \(scroll.documentView!.bounds)")
+            position = next
+            XCTAssertNotNil(session.currentAnchor)
+            XCTAssertNotEqual(session.currentAnchor, before)
+        }
+        await library.returnToShelf()
     }
 
     @MainActor func testNativeBilingualWindowTurnsResizesAndReturnsToSource() async throws {

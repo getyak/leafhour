@@ -112,7 +112,13 @@ $('continuous-reading').checked=continuous;document.body.dataset.continuous=Stri
 const state={chapterId:'ch01',...openingReadingPreferences()};
 const revealedTranslations=new Set();
 const continuationTarget=()=>lookup?{lookup:{origin:lookup.origin}}:null;
-const pagination=mountReaderPagination({document,isBlocked:target=>readerInteractionBlocked(document,target)||!$('note-panel').hidden,hasBoundary:direction=>!!book&&!!book.chapters[book.chapters.findIndex(c=>c.id===state.chapterId)+direction],onTurn:source=>{closeReading?.followLocation();progressActivity.interact({isTrusted:source.trusted===true});dismissTools();persist();dispatchReaderEvent('reader:page',source);},onBoundary:(direction,source)=>{progressActivity.interact({isTrusted:source.trusted===true});const chapter=book?.chapters[book.chapters.findIndex(c=>c.id===state.chapterId)+direction];if(!chapter)return false;changeChapter(chapter.id,continuationTarget()).then(changed=>{if(changed){if(direction<0)pagination.last();dispatchReaderEvent('reader:page',source);persist();}});return true;}});
+const pagination=mountReaderPagination({document,
+  onShortcuts:openReaderSettings,
+  onScrollKey:event=>{
+    dismissForReading();
+    if(event.isTrusted){allowScrollSave=true;closeReading?.followLocation();}
+  },
+  isBlocked:target=>readerInteractionBlocked(document,target)||!$('note-panel').hidden,hasBoundary:direction=>!!book&&!!book.chapters[book.chapters.findIndex(c=>c.id===state.chapterId)+direction],onTurn:source=>{closeReading?.followLocation();progressActivity.interact({isTrusted:source.trusted===true});dismissTools();persist();dispatchReaderEvent('reader:page',source);},onBoundary:(direction,source)=>{progressActivity.interact({isTrusted:source.trusted===true});const chapter=book?.chapters[book.chapters.findIndex(c=>c.id===state.chapterId)+direction];if(!chapter)return false;changeChapter(chapter.id,continuationTarget()).then(changed=>{if(changed){if(direction<0)pagination.last();dispatchReaderEvent('reader:page',source);persist();}});return true;}});
 let closeReading,closeReadingLoad;
 async function openCloseReading(marker,id,kind){
   marker.focus({preventScroll:true});

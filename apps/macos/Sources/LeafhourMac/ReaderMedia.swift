@@ -420,8 +420,8 @@ struct ListeningPlaybackButton: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier("listening-play-pause")
         .accessibilityLabel(Text(label))
-        .accessibilityHint("Space")
-        .help(playing ? "Pause playback (Space)" : "Resume playback (Space)")
+        .accessibilityHint("⇧⌘P")
+        .help(playing ? "Pause playback (⇧⌘P)" : "Resume playback (⇧⌘P)")
     }
 }
 

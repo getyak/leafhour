@@ -42,7 +42,7 @@ struct LeafhourMacApp: App {
                 .task(id: sourceUpdater.directory) { await sourceUpdater.watch() }
                 .task { await releaseUpdater.watch() }
                 .task {
-                    appDelegate.monitorPlaybackKeys(listening: library.listening, companion: listeningCompanion)
+                    appDelegate.monitorPlaybackKeys(library: library, companion: listeningCompanion)
                     library.listening.enableSystemControls()
                     await library.start()
                 }
@@ -110,16 +110,16 @@ final class LeafhourMacDelegate: NSObject, NSApplicationDelegate {
     weak var listening: DesktopListening?
     private var playbackKeyMonitor: Any?
 
-    func monitorPlaybackKeys(listening: DesktopListening, companion: DesktopListeningCompanion) {
-        self.listening = listening
+    func monitorPlaybackKeys(library: DesktopLibrary, companion: DesktopListeningCompanion) {
+        self.listening = library.listening
         guard playbackKeyMonitor == nil else { return }
-        playbackKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak listening, weak companion] event in
+        playbackKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak library, weak companion] event in
             let handled = MainActor.assumeIsolated {
-                guard let listening, listening.phase != .stopped, let window = event.window,
-                      window.identifier?.rawValue == "reading-room" || window === companion?.window,
+                guard let library, library.listening.phase != .stopped, let window = event.window,
+                      (window.identifier?.rawValue == "reading-room" && library.reader == nil) || window === companion?.window,
                       window.attachedSheet == nil,
                       Self.isPlaybackSpace(event, responder: window.firstResponder) else { return false }
-                if !event.isARepeat { listening.togglePlayback() }
+                if !event.isARepeat { library.listening.togglePlayback() }
                 return true
             }
             return handled ? nil : event
@@ -149,6 +149,9 @@ private struct ListeningWindowCommands: Commands {
 
     var body: some Commands {
         CommandGroup(after: .windowArrangement) {
+            Button("Pause / resume narration") { library.listening.togglePlayback() }
+                .keyboardShortcut("p", modifiers: [.command, .shift])
+                .disabled(library.listening.phase == .stopped)
             Button(presentation.isVisible ? "Hide Listening Window" : "Show Listening Window") {
                 presentation.toggle(library: library) { showReadingRoom(using: openWindow) }
             }

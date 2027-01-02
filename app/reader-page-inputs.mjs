@@ -183,21 +183,61 @@ export function pageRestorePoint(node,viewport,position,geometry){
   return {left:Math.max(0,Math.min(count-1,Math.floor((left+.5)/step)))*step,anchor};
 }
 
+function ownsReadingKeys(event){
+  return !event.defaultPrevented&&!event.isComposing&&event.keyCode!==229&&!event.metaKey&&!event.ctrlKey&&!event.altKey
+    &&!event.target?.isContentEditable&&!event.target?.closest?.('input,textarea,select,button,summary,a,audio,video,dialog,[popover],.source-preformatted,[role=tab],[role=menu],[role=button],[role=slider],[role=textbox],[contenteditable=true]');
+}
+
 export function pageKeyDirection(event,{blocked=false,selection=''}={}){
-  if(blocked||selection||event.defaultPrevented||event.isComposing||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey||event.target?.isContentEditable||event.target?.closest?.('input,textarea,select,a,.source-preformatted,[role=tab],[role=menu],[contenteditable=true]'))return 0;
-  return event.key==='ArrowRight'?1:event.key==='ArrowLeft'?-1:0;
+  return blocked||selection||!ownsReadingKeys(event)?0:directionForKey(event);
+}
+
+function directionForKey(event){
+  if(event.key===' ')return event.shiftKey?-1:1;
+  if(event.shiftKey)return 0;
+  if(['ArrowRight','ArrowDown','PageDown'].includes(event.key))return 1;
+  if(['ArrowLeft','ArrowUp','PageUp'].includes(event.key))return -1;
+  return 0;
 }
 
 // Basic input remains available even when the optional visual assets fail.
-export function mountReaderPageInputs({document,viewport,text,getGeometry,isBlocked=()=>false,onTurn,loadSurface=()=>import('./reader-page-surface.mjs')}){
+export function mountReaderPageInputs({document,onScrollKey,onShortcuts,viewport,text,getGeometry,isBlocked=()=>false,onTurn,loadSurface=()=>import('./reader-page-surface.mjs')}){
   let surface,loading=false,disposed=false;
   function turn(direction,provenance={}){
     if(disposed||!getGeometry()?.active||isBlocked()||document.defaultView.getSelection()?.toString())return false;
     const source={trusted:provenance.trusted===true};return surface?surface.turn(direction,source):onTurn(direction,source);
   }
   const key=event=>{
-    const direction=pageKeyDirection(event,{blocked:disposed||!getGeometry()?.active||isBlocked(event.target),selection:document.defaultView.getSelection()?.toString()});
-    if(direction){event.preventDefault();turn(direction,{trusted:event.isTrusted===true});}
+    const helpKey=event.key==='?'||event.key==='？';
+    const direction=directionForKey(event);
+    if(disposed||(!helpKey&&!direction)||!ownsReadingKeys(event)||isBlocked(event.target))return;
+    const view=document.defaultView;
+    if(view.getSelection()?.toString())return;
+    if(helpKey&&onShortcuts){
+      event.preventDefault();
+      onShortcuts();
+      document.getElementById('settings-tab-reading').click();
+      const help=document.getElementById('reading-shortcuts');
+      help.open=true;
+      help.querySelector('summary').focus({preventScroll:true});
+      help.scrollIntoView({block:'center'});
+      return;
+    }
+    if(!direction)return;
+    if(!getGeometry()?.active){
+      // Leave fine-grained scrolling to the browser.
+      if(!onScrollKey||event.key==='ArrowUp'||event.key==='ArrowDown')return;
+      event.preventDefault();
+      if(event.repeat)return;
+      onScrollKey(event);
+      view.scrollBy({top:direction*Math.max(view.innerHeight/2,view.innerHeight-72),behavior:'instant'});
+      return;
+    }
+    event.preventDefault();
+    if(event.repeat)return;
+    // A distinct press commits one spread even during a paper animation.
+    surface?.cancel();
+    onTurn(direction,{trusted:event.isTrusted===true});
   };
   document.addEventListener('keydown',key);
   async function enhance(){

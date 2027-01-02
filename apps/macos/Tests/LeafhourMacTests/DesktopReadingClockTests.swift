@@ -45,6 +45,10 @@ final class DesktopReadingClockTests: XCTestCase {
         XCTAssertEqual(session.readingTimeDurationSeconds, paused)
 
         NotificationCenter.default.post(name: NSWindow.didBecomeKeyNotification, object: window)
+        // A trailing resignation from a dismissed toolbar panel must not
+        // deactivate the reader that just regained keyboard focus.
+        let settings = NSPanel(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: true)
+        NotificationCenter.default.post(name: NSWindow.didResignKeyNotification, object: settings)
         for _ in 0..<30 where session.readingTimeDurationSeconds <= paused { try await Task.sleep(for: .milliseconds(100)) }
         XCTAssertGreaterThan(session.readingTimeDurationSeconds, paused)
         session.finishReadingTime()

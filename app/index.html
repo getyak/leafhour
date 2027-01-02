@@ -171,7 +171,14 @@
 
         </section>
         </div></details>
-        <section class="settings-section"><div id="page-layout-setting" class="setting-row"><label for="page-layout" data-ui="reader.shell.pageLayout">Page layout</label><select id="page-layout" aria-describedby="page-layout-hint"><option value="scroll" data-ui="reader.shell.scroll">Scroll</option><option value="spread" data-ui="reader.shell.pages">Turn pages</option></select></div><details class="settings-details"><summary data-ui="reader.shell.pageNav">Page navigation</summary><p id="page-layout-hint" class="setting-hint" data-ui="reader.shell.pageHelp">Page mode shows two pages in wide windows and one in narrow windows. Use ← → or the buttons below.</p></details>
+        <section class="settings-section"><div id="page-layout-setting" class="setting-row"><label for="page-layout" data-ui="reader.shell.pageLayout">Page layout</label><select id="page-layout" aria-describedby="page-layout-hint"><option value="scroll" data-ui="reader.shell.scroll">Scroll</option><option value="spread" data-ui="reader.shell.pages">Turn pages</option></select></div><details id="reading-shortcuts" class="settings-details"><summary data-ui="reader.keys.title">Reading shortcuts (?)</summary>
+            <dl class="reading-keys">
+              <dt data-ui="reader.keys.forward">Next page or screen</dt><dd><kbd data-ui="reader.keys.space">Space</kbd> · <kbd>→</kbd> · <kbd>Page Down</kbd></dd>
+              <dt data-ui="reader.keys.back">Previous page or screen</dt><dd><kbd>Shift + <span data-ui="reader.keys.space">Space</span></kbd> · <kbd>←</kbd> · <kbd>Page Up</kbd></dd>
+              <dt data-ui="reader.keys.vertical">Scroll or turn pages</dt><dd><kbd>↑</kbd> · <kbd>↓</kbd></dd>
+              <dt data-ui="reader.fullscreen.short">Full screen</dt><dd><kbd>F</kbd></dd>
+            </dl>
+            <p id="page-layout-hint" class="setting-hint" data-ui="reader.shell.pageHelp">Page mode shows two pages in wide windows and one in narrow windows. Use ← → or the buttons below.</p></details>
           <div id="reading-location-setting" class="setting-row" hidden>
             <label for="reading-location-display" data-ui="reader.location.display">Reading toolbar</label>
             <select id="reading-location-display">
