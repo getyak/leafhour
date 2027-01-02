@@ -206,10 +206,49 @@ test('pausing a generating window cancels its job; explicit resume continues onl
  assert.equal(f.media.paused,false);assert.equal(f.calls.filter(c=>c.url===base+'/prepare').length,2);
 });
 
-test('a pending clip download completed after pause stays silent and is reused on explicit resume',async t=>{
- const gate=deferred();let downloads=0;const {f}=await editionFixture(t,{continuation:null,clips:[clip('c1','p1','First paragraph.')],request:url=>url===base+'/e/clips/c1'&&++downloads===1?gate.promise:undefined});f.$('listen-chapter').click();await flush();
- f.$('audio-toggle').click();await flush();gate.resolve(new Response(new Blob(['unit media'],{type:'audio/mpeg'})));await flush();assert.equal(f.counts.play,0);
- f.$('audio-toggle').click();await flush();assert.equal(f.counts.play,1);assert.equal(downloads,1);
+for(const action of ['resume after download','resume during download','pause again','close','pagehide'])test('a paused book clip respects the latest command: '+action,async t=>{
+ const gate=deferred();let downloads=0;
+ const {f}=await editionFixture(t,{continuation:null,clips:[clip('c1','p1','First paragraph.')],request:url=>url===base+'/e/clips/c1'&&++downloads===1?gate.promise:undefined});
+ const finish=()=>gate.resolve(new Response(new Blob(['unit media'],{type:'audio/mpeg'})));
+ const toggle=()=>f.$('audio-toggle').onclick();
+ f.$('listen-chapter').click();await eventually(()=>downloads===1);await toggle();
+ if(action==='resume after download'){
+  finish();await eventually(()=>f.$('audio-player-status').textContent===locale.t('audio.restored'));
+  assert.equal(f.counts.play,0);
+ }
+ await toggle();
+ if(action==='pause again')await toggle();
+ if(action==='close')await f.$('audio-close').onclick();
+ if(action==='pagehide')f.event('pagehide',{persisted:true});
+ // A closed or hidden reader rechecks the passage after the blob finishes.
+ let rechecked=false;
+ if(action==='close'||action==='pagehide')f.reader.ensurePassages=async()=>{rechecked=true;};
+ if(action!=='resume after download')finish();
+ if(action.startsWith('resume')){
+  await playing(f);assert.equal(f.counts.play,1);
+ }else{
+  if(action==='close'||action==='pagehide')await eventually(()=>rechecked);
+  else await eventually(()=>f.$('audio-player-status').textContent===locale.t('audio.restored'));
+  assert.equal(f.counts.play,0);
+ }
+ assert.equal(downloads,1);
+});
+
+test('a paused book clip finishing during queue cancellation plays once after resume is accepted',async t=>{
+ const gate=deferred(),cancellation=deferred();let downloads=0;
+ t.after(()=>cancellation.resolve(Response.json({})));
+ const {f}=await editionFixture(t,{request:(url,options)=>{
+  if(url===base+'/e/clips/c1'){downloads++;return gate.promise;}
+  if(url.startsWith(base+'/requests/')&&url.endsWith('/cancel'))return cancellation.promise;
+  if(url===base+'/prepare'&&JSON.parse(options.body).chapterId==='ch02')return Response.json({id:'next',editionId:'e',bookId:'synthetic-book',contentVersion:'a'.repeat(64),status:'generating',clips:[clip('c3','p3','Next chapter.',{chapterId:'ch02',status:'pending'})],continuation:null});
+ }});
+ f.$('listen-chapter').click();await eventually(()=>downloads===1&&[...f.timers.values()].some(timer=>timer.ms===750));
+ await f.$('audio-toggle').onclick();const resume=f.$('audio-toggle').onclick();
+ gate.resolve(new Response(new Blob(['unit media'],{type:'audio/mpeg'})));
+ await eventually(()=>f.$('audio-player-status').textContent===locale.t('audio.restored'));
+ assert.equal(f.counts.play,0);const source=f.media.src;
+ cancellation.resolve(Response.json({}));await resume;await playing(f);
+ assert.equal(f.media.src,source);assert.equal(f.counts.play,1);assert.equal(downloads,1);
 });
 
 for(const action of ['pagehide','close','dispose','newer-resume'])test('stale UI resume cannot play after '+action+' while cancellation is pending',async t=>{
