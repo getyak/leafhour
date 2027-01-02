@@ -13,7 +13,9 @@ const cookie=req=>(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const failure=(message,status=400)=>Object.assign(Error(message),{status});
 async function body(req,kind){
- if(!req.headers['content-type']?.split(';')[0].trim().toLowerCase().includes(kind==='form'?'application/x-www-form-urlencoded':'application/json'))throw failure('Unsupported request format.',415);
+ // Exact media type: a substring test also accepts text/application/json and
+ // application/jsonx, which are not JSON and must not reach JSON.parse.
+ if(req.headers['content-type']?.split(';')[0].trim().toLowerCase()!==(kind==='form'?'application/x-www-form-urlencoded':'application/json'))throw failure('Unsupported request format.',415);
  let value=req.body;
  if(value&&typeof value==='object'&&!Buffer.isBuffer(value)){if(Buffer.byteLength(JSON.stringify(value))>32768)throw failure('Request too large.',413);if(kind==='form'){if(Object.values(value).some(v=>typeof v!=='string'))throw failure('Invalid form.');return new URLSearchParams(value);}return value;}
  if(typeof value!=='string'&&!Buffer.isBuffer(value)){let size=0;const parts=[];for await(const part of req){size+=part.length;if(size>32768)throw failure('Request too large.',413);parts.push(part);}value=Buffer.concat(parts);}
