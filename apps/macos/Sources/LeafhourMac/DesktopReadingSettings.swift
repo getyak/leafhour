@@ -39,14 +39,27 @@ struct DesktopReadingSettings: View {
         VStack(alignment: .leading, spacing: 15) {
             Text("Reading Appearance").font(bookFont(22, weight: .medium))
                 .accessibilityAddTraits(.isHeader)
-            choices("Reading Layout", selection: Binding(get: { preferences.parallelLayout }, set: selectLayout)) {
-                Text("Single Column").tag(ReaderParallelLayout.stack)
-                Text("Two Columns").tag(ReaderParallelLayout.columns)
-            }
-            .accessibilityIdentifier("mac-reading-layout")
-            if preferences.parallelLayout == .columns && !columnsFit {
-                Text("Widen the reading area to show two columns.")
-                    .font(.caption).foregroundStyle(palette.muted)
+            if options.mode == .pages && preferences.viewMode != .parallel {
+                choices("Page layout", selection: Binding(get: { options.effectiveFacing(preferences) },
+                                                         set: { options.facing = $0 })) {
+                    Text("Automatic").tag(DesktopReadingOptions.Facing.auto)
+                    Text("Single page").tag(DesktopReadingOptions.Facing.single)
+                    Text("Facing pages").tag(DesktopReadingOptions.Facing.double)
+                }
+                .accessibilityIdentifier("mac-reading-layout")
+                if options.effectiveFacing(preferences) == .double && !columnsFit {
+                    Text("Widen the reading area to show two pages.").font(.caption).foregroundStyle(palette.muted)
+                }
+            } else {
+                choices("Reading Layout", selection: Binding(get: { preferences.parallelLayout }, set: selectLayout)) {
+                    Text("Single Column").tag(ReaderParallelLayout.stack)
+                    Text("Two Columns").tag(ReaderParallelLayout.columns)
+                }
+                .accessibilityIdentifier("mac-reading-layout")
+                if preferences.parallelLayout == .columns && !columnsFit {
+                    Text("Widen the reading area to show two columns.")
+                        .font(.caption).foregroundStyle(palette.muted)
+                }
             }
             Picker("Reading Appearance", selection: $tab) {
                 ForEach(Tab.allCases, id: \.self) { option in
@@ -82,11 +95,12 @@ struct DesktopReadingSettings: View {
             .accessibilityIdentifier("mac-reading-mode")
             if options.mode == .pages {
                 choices("Page transition", selection: $options.motion) {
+                    Text("Page curl").tag(DesktopReadingOptions.Motion.paper)
                     Text("Slide").tag(DesktopReadingOptions.Motion.slide)
                     Text("Fade").tag(DesktopReadingOptions.Motion.fade)
                     Text("None").tag(DesktopReadingOptions.Motion.instant)
                 }
-                Text("Use ← →, swipe sideways or click a margin.").font(.caption).foregroundStyle(palette.muted)
+                Text("Press Space, swipe sideways or click a margin.").font(.caption).foregroundStyle(palette.muted)
             } else if options.mode == .focus {
                 Text("Use ↑ ↓ for paragraphs and ← → for sentences.").font(.caption).foregroundStyle(palette.muted)
             }

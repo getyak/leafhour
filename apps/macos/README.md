@@ -28,14 +28,16 @@ Open **Reading Appearance** in a book’s toolbar to preview nine paper options,
 
 Press **?** in the text, click the keyboard in the toolbar or choose **Reading → Reading shortcuts** (⌘/) to see shortcuts for the current layout. Change the layout under **Reading Appearance → Layout**.
 
-| Key | Scroll (default) | Pages | Focus |
+| Key | Scroll | Pages (default) | Focus |
 | --- | --- | --- | --- |
 | Space or Page Down | Next screen | Next page | Next screen |
 | Shift–Space or Page Up | Previous screen | Previous page | Previous screen |
 | ← / → | Previous / next screen | Previous / next page | Previous / next sentence |
 | ↑ / ↓ | Scroll a little | Previous / next page | Previous / next paragraph |
 
-With the text active, press ⌥⌘← or ⌥⌘→ to change chapters, ⌥⌘1 for contents, ⌘F to search or ⇧⌘I for immersive reading. Move the pointer to the top to reveal the toolbar. Close side panels to return to keyboard reading. In Pages, horizontal trackpad gestures and the outer margins also turn pages. Slide, Fade and None control the transition. Reduce Motion disables the transition.
+With the text active, press ⌥⌘← or ⌥⌘→ to change chapters, ⌥⌘1 for contents, ⌘F to search or ⇧⌘I for immersive reading. Move the pointer to the top to reveal the toolbar. Close side panels to return to keyboard reading. In Pages, horizontal trackpad gestures and the outer margins also turn pages. Page curl is the default. Choose Slide, Fade or None under **Layout**. Reduce Motion disables the transition.
+
+New books open in Pages. A saved layout takes precedence. In **Reading Appearance**, choose Automatic, Single page or Facing pages. Automatic uses two pages when the window and type size allow. Each press advances one visible spread. The outer numbers identify individual pages within this chapter. A narrow window falls back to one page. Parallel reading keeps the original and translation paired.
 
 Use **Translation → Parallel** with **Two Columns** to read two languages side by side. Drag the center gap to adjust the split or double-click to reset it. **Compare** has the same width control and independent type size and ink intensity for each language. The window can temporarily limit a split or stack the text to keep it readable. The Mac remembers these additional settings locally for each book and account. The original PDF view keeps PDFKit navigation.
 

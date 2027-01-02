@@ -5,9 +5,27 @@ import SwiftUI
 /// Window-specific choices should not change the layout on a paired phone.
 struct DesktopReadingOptions: Codable, Equatable {
     enum Mode: String, Codable { case scroll, pages, focus }
-    enum Motion: String, Codable { case slide, fade, instant }
-    var mode = Mode.scroll
-    var motion = Motion.slide
+    enum Motion: String, Codable { case paper, slide, fade, instant }
+    enum Facing: String, Codable { case auto, single, double }
+    var mode = Mode.pages
+    var motion = Motion.paper
+    func resolvedMotion(reduced: Bool) -> Motion { reduced ? .instant : motion }
+    // Optional to retain old per-book choices when decoding v1.
+    var facing: Facing?
+    static let gutter: CGFloat = 70
+
+    func effectiveFacing(_ preferences: ReaderPreferences) -> Facing {
+        facing ?? (preferences.parallelLayout == .columns ? .double : .auto)
+    }
+
+    func pageWidth(available: CGFloat, preferences: ReaderPreferences) -> CGFloat {
+        let single = 665 * width / 100
+        guard mode == .pages, preferences.viewMode != .parallel else {
+            return min(available, maximumWidth(preferences))
+        }
+        let candidate = min(available, 1050 * width / 100)
+        return columns(width: candidate, preferences: preferences) == nil ? min(single, candidate) : candidate
+    }
     var width: Double = 100
     var sourceShare: Double = 50
     var sourceScale: Double = 100
@@ -43,6 +61,14 @@ struct DesktopReadingOptions: Codable, Equatable {
     }
 
     func columns(width: CGFloat, preferences: ReaderPreferences) -> DesktopColumnPair? {
+        if mode == .pages && preferences.viewMode != .parallel {
+            let facing = effectiveFacing(preferences)
+            let em = textSize(preferences, translated: preferences.viewMode == .translation)
+            let leaf = (width - Self.gutter) / 2
+            guard facing != .single, leaf >= max(270, em * 12),
+                  facing == .double || leaf >= max(395, em * 18) else { return nil }
+            return DesktopColumnPair(original: leaf, translation: leaf, originalFirst: true)
+        }
         guard preferences.parallelLayout == .columns else { return nil }
         let parallel = preferences.viewMode == .parallel
         let available = width - DesktopTranslationViewport.columnGap

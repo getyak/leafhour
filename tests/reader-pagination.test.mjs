@@ -163,8 +163,9 @@ test('page shortcuts leave editing, text selections, controls and modified short
 
 test('page layout survives reopening and invalid imported layouts are rejected',()=>{
   assert.equal(openingReadingPreferences({pageLayout:'spread',mode:'zh'}).pageLayout,'spread');
-  assert.equal(normalizeAppearance({}).pageLayout,'scroll');
-  assert.equal(normalizeAppearance({pageLayout:'unknown'}).pageLayout,'scroll');
+  assert.equal(openingReadingPreferences({pageLayout:'scroll'}).pageLayout,'scroll');
+  assert.equal(normalizeAppearance({}).pageLayout,'spread');
+  assert.equal(normalizeAppearance({pageLayout:'unknown'}).pageLayout,'spread');
   assert.throws(()=>normalizeAppearance({pageLayout:'unknown'},true));
 });
 

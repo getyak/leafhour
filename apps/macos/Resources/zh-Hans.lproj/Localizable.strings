@@ -768,3 +768,10 @@
 "Pause / resume narration" = "暂停 / 继续朗读";
 "Pause playback (⇧⌘P)" = "暂停播放（⇧⌘P）";
 "Resume playback (⇧⌘P)" = "继续播放（⇧⌘P）";
+"Page layout" = "页面布局";
+"Single page" = "单页";
+"Facing pages" = "双页";
+"Page curl" = "仿真翻页";
+"Widen the reading area to show two pages." = "加宽阅读区域即可显示双页。";
+"Press Space, swipe sideways or click a margin." = "按空格、在触控板上横扫或点击页边翻页。";
+"Spread %lld of %lld" = "双页 · %lld / %lld";
