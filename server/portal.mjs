@@ -1243,7 +1243,7 @@ export async function createPortal({dataDir,publicOrigin=null,additionalWebOrigi
           await recordAgentReflection(library,owner,action==='reflection'?'create':'append',body,authorize);
         await authorize();send(200,result);return true;
       }
-      const scopes={manifest:'content',passage:'content',context:'content',chapter:'content',search:'content',evidence:'content',notes:'notes',activity:'activity',comment:'comment:write',highlight:'highlight:write',annotations:'annotations',annotation:'annotation:write','audio-prepare':'content','audio-generate':'audio:generate','audio-status':'audio:read','audio-cancel':'audio:generate','audio-clip':'audio:read'};if(!scopes[action])throw fail('找不到这个工具',404);
+      const scopes={manifest:'content',passage:'content',context:'content',chapter:'content',search:'content',evidence:'content',notes:'notes',activity:'activity',comment:'comment:write',highlight:'highlight:write',annotations:'annotations',annotation:'annotation:write','audio-prepare':'content','audio-generate':'audio:generate','audio-status':'audio:read','audio-cancel':'audio:generate','audio-clip':'audio:read'};if(!Object.hasOwn(scopes,action))throw fail('找不到这个工具',404);
       const owner=await library.authorize(agentToken,bookId,scopes[action]),book=await library.getBook(owner,bookId),records=()=>library.records(owner,bookId);
       if(action.startsWith('audio-')){
         if(!audio)throw fail('此实例暂未开启听读，请在本机书房使用。',503);

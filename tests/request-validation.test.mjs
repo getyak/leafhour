@@ -47,3 +47,17 @@ test('the legacy single-book API answers 400 for a JSON body that is not an obje
   }
  }
 });
+
+test('an inherited object key is not an agent tool',async t=>{
+ const {base}=await hosted(t);
+ // A plain-object lookup resolves __proto__ and friends, which would answer 403
+ // from the scope check instead of naming the tool as missing.
+ for(const action of ['__proto__','constructor','toString','hasOwnProperty','valueOf']){
+  const response=await fetch(base+'/api/agent/'+action+'?bookId=synthetic',{headers:{Authorization:'Bearer '+'A'.repeat(43)}});
+  assert.equal(response.status,404,action);
+  assert.equal((await response.json()).error,'找不到这个工具',action);
+ }
+ // A real tool still reaches its own authorization.
+ const real=await fetch(base+'/api/agent/manifest?bookId=synthetic',{headers:{Authorization:'Bearer '+'A'.repeat(43)}});
+ assert.equal(real.status,403);assert.equal((await real.json()).error,'Agent 授权无效或范围不足');
+});
