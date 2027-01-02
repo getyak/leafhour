@@ -149,16 +149,16 @@ public extension CloudLibraryClient {
         guard value["user"]["id"].string == ownerID else { throw CloudRequestError(status: 409, message: "账号已切换，未载入其他书房。") }
         return value["books"].array.compactMap(CloudShelfBook.init(json:))
     }
-    func downloadReadingCopy(_ remote: CloudShelfBook, ownerID: String,
+    func downloadReadingCopy(_ remote: CloudShelfBook, ownerID: String, chunkStore: NativeCopyChunkStore? = nil,
                              progress: (@Sendable (CloudDownloadProgress) async -> Void)? = nil) async throws -> CloudReadingCopy {
-        try await downloadReadingCopy(remote, ownerID: ownerID, onArchiveProgress: nil, progress: progress)
+        try await downloadReadingCopy(remote, ownerID: ownerID, chunkStore: chunkStore, onArchiveProgress: nil, progress: progress)
     }
 
-    func downloadReadingCopy(_ remote: CloudShelfBook, ownerID: String,
+    func downloadReadingCopy(_ remote: CloudShelfBook, ownerID: String, chunkStore: NativeCopyChunkStore? = nil,
                              onArchiveProgress: (@Sendable (Double) async -> Void)?, progress: (@Sendable (CloudDownloadProgress) async -> Void)? = nil) async throws -> CloudReadingCopy {
         let marker = try readingDownloadGeneration(ownerID: ownerID)
         let copy: CloudReadingCopy
-        if let prepared = try await downloadNativeReadingCopy(remote, ownerID: ownerID, onArchiveProgress: onArchiveProgress, progress: progress) {
+        if let prepared = try await downloadNativeReadingCopy(remote, ownerID: ownerID, chunkStore: chunkStore, onArchiveProgress: onArchiveProgress, progress: progress) {
             copy = prepared
         } else {
             copy = try await downloadLegacyReadingCopy(remote, ownerID: ownerID, progress: progress)

@@ -195,7 +195,11 @@ final class LibraryModel {
         let monitor = NWPathMonitor()
         monitor.pathUpdateHandler = { [weak self] path in
             guard path.status == .satisfied else { return }
-            Task { @MainActor in await self?.synchronize() }
+            Task { @MainActor in
+                await self?.resumePendingOfflineSaves()
+                self?.reader?.prefetchNextChapter()
+                await self?.synchronize()
+            }
         }
         monitor.start(queue: DispatchQueue.global(qos: .utility)); networkMonitor = monitor
     }
@@ -270,6 +274,7 @@ final class LibraryModel {
             }
         }
         if loadShelf || changedScope { await loadCachedShelf() }
+        await resumePendingOfflineSaves()
     }
     func prepareCachedShelf() async {
         guard !hasLoadedShelf else { return }
@@ -592,6 +597,17 @@ final class LibraryModel {
         }
     }
 
+    /// Relaunch and network recovery resume durable offline saves with only
+    /// the missing verified parts; the active-job check keeps this idempotent.
+    func resumePendingOfflineSaves() async {
+        guard let owner = account?.id, let library else { return }
+        let marker = contextID
+        await offlineSaves.resumePending(ownerID: owner, client: cloud, library: library) { [weak self] book in
+            guard let self, self.contextID == marker else { return }
+            self.publishLocalBook(book)
+        }
+    }
+
     private func refreshChapterAvailability(_ id: String) {
         guard let library, let listed = books.first(where: { $0.id == id }) else { return }
         let marker = contextID
@@ -632,7 +648,8 @@ final class LibraryModel {
         let work = Task { @MainActor [self] in
             do {
                 try Task.checkCancellation()
-                let copy = try await cloud.downloadReadingCopy(remote, ownerID: account.id) { [weak self] progress in
+                let chunkStore = try await library.nativeCopyChunkStore(ownerID: account.id)
+                let copy = try await cloud.downloadReadingCopy(remote, ownerID: account.id, chunkStore: chunkStore) { [weak self] progress in
                     await MainActor.run {
                         guard let self, self.contextID == marker, self.downloadOperationID == operation else { return }
                         self.activityProgress = progress.totalChapters > 0 ? progress.fraction : nil
@@ -645,6 +662,7 @@ final class LibraryModel {
                 guard marker == contextID else { return }
                 status = L("正在保存《\(remote.title)》的离线副本…")
                 let book = try await library.importCloud(copy, replaceExisting: refresh)
+                try? await chunkStore.clear(ownerID: account.id, bookID: remote.id, contentVersion: remote.contentVersion)
                 // Once the verified package has been published, cancellation cannot undo it.
                 activityCanCancel = false
                 guard marker == contextID else { return }
