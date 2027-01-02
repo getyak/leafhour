@@ -66,7 +66,9 @@ export function textSourceBlocks(input, {markdown = false} = {}) {
     // Keep indentation (Markdown code) and internal blank lines verbatim.
     const value = raw.replace(/^\n+|\n+$/g, '');
     const removed = raw.length - raw.replace(/^\n+/, '').length;
-    blocks.push({text: value, textOffset: start + removed, type: heading ? 'text_heading' : 'paragraph', ...(heading ? {headingTitle: heading.title.length>120?Array.from(heading.title).slice(0,59).join('')+'…':heading.title, headingLevel: heading.level} : {})});
+    // The 120 boundary is the kept length: an over-long title keeps 119
+    // codepoints plus the ellipsis instead of losing more than half of itself.
+    blocks.push({text: value, textOffset: start + removed, type: heading ? 'text_heading' : 'paragraph', ...(heading ? {headingTitle: heading.title.length>120?Array.from(heading.title).slice(0,119).join('')+'…':heading.title, headingLevel: heading.level} : {})});
   }
   if (markdown) {
     // One source block per heading region preserves multiline Markdown

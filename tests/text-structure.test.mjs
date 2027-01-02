@@ -97,3 +97,12 @@ test('Markdown container boundaries and quoted HTML attributes match CommonMark 
 test('very long Markdown headings keep their full original and bounded directory labels',async()=>{
  const text='# '+ '长'.repeat(1000)+'\n\n正文。',b=await book(text,'long.md');assert.ok(b.chapters[0].title.zh.length<=120);assert.equal(originals(b).join('\n\n'),text);
 });
+
+test('an over-long Markdown heading keeps 119 characters plus its ellipsis',async()=>{
+ // The 120 boundary is the kept length: a 121-character heading must lose one
+ // character, not more than half of itself.
+ const exact='a'.repeat(120),over='b'.repeat(121);
+ const b=await book('# '+exact+'\n\nFirst body.\n\n# '+over+'\n\nSecond body.','reading.md');
+ assert.deepEqual(titles(b),[exact,over.slice(0,119)+'…']);
+ assert.equal(b.chapters[1].title.zh.length,120);
+});

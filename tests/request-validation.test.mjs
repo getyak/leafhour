@@ -61,3 +61,18 @@ test('an inherited object key is not an agent tool',async t=>{
  const real=await fetch(base+'/api/agent/manifest?bookId=synthetic',{headers:{Authorization:'Bearer '+'A'.repeat(43)}});
  assert.equal(real.status,403);assert.equal((await real.json()).error,'Agent 授权无效或范围不足');
 });
+
+test('the MCP endpoints require the exact JSON media type',async t=>{
+ const {post}=await hosted(t);
+ for(const contentType of ['text/application/json','application/jsonx','xapplication/json','application/vnd.application/json','text/plain']){
+  const response=await post('/api/mcp/oauth/register','{"client_name":"Synthetic"}',contentType);
+  assert.equal(response.status,415,contentType);
+  assert.equal((await response.json()).error_description,'Unsupported request format.',contentType);
+ }
+ // The real media type, with or without parameters and casing, still parses.
+ for(const contentType of ['application/json','application/json; charset=utf-8','APPLICATION/JSON']){
+  const response=await post('/api/mcp/oauth/register','{"client_name":"Synthetic"}',contentType);
+  assert.equal(response.status,400,contentType);
+  assert.equal((await response.json()).error,'invalid_redirect_uri',contentType);
+ }
+});
