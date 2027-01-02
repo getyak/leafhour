@@ -111,7 +111,7 @@ struct DesktopReader: View {
                                 contentsChapters: visibleContentsChapters, toolbarVisibility: toolbarVisibility,
                                 pageWidth: pageWidth, proseWidth: proseWidth, usesColumns: usesColumns,
                                 options: $options, progress: $progress, chromeRevealed: $chromeRevealed,
-                                acceptsInput: windowActive && !showShortcuts && !showType && !showAtmosphere && !showFind && !showReadingTime
+                                acceptsInput: !showShortcuts && !showType && !showAtmosphere && !showFind && !showReadingTime
                                     && !showContents && sidebar == nil && reflectionTarget == nil && library.working == nil,
                                 showShortcuts: { showShortcuts = true },
                                 navigateChapter: { navigate(to: $0) },
@@ -216,7 +216,11 @@ struct DesktopReader: View {
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { event in
             keyWindow = (event.object as? NSWindow)?.identifier?.rawValue == "reading-room"
         }
-        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in keyWindow = false }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { event in
+            // Closing a toolbar popover can resign its own panel after the
+            // reading room has already become key again.
+            if (event.object as? NSWindow)?.identifier?.rawValue == "reading-room" { keyWindow = false }
+        }
         .task(id: scenePhase == .active && keyWindow) {
             if scenePhase == .active && keyWindow { await library.refreshActivePosition(for: session) }
         }
