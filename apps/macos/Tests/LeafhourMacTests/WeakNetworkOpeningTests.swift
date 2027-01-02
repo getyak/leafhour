@@ -75,7 +75,16 @@ final class WeakNetworkOpeningTests: XCTestCase {
         let coldSorted = cold.sorted()
         let coldP95 = coldSorted[min(coldSorted.count - 1, Int(ceil(Double(cold.count) * 0.95)) - 1)]
         print("WEAK_NETWORK_MAC cold_p95_ms=\(coldP95) cold_max_ms=\(coldSorted.last ?? 0)")
-        XCTAssertLessThanOrEqual(coldP95, 2500)
+        #if arch(x86_64)
+        // Public macos-15-intel runners measure about 5x slower than Apple Silicon:
+        // cold P95 ~1.5-2.0s and cached reopen P95 ~0.64-0.92s, versus ~0.7-1.0s and ~0.2s locally.
+        let coldBudget = 4000.0
+        let reopenBudget = 1500.0
+        #else
+        let coldBudget = 2500.0
+        let reopenBudget = 500.0
+        #endif
+        XCTAssertLessThanOrEqual(coldP95, coldBudget)
 
         // Cached reopen with a fresh model and the fixture transport offline.
         let cachedRoot = root.appendingPathComponent("cached")
@@ -102,7 +111,7 @@ final class WeakNetworkOpeningTests: XCTestCase {
         let reopenSorted = reopen.sorted()
         let reopenP95 = reopenSorted[min(reopenSorted.count - 1, Int(ceil(Double(reopen.count) * 0.95)) - 1)]
         print("WEAK_NETWORK_MAC reopen_p95_ms=\(reopenP95) reopen_max_ms=\(reopenSorted.last ?? 0)")
-        XCTAssertLessThanOrEqual(reopenP95, 500)
+        XCTAssertLessThanOrEqual(reopenP95, reopenBudget)
     }
 
 }
