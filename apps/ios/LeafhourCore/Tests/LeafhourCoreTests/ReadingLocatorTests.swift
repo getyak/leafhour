@@ -19,6 +19,17 @@ final class ReadingLocatorTests: XCTestCase {
         XCTAssertEqual(ReadingLocator.utf16Offset(forScalarOffset: 2, in: text), 3)
         XCTAssertNil(ReadingLocator.scalarOffset(forUTF16Offset: 2, in: text))
         XCTAssertNil(ReadingLocator.scalarOffset(forUTF16Offset: 99, in: text))
+        // Multi-scalar grapheme clusters keep their true Unicode scalar count.
+        let clustered = "A café 🐿️ e\u{0301} B"
+        let reference = SourceTextOffsets(clustered)
+        for scalar in 0...reference.scalarCount {
+            let utf16 = reference.utf16Offset(forScalarOffset: scalar)
+            XCTAssertEqual(ReadingLocator.utf16Offset(forScalarOffset: scalar, in: clustered), utf16, "scalar \(scalar)")
+            if reference.scalarOffset(forUTF16Offset: utf16) == scalar {
+                XCTAssertEqual(ReadingLocator.scalarOffset(forUTF16Offset: utf16, in: clustered), scalar, "utf16 \(utf16)")
+            }
+        }
+        XCTAssertEqual(ReadingLocator.scalarOffset(forUTF16Offset: (clustered as NSString).range(of: "B").location, in: clustered), clustered.unicodeScalars.prefix { !String($0).contains("B") }.count)
     }
 
     func testLocatorInspectionDetectsChangedTranslationContextAndAmbiguity() {

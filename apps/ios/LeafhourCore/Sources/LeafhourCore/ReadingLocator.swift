@@ -81,10 +81,10 @@ public enum ReadingLocator {
     public static func scalarOffset(forUTF16Offset offset: Int, in text: String) -> Int? {
         guard offset >= 0, offset <= text.utf16.count else { return nil }
         var scalar = 0, utf16 = 0
-        for character in text {
+        for value in text.unicodeScalars {
             if utf16 == offset { return scalar }
             if utf16 > offset { return nil }
-            utf16 += character.utf16.count
+            utf16 += value.value > 0xFFFF ? 2 : 1
             scalar += 1
         }
         return utf16 == offset ? scalar : nil
@@ -93,9 +93,9 @@ public enum ReadingLocator {
     public static func utf16Offset(forScalarOffset scalarOffset: Int, in text: String) -> Int? {
         guard scalarOffset >= 0 else { return nil }
         var scalar = 0, utf16 = 0
-        for character in text {
+        for value in text.unicodeScalars {
             if scalar == scalarOffset { return utf16 }
-            utf16 += character.utf16.count
+            utf16 += value.value > 0xFFFF ? 2 : 1
             scalar += 1
         }
         return scalar == scalarOffset ? utf16 : nil
