@@ -83,6 +83,29 @@ struct DesktopPageSwipe {
     }
 }
 
+/// Routes trackpad scroll events through the shared swipe rule while an active
+/// text selection or another responder keeps page turns blocked.
+struct DesktopPageGestureRouter {
+    private var swipe = DesktopPageSwipe()
+
+    var pull: CGFloat { swipe.pull }
+
+    mutating func reset() { swipe = DesktopPageSwipe() }
+
+    mutating func consume(blocked: Bool, x dx: CGFloat, y dy: CGFloat, phase: NSEvent.Phase, momentum: NSEvent.Phase,
+                          timestamp: TimeInterval = 0, width: CGFloat = 390) -> Int? {
+        guard !blocked else {
+            reset()
+            return nil
+        }
+        let direction = swipe.consume(x: dx, y: dy, phase: phase, momentum: momentum, timestamp: timestamp, width: width)
+        if direction != nil || phase.contains(.ended) || phase.contains(.cancelled) || !momentum.isEmpty {
+            reset()
+        }
+        return direction
+    }
+}
+
 /// Observe only the reader window. Never claim key events from editors, controls,
 /// modal sheets, active text selections or a different window (including the player).
 struct DesktopReaderInput: NSViewRepresentable {
@@ -96,6 +119,13 @@ struct DesktopReaderInput: NSViewRepresentable {
     var preview: (Bool) -> Void
     var reveal: (Bool) -> Void
 
+    @MainActor static func blocksPageTurn(for responder: NSResponder?) -> Bool {
+        if let text = responder as? NSTextView {
+            return !(text is DesktopProseTextView) || text.isEditable || text.selectedRange().length != 0
+        }
+        return responder is NSControl
+    }
+
     func makeNSView(context: Context) -> Surface { Surface() }
     func updateNSView(_ view: Surface, context: Context) { view.input = self }
     static func dismantleNSView(_ view: Surface, coordinator: ()) { view.stop() }
@@ -103,7 +133,7 @@ struct DesktopReaderInput: NSViewRepresentable {
     final class Surface: NSView {
         var input: DesktopReaderInput?
         private var monitor: Any?
-        private var swipe = DesktopPageSwipe()
+        private var pages = DesktopPageGestureRouter()
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
@@ -131,30 +161,27 @@ struct DesktopReaderInput: NSViewRepresentable {
                 input.preview(input.enabled && event.modifierFlags.intersection([.command,.option,.control,.shift]) == .option)
                 return false
             }
-            if swipe.pull != 0 && (event.type == .keyDown || !bounds.contains(point)
+            if pages.pull != 0 && (event.type == .keyDown || !bounds.contains(point)
                 || event.phase.contains(.cancelled)) {
-                swipe = DesktopPageSwipe()
+                pages.reset()
                 input.pull(0)
             }
             guard input.enabled, window.attachedSheet == nil,
                   event.modifierFlags.intersection([.command,.option,.control]).isEmpty else { return false }
-            if let text = window.firstResponder as? NSTextView {
-                guard text is DesktopProseTextView, !text.isEditable, text.selectedRange().length == 0 else { return false }
-            } else if window.firstResponder is NSControl { return false }
+            let blocked = DesktopReaderInput.blocksPageTurn(for: window.firstResponder)
+            if blocked && event.type != .scrollWheel { return false }
             if event.type == .scrollWheel, !event.modifierFlags.contains(.shift), input.mode == .pages, bounds.contains(point), event.hasPreciseScrollingDeltas {
                 let pageWidth = input.pageWidth > 0 ? input.pageWidth : bounds.width
-                let direction = swipe.consume(x: event.scrollingDeltaX, y: event.scrollingDeltaY,
+                let direction = pages.consume(blocked: blocked, x: event.scrollingDeltaX, y: event.scrollingDeltaY,
                                               phase: event.phase, momentum: event.momentumPhase,
                                               timestamp: event.timestamp, width: pageWidth)
-                input.pull(swipe.pull)
+                input.pull(pages.pull)
                 if let direction {
-                    swipe = DesktopPageSwipe()
                     input.pull(0)
                     input.step(.page(direction))
                     return true
                 }
                 if event.phase.contains(.ended) || event.phase.contains(.cancelled) || !event.momentumPhase.isEmpty {
-                    swipe = DesktopPageSwipe()
                     input.pull(0)
                 }
             }
