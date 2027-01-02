@@ -2,10 +2,10 @@ import {t,onUiLocaleChange} from './ui-locale.mjs';
 import {mountReaderPageInputs,fragmentProgress,visiblePageAnchor,measurePageGeometry,visiblePageRect,pageRestorePoint,capturePagedReadingLayerAnchor} from './reader-page-inputs.mjs';
 export {pageKeyDirection,pageGeometry,fragmentProgress,fragmentIndex} from './reader-page-inputs.mjs';
 export {captureParagraphAnchor,paragraphScrollDelta,captureReadingLayerAnchor,scrollAnchorTarget,attachOriginalReadingPoint,originalSourceCharacterOffset} from './reader-page-inputs.mjs';
-export function mountReaderPagination({document,isBlocked=()=>false,onTurn=()=>{},onBoundary=()=>false,hasBoundary=()=>false}){
+export function mountReaderPagination({document,onScrollKey,onShortcuts,isBlocked=()=>false,onTurn=()=>{},onBoundary=()=>false,hasBoundary=()=>false}){
   const view=document.defaultView,viewport=document.getElementById('reading-pages'),text=document.getElementById('chapter-text'),end=document.getElementById('page-end'),controls=document.getElementById('page-turner'),previous=document.getElementById('page-previous'),next=document.getElementById('page-next'),label=document.getElementById('page-position');
   let active=false,page=0,acceptedScrollLeft=0,lastAnchor,resizeFrame,resizeEpoch=0,pointerFocus=false,pageLabel,disposed=false;
-  const inputs=mountReaderPageInputs({document,viewport,text,getGeometry:()=>active?{...geometry(),page,active,previous:!previous.disabled,next:!next.disabled}:null,isBlocked,onTurn:commitTurn});
+  const inputs=mountReaderPageInputs({document,onScrollKey,onShortcuts,viewport,text,getGeometry:()=>active?{...geometry(),page,active,previous:!previous.disabled,next:!next.disabled}:null,isBlocked,onTurn:commitTurn});
   const cancelResize=()=>{resizeEpoch++;view.cancelAnimationFrame(resizeFrame);inputs.cancel();};
   const listeners=[];
   const listen=(target,name,fn,options)=>{const owned=event=>{if(!disposed)fn(event);};target.addEventListener(name,owned,options);listeners.push(()=>target.removeEventListener(name,owned,options));};

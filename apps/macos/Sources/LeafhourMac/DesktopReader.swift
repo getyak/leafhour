@@ -20,6 +20,7 @@ struct DesktopReader: View {
     @State private var visibleContentsChapters = Set<String>()
     @State private var showType = false
     @State private var showAtmosphere = false
+    @State private var showShortcuts = false
     @State private var showFind = false
     @State private var showReadingTime = false
     @State private var findQuery = ""
@@ -46,7 +47,7 @@ struct DesktopReader: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
     private var quiet: Bool {
-        !readPDF && options.immersive && !chromeRevealed && !voiceOver && !showType && !showFind
+        !readPDF && options.immersive && !chromeRevealed && !voiceOver && !showShortcuts && !showType && !showFind
             && !showAtmosphere && !showReadingTime && !showContents && sidebar == nil
     }
 
@@ -63,13 +64,13 @@ struct DesktopReader: View {
 
     private var readingActive: Bool {
         windowActive && library.listening.phase != .playing
-            && sidebar == nil && reflectionTarget == nil && !showType && !showAtmosphere && !showFind && !showReadingTime
+            && sidebar == nil && reflectionTarget == nil && !showShortcuts && !showType && !showAtmosphere && !showFind && !showReadingTime
     }
     private var sidebarTab: Binding<DesktopReaderSidebarTab> {
         Binding(get: { sidebar ?? .conversation }, set: { openSidebar($0) })
     }
     private var dimToolbar: Bool {
-        toolbarVisibility.isDimmed && !showType && !showAtmosphere && !showFind && !showReadingTime
+        toolbarVisibility.isDimmed && !showShortcuts && !showType && !showAtmosphere && !showFind && !showReadingTime
     }
     private var pageWidth: CGFloat {
         options.maximumWidth(session.state.preferences)
@@ -110,8 +111,9 @@ struct DesktopReader: View {
                                 contentsChapters: visibleContentsChapters, toolbarVisibility: toolbarVisibility,
                                 pageWidth: pageWidth, proseWidth: proseWidth, usesColumns: usesColumns,
                                 options: $options, progress: $progress, chromeRevealed: $chromeRevealed,
-                                acceptsInput: windowActive && !showType && !showAtmosphere && !showFind && !showReadingTime
+                                acceptsInput: windowActive && !showShortcuts && !showType && !showAtmosphere && !showFind && !showReadingTime
                                     && !showContents && sidebar == nil && reflectionTarget == nil && library.working == nil,
+                                showShortcuts: { showShortcuts = true },
                                 navigateChapter: { navigate(to: $0) },
                                 showListeningTranslation: showListeningTranslation,
                                 playbackScrollDeferred: $playbackScrollDeferred, listeningRestore: listeningRestore,
@@ -374,6 +376,16 @@ struct DesktopReader: View {
             .popover(isPresented: $showAtmosphere, arrowEdge: .bottom) {
                 DesktopAtmospherePanel(atmosphere: library.atmosphere, palette: palette)
                     .transaction { $0.disablesAnimations = true }
+            }
+            if !readPDF {
+                Button { showShortcuts.toggle() } label: {
+                    Label("Reading shortcuts", systemImage: "keyboard").readerToolbarLabel(dimToolbar)
+                }
+                .help("Reading shortcuts (?)")
+                .accessibilityIdentifier("mac-reading-shortcuts")
+                .popover(isPresented: $showShortcuts, arrowEdge: .bottom) {
+                    DesktopReadingShortcuts(mode: options.mode)
+                }
             }
             if session.book.cloud != nil {
                 Menu {
@@ -677,6 +689,7 @@ private struct ChapterPage: View {
     @Binding var progress: DesktopReadingProgress
     @Binding var chromeRevealed: Bool
     var acceptsInput: Bool
+    var showShortcuts: () -> Void
     var navigateChapter: (Int) -> Void
     var showListeningTranslation: Bool
     @Binding var playbackScrollDeferred: Bool
@@ -714,6 +727,8 @@ private struct ChapterPage: View {
     private var columns: DesktopColumnPair? {
         parallelColumns ? options.columns(width: proseWidth, preferences: session.state.preferences) : nil
     }
+    @State private var chapterScroll = DesktopChapterScroll()
+    @State private var keyboardMove: UUID?
     @State private var focus: DesktopReaderFocus?
     @State private var crossing: (chapter: Int, step: DesktopReadingStep)?
     @State private var pageWindow: DesktopPagePlan.Window?
@@ -764,12 +779,12 @@ private struct ChapterPage: View {
                 }
             }
             .focusedSceneValue(\.desktopReadingActions, DesktopReadingActions(
-                mode: options.mode, immersive: options.immersive, toggle: {
+                mode: options.mode, immersive: options.immersive, showShortcuts: showShortcuts, toggle: {
                     options.immersive.toggle()
                     chromeRevealed = false
                 }, step: { perform($0, using: proxy) }))
             .background {
-                DesktopReaderInput(mode: options.mode, enabled: acceptsInput, step: { perform($0, using: proxy) }, preview: { preview = $0 }, reveal: { if options.immersive { chromeRevealed = $0 } })
+                DesktopReaderInput(mode: options.mode, enabled: acceptsInput, step: { perform($0, using: proxy) }, showShortcuts: showShortcuts, preview: { preview = $0 }, reveal: { if options.immersive { chromeRevealed = $0 } })
             }
             .overlay {
                 if let columns { DesktopColumnDivider(columns: columns, share: $options.sourceShare, color: palette.muted) }
@@ -783,11 +798,13 @@ private struct ChapterPage: View {
             .onChange(of: acceptsInput) { _, enabled in if !enabled { preview = false } }
             .onChange(of: session.navigationID, initial: true) { _, _ in
                 hoveredPassage = nil
+                keyboardMove = nil
                 focus = nil
                 chapterMeasure = DesktopChapterMeasure(session.chapter)
             }
             .onChange(of: options.mode) { previous, mode in
                 focus = nil
+                keyboardMove = nil
                 crossing = nil
                 pageWindow = nil
                 if mode == .focus, let id = DesktopReaderFocus.initial(pagePassages, requested: session.currentAnchor?.passageID) {
@@ -808,8 +825,30 @@ private struct ChapterPage: View {
 
     private func perform(_ step: DesktopReadingStep, using proxy: ScrollViewProxy) {
         switch step {
-        case let .page(direction): pageStep = DesktopPageTurn(direction: direction)
-        default: moveFocus(step, using: proxy)
+        case let .page(direction) where options.mode == .pages:
+            pageStep = DesktopPageTurn(direction: direction)
+        case let .page(direction), let .line(direction):
+            guard !session.loadingChapter, pendingRestore == nil, laidOut else { return }
+            let line = step == .line(direction)
+            let result = chapterScroll.move(direction: direction, line: line) { delta in
+                translationReflow = DesktopSourceLine.Reflow(delta: delta)
+            }
+            switch result {
+            case .moved:
+                detachPlayback()
+                mountedJump = nil
+                sourceRestore = nil
+                session.protectOpeningPosition()
+                session.recordReadingInteraction()
+                keyboardMove = UUID()
+            case .boundary:
+                let destination = session.chapterIndex + direction
+                guard !line, session.book.chapters.indices.contains(destination) else { return }
+                crossing = (destination, step)
+                navigateChapter(destination)
+            case .unavailable: break
+            }
+        case .sentence, .paragraph: moveFocus(step, using: proxy)
         }
     }
 
@@ -895,7 +934,7 @@ private struct ChapterPage: View {
                 }
                 index += delta
             }
-        case .page: return
+        case .page, .line: return
         }
         guard passages.indices.contains(index) else {
             let destination = session.chapterIndex + (index < passages.startIndex ? -1 : 1)
@@ -949,7 +988,7 @@ private struct ChapterPage: View {
                 } else {
                     ForEach(pagePassages) { passageRow($0) }
                 }
-                Spacer().frame(height: 150)
+                Spacer().frame(height: 150).id("chapter-end")
             }
             .frame(maxWidth: pageWidth)
             .padding(.horizontal, Self.pageInset).padding(.top, 43)
@@ -962,6 +1001,7 @@ private struct ChapterPage: View {
                         .accessibilityHidden(true)
                 }
             }
+            .background { DesktopChapterScrollMarker(owner: chapterScroll) }
             .coordinateSpace(name: DesktopSourceLine.contentSpace)
             .modifier(LegacyReaderScrollOffset { offset in
                 toolbarVisibility.update(offset: offset, userDriven: laidOut && pendingRestore == nil)
@@ -1015,6 +1055,23 @@ private struct ChapterPage: View {
                 updatePassages(frames, using: proxy)
             }
             .task(id: navigationLayout) { await restoreNavigation(using: proxy) }
+            .task(id: keyboardMove) {
+                // Clip-view scrolls do not produce SwiftUI gesture phases.
+                // Sample the settled TextKit line, including within long paragraphs.
+                guard keyboardMove != nil else { return }
+                let revision = session.navigationID
+                do { try await Task.sleep(for: .milliseconds(90)) } catch { return }
+                guard revision == session.navigationID, pendingRestore == nil, !userScrolling,
+                      let top = topPassage(in: passageFrames, flowing: flowingColumns),
+                      let passage = pagePassages.first(where: { $0.id == top.key }) else { return }
+                let offset = visibleText.offset(in: passage, markdown: session.book.rendersMarkdown) ?? 0
+                lastTracked = passage.id
+                if options.mode == .focus { focus = DesktopReaderFocus(passage: passage.id) }
+                progress = chapterMeasure.progress(passage.id)
+                session.recordVisible(ReadingAnchor(chapterID: session.chapter.id, passageID: passage.id,
+                                                    characterOffset: offset), navigationID: revision)
+                requestTranslation()
+            }
     }
 
     private func updatePassages(_ frames: [String: CGRect], using proxy: ScrollViewProxy) {
@@ -1065,9 +1122,17 @@ private struct ChapterPage: View {
         let backwards = step == .paragraph(-1) || step == .sentence(-1)
         let initial = DesktopReaderFocus.initial(pagePassages, requested: anchor?.passageID, backwards: backwards)
         progress = DesktopChapterMeasure(session.chapter).progress(initial ?? "")
+        if step == .page(-1) {
+            proxy.scrollTo("chapter-end", anchor: .bottom)
+            pendingRestore = nil
+            restoredNavigation = revision
+            laidOut = true
+            keyboardMove = UUID()
+            return
+        }
         if options.mode == .focus, let initial {
             focus = DesktopReaderFocus(passage: initial)
-            if let step {
+            if let step, step != .page(1) {
                 pendingRestore = nil
                 restoredNavigation = revision
                 laidOut = true

@@ -2,19 +2,62 @@ import AppKit
 import SwiftUI
 
 enum DesktopReadingStep: Equatable {
-    case page(Int), paragraph(Int), sentence(Int)
+    case page(Int), line(Int), paragraph(Int), sentence(Int)
 
-    static func key(_ code: UInt16, mode: DesktopReadingOptions.Mode) -> Self? {
-        switch (mode, code) {
-        case (.pages, 123), (.pages, 116): .page(-1)
-        case (.pages, 124), (.pages, 121): .page(1)
-        case (.focus, 126): .paragraph(-1)
-        case (.focus, 125): .paragraph(1)
-        case (.focus, 123): .sentence(-1)
-        case (.focus, 124): .sentence(1)
-        default: nil
+    static func key(_ code: UInt16, mode: DesktopReadingOptions.Mode, modifiers: NSEvent.ModifierFlags = []) -> Self? {
+        let flags = modifiers.intersection([.command, .option, .control, .shift])
+        if code == 49 && flags == .shift { return .page(-1) }
+        guard flags.isEmpty else { return nil }
+        switch code {
+        case 49, 121: return .page(1) // Space, Page Down
+        case 116: return .page(-1)
+        case 123, 124:
+            let direction = code == 123 ? -1 : 1
+            return mode == .focus ? .sentence(direction) : .page(direction)
+        case 125, 126:
+            let direction = code == 126 ? -1 : 1
+            switch mode {
+            case .pages: return .page(direction)
+            case .scroll: return .line(direction)
+            case .focus: return .paragraph(direction)
+            }
+        default: return nil
         }
     }
+}
+
+// Resolve the scroll view from inside the chapter, never from the window's
+// first scroll view (which may be the contents, notes or conversation).
+@MainActor final class DesktopChapterScroll {
+    weak var marker: NSView?
+
+    enum Result { case moved, boundary, unavailable }
+
+    func move(direction: Int, line: Bool, scrollBy: (CGFloat) -> Void) -> Result {
+        guard let scroll = marker?.enclosingScrollView, let document = scroll.documentView else { return .unavailable }
+        let clip = scroll.contentView
+        let height = clip.bounds.height
+        guard height > 0 else { return .unavailable }
+        let distance = line ? min(48, height / 2) : max(height / 2, height - 48)
+        var proposed = clip.bounds
+        proposed.origin.y += (document.isFlipped ? 1 : -1) * CGFloat(direction) * distance
+        let target = clip.constrainBoundsRect(proposed).origin
+        guard abs(target.y - clip.bounds.minY) >= 0.5 else { return .boundary }
+        if #available(macOS 15, *) {
+            // Keep SwiftUI's scroll position in sync with lazy row measurements.
+            scrollBy(target.y - clip.bounds.minY)
+        } else {
+            clip.scroll(to: target)
+            scroll.reflectScrolledClipView(clip)
+        }
+        return .moved
+    }
+}
+
+struct DesktopChapterScrollMarker: NSViewRepresentable {
+    let owner: DesktopChapterScroll
+    func makeNSView(context: Context) -> NSView { NSView() }
+    func updateNSView(_ view: NSView, context: Context) { owner.marker = view }
 }
 
 struct DesktopPageSwipe {
@@ -41,6 +84,7 @@ struct DesktopReaderInput: NSViewRepresentable {
     var mode: DesktopReadingOptions.Mode
     var enabled: Bool
     var step: (DesktopReadingStep) -> Void
+    var showShortcuts: () -> Void
     var preview: (Bool) -> Void
     var reveal: (Bool) -> Void
 
@@ -80,19 +124,25 @@ struct DesktopReaderInput: NSViewRepresentable {
                 return false
             }
             guard input.enabled, window.attachedSheet == nil,
-                  event.modifierFlags.intersection([.command,.option,.control,.shift]).isEmpty else { return false }
+                  event.modifierFlags.intersection([.command,.option,.control]).isEmpty else { return false }
             if let text = window.firstResponder as? NSTextView {
                 guard text is DesktopProseTextView, !text.isEditable, text.selectedRange().length == 0 else { return false }
             } else if window.firstResponder is NSControl { return false }
-            if event.type == .scrollWheel, input.mode == .pages, bounds.contains(point), event.hasPreciseScrollingDeltas {
+            if event.type == .scrollWheel, !event.modifierFlags.contains(.shift), input.mode == .pages, bounds.contains(point), event.hasPreciseScrollingDeltas {
                 if let direction = swipe.consume(x: event.scrollingDeltaX, y: event.scrollingDeltaY,
                                                  phase: event.phase, momentum: event.momentumPhase) {
                     input.step(.page(direction))
                     return true
                 }
             }
-            guard event.type == .keyDown, let step = DesktopReadingStep.key(event.keyCode, mode: input.mode) else { return false }
-            if !event.isARepeat { input.step(step) }
+            guard event.type == .keyDown else { return false }
+            if event.characters == "?" || event.characters == "？" {
+                if !event.isARepeat { input.showShortcuts() }
+                return true
+            }
+            guard let step = DesktopReadingStep.key(event.keyCode, mode: input.mode, modifiers: event.modifierFlags) else { return false }
+            if case .line = step { input.step(step) }
+            else if !event.isARepeat { input.step(step) }
             return true
         }
     }
@@ -120,6 +170,7 @@ struct DesktopReadingActions: FocusedValueKey {
     typealias Value = DesktopReadingActions
     let mode: DesktopReadingOptions.Mode
     let immersive: Bool
+    var showShortcuts: () -> Void
     var toggle: () -> Void
     var step: (DesktopReadingStep) -> Void
 }
@@ -139,17 +190,58 @@ struct DesktopReadingCommands: Commands {
             Button(reader?.immersive == true ? "Exit immersive reading" : "Immersive reading") { reader?.toggle() }
                 .keyboardShortcut("i", modifiers: [.command, .shift])
                 .disabled(reader == nil)
-            if let reader, reader.mode == .pages {
+            Button("Reading shortcuts") { reader?.showShortcuts() }
+                .keyboardShortcut("/", modifiers: .command)
+                .disabled(reader == nil)
+            if let reader {
                 Divider()
-                Button("Previous page") { reader.step(.page(-1)) }
-                Button("Next page") { reader.step(.page(1)) }
-            } else if let reader, reader.mode == .focus {
+                Button(reader.mode == .pages ? "Previous page" : "Previous screen") { reader.step(.page(-1)) }
+                Button(reader.mode == .pages ? "Next page" : "Next screen") { reader.step(.page(1)) }
+            }
+            if let reader, reader.mode == .focus {
                 Divider()
                 Button("Previous paragraph") { reader.step(.paragraph(-1)) }
                 Button("Next paragraph") { reader.step(.paragraph(1)) }
                 Button("Previous sentence") { reader.step(.sentence(-1)) }
                 Button("Next sentence") { reader.step(.sentence(1)) }
             }
+        }
+    }
+}
+
+struct DesktopReadingShortcuts: View {
+    let mode: DesktopReadingOptions.Mode
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Reading shortcuts").font(.headline)
+            Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 10) {
+                row(mode == .pages ? "Next page" : "Next screen", "Space  ·  Page Down")
+                row(mode == .pages ? "Previous page" : "Previous screen", "⇧ Space  ·  Page Up")
+                if mode == .focus {
+                    row("Previous / next sentence", "←   →")
+                    row("Previous / next paragraph", "↑   ↓")
+                } else {
+                    row(mode == .pages ? "Previous / next page" : "Previous / next screen", "←   →")
+                    row(mode == .pages ? "Previous / next page" : "Scroll up / down", "↑   ↓")
+                }
+                Divider()
+                row("Previous / next chapter", "⌥⌘←   ⌥⌘→")
+                row("Contents", "⌥⌘1")
+                row("Find in Book", "⌘F")
+                row("Immersive reading", "⇧⌘I")
+                row("Reading Conversation", "⌘J")
+                row("Pause / resume narration", "⇧⌘P")
+                row("Reading shortcuts", "?   ⌘/")
+            }
+        }
+        .padding(18).fixedSize()
+    }
+
+    private func row(_ title: LocalizedStringKey, _ keys: LocalizedStringKey) -> some View {
+        GridRow {
+            Text(title)
+            Text(keys).monospacedDigit().foregroundStyle(.secondary).gridColumnAlignment(.trailing)
         }
     }
 }

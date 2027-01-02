@@ -145,8 +145,20 @@ final class DesktopPagePlanTests: XCTestCase {
         XCTAssertEqual(DesktopReadingStep.key(123, mode: .pages), .page(-1))
         XCTAssertEqual(DesktopReadingStep.key(124, mode: .focus), .sentence(1))
         XCTAssertEqual(DesktopReadingStep.key(125, mode: .focus), .paragraph(1))
-        XCTAssertNil(DesktopReadingStep.key(124, mode: .scroll))
-        XCTAssertNil(DesktopReadingStep.key(49, mode: .pages))
+        for mode in [DesktopReadingOptions.Mode.scroll, .pages, .focus] {
+            XCTAssertEqual(DesktopReadingStep.key(49, mode: mode), .page(1))
+            XCTAssertEqual(DesktopReadingStep.key(49, mode: mode, modifiers: .shift), .page(-1))
+            XCTAssertEqual(DesktopReadingStep.key(116, mode: mode, modifiers: .function), .page(-1))
+            XCTAssertEqual(DesktopReadingStep.key(121, mode: mode), .page(1))
+            XCTAssertNil(DesktopReadingStep.key(49, mode: mode, modifiers: [.command, .shift]))
+            XCTAssertNil(DesktopReadingStep.key(125, mode: mode, modifiers: .shift))
+            XCTAssertNil(DesktopReadingStep.key(124, mode: mode, modifiers: [.command, .option]))
+        }
+        XCTAssertEqual(DesktopReadingStep.key(124, mode: .scroll), .page(1))
+        XCTAssertEqual(DesktopReadingStep.key(125, mode: .scroll), .line(1))
+        XCTAssertEqual(DesktopReadingStep.key(126, mode: .scroll), .line(-1))
+        XCTAssertEqual(DesktopReadingStep.key(125, mode: .pages), .page(1))
+        XCTAssertEqual(DesktopReadingStep.key(126, mode: .pages), .page(-1))
         var gesture = DesktopPageSwipe()
         XCTAssertNil(gesture.consume(x: -12, y: 3, phase: .began, momentum: []))
         XCTAssertEqual(gesture.consume(x: -36, y: 1, phase: .changed, momentum: []), 1)
@@ -241,6 +253,59 @@ final class DesktopPagePlanTests: XCTestCase {
                 }
             }
         }
+    }
+
+    @MainActor func testScrollWindowTracksConsecutiveKeyboardScreens() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let suite = "LeafhourReader." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer {
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: root)
+        }
+        let library = DesktopLibrary(root: root, cloud: CloudLibraryClient(baseURL: URL(string: "https://fixture.invalid")!),
+                                     defaults: defaults)
+        await library.start()
+        let url = root.appendingPathComponent("Estuary.txt")
+        let source = (1...65).map { index in
+            String(repeating: "At marker \(index) the path curves toward the river. Two boats are waiting. ", count: 1 + index % 6)
+        }.joined(separator: "\n\n")
+        try Data(source.utf8).write(to: url)
+        await library.importFile(url)
+        try await library.open(XCTUnwrap(library.entries.first { $0.local?.originalFilename == url.lastPathComponent }))
+        let session = try XCTUnwrap(library.reader)
+        let conversation = try XCTUnwrap(library.conversation)
+        _ = NSApplication.shared
+        let window = NSWindow(contentRect: NSRect(x: 50, y: 50, width: 1120, height: 700), styleMask: [.titled, .resizable],
+                              backing: .buffered, defer: false)
+        window.identifier = NSUserInterfaceItemIdentifier("reading-room")
+        window.isReleasedWhenClosed = false
+        let host = NSHostingView(rootView: DesktopReader(library: library, session: session, conversation: conversation,
+                                                        requestSignIn: {}))
+        window.contentView = host
+        window.display()
+        window.orderBack(nil)
+        defer { window.close() }
+        func descendants<T: NSView>(_ view: NSView, _ type: T.Type) -> [T] {
+            if let result = view as? T { return [result] }
+            return view.subviews.flatMap { descendants($0, type) }
+        }
+        try await Task.sleep(for: .milliseconds(450))
+        let input = try XCTUnwrap(descendants(host, DesktopReaderInput.Surface.self).first)
+        XCTAssertEqual(input.input?.mode, .scroll)
+        let scroll = try XCTUnwrap(descendants(host, NSScrollView.self).first)
+        var position = scroll.documentVisibleRect.minY
+        var anchors = Set<String>()
+        for direction in [1, 1, 1, 1, 1, 1, 1, -1] {
+            input.input?.step(.page(direction))
+            try await Task.sleep(for: .milliseconds(200))
+            let next = scroll.documentVisibleRect.minY
+            XCTAssertGreaterThan((next - position) * CGFloat(direction), 0)
+            position = next
+            anchors.insert(try XCTUnwrap(session.currentAnchor?.passageID))
+        }
+        XCTAssertGreaterThan(anchors.count, 4)
+        await library.returnToShelf()
     }
 
     @MainActor func testNativeBilingualWindowTurnsResizesAndReturnsToSource() async throws {

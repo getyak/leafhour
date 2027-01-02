@@ -751,3 +751,20 @@
 "Exit immersive reading" = "退出沉浸阅读";
 "Move the pointer to the top to show the toolbar." = "将指针移至顶部可显示工具栏。";
 "Column widths apply to parallel text in two columns." = "栏宽仅用于双栏对照。";
+
+/* Reading shortcuts */
+"Reading shortcuts" = "阅读快捷键";
+"Reading shortcuts (?)" = "阅读快捷键（?）";
+"Space  ·  Page Down" = "空格  ·  Page Down";
+"⇧ Space  ·  Page Up" = "⇧ 空格  ·  Page Up";
+"Previous screen" = "上一屏";
+"Next screen" = "下一屏";
+"Previous / next screen" = "上一屏 / 下一屏";
+"Previous / next page" = "上一页 / 下一页";
+"Scroll up / down" = "向上 / 向下滚动";
+"Previous / next sentence" = "上一句 / 下一句";
+"Previous / next paragraph" = "上一段 / 下一段";
+"Previous / next chapter" = "上一章 / 下一章";
+"Pause / resume narration" = "暂停 / 继续朗读";
+"Pause playback (⇧⌘P)" = "暂停播放（⇧⌘P）";
+"Resume playback (⇧⌘P)" = "继续播放（⇧⌘P）";

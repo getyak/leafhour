@@ -30,3 +30,48 @@ test('a late optional renderer never mounts after its input owner is disposed',a
 test('page inputs preserve trusted control provenance and do not label programmatic turns as trusted',()=>{
   const f=fixture(()=>new Promise(()=>{}));f.inputs.turn(1,{trusted:true});f.inputs.turn(-1);assert.deepEqual(f.provenance,[true,false]);f.setBlocked(true);f.inputs.turn(1,{trusted:true});assert.equal(f.provenance.length,2);f.inputs.dispose();
 });
+
+test('each press advances one spread, repeat and modified selections never turn extra pages',()=>{
+  const f=fixture(()=>new Promise(()=>{}));f.inputs.sync();
+  for(const key of [' ','PageDown','ArrowDown','ArrowRight']){
+    assert.equal(f.key(key).defaultPrevented,true);
+    assert.equal(f.key(key,{repeat:true}).defaultPrevented,true);
+  }
+  f.key(' ',{shiftKey:true});
+  for(const key of ['PageUp','ArrowUp','ArrowLeft'])f.key(key);
+  for(const patch of [{isComposing:true},{keyCode:229},{ctrlKey:true},{metaKey:true},{altKey:true}]){
+    assert.equal(f.key(' ',patch).defaultPrevented,false);
+  }
+  assert.equal(f.key('ArrowUp',{shiftKey:true}).defaultPrevented,false);
+  assert.deepEqual(f.commits,[1,1,1,1,-1,-1,-1,-1]);
+  f.inputs.dispose();
+});
+
+test('reading keys leave controls and active quotations alone',()=>{
+  for(const control of ['button','summary','input','textarea','select','[role=slider]','dialog','[popover]']){
+    const target={closest:selector=>selector.split(',').includes(control)};
+    for(const key of [' ','ArrowDown','PageUp'])assert.equal(module.pageKeyDirection({key,target}),0);
+  }
+  assert.equal(module.pageKeyDirection({key:' '},{selection:'excerpt'}),0);
+});
+
+test('continuous reading moves one overlapping viewport and leaves vertical arrows native',()=>{
+  const offsets=[];
+  const document=Object.assign(new EventTarget(),{defaultView:{innerHeight:800,getSelection:()=>'',scrollBy:({top})=>offsets.push(top)}});
+  const inputs=module.mountReaderPageInputs({document,getGeometry:()=>null,onScrollKey:()=>{}});
+  const press=(key,patch={})=>{
+    const event=Object.assign(new Event('keydown',{cancelable:true}),{key,...patch});
+    document.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  assert.equal(press(' '),true);
+  press(' ',{repeat:true});
+  press(' ',{shiftKey:true});
+  press('ArrowRight');
+  press('ArrowLeft');
+  assert.equal(press('ArrowDown'),false);
+  assert.equal(press('ArrowUp'),false);
+  inputs.dispose();
+  assert.equal(press(' '),false);
+  assert.deepEqual(offsets,[728,-728,728,-728]);
+});

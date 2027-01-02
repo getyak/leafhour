@@ -26,7 +26,16 @@ Open **Reading Appearance** in a book’s toolbar to preview nine paper options,
 
 ## Reading and page turns
 
-Open **Reading Appearance → Layout**. Scroll is the default. Choose Pages to turn with the arrow keys, Page Up and Page Down, a horizontal trackpad gesture, or the outer margins. Slide, Fade and None control the transition. Reduce Motion disables the transition. Focus uses Up and Down for passages and Left and Right for sentences. The Reading menu also offers these actions. Press **Shift–Command–I** to enter or exit immersive reading. Move the pointer to the top of the window to reveal the toolbar.
+Press **?** in the text, click the keyboard in the toolbar or choose **Reading → Reading shortcuts** (⌘/) to see shortcuts for the current layout. Change the layout under **Reading Appearance → Layout**.
+
+| Key | Scroll (default) | Pages | Focus |
+| --- | --- | --- | --- |
+| Space or Page Down | Next screen | Next page | Next screen |
+| Shift–Space or Page Up | Previous screen | Previous page | Previous screen |
+| ← / → | Previous / next screen | Previous / next page | Previous / next sentence |
+| ↑ / ↓ | Scroll a little | Previous / next page | Previous / next paragraph |
+
+With the text active, press ⌥⌘← or ⌥⌘→ to change chapters, ⌥⌘1 for contents, ⌘F to search or ⇧⌘I for immersive reading. Move the pointer to the top to reveal the toolbar. Close side panels to return to keyboard reading. In Pages, horizontal trackpad gestures and the outer margins also turn pages. Slide, Fade and None control the transition. Reduce Motion disables the transition.
 
 Use **Translation → Parallel** with **Two Columns** to read two languages side by side. Drag the center gap to adjust the split or double-click to reset it. **Compare** has the same width control and independent type size and ink intensity for each language. The window can temporarily limit a split or stack the text to keep it readable. The Mac remembers these additional settings locally for each book and account. The original PDF view keeps PDFKit navigation.
 
@@ -34,7 +43,7 @@ Hover highlights a pair of passages. When both texts have the same number of det
 
 Page numbers apply to the current layout and chapter. Remaining time is an estimate from source length, separate from recorded reading time. Turning a page by hand while listening lets audio continue without moving the reader back. Use the player's location button to resume following.
 
-Once playback starts, press **Space** in the reading room to pause or resume. Open the floating player from the playback bar or **Window → Show Listening Window**. Closing the floating player keeps playback going, and the window stays hidden until you open it again.
+Press **⇧⌘P** to pause or resume narration. Space turns pages in the text and controls playback on the shelf or in the floating player. Open the floating player from the playback bar or **Window → Show Listening Window**. Closing the floating player keeps playback going, and the window stays hidden until you open it again.
 
 Use **Voice** in the listening bar to choose a Mac voice, a local model, or an online model available for the current book and text language. Signed-in readers can choose online voices in cloud books and in the bundled classics. The classics request verified catalogue passages and keep their reading position in the local copy. Changing the voice keeps the text layer, the last verified playback position, and the current play or pause state. The page follows playback by default and marks the current line in the margin. Use **Follow Along** to browse independently, then choose **Resume Following** to return to playback. Online audio may need time to prepare. When a model provides only clip-level timing, the app resumes from the last verified clip position.
 
