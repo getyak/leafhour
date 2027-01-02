@@ -1009,6 +1009,46 @@ public actor OfflineLibrary {
         try saveCloudMetadata(value, bookID: bookID)
         return value
     }
+    /// Verified archive parts live beside, but never inside, a book package.
+    /// The account folder is the first isolation boundary; the chunk key also
+    /// binds owner, edition, snapshot and archive digest.
+    public func nativeCopyChunkStore(ownerID: String) throws -> NativeCopyChunkStore {
+        guard let owner = UUID(uuidString: ownerID), root.lastPathComponent == LibraryScope.account(owner).folder else {
+            throw LibraryError.invalid("离线续传缓存不属于当前账号。")
+        }
+        return try NativeCopyChunkStore(root: root.appendingPathComponent("native-copy-chunks", isDirectory: true))
+    }
+    private func validateOfflineSaveOwner(_ ownerID: String) throws {
+        guard let owner = UUID(uuidString: ownerID), root.lastPathComponent == LibraryScope.account(owner).folder else {
+            throw LibraryError.invalid("离线保存任务不属于当前账号。")
+        }
+    }
+    private func offlineSaveJobsURL() -> URL { root.appendingPathComponent("states/offline-save-jobs.json") }
+    public func pendingOfflineSaves(ownerID: String) throws -> [PendingOfflineSave] {
+        try validateOfflineSaveOwner(ownerID)
+        let url = offlineSaveJobsURL()
+        guard Disk.fm.fileExists(atPath: url.path) else { return [] }
+        let rows = try Disk.read([PendingOfflineSave].self, from: url)
+        return rows.filter { $0.ownerID.caseInsensitiveCompare(ownerID) == .orderedSame }
+    }
+    public func recordPendingOfflineSave(_ save: PendingOfflineSave) throws {
+        try validateOfflineSaveOwner(save.ownerID)
+        let url = offlineSaveJobsURL()
+        var rows = (try? Disk.read([PendingOfflineSave].self, from: url)) ?? []
+        rows.removeAll { $0.ownerID.caseInsensitiveCompare(save.ownerID) == .orderedSame && $0.bookID == save.bookID && $0.contentVersion == save.contentVersion }
+        rows.append(save)
+        try Disk.write(rows, to: url)
+    }
+    public func removePendingOfflineSave(ownerID: String, bookID: String, contentVersion: String) throws {
+        try validateOfflineSaveOwner(ownerID)
+        let url = offlineSaveJobsURL()
+        guard Disk.fm.fileExists(atPath: url.path) else { return }
+        var rows = (try? Disk.read([PendingOfflineSave].self, from: url)) ?? []
+        let before = rows.count
+        rows.removeAll { $0.ownerID.caseInsensitiveCompare(ownerID) == .orderedSame && $0.bookID == bookID && $0.contentVersion == contentVersion }
+        guard rows.count != before else { return }
+        try Disk.write(rows, to: url)
+    }
     public func cacheCloudView(_ name: String, data: Data) throws {
         guard ["shelf", "summary", "activity", "notebook", "workspace", "journal"].contains(name), root.lastPathComponent.hasPrefix("account-") else { throw LibraryError.invalid("书房缓存归属无效。") }
         try data.write(to: root.appendingPathComponent("cloud-" + name + ".json"), options: .atomic)

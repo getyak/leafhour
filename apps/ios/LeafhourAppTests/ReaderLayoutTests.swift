@@ -71,6 +71,85 @@ final class ReaderLayoutTests: XCTestCase {
         XCTAssertEqual(pages.index(at: text.contentOffset.y), 4, "Four taps must advance four pages, including those made during animation")
     }
 
+    func testWeakNetworkWeakCopyOpeningAndCachedReopenReachSelectableTextWithinBudget() async throws {
+        let owner = "00000000-0000-4000-8000-000000000903"
+        let credential = CloudCredential(account: CloudAccount(id: owner, email: nil), token: "weak-network-layout-fixture")
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [WeakNetworkFixtureProtocol.self]
+        configuration.urlCache = nil
+        let client = CloudLibraryClient(baseURL: URL(string: "https://weak-network.fixture.invalid")!, credential: credential, configuration: configuration)
+        let remote = CloudShelfBook(id: WeakNetworkFixtureProtocol.bookID, title: "Synthetic 12 MiB", author: "Fixture", contentVersion: "v1")
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("WeakNetworkLayout-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: root) }
+
+        func selectableText(_ session: ReaderSession) async throws -> (UITextView, UIWindow, TextReadingView.Coordinator) {
+            let controller = UIViewController(), window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 700))
+            window.rootViewController = controller; window.makeKeyAndVisible(); controller.view.frame = window.bounds
+            let reading = TextReadingView(session: session, onNote: { _ in }, onSource: { _ in }, onWake: { _ in }, onReadingScroll: {})
+            let coordinator = reading.makeCoordinator(), text = UITextView(usingTextLayoutManager: false)
+            text.frame = controller.view.bounds; text.isEditable = false; text.isSelectable = true
+            text.delegate = coordinator; coordinator.view = text; controller.view.addSubview(text)
+            coordinator.updateContent(text)
+            await drainMainQueue()
+            XCTAssertTrue(text.isSelectable)
+            XCTAssertGreaterThan(text.attributedText.length, 0)
+            XCTAssertNotNil(text.window)
+            return (text, window, coordinator)
+        }
+
+        XCTAssertLessThanOrEqual(WeakNetworkFixtureProtocol.readingBody.count, 128 * 1024,
+                                 "Target chapter response must stay within 128 KiB")
+        print("WEAK_NETWORK_IOS target_chapter_bytes=\(WeakNetworkFixtureProtocol.readingBody.count)")
+        WeakNetworkFixtureProtocol.offline = false
+        var cold: [Double] = []
+        let coldRoot = root.appendingPathComponent("cold")
+        for index in 0..<20 {
+            let caseRoot = coldRoot.appendingPathComponent(String(index))
+            try? FileManager.default.removeItem(at: caseRoot)
+            let model = LibraryModel(root: caseRoot, cloud: client, credential: credential, monitorNetwork: false)
+            let started = Date()
+            await model.openCloudBook(remote, isCurrent: { true })
+            let reader = try XCTUnwrap(model.reader, "Cold open must publish a reader: " + model.message.orEmpty)
+            let (text, window, coordinator) = try await selectableText(reader)
+            let elapsed = Date().timeIntervalSince(started) * 1000
+            cold.append(elapsed)
+            coordinator.invalidate(); text.delegate = nil; window.isHidden = true; window.rootViewController = nil
+            XCTAssertEqual(reader.chapter.passages.isEmpty, false)
+            try? FileManager.default.removeItem(at: caseRoot)
+        }
+        let coldSorted = cold.sorted()
+        let coldP95 = coldSorted[min(coldSorted.count - 1, Int(ceil(Double(coldSorted.count) * 0.95)) - 1)]
+        print("WEAK_NETWORK_IOS cold_p95_ms=\(coldP95) cold_max_ms=\(coldSorted.last ?? 0)")
+        XCTAssertLessThanOrEqual(coldP95, 2500, "Cold open to selectable text exceeds 2.5s P95")
+
+        // Keep one cached account root, then reopen it with a fresh model while offline.
+        let cachedRoot = root.appendingPathComponent("cached")
+        WeakNetworkFixtureProtocol.offline = false
+        let seed = LibraryModel(root: cachedRoot, cloud: client, credential: credential, monitorNetwork: false)
+        await seed.openCloudBook(remote, isCurrent: { true })
+        XCTAssertNotNil(seed.reader)
+        WeakNetworkFixtureProtocol.offline = true
+        var reopen: [Double] = []
+        for _ in 0..<20 {
+            let model = LibraryModel(root: cachedRoot, cloud: client, credential: credential, monitorNetwork: false)
+            await model.reload()
+            let started = Date()
+            await model.download(remote, openAfter: true)
+            let reader = try XCTUnwrap(model.reader, "Cached reopen must publish the local reader: " + model.message.orEmpty)
+            let (text, window, coordinator) = try await selectableText(reader)
+            let elapsed = Date().timeIntervalSince(started) * 1000
+            reopen.append(elapsed)
+            coordinator.invalidate(); text.delegate = nil; window.isHidden = true; window.rootViewController = nil
+            XCTAssertFalse(text.attributedText.length == 0)
+        }
+        let reopenSorted = reopen.sorted()
+        let reopenP95 = reopenSorted[min(reopenSorted.count - 1, Int(ceil(Double(reopenSorted.count) * 0.95)) - 1)]
+        print("WEAK_NETWORK_IOS reopen_p95_ms=\(reopenP95) reopen_max_ms=\(reopenSorted.last ?? 0)")
+        XCTAssertLessThanOrEqual(reopenP95, 500, "Cached reopen to selectable text exceeds 0.5s P95")
+    }
+
     private func descendant<T: UIView>(_ type: T.Type, in view: UIView) -> T? {
         if let found = view as? T { return found }
         return view.subviews.lazy.compactMap { self.descendant(type, in: $0) }.first
@@ -924,4 +1003,68 @@ private struct CoveredReaderTestView: UIViewRepresentable {
         probe.view = view; return view
     }
     func updateUIView(_ view: UITextView, context: Context) { probe.updates += 1; probe.lastRevision = revision }
+}
+
+private extension Optional where Wrapped == String { var orEmpty: String { self ?? "" } }
+
+private final class WeakNetworkFixtureProtocol: URLProtocol, @unchecked Sendable {
+    static let bookID = "weak-network-book"
+    static var offline = false
+    static let readingBody: Data = {
+        var paragraphs: [[String: Any]] = []
+        let sentence = "The synthetic river keeps its quiet measured pace through the invented valley and past the observatory. "
+        for index in 1...8 {
+            let text = String(String(repeating: sentence, count: 15_000 / sentence.count + 1).prefix(15_000))
+            paragraphs.append(["id": "c001-p\(index)", "original": text])
+        }
+        let reading: [String: Any] = [
+            "bookId": bookID, "contentVersion": "v1", "title": "Synthetic 12 MiB", "author": "Fixture",
+            "source": ["format": "txt"], "readingStart": ["chapterId": "c001", "passageId": "c001-p1"],
+            "readingCache": ["snapshotId": String(repeating: "a", count: 64)],
+            "chapters": [["id": "c001", "title": "Chapter 1"]],
+            "reading": ["partial": true, "chapterOnly": true, "loadedChapters": ["c001"]],
+            "sections": [["chapterId": "c001", "paragraphs": paragraphs]]
+        ]
+        return try! JSONSerialization.data(withJSONObject: reading)
+    }()
+    override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "weak-network.fixture.invalid" }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        let path = request.url?.path ?? ""
+        let offline = Self.offline
+        var status = 200
+        var body = Data("{}".utf8)
+        var paced = false
+        if offline {
+            status = 503; body = Data("{\"error\":\"offline\"}".utf8)
+        } else if path.hasSuffix("/native-copy") {
+            status = 404; body = Data("{}".utf8)
+        } else if path.hasSuffix("/reading") {
+            body = Self.readingBody; paced = true
+        } else if path.hasSuffix("/records") {
+            body = Data("{\"bookId\":\"weak-network-book\",\"contentVersion\":\"v1\",\"comments\":[],\"questions\":[],\"position\":null}".utf8)
+        } else if path.hasSuffix("/auth/session") {
+            body = Data("{\"user\":{\"id\":\"00000000-0000-4000-8000-000000000903\"}}".utf8)
+        }
+        let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: ["Content-Type": "application/json"])!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        if paced && !offline {
+            Thread.sleep(forTimeInterval: 0.15)
+            let started = Date()
+            let chunk = 10_000
+            var offset = 0
+            while offset < body.count {
+                let end = min(body.count, offset + chunk)
+                let target = Double(end) / 375_000.0
+                let elapsed = Date().timeIntervalSince(started)
+                if target > elapsed { Thread.sleep(forTimeInterval: target - elapsed) }
+                client?.urlProtocol(self, didLoad: body.subdata(in: offset..<end))
+                offset = end
+            }
+        } else {
+            client?.urlProtocol(self, didLoad: body)
+        }
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() { }
 }

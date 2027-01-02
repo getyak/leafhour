@@ -1,0 +1,13 @@
+{
+  "bookId": "weak-network-book",
+  "contentVersion": "v1",
+  "snapshotId": "c2abb9cebb4b281e60acd38dc0e79fbd2669a0d56c507ad60372ce760d01c5b7",
+  "compressedBytes": 12582912,
+  "uncompressedBytes": 18771973,
+  "sha256": "8a12619c6080ca6889fe363d730f696ac4916f13e9a93272034c1cd30f8093ea",
+  "partCount": 12,
+  "targetChapterBytes": 125890,
+  "chapterOnlyBytes": 120513,
+  "padding": 1219793,
+  "nominalBytes": 12582912
+}
