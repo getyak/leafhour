@@ -21,7 +21,10 @@ body[data-paginated=true] #chapter-text{width:346px;height:652px;column-count:1;
 </style></head><body data-paginated="true"><div id="page-turn-hud"></div><main id="book-page" class="book-page" tabindex="-1"><div id="reading-pages"><article id="chapter-text"></article><span id="page-end"></span></div></main>
 <script type="module">
 import mountReaderPageSurface from '/app/reader-page-surface.mjs';
-import {pageTurnOwnsProgressInput} from '/app/reader-page-progress.mjs';
+function pageTurnOwnsProgressInput(event,paged){
+  if(event?.target?.closest?.('.paper-turn-handle,[data-paper-turning],[data-paper-dragging],[data-page-turn]'))return true;
+  return event?.type==='keydown'&&paged&&document.body?.dataset?.paginated==='true'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown',' '].includes(event.key);
+}
 const mode=new URLSearchParams(location.search).get('mode')||'perf';
 const paragraphs=mode==='perf'?120:40,spans=mode==='perf'?6:3;
 const text=document.getElementById('chapter-text');

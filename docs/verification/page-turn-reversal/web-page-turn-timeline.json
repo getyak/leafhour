@@ -3,385 +3,385 @@
   "fixture": "390x700, snapshot budget 840 elements / 47580 chars",
   "events": [
     {
-      "t": 327,
+      "t": 360.2999999523163,
       "type": "class",
       "name": "light-flick"
     },
     {
-      "t": 334.2000000476837,
+      "t": 364,
       "type": "pointermove",
       "x": 368,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 367.39999997615814,
+      "t": 404.2000000476837,
       "type": "pointerdown",
       "x": 368,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 381.60000002384186,
+      "t": 493.60000002384186,
       "type": "pointermove",
       "x": 288,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 404.39999997615814,
+      "t": 519.7000000476837,
       "type": "pointerup",
       "x": 288,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 797.2000000476837,
+      "t": 916.3999999761581,
       "type": "class",
       "name": "pullback"
     },
     {
-      "t": 815,
+      "t": 928,
       "type": "pointermove",
       "x": 368,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 816.8999999761581,
+      "t": 929.5,
       "type": "pointerdown",
       "x": 368,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 831.2000000476837,
+      "t": 944.7999999523163,
       "type": "pointermove",
       "x": 336,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 881.6000000238419,
+      "t": 994.8999999761581,
       "type": "pointermove",
       "x": 304,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 931.6000000238419,
+      "t": 1044.7999999523163,
       "type": "pointermove",
       "x": 272,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 981.1000000238419,
+      "t": 1093.6000000238419,
       "type": "pointermove",
       "x": 240,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 1031.2999999523163,
+      "t": 1144.7000000476837,
       "type": "pointermove",
       "x": 208,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 1080.8999999761581,
+      "t": 1195.2999999523163,
       "type": "pointermove",
       "x": 176,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 1131.2999999523163,
+      "t": 1244.7999999523163,
       "type": "pointermove",
       "x": 144,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 1180.8999999761581,
+      "t": 1294.7999999523163,
       "type": "pointermove",
       "x": 112,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 1231.5,
+      "t": 1344.7000000476837,
       "type": "pointermove",
       "x": 80,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 1281.2000000476837,
+      "t": 1394.7999999523163,
       "type": "pointermove",
       "x": 48,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 1330.8999999761581,
+      "t": 1444.7000000476837,
       "type": "pointermove",
       "x": 55,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 1364,
+      "t": 1478,
       "type": "pointermove",
       "x": 62,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 1398.1000000238419,
+      "t": 1510.5,
       "type": "pointermove",
       "x": 69,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 1423,
+      "t": 1539.6000000238419,
       "type": "pointerup",
       "x": 69,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 1903.7999999523163,
+      "t": 2020.7000000476837,
       "type": "class",
       "name": "consecutive"
     },
     {
-      "t": 1914.2000000476837,
+      "t": 2027.6000000238419,
       "type": "pointermove",
       "x": 368,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 1915.2999999523163,
+      "t": 2028.7000000476837,
       "type": "pointerdown",
       "x": 368,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 1930.7999999523163,
+      "t": 2045.2000000476837,
       "type": "pointermove",
       "x": 288,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 1949.8999999761581,
+      "t": 2064.5,
       "type": "pointerup",
       "x": 288,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 2048.2999999523163,
+      "t": 2160.7999999523163,
       "type": "pointermove",
       "x": 368,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 2049.7000000476837,
+      "t": 2162,
       "type": "pointerdown",
       "x": 368,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 2063.899999976158,
+      "t": 2178,
       "type": "pointermove",
       "x": 288,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 2084.7999999523163,
+      "t": 2196.600000023842,
       "type": "pointerup",
       "x": 288,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 2181.100000023842,
+      "t": 2294.2000000476837,
       "type": "pointermove",
       "x": 368,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 2182.5,
+      "t": 2295.399999976158,
       "type": "pointerdown",
       "x": 368,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 2198.100000023842,
+      "t": 2311.899999976158,
       "type": "pointermove",
       "x": 288,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 2218.2000000476837,
+      "t": 2332.5,
       "type": "pointerup",
       "x": 288,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 2729.399999976158,
+      "t": 2841.2000000476837,
       "type": "class",
       "name": "cross-chapter"
     },
     {
-      "t": 2797.2999999523163,
+      "t": 2911.5,
       "type": "pointermove",
       "x": 368,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 2798.2000000476837,
+      "t": 2912.7000000476837,
       "type": "pointerdown",
       "x": 368,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 2814.2999999523163,
+      "t": 2928.5,
       "type": "pointermove",
       "x": 288,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 2834.7999999523163,
+      "t": 2949.2000000476837,
       "type": "pointerup",
       "x": 288,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 3256.899999976158,
+      "t": 3372.899999976158,
       "type": "class",
       "name": "selection"
     },
     {
-      "t": 3381.600000023842,
+      "t": 3511.600000023842,
       "type": "pointermove",
       "x": 368,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 3382.600000023842,
+      "t": 3513.5,
       "type": "pointerdown",
       "x": 368,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 3785.7000000476837,
+      "t": 3915.2999999523163,
       "type": "class",
       "name": "reduced-motion"
     },
     {
-      "t": 3863.7999999523163,
+      "t": 3994.899999976158,
       "type": "pointermove",
       "x": 368,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 3864.600000023842,
+      "t": 3996.7000000476837,
       "type": "pointerdown",
       "x": 368,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 3881.399999976158,
+      "t": 4011.100000023842,
       "type": "pointermove",
       "x": 288,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 3900.7000000476837,
+      "t": 4030.2000000476837,
       "type": "pointerup",
       "x": 288,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 4098,
+      "t": 4227.100000023842,
       "type": "pointermove",
       "x": 368,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 4099.100000023842,
+      "t": 4228.200000047684,
       "type": "pointerdown",
       "x": 368,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 4114.799999952316,
+      "t": 4244.700000047684,
       "type": "pointermove",
       "x": 336,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 4147.700000047684,
+      "t": 4295.200000047684,
       "type": "pointermove",
       "x": 304,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 4181.399999976158,
+      "t": 4344.700000047684,
       "type": "pointermove",
       "x": 272,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 4231.399999976158,
+      "t": 4393.600000023842,
       "type": "pointermove",
       "x": 240,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 4280.600000023842,
+      "t": 4444.700000047684,
       "type": "pointermove",
       "x": 208,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 4314.799999952316,
+      "t": 4495.100000023842,
       "type": "pointermove",
       "x": 176,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 4363.799999952316,
+      "t": 4543.600000023842,
       "type": "pointermove",
       "x": 144,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 4414.799999952316,
+      "t": 4578,
       "type": "pointermove",
       "x": 112,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 4463.799999952316,
+      "t": 4628.5,
       "type": "pointermove",
       "x": 80,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 4497.200000047684,
+      "t": 4678,
       "type": "pointermove",
       "x": 48,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 4530.700000047684,
+      "t": 4728.399999976158,
       "type": "pointermove",
       "x": 55,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 4563.899999976158,
+      "t": 4761.399999976158,
       "type": "pointermove",
       "x": 62,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 4597.600000023842,
+      "t": 4795.100000023842,
       "type": "pointermove",
       "x": 69,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 4620.899999976158,
+      "t": 4822,
       "type": "pointerup",
       "x": 69,
       "handle": "paper-turn-handle is-next"
     },
     {
-      "t": 4863.700000047684,
+      "t": 5065.200000047684,
       "type": "class",
       "name": "done"
     }
@@ -392,74 +392,74 @@
       "chapter": 0,
       "page": 1,
       "trusted": false,
-      "at": 405.2000000476837
+      "at": 520.3999999761581
     },
     {
       "direction": 1,
       "chapter": 0,
       "page": 2,
       "trusted": false,
-      "at": 1950.5
+      "at": 2065
     },
     {
       "direction": 1,
       "chapter": 0,
       "page": 3,
       "trusted": false,
-      "at": 2085.399999976158
+      "at": 2197.100000023842
     },
     {
       "direction": 1,
       "chapter": 0,
       "page": 4,
       "trusted": false,
-      "at": 2218.7000000476837
+      "at": 2333.100000023842
     },
     {
       "direction": 1,
       "chapter": 1,
       "page": 0,
       "trusted": false,
-      "at": 2834.7999999523163
+      "at": 2949.2999999523163
     },
     {
       "direction": 1,
       "chapter": 1,
       "page": 1,
       "trusted": false,
-      "at": 3900.7000000476837
+      "at": 4030.2999999523163
     }
   ],
   "progress": [
     {
       "chapter": 0,
       "page": 1,
-      "at": 405.2000000476837
+      "at": 520.3999999761581
     },
     {
       "chapter": 0,
       "page": 2,
-      "at": 1950.5
+      "at": 2065
     },
     {
       "chapter": 0,
       "page": 3,
-      "at": 2085.399999976158
+      "at": 2197.100000023842
     },
     {
       "chapter": 0,
       "page": 4,
-      "at": 2218.7000000476837
+      "at": 2333.100000023842
     },
     {
       "chapter": 1,
       "page": 0,
-      "at": 2834.7999999523163
+      "at": 2949.2999999523163
     },
     {
       "chapter": 1,
       "page": 1,
-      "at": 3900.7000000476837
+      "at": 4030.2999999523163
     }
   ],
   "selectionKept": true,

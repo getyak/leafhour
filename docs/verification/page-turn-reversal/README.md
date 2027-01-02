@@ -20,7 +20,7 @@ The replay classes are light flick, pullback, consecutive turns, cross-chapter, 
 
 - Unit/replay suites: `node --test tests/reader-page-turn.test.mjs tests/reader-page-surface.test.mjs tests/reader-page-replay.test.mjs tests/reader-page-inputs.test.mjs tests/reader-pagination.test.mjs` — all pass.
 - Browser replay (`tools/verify-page-turn-browser.mjs`, Chrome 390x700, fixture 840 elements / 47,580 characters, inside the 1,200/48,000 snapshot budget): 300/300 page-order + progress runs passed; mis-turns 0, duplicate submits 0, cancel writes 0; 0 generic reading-input writes during page gestures.
-- First-frame latency, 60 samples over the animated paper path: P50 25.1ms, P95 32.4ms, max 32.6ms; all samples rendered a `.paper-turn-layer`; 60 commits produced 60 progress receipts. (Headless Chrome channel on the shared Mac mini; 60Hz rAF, 390x700.)
+- First-frame latency, 60 samples over the animated paper path: P50 22.1ms, P95 31.3ms, max 31.7ms; all samples rendered a `.paper-turn-layer`; 60 commits produced 60 progress receipts. (Headless Chrome channel on the shared Mac mini; 60Hz rAF, 390x700.)
 - Recording/receipt alignment: `web-page-turn.webm` shows the in-page HUD with monotonic `performance.now()` time, active class, page, commit count and progress count from the same run whose events and receipt timestamps are in `web-page-turn-timeline.json`; `web-page-turn-metrics.json` contains the machine-readable replay/latency result. The pullback and selection pauses leave commits/progress unchanged; selection survives; reduced motion uses the same decision path.
 - Reproduce: `LEAFHOUR_PLAYWRIGHT_MODULE=/path/to/playwright-core/index.mjs node tools/verify-page-turn-browser.mjs <output-directory>`.
 

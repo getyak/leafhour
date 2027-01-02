@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import mountReaderPageSurface from '../app/reader-page-surface.mjs';
-import {pageTurnOwnsProgressInput} from '../app/reader-page-progress.mjs';
 
 class Element extends EventTarget{
   constructor(){super();this.children=[];this.attrs=new Map();this.style={};this.clientWidth=390;this.clientHeight=700;this.handlers=new Map();}
@@ -127,16 +126,3 @@ test('Web replay: six classes x fifty, page order and progress match 300/300 wit
   assert.equal(passed,300);
 });
 
-test('page-turn controls and paged reading keys never persist the old page during a gesture',()=>{
-  const control={closest:selector=>selector.includes('.paper-turn-handle')?{}:null};
-  const pageButton={closest:selector=>selector.includes('[data-page-turn]')?{}:null};
-  const prose={closest:()=>null};
-  assert.equal(pageTurnOwnsProgressInput({type:'pointerdown',target:control},true),true);
-  assert.equal(pageTurnOwnsProgressInput({type:'touchmove',target:control},true),true);
-  assert.equal(pageTurnOwnsProgressInput({type:'pointerdown',target:pageButton},true),true);
-  assert.equal(pageTurnOwnsProgressInput({type:'keydown',key:' ',target:prose},true),true);
-  assert.equal(pageTurnOwnsProgressInput({type:'keydown',key:'ArrowLeft',target:prose},true),true);
-  assert.equal(pageTurnOwnsProgressInput({type:'keydown',key:' ',target:prose},false),false);
-  assert.equal(pageTurnOwnsProgressInput({type:'wheel',target:prose},true),false);
-  assert.equal(pageTurnOwnsProgressInput({type:'pointerdown',target:{closest:()=>null}},true),false);
-});

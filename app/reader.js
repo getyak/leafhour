@@ -11,7 +11,6 @@ import {chooseReadingPosition,resolveReadingPosition,resumeSummary,acknowledgePo
 import {confirmsPendingPosition,offlinePositionChoice,createOfflinePositionRecovery,resolveReaderOpening} from './offline-position.mjs';
 import {createProgressAutosave,createProgressSync} from './progress-sync.mjs';
 import {createReadingActivityCheckpoint} from './reading-activity-checkpoint.mjs';
-import {pageTurnOwnsProgressInput} from './reader-page-progress.mjs';
 import {chineseOriginalOnly} from './source-language.mjs';
 import {createNoteDrafts,bindNoteSave} from './note-drafts.mjs';
 import {createReadingDraftStore} from './reading-draft-store.mjs';
@@ -766,7 +765,9 @@ async function adoptLoadedRecords(fresh,{generation,explicitEntry,initialPositio
 }
 for(const type of ['pointerdown','wheel','touchstart','touchmove','keydown'])listen(document,type,event=>{
  if(!event.isTrusted)return;entryInteracted=true;
- if(!document.hidden&&!restoringProgress&&!pageTurnOwnsProgressInput(event,!!pagination?.active)&&!event.target?.closest?.('input,textarea,select,dialog,#note-panel,#reader-conversation,.close-reading-actions,.close-reading-return')&&(type==='wheel'||type==='touchmove'||event.target?.closest?.('#chapter-text,#book-page,#reader-contents')||type==='keydown'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End',' '].includes(event.key))){progressActivity.interact(event);persist();}
+ const pageControl=!!event.target?.closest?.('.paper-turn-handle,[data-paper-turning],[data-paper-dragging],[data-page-turn]');
+ const pageKey=type==='keydown'&&document.body?.dataset?.paginated==='true'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown',' '].includes(event.key);
+ if(!document.hidden&&!restoringProgress&&!pageControl&&!pageKey&&!event.target?.closest?.('input,textarea,select,dialog,#note-panel,#reader-conversation,.close-reading-actions,.close-reading-return')&&(type==='wheel'||type==='touchmove'||event.target?.closest?.('#chapter-text,#book-page,#reader-contents')||type==='keydown'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End',' '].includes(event.key))){progressActivity.interact(event);persist();}
 },{capture:true,passive:true});
 let progressRefreshLoad=null;
 function refreshReaderProgress(){
