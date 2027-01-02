@@ -219,7 +219,23 @@ async function playBookReading(input,intent=entryIntent,following,restored=null)
    if(!uncertain?.checking&&(error.code==='provider_unknown'||error.reconcile&&!error.status&&!error.code))uncertain={reconcile:queue.nextUncertain()||error.reconcile,next:queue.nextUncertain};
    flow.failed='edition';if(!media.getAttribute('src')&&active?.clips[index]?.status!=='ready')flow.desired=false;transport();playerStatus(media.getAttribute('src')&&active?.clips[index]?.status==='ready'?M('nextPreparationFailed'):error.ui||M(uncertain?'controls.unknown':'failure'));if(audioFailureCode(error.status,error.code)){panel(M('listen'));status(M('failure'),true);body.append(button(M('fallback'),()=>{dialog.close();return playReading({...input,language:'en',from:{...input.from,start:0}},null);}));}
   },
- });bookAudio=queue;flow.retry=async()=>{if(!current())return;flow.desired=true;flow.failed=null;transport();const resumed=await queue.resume();if(resumed!==true||!current()||!flow.desired)return;if(active?.clips[index]?.status==='ready'&&!media.getAttribute('src')&&!loadingClip)await loadClip(index,true);};
+ });bookAudio=queue;
+ flow.retry=async()=>{
+  if(!current())return;
+  const pending=loadingClip,command=playbackCommand;
+  flow.desired=true;flow.failed=null;transport();
+  if(await queue.resume()!==true||!current()||!flow.desired||command!==playbackCommand)return;
+  // Pause disarms the load. Only the accepted resume may rearm that same clip.
+  if(pending){
+   if(!playback.accept(pending))return;
+   if(loadingClip===pending){
+    pending.command=command;pending.play=true;transport();return;
+   }
+   // The blob may already have been attached while cancellation was settling.
+   if(media.getAttribute('src')&&media.paused)return playAttachedClip();
+  }
+  if(active?.clips[index]?.status==='ready'&&!media.getAttribute('src')&&!loadingClip)await loadClip(index,true);
+ };
  if(intent&&!intent.valid()){queue.dispose();flow.desired=false;flow.failed='edition';transport();return;}
  if(restored){try{await queue.restore(restored);if(current()){waitingPlay={play:false,seconds:restored.seconds};playerStatus(M('resume'));transport();}}catch(error){if(current()){flow.failed='edition';playerStatus(error.ui||M('failure'));}}}else await queue.start();
 }
@@ -386,6 +402,9 @@ async function importRecords(file,intent){
  finally{importInput.value='';}
 }
 function transport(){const playing=!media.paused||!media.getAttribute('src')&&(!!narration?.desired||!!loadingClip?.play&&loadingClip.command===playbackCommand||!!waitingPlay?.play);put($('audio-toggle'),playing?'Ⅱ':'▶');put($('audio-toggle'),M(playing?'pause':'play'),'aria-label');if(controls)syncView();}
+async function playAttachedClip(){
+ try{if(media.ended)await loadClip(0,true);else await media.play();updateBookBuffer();playerStatus(narration?.failed==='edition'?M('nextPreparationFailed'):'');}catch{playerStatus(M('deviceError'));}
+}
 $('audio-toggle').onclick=async()=>{
  const queue=bookAudio,flow=narration,version=epoch,blocked=unknownBlocked();
  if((!queue||blocked)&&!media.getAttribute('src')&&loadingClip&&playback.accept(loadingClip)){
@@ -399,7 +418,7 @@ $('audio-toggle').onclick=async()=>{
  if(!media.getAttribute('src')&&narration&&active.clips[index]?.status==='ready'&&!loadingClip){narration.desired=true;if(queue){if(await queue.resume()!==true||!currentResume())return;if(loadingClip||media.getAttribute('src'))return;}const seconds=narration.resumeSeconds||0;narration.resumeSeconds=0;await loadClip(index,true,seconds);return;}
  if(!media.getAttribute('src')&&!narration){await loadClip(index,!(waitingPlay?.play??false),waitingPlay?.seconds||active.position?.seconds||0);return;}
  if(!media.getAttribute('src')){if(narration?.edition){if(narration.desired)pauseReading();else await narration.retry();return;}if(narration)narration.desired=!narration.desired;const play=narration?.desired??!(waitingPlay?.play??false);waitingPlay={play,seconds:waitingPlay?.seconds||0};transport();return;}
- if(media.paused){if(narration)narration.desired=true;if(queue&&!unknownBlocked()){if(narration?.failed==='edition')narration.failed=null;if(await queue.resume()!==true||!currentResume())return;}try{if(media.ended)await loadClip(0,true);else await media.play();updateBookBuffer();playerStatus(narration?.failed==='edition'?M('nextPreparationFailed'):'');}catch{playerStatus(M('deviceError'));}}
+ if(media.paused){if(narration)narration.desired=true;if(queue&&!unknownBlocked()){if(narration?.failed==='edition')narration.failed=null;if(await queue.resume()!==true||!currentResume())return;}await playAttachedClip();}
  else pauseReading();
 };$('audio-close').onclick=()=>stop();$('audio-expand').onclick=()=>{controls.expand(player.dataset.expanded!=='true');};$('audio-previous').onclick=()=>loadClip(index-1);$('audio-next').onclick=()=>loadClip(index+1);$('audio-speed').onchange=e=>setSpeed(Number(e.target.value));$('audio-seek').oninput=e=>{if(Number.isFinite(media.duration)){media.currentTime=media.duration*Number(e.target.value)/100;updateClock();}};$('audio-continue').onclick=()=>{const input=nextNarrationInput();if(input){pauseReading();remember();prepare(input);}};$('audio-sound-settings').onclick=showVoices;$('audio-source').onclick=showAudioSources;$('audio-ask').onclick=askAudioScene;$('audio-return-follow').onclick=()=>{const focus=trackActionFocus(document,$('audio-return-follow'));playback.setFollowing(true);prefs.follow=true;savePrefs();$('audio-return-follow').hidden=true;mark();focus.restore($('audio-expand'));};$('audio-download').onclick=async()=>{if(!active)return;try{let blob;if(active.mode==='book-edition')blob=await bookAudio.getBlob(active.clips[index]);else{const response=await readerFetch('/api/audio/clips/'+active.clips[index].id);if(!response.ok)throw uiError('clipNotReady');blob=await response.blob();}download(blob,'leafhour-'+(index+1)+(blob.type.includes('wav')?'.wav':'.mp3'));}catch(e){playerStatus(e.ui||M('failure'));}};$('audio-script').onclick=async()=>{try{if(currentGuideCandidate)renderGuideCandidate(currentGuideCandidate);else if(active?.mode==='dialogue')renderDialogue(active.dialogueSnapshot||await api('dialogues/'+active.dialogueId),!!active.dialogueSnapshot);else if(currentDialogue)renderDialogue(currentDialogue);}catch(e){playerStatus(e.ui||M('failure'));}};
 function unknownBlocked(){return !!uncertain||active?.status==='unknown'||!!active?.clips?.some(clip=>clip.status==='unknown');}
