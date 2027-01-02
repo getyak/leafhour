@@ -1,0 +1,19 @@
+# In-app selectable text tests (20 iterations each; 3 Mbps/150 ms URLProtocol pacing)
+
+## iOS Simulator (iPhone 17 Pro, iOS 26.5)
+Test Case '-[LeafhourAppTests.ReaderLayoutTests testWeakNetworkWeakCopyOpeningAndCachedReopenReachSelectableTextWithinBudget]' started.
+WEAK_NETWORK_IOS target_chapter_bytes=120695
+WEAK_NETWORK_IOS cold_p95_ms=520.9360122680664 cold_max_ms=705.3730487823486
+WEAK_NETWORK_IOS reopen_p95_ms=10.357975959777832 reopen_max_ms=11.132001876831055
+Test Case '-[LeafhourAppTests.ReaderLayoutTests testWeakNetworkWeakCopyOpeningAndCachedReopenReachSelectableTextWithinBudget]' passed (11.121 seconds).
+** TEST SUCCEEDED **
+
+## macOS app
+Test Case '-[LeafhourMacTests.WeakNetworkOpeningTests testWeakNetworkColdOpenAndCachedReopenReachSelectableTextWithinBudget]' started.
+Test Case '-[LeafhourMacTests.WeakNetworkOpeningTests testWeakNetworkColdOpenAndCachedReopenReachSelectableTextWithinBudget]' passed (19.269 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 19.269 (19.270) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 19.269 (19.270) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 19.269 (19.272) seconds
+WEAK_NETWORK_MAC target_chapter_bytes=120695
+WEAK_NETWORK_MAC cold_p95_ms=987.3020648956299 cold_max_ms=1041.5719747543335
+WEAK_NETWORK_MAC reopen_p95_ms=217.76103973388672 reopen_max_ms=218.5690402984619

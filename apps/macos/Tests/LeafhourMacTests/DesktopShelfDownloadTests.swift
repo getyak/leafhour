@@ -55,6 +55,29 @@ final class DesktopShelfDownloadTests: XCTestCase {
         XCTAssertNil(model.offlineSaves.activity(for: book.id))
     }
 
+    func testRelaunchResumesDurableOfflineSaveWithoutManualRetry() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let first = await startLibrary(in: root)
+        let book = try XCTUnwrap(first.entries.first { $0.id == "book-3" }?.remote)
+        defer { first.offlineSaves.reset() }
+        ShelfDownloadProtocol.failNextArchiveRequest()
+        first.saveOffline(book)
+        try await waitUntil {
+            if case .failed = first.offlineSaves.activity(for: book.id) { return true }
+            return false
+        }
+        XCTAssertFalse(first.entries.first { $0.id == book.id }?.isOffline ?? true)
+        first.offlineSaves.reset()
+
+        // A new model instance loads the same account root and resumes the
+        // durable save without another user tap.
+        let restarted = await startLibrary(in: root)
+        defer { restarted.offlineSaves.reset() }
+        try await waitUntil { restarted.entries.first { $0.id == book.id }?.isOffline == true }
+        XCTAssertNil(restarted.offlineSaves.activity(for: book.id))
+    }
+
     func testDownloadKeepsTileHeightAndShelfScrollableInBothLayouts() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }

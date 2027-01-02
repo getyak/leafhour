@@ -246,6 +246,7 @@ final class DesktopLibrary {
         loadingInitialScope = false
         working = nil
         await refresh()
+        await resumePendingOfflineSaves()
     }
 
     func signIn(email: String, password: String, code: String? = nil) async throws {
@@ -286,6 +287,7 @@ final class DesktopLibrary {
             try await openSignedInLibrary(user)
         }
         await refresh()
+        await resumePendingOfflineSaves()
     }
 
     private func checkSignInAvailability() throws {
@@ -807,6 +809,16 @@ final class DesktopLibrary {
         guard let owner = account?.id, let library else { return }
         let marker = scopeID
         offlineSaves.save(remote, ownerID: owner, client: cloud, library: library) { [weak self] book in
+            guard let self, self.scopeID == marker else { return }
+            self.publishLocalBook(book)
+        }
+    }
+
+    /// Resume durable offline saves after launch, sign-in or reconnect.
+    func resumePendingOfflineSaves() async {
+        guard let owner = account?.id, let library else { return }
+        let marker = scopeID
+        await offlineSaves.resumePending(ownerID: owner, client: cloud, library: library) { [weak self] book in
             guard let self, self.scopeID == marker else { return }
             self.publishLocalBook(book)
         }

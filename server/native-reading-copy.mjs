@@ -13,7 +13,7 @@ export const NATIVE_COPY_MAX_COMPRESSED_BYTES=32*1024*1024;
 const compress=promisify(gzip),hash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 const stale=()=>fail('书籍内容已更新，请重新下载阅读副本',409);
 const corrupt=()=>fail('阅读副本无法核验，请重新下载',409);
-const planKeys=['kind','bookId','contentVersion','snapshotId','sha256','compressedBytes','uncompressedBytes','partBytes','encoding'];
+const planKeys=['kind','bookId','contentVersion','snapshotId','sha256','compressedBytes','uncompressedBytes','partBytes','encoding','partHashes'];
 const publicPlan=row=>Object.fromEntries(planKeys.map(key=>[key,row[key]]));
 
 // Only the plan build loads the normal book model. Range requests read a small

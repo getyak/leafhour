@@ -86,7 +86,9 @@ final class CloudNativeCopyTests: XCTestCase {
             { $0["compressedBytes"] = .number(33 * 1024 * 1024) }, { $0["uncompressedBytes"] = .number(97 * 1024 * 1024) },
             { $0["uncompressedBytes"] = .number(1.5) }, { $0["compressedBytes"] = .number(0) }, { $0["partBytes"] = .number(1) },
             { $0["sha256"] = .string("invalid") }, { $0["snapshotId"] = .string("") }, { $0["bookId"] = .string("foreign") },
-            { $0["encoding"] = .string("identity") }, { $0["kind"] = .string("unknown") }
+            { $0["encoding"] = .string("identity") }, { $0["kind"] = .string("unknown") },
+            { $0["partHashes"] = .array([.string("invalid")]) }, { $0["partHashes"] = .string("not-an-array") },
+            { $0["partHashes"] = .array([]) }
         ]
         for mutation in mutations {
             let requests = try install(content: model(), planChange: mutation)
