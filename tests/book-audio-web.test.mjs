@@ -220,12 +220,16 @@ for(const action of ['resume after download','resume during download','pause aga
  if(action==='pause again')await toggle();
  if(action==='close')await f.$('audio-close').onclick();
  if(action==='pagehide')f.event('pagehide',{persisted:true});
+ // A closed or hidden reader rechecks the passage after the blob finishes.
+ let rechecked=false;
+ if(action==='close'||action==='pagehide')f.reader.ensurePassages=async()=>{rechecked=true;};
  if(action!=='resume after download')finish();
  if(action.startsWith('resume')){
   await playing(f);assert.equal(f.counts.play,1);
  }else{
-  if(action==='pause again')await eventually(()=>f.$('audio-player-status').textContent===locale.t('audio.restored'));
-  await flush();assert.equal(f.counts.play,0);
+  if(action==='close'||action==='pagehide')await eventually(()=>rechecked);
+  else await eventually(()=>f.$('audio-player-status').textContent===locale.t('audio.restored'));
+  assert.equal(f.counts.play,0);
  }
  assert.equal(downloads,1);
 });
