@@ -619,7 +619,10 @@ final class DesktopPagePlanTests: XCTestCase {
         return gesture.consume(x: 0, y: 0, phase: .ended, momentum: [], timestamp: start + velocityDuration + 0.055, width: width)
     }
 
-    func testPageTurnReplaySixClassesFiftyTimesMatchesOrderAndProgress() {
+    @MainActor func testPageTurnReplaySixClassesFiftyTimesMatchesOrderAndProgress() async throws {
+        let prose = selectedProse()
+        let selected = prose.selectedRange()
+        XCTAssertEqual(selected.length, 15)
         var passed = 0, misTurns = 0, duplicateSubmits = 0, cancelWrites = 0
         for _ in 0..<50 {
             // 1. light flick
@@ -656,11 +659,20 @@ final class DesktopPagePlanTests: XCTestCase {
                 }
                 if chapter == 1, page == 0, commits == 1, progress == 1 { passed += 1 } else { misTurns += 1 }
             }
-            // 5. active selection blocks the gesture before consume
+            // 5. active selection blocks the real gesture and keeps the selection
             do {
-                let selectionActive = true
-                let commits = 0, progress = 0
-                if selectionActive && commits == 0 && progress == 0 { passed += 1 } else { misTurns += 1 }
+                var page = 0, commits = 0, progress = 0
+                var router = DesktopPageGestureRouter()
+                let blocked = DesktopReaderInput.blocksPageTurn(for: prose)
+                _ = router.consume(blocked: blocked, x: -20, y: 0, phase: .began, momentum: [], timestamp: 5.0, width: 390)
+                _ = router.consume(blocked: blocked, x: -300, y: 0, phase: .changed, momentum: [], timestamp: 5.4, width: 390)
+                if let direction = router.consume(blocked: blocked, x: 0, y: 0, phase: .ended, momentum: [], timestamp: 5.455, width: 390) {
+                    page += direction
+                    commits += 1
+                    progress += 1
+                }
+                if blocked, page == 0, commits == 0, progress == 0, router.pull == 0,
+                   prose.selectedRange() == selected { passed += 1 } else { misTurns += 1 }
             }
             // 6. reduced motion keeps the same decisions
             do {
@@ -677,5 +689,46 @@ final class DesktopPagePlanTests: XCTestCase {
         XCTAssertEqual(misTurns, 0)
         XCTAssertEqual(duplicateSubmits, 0)
         XCTAssertEqual(cancelWrites, 0)
+    }
+
+    @MainActor func testActiveSelectionBlocksPageTurnAndClearingItRestoresTheGesture() async throws {
+        let prose = selectedProse()
+        let selected = prose.selectedRange()
+        XCTAssertTrue(DesktopReaderInput.blocksPageTurn(for: prose))
+
+        var blockedRouter = DesktopPageGestureRouter()
+        let blocked = DesktopReaderInput.blocksPageTurn(for: prose)
+        _ = blockedRouter.consume(blocked: blocked, x: -10, y: 0, phase: .began, momentum: [], timestamp: 1.0, width: 390)
+        _ = blockedRouter.consume(blocked: blocked, x: -90, y: 0, phase: .changed, momentum: [], timestamp: 1.05, width: 390)
+        XCTAssertNil(blockedRouter.consume(blocked: blocked, x: 0, y: 0, phase: .ended, momentum: [], timestamp: 1.055, width: 390))
+        XCTAssertEqual(blockedRouter.pull, 0)
+        XCTAssertEqual(prose.selectedRange(), selected, "A blocked page gesture must keep the active selection")
+
+        prose.setSelectedRange(NSRange(location: 0, length: 0))
+        XCTAssertFalse(DesktopReaderInput.blocksPageTurn(for: prose))
+        var openRouter = DesktopPageGestureRouter()
+        _ = openRouter.consume(blocked: false, x: -10, y: 0, phase: .began, momentum: [], timestamp: 2.0, width: 390)
+        _ = openRouter.consume(blocked: false, x: -90, y: 0, phase: .changed, momentum: [], timestamp: 2.05, width: 390)
+        XCTAssertEqual(openRouter.consume(blocked: false, x: 0, y: 0, phase: .ended, momentum: [], timestamp: 2.055, width: 390), 1)
+
+        let editor = NSTextView()
+        editor.isEditable = true
+        XCTAssertTrue(DesktopReaderInput.blocksPageTurn(for: editor))
+        XCTAssertTrue(DesktopReaderInput.blocksPageTurn(for: NSButton()))
+        XCTAssertFalse(DesktopReaderInput.blocksPageTurn(for: nil))
+    }
+
+    @MainActor private func selectedProse() -> DesktopProseTextView {
+        let storage = NSTextStorage()
+        let layout = NSLayoutManager()
+        let container = NSTextContainer()
+        storage.addLayoutManager(layout)
+        layout.addTextContainer(container)
+        let view = DesktopProseTextView(frame: NSRect(x: 0, y: 0, width: 390, height: 700), textContainer: container)
+        view.isEditable = false
+        view.isSelectable = true
+        view.string = "The synthetic river keeps its quiet measured pace through the valley."
+        view.setSelectedRange(NSRange(location: 4, length: 15))
+        return view
     }
 }

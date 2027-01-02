@@ -1,6 +1,6 @@
 # Page-turn reversal verification (Web, iOS, Mac)
 
-Base: `origin/main` `2946325d27fa126b8e1d235f305a4bc2ba049e08`.
+Reproduction base: `origin/main` `2946325d27fa126b8e1d235f305a4bc2ba049e08`; follow-up evidence on `main` `2317b7ab`.
 
 ## Shared decision
 
@@ -26,13 +26,13 @@ The replay classes are light flick, pullback, consecutive turns, cross-chapter, 
 
 ### iOS
 
-- `xcodebuild test -project apps/ios/Leafhour.xcodeproj -scheme Leafhour -destination 'platform=iOS Simulator,id=02B4F0C1-A92F-469D-9DCC-5ED13F119507' -only-testing:LeafhourAppTests/ReaderPaginationTests` — 56/56 tests pass, including `testPageTurnReplaySixClassesFiftyTimesMatchesOrderAndProgress` (300/300), `testLongDragPullbackCancelsForPreviewReducedMotionAndNoAnimationPaths`, `testPreviewAndFallbackCommitTheSameDeliberateDragAndFlickOnce`, and `testDragInputToFirstInteractiveFrameStaysWithinBudget`.
-- Measured drag input to first interactive frame: P95 `33.43ms` over 50 samples on the shared iOS Simulator (slide preview path); the test asserts P95 <= 50ms and attaches all samples as JSON. Physical-device timing remains untested.
+- `xcodebuild test -project apps/ios/Leafhour.xcodeproj -scheme Leafhour -destination 'platform=iOS Simulator,id=<iPhone 17 Pro, iOS 26.5>' -only-testing:LeafhourAppTests/ReaderPaginationTests` (the final local run used `test-without-building` after Xcode 27.3's build prune stalled) — 56/56 tests pass, 0 failures; raw output is preserved in `ios-reader-pagination.log`, including `testPageTurnReplaySixClassesFiftyTimesMatchesOrderAndProgress` (300/300), `testLongDragPullbackCancelsForPreviewReducedMotionAndNoAnimationPaths`, `testPreviewAndFallbackCommitTheSameDeliberateDragAndFlickOnce`, and `testDragInputToFirstInteractiveFrameStaysWithinBudget`.
+- Measured drag input to first interactive frame: P95 `32.54ms` over 50 samples on an iOS 26.5 Simulator (slide preview path); the test asserts P95 <= 50ms and attaches all samples as JSON. Physical-device timing remains untested.
 
 ### Mac
 
 - Shared `PageTurnSwipeState` replay: `swift test --package-path apps/ios/LeafhourCore --filter 'PageTurn(Decision|Swipe)Tests'` — 6/6 tests pass, including 300/300 pullback/consecutive/cross-chapter/selection/reduced-motion swipe runs with zero mis-turns, duplicates and cancel writes.
-- Mac target tests (`swift test --package-path apps/macos --filter DesktopPagePlanTests`) — 21/21 pass, including the new swipe decision, six-class 300-run replay, and native paper-turn performance tests. The performance test measures 50 input-to-first-frame runs at 1000x680 through `DesktopPaperTurn.prepare/reveal/start` (real window snapshots + display link); P95 was `6.10ms` and `8.49ms` on two runs.
+- Mac target tests (`swift test --package-path apps/macos --filter DesktopPagePlanTests`) — 22/22 pass, including the swipe decision, six-class 300-run replay, real selection gating, and native paper-turn performance tests. `testActiveSelectionBlocksPageTurnAndClearingItRestoresTheGesture` selects text in a real `DesktopProseTextView`, drives `DesktopReaderInput.blocksPageTurn` and `DesktopPageGestureRouter`, and verifies a blocked drag commits nothing while keeping the selection and clearing the selection restores the turn. The performance test measures 50 input-to-first-frame runs at 1000x680 through `DesktopPaperTurn.prepare/reveal/start` (real window snapshots + display link); P95 was `4.74ms`–`6.10ms` on local runs. The full Mac package suite passed 150 tests (2 skipped, 0 failures).
 - The Mac host has system Reduce Motion enabled, so the full SwiftUI page path resolves to `.instant`; the component latency test drives the native paper path directly. Full-app Mac screen recording is not included.
 
 ## Not covered
