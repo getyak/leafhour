@@ -1518,7 +1518,7 @@ private struct PassageRow: View {
             if let path = passage.resourcePath, session.canReadResource(path),
                let url = session.readableResourceURL(path), let image = NSImage(contentsOf: url) {
                 Image(nsImage: image).resizable().scaledToFit()
-                    .frame(maxWidth: .infinity, maxHeight: 450)
+                    .frame(maxWidth: .infinity, maxHeight: part?.illustrationHeight ?? 450)
                     .accessibilityLabel(passage.alternative ?? String(localized: "Book illustration"))
             } else {
                 let segments = layers

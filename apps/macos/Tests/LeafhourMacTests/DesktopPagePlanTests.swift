@@ -81,6 +81,32 @@ final class DesktopPagePlanTests: XCTestCase {
         }
     }
 
+    @MainActor func testIllustrationSharesLeafAndTallImagesFitShortWindows() async throws {
+        var chapter = try chapter(["First line.", "Shore", "A footnote."])
+        chapter.passages[1].resourcePath = "shore.jpg"
+        let layout = DesktopPagePlan.Layout(navigation: UUID(), revision: 0, width: 510, height: 520,
+                                            preferences: ReaderPreferences(), options: DesktopReadingOptions())
+        for aspect in [0.5, 2] {
+            let plan = try await DesktopPagePlan.make(layout: layout, chapter: chapter, start: 0, markdown: false,
+                                                     translations: [:], imageSize: { _ in CGSize(width: 100, height: 100 * aspect) })
+            let images = plan.pages.flatMap { $0 }.compactMap(\.illustrationHeight)
+            XCTAssertEqual(images, [min(510 * aspect, layout.bodyHeight)])
+            if aspect == 0.5 { XCTAssertEqual(plan.pages.count, 1) }
+        }
+    }
+
+    @MainActor func testOnlyLastPageIsAnnouncedAfterRapidNavigation() async throws {
+        let speech = DesktopPageAnnouncement()
+        var messages: [Int] = []
+        for index in [1, 2, 3, 2] { speech.schedule { messages.append(index) } }
+        try await Task.sleep(for: .milliseconds(400))
+        XCTAssertEqual(messages, [2])
+        speech.schedule { messages.append(1) }
+        speech.cancel()
+        try await Task.sleep(for: .milliseconds(320))
+        XCTAssertEqual(messages, [2])
+    }
+
     @MainActor func testPaperContrastInBothAppearances() throws {
         func luminance(_ color: Color) throws -> CGFloat {
             let rgb = try XCTUnwrap(NSColor(color).usingColorSpace(.sRGB))

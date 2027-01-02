@@ -1,6 +1,24 @@
 import LeafhourCore
 import SwiftUI
 
+/// Coalesce a burst of manual turns before posting to the system speech queue.
+@MainActor final class DesktopPageAnnouncement {
+    private var pending: Task<Void, Never>?
+
+    func cancel() {
+        pending?.cancel()
+        pending = nil
+    }
+
+    func schedule(_ announce: @escaping @MainActor () -> Void) {
+        cancel()
+        pending = Task {
+            do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
+            announce()
+        }
+    }
+}
+
 struct DesktopPagedChapter<Row: View>: View {
     let session: ReaderSession
     let start: Int
@@ -25,6 +43,7 @@ struct DesktopPagedChapter<Row: View>: View {
     @State private var retained: DesktopPageLocation?
     @State private var opening = true
     @State private var paperTurn = DesktopPaperTurn()
+    @State private var announcement = DesktopPageAnnouncement()
 
     private var valid: Bool { plan.navigation == session.navigationID && plan.pages.indices.contains(index) }
     private var page: [DesktopPageSlice] { valid ? plan.pages[index] : [] }
@@ -101,7 +120,8 @@ struct DesktopPagedChapter<Row: View>: View {
             .clipped()
             .onChange(of: geometry.size) { _, _ in paperTurn.cancel() }
             .onChange(of: motion) { _, _ in paperTurn.cancel() }
-            .onDisappear { paperTurn.cancel() }
+            .onChange(of: layout) { _, _ in announcement.cancel() }
+            .onDisappear { paperTurn.cancel(); announcement.cancel() }
         }
         .task(id: layout) {
             guard layout.width > 0 && layout.height > 0 else { return }
@@ -109,7 +129,8 @@ struct DesktopPagedChapter<Row: View>: View {
             if same { try? await Task.sleep(for: .milliseconds(75)) }
             guard !Task.isCancelled, let updated = try? await DesktopPagePlan.make(
                 layout: layout, chapter: session.chapter, start: start,
-                markdown: session.book.rendersMarkdown, translations: session.translations
+                markdown: session.book.rendersMarkdown, translations: session.translations,
+                imageSize: { session.readableResourceURL($0).flatMap(DesktopPagePlan.imageSize) }
             ), !Task.isCancelled, layout.navigation == session.navigationID else { return }
             let last = pendingLastChapter == session.chapterIndex
             if !same && plan.navigation != nil { opening = false }
@@ -213,6 +234,7 @@ struct DesktopPagedChapter<Row: View>: View {
 
     private func move(_ direction: Int) {
         guard plan.navigation == session.navigationID, !session.loadingChapter else { return }
+        announcement.cancel()
         let next = index + direction
         if !plan.pages.indices.contains(next) {
             let destination = session.chapterIndex + direction
@@ -245,9 +267,13 @@ struct DesktopPagedChapter<Row: View>: View {
             let count = plan.pages.count
             let label = layout.flowing ? String(localized: "Spread \(index + 1) of \(count)")
                                        : String(localized: "Page \(index + 1) of \(count)")
-            NSAccessibility.post(element: host, notification: .announcementRequested, userInfo: [
-                .announcement: title + ", " + label, .priority: NSAccessibilityPriorityLevel.medium.rawValue
-            ])
+            let message = title + ", " + label
+            announcement.schedule { [weak host] in
+                guard let host, host.isKeyWindow else { return }
+                NSAccessibility.post(element: host, notification: .announcementRequested, userInfo: [
+                    .announcement: message, .priority: NSAccessibilityPriorityLevel.medium.rawValue
+                ])
+            }
         }
         opening = false
         cursor.save(first.location, text: session.translations[first.anchor.passageID]?.text(
