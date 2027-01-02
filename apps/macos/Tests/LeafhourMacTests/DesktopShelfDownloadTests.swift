@@ -124,6 +124,35 @@ final class DesktopShelfDownloadTests: XCTestCase {
         }
     }
 
+    func testIdleShelfTilesDeferNativeMenusUntilInspected() async throws {
+        let assistiveControls = NSWorkspace.shared.isVoiceOverEnabled || NSWorkspace.shared.isSwitchControlEnabled
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let model = await startLibrary(in: root)
+        let entry = try XCTUnwrap(model.entries.first)
+        func hasMenu(_ view: NSView) -> Bool {
+            view is NSPopUpButton || view.subviews.contains(where: hasMenu)
+        }
+
+        for compact in [false, true] {
+            func tile(inspected: Bool) -> ShelfBookTile {
+                ShelfBookTile(entry: entry, library: model, palette: .light, compact: compact,
+                    pinned: false, removed: false, isInspected: inspected, open: {}, details: {},
+                    sendGift: nil, preview: {}, remove: {})
+            }
+            let host = NSHostingView(rootView: tile(inspected: false))
+            let window = show(host, width: compact ? 550 : 165, height: 280)
+            defer { window.close() }
+            let height = host.fittingSize.height
+            XCTAssertEqual(hasMenu(host), assistiveControls, "Only assistive access needs controls on idle tiles.")
+            host.rootView = tile(inspected: true)
+            try await waitUntil { hasMenu(host) }
+            XCTAssertEqual(host.fittingSize.height, height, accuracy: 1)
+            host.rootView = tile(inspected: false)
+            try await waitUntil { hasMenu(host) == assistiveControls }
+        }
+    }
+
     private func startLibrary(in root: URL) async -> DesktopLibrary {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [ShelfDownloadProtocol.self]

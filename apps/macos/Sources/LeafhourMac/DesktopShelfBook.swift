@@ -46,7 +46,11 @@ struct ShelfBookTile: View {
                     .padding(.leading, compact ? (narrowList ? 55 : 0) : 12)
                     .padding(.bottom, compact ? (narrowList ? 7 : 0) : 10)
             }
-            .overlay(alignment: compact ? .trailing : .topTrailing) { actions }
+            .overlay(alignment: compact ? .trailing : .topTrailing) {
+                // A transparent Menu still installs native controls and tracking areas.
+                // Keep the book button focusable and mount its controls only on demand.
+                if showActions { actions.transition(.opacity) }
+            }
             .background(palette.accent.opacity(isInspected ? 0.11 : highlighted ? 0.06 : 0), in: .rect(cornerRadius: 8))
             .overlay {
                 RoundedRectangle(cornerRadius: 8)
@@ -145,8 +149,6 @@ struct ShelfBookTile: View {
         .padding(.horizontal, 8).padding(.vertical, 4)
         .background { if !compact { Capsule().fill(.regularMaterial).allowsHitTesting(false) } }
         .padding(compact ? 10 : 7)
-        .opacity(showActions ? 1 : 0.001)
-        .allowsHitTesting(showActions)
     }
 
     private var bookMenu: some View {
