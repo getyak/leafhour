@@ -255,7 +255,33 @@ final class DesktopPagePlanTests: XCTestCase {
         }
     }
 
+    @MainActor func testPartialKeyboardScreenPinsExactEdgeBeforeCrossingChapters() throws {
+        final class Document: NSView { override var isFlipped: Bool { true } }
+        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 500, height: 600))
+        let document = Document(frame: NSRect(x: 0, y: 0, width: 500, height: 800))
+        scroll.documentView = document
+        let marker = NSView()
+        document.addSubview(marker)
+        let chapter = DesktopChapterScroll()
+        chapter.marker = marker
+        for direction in [1, -1] {
+            XCTAssertEqual(chapter.move(direction: direction, line: false), .moved)
+            XCTAssertEqual(scroll.contentView.bounds.minY, direction > 0 ? 200 : 0, accuracy: 1)
+            XCTAssertEqual(chapter.move(direction: direction, line: false), .boundary)
+        }
+        scroll.contentView.scroll(to: CGPoint(x: 0, y: DesktopChapterScroll.headingInset))
+        XCTAssertEqual(chapter.move(direction: -1, line: false), .boundary)
+    }
+
     @MainActor func testScrollWindowTracksConsecutiveKeyboardScreens() async throws {
+        try await checkKeyboardScreens(paragraphs: 65, repetitions: 6)
+    }
+
+    @MainActor func testShortChapterTracksConsecutiveKeyboardScreens() async throws {
+        try await checkKeyboardScreens(paragraphs: 32, repetitions: 11)
+    }
+
+    @MainActor private func checkKeyboardScreens(paragraphs: Int, repetitions: Int) async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         let suite = "LeafhourReader." + UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
@@ -267,8 +293,8 @@ final class DesktopPagePlanTests: XCTestCase {
                                      defaults: defaults)
         await library.start()
         let url = root.appendingPathComponent("Estuary.txt")
-        let source = (1...65).map { index in
-            String(repeating: "At marker \(index) the path curves toward the river. Two boats are waiting. ", count: 1 + index % 6)
+        let source = (1...paragraphs).map { index in
+            String(repeating: "At marker \(index) the path curves toward the river. Two boats are waiting. ", count: 1 + index % repetitions)
         }.joined(separator: "\n\n")
         try Data(source.utf8).write(to: url)
         await library.importFile(url)
@@ -290,21 +316,28 @@ final class DesktopPagePlanTests: XCTestCase {
             if let result = view as? T { return [result] }
             return view.subviews.flatMap { descendants($0, type) }
         }
-        try await Task.sleep(for: .milliseconds(450))
+        for _ in 0..<120 where descendants(host, DesktopReaderInput.Surface.self).first?.input?.ready != true {
+            try await Task.sleep(for: .milliseconds(40))
+        }
         let input = try XCTUnwrap(descendants(host, DesktopReaderInput.Surface.self).first)
         XCTAssertEqual(input.input?.mode, .scroll)
+        XCTAssertEqual(input.input?.ready, true)
         let scroll = try XCTUnwrap(descendants(host, NSScrollView.self).first)
         var position = scroll.documentVisibleRect.minY
-        var anchors = Set<String>()
         for direction in [1, 1, 1, 1, 1, 1, 1, -1] {
+            let before = session.currentAnchor
             input.input?.step(.page(direction))
-            try await Task.sleep(for: .milliseconds(200))
+            // A tall paragraph can span screens. Wait for the actual source
+            // checkpoint, including its character offset, on slower runners.
+            for _ in 0..<60 where session.currentAnchor == before || scroll.documentVisibleRect.minY == position {
+                try await Task.sleep(for: .milliseconds(40))
+            }
             let next = scroll.documentVisibleRect.minY
-            XCTAssertGreaterThan((next - position) * CGFloat(direction), 0)
+            XCTAssertGreaterThan((next - position) * CGFloat(direction), 0, "position \(position) next \(next) bounds \(scroll.documentView!.bounds)")
             position = next
-            anchors.insert(try XCTUnwrap(session.currentAnchor?.passageID))
+            XCTAssertNotNil(session.currentAnchor)
+            XCTAssertNotEqual(session.currentAnchor, before)
         }
-        XCTAssertGreaterThan(anchors.count, 4)
         await library.returnToShelf()
     }
 

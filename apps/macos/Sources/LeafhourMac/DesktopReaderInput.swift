@@ -29,27 +29,31 @@ enum DesktopReadingStep: Equatable {
 // Resolve the scroll view from inside the chapter, never from the window's
 // first scroll view (which may be the contents, notes or conversation).
 @MainActor final class DesktopChapterScroll {
+    static let headingInset: CGFloat = 43
     weak var marker: NSView?
 
     enum Result { case moved, boundary, unavailable }
 
-    func move(direction: Int, line: Bool, scrollBy: (CGFloat) -> Void) -> Result {
+    func move(direction: Int, line: Bool) -> Result {
         guard let scroll = marker?.enclosingScrollView, let document = scroll.documentView else { return .unavailable }
         let clip = scroll.contentView
-        let height = clip.bounds.height
+        let height = clip.bounds.height - scroll.contentInsets.top - scroll.contentInsets.bottom
         guard height > 0 else { return .unavailable }
         let distance = line ? min(48, height / 2) : max(height / 2, height - 48)
         var proposed = clip.bounds
         proposed.origin.y += (document.isFlipped ? 1 : -1) * CGFloat(direction) * distance
         let target = clip.constrainBoundsRect(proposed).origin
-        guard abs(target.y - clip.bounds.minY) >= 0.5 else { return .boundary }
-        if #available(macOS 15, *) {
-            // Keep SwiftUI's scroll position in sync with lazy row measurements.
-            scrollBy(target.y - clip.bounds.minY)
-        } else {
-            clip.scroll(to: target)
-            scroll.reflectScrolledClipView(clip)
+        // Opening a chapter aligns its heading to the top. The decorative
+        // space above it should never consume a backward page turn.
+        let remaining = abs(target.y - clip.bounds.minY)
+        if !line && direction < 0 && remaining < distance && remaining <= Self.headingInset + 0.5 {
+            return .boundary
         }
+        guard remaining >= 0.5 else { return .boundary }
+        // Commit each distinct key press immediately, even when two arrive
+        // before SwiftUI's next layout pass.
+        clip.scroll(to: target)
+        scroll.reflectScrolledClipView(clip)
         return .moved
     }
 }
@@ -83,6 +87,7 @@ struct DesktopPageSwipe {
 struct DesktopReaderInput: NSViewRepresentable {
     var mode: DesktopReadingOptions.Mode
     var enabled: Bool
+    var ready: Bool
     var step: (DesktopReadingStep) -> Void
     var showShortcuts: () -> Void
     var preview: (Bool) -> Void
@@ -140,7 +145,7 @@ struct DesktopReaderInput: NSViewRepresentable {
                 if !event.isARepeat { input.showShortcuts() }
                 return true
             }
-            guard let step = DesktopReadingStep.key(event.keyCode, mode: input.mode, modifiers: event.modifierFlags) else { return false }
+            guard input.ready, let step = DesktopReadingStep.key(event.keyCode, mode: input.mode, modifiers: event.modifierFlags) else { return false }
             if case .line = step { input.step(step) }
             else if !event.isARepeat { input.step(step) }
             return true

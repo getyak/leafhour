@@ -707,7 +707,14 @@ private struct ChapterPage: View {
     @State private var laidOut = false
     @State private var lastTracked: String?
     @State private var userScrolling = false
-    @State private var passageFrames: [String: CGRect] = [:]
+    // Layout samples feed callbacks only. Invalidating the chapter for every
+    // estimated lazy-row adjustment can start another round of measurements.
+    @State private var frameCache = PassageFrameCache()
+    private final class PassageFrameCache { var frames: [String: CGRect] = [:] }
+    private var passageFrames: [String: CGRect] {
+        get { frameCache.frames }
+        nonmutating set { frameCache.frames = newValue }
+    }
     @State private var viewportHeight: CGFloat = 0
     @State private var mountedJump: String?
     @State private var sourceRestore: DesktopSourceLine.Request?
@@ -784,7 +791,8 @@ private struct ChapterPage: View {
                     chromeRevealed = false
                 }, step: { perform($0, using: proxy) }))
             .background {
-                DesktopReaderInput(mode: options.mode, enabled: acceptsInput, step: { perform($0, using: proxy) }, showShortcuts: showShortcuts, preview: { preview = $0 }, reveal: { if options.immersive { chromeRevealed = $0 } })
+                DesktopReaderInput(mode: options.mode, enabled: acceptsInput,
+                                   ready: options.mode == .pages || scrollReady, step: { perform($0, using: proxy) }, showShortcuts: showShortcuts, preview: { preview = $0 }, reveal: { if options.immersive { chromeRevealed = $0 } })
             }
             .overlay {
                 if let columns { DesktopColumnDivider(columns: columns, share: $options.sourceShare, color: palette.muted) }
@@ -823,16 +831,18 @@ private struct ChapterPage: View {
         .foregroundStyle(palette.ink)
     }
 
+    private var scrollReady: Bool {
+        !session.loadingChapter && pendingRestore == nil && laidOut
+    }
+
     private func perform(_ step: DesktopReadingStep, using proxy: ScrollViewProxy) {
         switch step {
         case let .page(direction) where options.mode == .pages:
             pageStep = DesktopPageTurn(direction: direction)
         case let .page(direction), let .line(direction):
-            guard !session.loadingChapter, pendingRestore == nil, laidOut else { return }
+            guard scrollReady else { return }
             let line = step == .line(direction)
-            let result = chapterScroll.move(direction: direction, line: line) { delta in
-                translationReflow = DesktopSourceLine.Reflow(delta: delta)
-            }
+            let result = chapterScroll.move(direction: direction, line: line)
             switch result {
             case .moved:
                 detachPlayback()
@@ -959,9 +969,22 @@ private struct ChapterPage: View {
         }
     }
 
+    // In short chapters a single screen can replace most of the measured
+    // rows. Use exact heights so a keyboard jump cannot oscillate between
+    // lazy estimates. Keep large chapters and resource-heavy books lazy.
+    @ViewBuilder private func chapterStack<Rows: View>(@ViewBuilder rows: () -> Rows) -> some View {
+        let passages = session.chapter.passages
+        if passages.count <= 48 && passages.allSatisfy({ $0.resourcePath == nil })
+            && passages.reduce(0, { $0 + $1.text.utf8.count }) <= 32768 {
+            VStack(alignment: .leading, spacing: 20, content: rows)
+        } else {
+            LazyVStack(alignment: .leading, spacing: 20, content: rows)
+        }
+    }
+
     private var scrollingContent: some View {
         trackingUserScroll(ScrollView {
-            LazyVStack(alignment: .leading, spacing: 20) {
+            chapterStack {
                 VStack(alignment: .leading, spacing: 15) {
                     Text(title).font(bookFont(16)).italic().foregroundStyle(palette.muted)
                     Text(translation.title(session.chapter, in: session, library: library))
@@ -991,7 +1014,7 @@ private struct ChapterPage: View {
                 Spacer().frame(height: 150).id("chapter-end")
             }
             .frame(maxWidth: pageWidth)
-            .padding(.horizontal, Self.pageInset).padding(.top, 43)
+            .padding(.horizontal, Self.pageInset).padding(.top, DesktopChapterScroll.headingInset)
             .frame(maxWidth: .infinity, minHeight: viewportHeight, alignment: .top)
             .background {
                 if let selectedPassage {

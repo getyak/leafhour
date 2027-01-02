@@ -63,7 +63,10 @@ struct DesktopSelectableProse: NSViewRepresentable {
         view.onClearPassage = onClearPassage
         view.copyPassage = copyPassage
         view.setAccessibilityLabel(status)
-        if let storage = view.textStorage, !storage.isEqual(to: text) {
+        // TextKit can normalize attributes in storage as lines enter the viewport.
+        // Replacing it on every geometry update invalidates the lazy row again.
+        if let storage = view.textStorage, view.renderedText?.isEqual(to: text) != true {
+            view.renderedText = NSAttributedString(attributedString: text)
             let selection = view.selectedRange()
             let sameText = storage.string == text.string
             view.setEmphasis(nil)
@@ -90,7 +93,7 @@ struct DesktopSelectableProse: NSViewRepresentable {
     func sizeThatFits(_ proposal: ProposedViewSize, nsView view: DesktopProseTextView, context: Context) -> CGSize? {
         guard let width = proposal.width, width.isFinite, width > 0,
               let layout = view.layoutManager, let container = view.textContainer else { return nil }
-        container.containerSize.width = width
+        if container.containerSize.width != width { container.containerSize.width = width }
         layout.ensureLayout(for: container)
         return CGSize(width: width, height: max(1, ceil(layout.usedRect(for: container).maxY)))
     }
@@ -116,6 +119,7 @@ final class DesktopProseTextView: NSTextView {
     var sourcePassage: String?
     private var hoverArea: NSTrackingArea?
     private var emphasis: NSRange?
+    var renderedText: NSAttributedString?
     var applyingDocument = false
     private var trackingMouse = false
     private var trackingTextAction = false

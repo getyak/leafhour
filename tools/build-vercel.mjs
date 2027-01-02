@@ -67,6 +67,21 @@ export async function buildCommercePages({appDir,outputDir}){
   await cp(path.join(appDir,'billing.html'),path.join(outputDir,'admin','billing.html'));
 }
 
+// Keep each offline locale a single module. Reuse long repeated translations
+// without changing keys, order or the public asset size budget.
+export function catalogueModule(messages) {
+  const counts = new Map();
+  for (const value of Object.values(messages)) counts.set(value, (counts.get(value) || 0) + 1);
+  const shared = new Map();
+  for (const [value, count] of counts) {
+    if (count > 1 && Buffer.byteLength(value) >= 16) shared.set(value, 's' + shared.size);
+  }
+  const declarations = Array.from(shared, ([value, name]) => 'const ' + name + '=' + JSON.stringify(value) + ';');
+  const fields = Object.entries(messages).map(([key, value]) =>
+    JSON.stringify(key) + ':' + (shared.get(value) ?? JSON.stringify(value)));
+  return declarations.join('') + 'export default Object.freeze({' + fields.join(',') + '});';
+}
+
 export async function buildVercel({outputDir=path.join(root,'dist'),uiTemplateDir=outputDir===path.join(root,'dist')?path.join(root,'.ui-entry'):outputDir+'.ui-entry'}={}){
 const appDir = path.join(root, 'app');
 await buildHomeAssets({root});
@@ -77,7 +92,8 @@ await mkdir(outputDir, { recursive: true });
 await cp(appDir, outputDir, { recursive: true });
 for (const {code} of homeLocales) {
   const catalogue = path.join(outputDir, 'ui-catalogs', code + '.mjs');
-  const compiled = await transform(await readFile(catalogue, 'utf8'), {
+  const {default: messages} = await import(pathToFileURL(path.join(appDir, 'ui-catalogs', code + '.mjs')));
+  const compiled = await transform(catalogueModule(messages), {
     loader: 'js',
     charset: 'utf8',
     minifyWhitespace: true
