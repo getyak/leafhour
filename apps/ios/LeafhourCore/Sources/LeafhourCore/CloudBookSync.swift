@@ -29,6 +29,16 @@ public struct CloudSyncMetadata: Codable, Equatable, Sendable {
     public var remoteAnchor: ReadingAnchor?
     public var remotePositionRevision: Int?
     public var lastError: String?
+    /// Independent listening locator sync. Optional so existing metadata files
+    /// decode without a migration; absent means zero.
+    public var listeningPositionRevision: Int? = nil
+    public var lastSyncedListeningPosition: ReaderListeningPosition?
+    public var listeningConflict: Bool? = nil
+    public var remoteListeningPosition: ReaderListeningPosition?
+    public var remoteListeningPositionRevision: Int? = nil
+    /// Set when a remote reading locator was rejected (wrong edition, changed
+    /// translation, ambiguous context) instead of silently mapping fractions.
+    public var positionIssue: String?
     public init() {}
 
     public var pendingPositionChoice: ReadingPositionRecovery? {
@@ -45,6 +55,7 @@ public struct CloudSyncMetadata: Codable, Equatable, Sendable {
         let untouchedStart = state.lastActivityAt == nil && lastSyncedAnchor == nil
             && start != nil && state.anchor == start && !positionConflict
         let changedAnchor = state.anchor != lastSyncedAnchor && !untouchedStart
+        if state.listeningPosition != nil, state.listeningPosition != lastSyncedListeningPosition { return true }
         return changedAnchor || changedPreferences || state.lastActivityAt != lastSyncedActivityAt
     }
 }
@@ -275,11 +286,35 @@ public actor CloudBookSync {
         guard records["bookId"].string == identity.bookID, records["contentVersion"].string == identity.contentVersion else { return nil }
         let metadata = try await library.cloudMetadata(bookID), position = records["position"]
         guard openingBooks[bookID] == token, readingBooks[bookID] == token else { return nil }
+        let number: Double
+        if position == .null { number = 0 } else {
+            guard let value = position["revision"].number else { return nil }
+            number = value
+        }
         guard metadata.explicitDeviceChoice != true, metadata.pendingPositionChoice == nil,
-              let number = position["revision"].number, number.isFinite, number >= 0, number.rounded() == number, number < Double(Int.max) else { return nil }
+              number.isFinite, number >= 0, number.rounded() == number, number < Double(Int.max) else { return nil }
         let revision = Int(number)
         guard revision >= metadata.positionRevision, revision >= (metadata.remotePositionRevision ?? 0) else { return nil }
-        let activity = ReadingTimeDate.parse(position["observedAt"].string ?? position["updatedAt"].string)
+        let activity = position == .null ? nil : ReadingTimeDate.parse(position["observedAt"].string ?? position["updatedAt"].string)
+        // A newer listening sentence from another device can hand off the opening
+        // view without writing a fabricated reading fraction into the source layer.
+        let listeningJSON = records["listeningPosition"]
+        let listeningNumber = listeningJSON["revision"].number ?? 0
+        if listeningNumber.isFinite, listeningNumber > 0, listeningNumber.rounded() == listeningNumber, listeningNumber < Double(Int.max),
+           let listening = Self.listeningPosition(listeningJSON, book: book, identity: identity),
+           let listeningAt = ReadingTimeDate.parse(listeningJSON["observedAt"].string ?? listeningJSON["updatedAt"].string),
+           activity == nil || listeningAt > activity!,
+           !(checkpoint.lastActivityAt.map { listeningAt <= $0 } ?? false),
+           !(checkpoint.listeningPosition?.observedAt.map { $0 >= listeningAt } ?? false),
+           let chapter = book.chapters.first(where: { $0.id == listening.chapterID }),
+           let passage = chapter.passages.first(where: { $0.id == listening.passageID }) {
+            let scalar = listening.layer == "original" ? (ReadingLocator.scalarOffset(forUTF16Offset: listening.utf16Offset, in: passage.text) ?? 0) : 0
+            let anchor = ReadingAnchor(chapterID: listening.chapterID, passageID: listening.passageID, characterOffset: scalar,
+                layer: listening.layer, targetLanguage: listening.layer == "original" ? nil : listening.targetLanguage,
+                layerOffset: listening.utf16Offset, layerFingerprint: listening.textFingerprint,
+                contextBefore: listening.contextBefore, contextAfter: listening.contextAfter)
+            return ReadingPositionRecovery(anchor: anchor, activityAt: listeningAt, revision: revision, origin: "remote")
+        }
         if let local = checkpoint.lastActivityAt, let activity, local >= activity { return nil }
         if activity == nil, revision == metadata.positionRevision { return nil }
         if book.hasOnlySomeChapters, let chapterID = position["chapterId"].string,
@@ -324,6 +359,7 @@ public actor CloudBookSync {
         let state = try await library.state(book.id)
         let metadata = try await library.cloudMetadata(book.id)
         if state.anchor != nil, metadata.hasPendingPosition(state, book: book) { return true }
+        if state.listeningPosition != nil, state.listeningPosition != metadata.lastSyncedListeningPosition { return true }
         if state.notes.contains(where: { metadata.syncedNotes[$0.id.uuidString] == nil }) { return true }
         return try await !library.readingTimeLedger(bookID: book.id).pending.isEmpty
     }
@@ -452,7 +488,19 @@ public actor CloudBookSync {
             let remoteActivity = ReadingTimeDate.parse(position["observedAt"].string ?? position["updatedAt"].string)
             let awaitingRemoteChapter = book.hasOnlySomeChapters && remoteAnchor == nil
                 && book.chapters.contains { $0.id == position["chapterId"].string && $0.passages.isEmpty }
+            let remoteIssue = Self.remotePositionIssue(position, book: book, identity: identity,
+                                                         remoteAnchor: remoteAnchor, awaitingRemoteChapter: awaitingRemoteChapter)
             var pendingPosition = metadata.hasPendingPosition(snapshot, book: book)
+            if let remoteIssue {
+                metadata.positionIssue = remoteIssue
+                metadata.positionRevision = max(metadata.positionRevision, remoteRevision)
+                metadata.positionConflict = false
+                metadata.remoteAnchor = nil
+                metadata.remotePositionRevision = remoteRevision
+                metadata.remoteActivityAt = remoteActivity
+            } else {
+                metadata.positionIssue = nil
+            }
             let checkpoint = snapshot.anchor.map { anchor in
                 Self.positionFields(anchor: anchor, identity: identity, preferences: snapshot.preferences,
                                     count: byID[anchor.passageID]?.text.unicodeScalars.count ?? 0,
@@ -520,10 +568,76 @@ public actor CloudBookSync {
                         throw error
                     }
                 }
-            } else if !awaitingRemoteChapter, pull, !confirmedPosition, remoteRevision != metadata.positionRevision || metadata.lastSyncedAnchor == nil {
+            } else if !awaitingRemoteChapter, remoteIssue == nil, pull, !confirmedPosition, remoteRevision != metadata.positionRevision || metadata.lastSyncedAnchor == nil {
                 state.anchor = remoteAnchor; state.lastActivityAt = remoteActivity; metadata.lastSyncedAnchor = remoteAnchor; metadata.lastSyncedActivityAt = remoteActivity; metadata.positionRevision = remoteRevision; metadata.positionConflict = false
             } else if !awaitingRemoteChapter, remoteRevision != metadata.positionRevision && !deferredRemote {
                 metadata.positionConflict = true; metadata.remoteAnchor = remoteAnchor; metadata.remotePositionRevision = remoteRevision; metadata.remoteActivityAt = remoteActivity
+            }
+            // Independent listening locator: its revision never moves the reading position.
+            let listeningJSON = records["listeningPosition"]
+            let remoteListeningNumber = listeningJSON["revision"].number ?? 0
+            let remoteListeningRevision = remoteListeningNumber.isFinite && remoteListeningNumber >= 0 && remoteListeningNumber.rounded() == remoteListeningNumber && remoteListeningNumber < Double(Int.max) ? Int(remoteListeningNumber) : 0
+            let remoteListening = remoteListeningRevision > 0 ? Self.listeningPosition(listeningJSON, book: book, identity: identity) : nil
+            let remoteListeningAt = ReadingTimeDate.parse(listeningJSON["observedAt"].string ?? listeningJSON["updatedAt"].string)
+            let currentListeningRevision = metadata.listeningPositionRevision ?? 0
+            let localListening = snapshot.listeningPosition
+            var pendingListening = localListening != nil && localListening != metadata.lastSyncedListeningPosition
+            if remoteListeningRevision > 0, remoteListeningRevision != currentListeningRevision {
+                var adoptedRemote = false
+                if pull {
+                    if let remoteListening {
+                        if pendingListening, let localListening, let localAt = localListening.observedAt, let remoteAt = remoteListeningAt, localAt > remoteAt {
+                            metadata.listeningPositionRevision = remoteListeningRevision
+                            metadata.remoteListeningPosition = remoteListening
+                            metadata.remoteListeningPositionRevision = remoteListeningRevision
+                        } else {
+                            state.listeningPosition = remoteListening
+                            metadata.lastSyncedListeningPosition = remoteListening
+                            metadata.listeningPositionRevision = remoteListeningRevision
+                            metadata.remoteListeningPosition = nil
+                            metadata.remoteListeningPositionRevision = nil
+                            metadata.listeningConflict = false
+                            pendingListening = false
+                            adoptedRemote = true
+                        }
+                    } else if !pendingListening {
+                        metadata.listeningPositionRevision = max(currentListeningRevision, remoteListeningRevision)
+                    }
+                } else {
+                    metadata.remoteListeningPosition = remoteListening
+                    metadata.remoteListeningPositionRevision = remoteListeningRevision
+                }
+                if !adoptedRemote, let remoteListening, pendingListening, let localListening, let localAt = localListening.observedAt, let remoteAt = remoteListeningAt, localAt > remoteAt {
+                    metadata.listeningPositionRevision = remoteListeningRevision
+                }
+            } else if remoteListeningRevision > 0, currentListeningRevision == 0, !pendingListening {
+                metadata.listeningPositionRevision = remoteListeningRevision
+            }
+            if pendingListening, let localListening, localListening.sourceVersion == book.sourceVersion,
+               let fields = Self.listeningFields(localListening, identity: identity, preferences: snapshot.preferences, observedAt: localListening.observedAt ?? Date()) {
+                var payload = fields
+                let baseListeningRevision = metadata.listeningPositionRevision ?? 0
+                payload["baseRevision"] = .number(Double(baseListeningRevision))
+                do {
+                    let body = try CloudJSON.encode(payload)
+                    let saved = try CloudJSON.decode(await client.data(path: path + "/progress", method: "POST", body: body, ownerID: identity.ownerID))
+                    let savedRevision = saved["revision"].number ?? 0
+                    guard savedRevision == Double(baseListeningRevision + 1),
+                          saved["layerOffset"].number == Double(localListening.utf16Offset),
+                          saved["layerFingerprint"].string == localListening.textFingerprint,
+                          saved["contentVersion"].string == identity.contentVersion else {
+                        throw CloudRequestError(status: 502, message: "书房尚未确认听书位置，本机记录仍保留。")
+                    }
+                    metadata.lastSyncedListeningPosition = localListening
+                    metadata.listeningPositionRevision = Int(savedRevision)
+                    metadata.listeningConflict = false
+                } catch let error as CloudRequestError where error.status == 409 {
+                    if retryPositionWrite && canDrain { throw PositionWriteRace() }
+                } catch let error as CloudRequestError {
+                    if error.status == 401 || error.status == 403 { throw error }
+                    canDrain = false
+                    metadata.lastError = "听书位置待同步：" + error.localizedDescription
+                } catch {}
             }
             }
             // Pull is used only while no reader owns this book. Push never rewrites its live state.
@@ -539,6 +653,7 @@ public actor CloudBookSync {
             }
             var issues: [String] = []
             if metadata.positionConflict { issues.append("阅读位置在另一台设备有更新，请选择从哪里继续。") }
+            if let message = Self.positionIssueMessage(metadata.positionIssue) { issues.append(message) }
             if metadata.noteConflict { issues.append("部分笔记在两处有修改；本机版本已保留，请在网页核对云端版本。") }
             if let error = metadata.noteErrors.values.sorted().first { issues.append(error) }
             if let error = metadata.readingTimeError { issues.append("阅读时段待同步：" + error) }
@@ -724,19 +839,70 @@ public actor CloudBookSync {
             && (submitted["quoteOrigin"] != .string("translation") || (submitted["quoteVariant"] ?? .null) == record["quoteVariant"])
     }
 
-    private static func positionFields(anchor: ReadingAnchor, identity: CloudBookIdentity, preferences: ReaderPreferences,
-                                       count: Int, observedAt: Date?, supportsSourceOffset: Bool) -> [String: CloudJSON] {
+    /// Explain why a remote position cannot be adopted without touching the
+    /// reader's current local position. Shared by synchronization and tests so
+    /// changed editions or malformed locators always surface a prompt.
+    public static func remotePositionIssue(_ position: CloudJSON, book: LocalBook, identity: CloudBookIdentity,
+                                           remoteAnchor: ReadingAnchor?, awaitingRemoteChapter: Bool) -> String? {
+        let present = position != .null && position["revision"].number != nil
+        guard present, !awaitingRemoteChapter, remoteAnchor == nil else { return nil }
+        if let version = position["contentVersion"].string, version != identity.contentVersion { return "version_changed" }
+        if position["locatorVersion"].number != nil || position["layer"].string != nil { return "invalid_locator" }
+        return position["chapterId"].string == nil || position["passageId"].string == nil ? "invalid_position" : nil
+    }
+    public static func positionIssueMessage(_ issue: String?) -> String? {
+        guard let issue else { return nil }
+        if issue == "version_changed" { return "另一台设备的阅读位置来自不同版本，已保留本机位置。" }
+        return "另一台设备的阅读位置与当前译本或上下文不一致，已保留本机位置。"
+    }
+    static func positionFields(anchor: ReadingAnchor, identity: CloudBookIdentity, preferences: ReaderPreferences,
+                               count: Int, observedAt: Date?, supportsSourceOffset: Bool) -> [String: CloudJSON] {
+        let locator = anchor.locatorVersion == ReadingLocator.version && anchor.layer != nil && anchor.layerOffset != nil
+            && anchor.layerFingerprint != nil && anchor.contextBefore != nil && anchor.contextAfter != nil
+        let layer = locator ? (anchor.layer ?? "original") : nil
+        let translationLayer = layer != nil && layer != "original"
+        let targetLanguage = translationLayer ? anchor.targetLanguage : nil
+        let validLocator = locator && (layer == "original" || (targetLanguage != nil && isTranslationTarget(targetLanguage)))
+        let modeValue: String
+        let variantValue: String
+        if let layer, validLocator {
+            modeValue = layer == "original" ? (preferences.viewMode == .source ? "en" : "parallel")
+                : (preferences.viewMode == .parallel ? "parallel" : "zh")
+            variantValue = layer == "original" ? preferences.translationVariant.rawValue : layer
+        } else {
+            modeValue = preferences.viewMode.webMode
+            variantValue = preferences.translationVariant.rawValue
+        }
         var fields: [String: CloudJSON] = [
             "chapterId": .string(anchor.chapterID), "passageId": .string(anchor.passageID),
             "contentVersion": .string(identity.contentVersion), "offset": .number(0),
             "withinParagraph": .number(count > 0 ? min(1, Double(anchor.characterOffset) / Double(count)) : 0),
-            "mode": .string(preferences.viewMode.webMode), "variant": .string(preferences.translationVariant.rawValue)
+            "mode": .string(modeValue), "variant": .string(variantValue)
         ]
         if let observedAt { fields["observedAt"] = .string(ReadingTimeDate.string(observedAt)) }
+        if validLocator, let layer, let layerOffset = anchor.layerOffset, let fingerprint = anchor.layerFingerprint,
+           let before = anchor.contextBefore, let after = anchor.contextAfter {
+            if translationLayer {
+                guard let targetLanguage else { return fields }
+                fields["locatorVersion"] = .number(Double(ReadingLocator.version))
+                fields["layer"] = .string(layer)
+                fields["targetLanguage"] = .string(targetLanguage)
+                fields["layerOffset"] = .number(Double(layerOffset))
+                fields["layerFingerprint"] = .string(fingerprint)
+                fields["context"] = .object(["before": .string(before), "after": .string(after)])
+            } else if layer == "original" {
+                fields["locatorVersion"] = .number(Double(ReadingLocator.version))
+                fields["layer"] = .string("original")
+                fields["layerOffset"] = .number(Double(layerOffset))
+                fields["layerFingerprint"] = .string(fingerprint)
+                fields["context"] = .object(["before": .string(before), "after": .string(after)])
+            }
+        }
         // A translated position has a passage boundary but no corresponding
-        // author-text character. Only publish a coordinate actually known here.
+        // author-text character. Only publish a source coordinate actually known here.
         if supportsSourceOffset, count > 0, (0...count).contains(anchor.characterOffset),
            anchor.resourceY == nil, anchor.pageY == nil,
+           anchor.layer == nil || anchor.layer == "original",
            preferences.viewMode == .source || (preferences.viewMode == .parallel && anchor.characterOffset > 0) {
             fields["sourceCharacterOffset"] = .number(Double(anchor.characterOffset))
         }
@@ -755,6 +921,7 @@ public actor CloudBookSync {
         metadata.lastSyncedViewMode = state.preferences.viewMode.rawValue
         metadata.lastSyncedTranslationVariant = state.preferences.translationVariant.rawValue
         metadata.positionConflict = false
+        metadata.positionIssue = nil
         metadata.explicitDeviceChoice = nil
         metadata.remoteAnchor = nil
         metadata.remotePositionRevision = nil
@@ -811,9 +978,30 @@ public actor CloudBookSync {
     public static func anchor(_ value: CloudJSON, book: LocalBook) -> ReadingAnchor? {
         guard let chapterID = value["chapterId"].string, let passageID = value["passageId"].string,
               let passage = book.chapters.first(where: { $0.id == chapterID })?.passages.first(where: { $0.id == passageID }) else { return nil }
+        let currentVersion = book.cloud?.contentVersion ?? book.sourceVersion
+        if let version = value["contentVersion"].string, version != currentVersion { return nil }
         let count = passage.text.unicodeScalars.count
-        if passage.resourcePath == nil, let version = value["contentVersion"].string, version == (book.cloud?.contentVersion ?? book.sourceVersion),
-           let offset = value["sourceCharacterOffset"].number, (0...Double(count)).contains(offset), offset.rounded() == offset {
+        if value["locatorVersion"].number == Double(ReadingLocator.version) {
+            guard let layer = value["layer"].string, ReadingLocator.layers.contains(layer),
+                  let offset = value["layerOffset"].number, offset.isFinite, offset >= 0, offset.rounded() == offset, offset < Double(Int.max),
+                  let fingerprint = value["layerFingerprint"].string, fingerprint.range(of: "^[a-f0-9]{64}$", options: .regularExpression) != nil,
+                  let before = value["context"]["before"].string, let after = value["context"]["after"].string,
+                  ReadingLocator.validContext(before: before, after: after) else { return nil }
+            let target = value["targetLanguage"].string
+            if layer == "original" {
+                guard target == nil, passage.resourcePath == nil else { return nil }
+                guard ReadingLocator.fingerprint(passage.text) == fingerprint,
+                      ReadingLocator.contextMatches(text: passage.text, utf16Offset: Int(offset), before: before, after: after),
+                      let scalar = ReadingLocator.scalarOffset(forUTF16Offset: Int(offset), in: passage.text) else { return nil }
+                return ReadingAnchor(chapterID: chapterID, passageID: passageID, characterOffset: scalar,
+                                     layer: layer, layerOffset: Int(offset), layerFingerprint: fingerprint, contextBefore: before, contextAfter: after)
+            }
+            guard let target, isTranslationTarget(target) else { return nil }
+            return ReadingAnchor(chapterID: chapterID, passageID: passageID, characterOffset: 0,
+                                 layer: layer, targetLanguage: target, layerOffset: Int(offset), layerFingerprint: fingerprint,
+                                 contextBefore: before, contextAfter: after)
+        }
+        if passage.resourcePath == nil, let offset = value["sourceCharacterOffset"].number, (0...Double(count)).contains(offset), offset.rounded() == offset {
             return ReadingAnchor(chapterID: chapterID, passageID: passageID, characterOffset: Int(offset))
         }
         let fallback = value["withinParagraph"].number ?? 0
@@ -821,6 +1009,54 @@ public actor CloudBookSync {
         // Multiplying an old native fraction can fall one floating-point step below its source integer.
         let projected = min(Double(count), (Double(count) * ratio).nextUp)
         return ReadingAnchor(chapterID: chapterID, passageID: passageID, characterOffset: Int(projected))
+    }
+
+    public static func listeningFields(_ listening: ReaderListeningPosition, identity: CloudBookIdentity, preferences: ReaderPreferences,
+                                       observedAt: Date?) -> [String: CloudJSON]? {
+        guard ReadingLocator.layers.contains(listening.layer), listening.utf16Offset >= 0,
+              listening.textFingerprint.range(of: "^[a-f0-9]{64}$", options: .regularExpression) != nil,
+              let before = listening.contextBefore, let after = listening.contextAfter,
+              ReadingLocator.validContext(before: before, after: after) else { return nil }
+        let translation = listening.layer != "original"
+        let target = translation ? listening.targetLanguage : nil
+        if translation, target == nil || !isTranslationTarget(target) { return nil }
+        if !translation, listening.targetLanguage != nil { return nil }
+        var fields: [String: CloudJSON] = [
+            "kind": .string("listening"),
+            "chapterId": .string(listening.chapterID), "passageId": .string(listening.passageID),
+            "contentVersion": .string(identity.contentVersion), "offset": .number(0), "withinParagraph": .number(0),
+            "mode": .string(translation ? "zh" : "en"),
+            "variant": .string(translation ? listening.layer : preferences.translationVariant.rawValue),
+            "locatorVersion": .number(Double(ReadingLocator.version)),
+            "layer": .string(listening.layer),
+            "layerOffset": .number(Double(listening.utf16Offset)),
+            "layerFingerprint": .string(listening.textFingerprint),
+            "context": .object(["before": .string(before), "after": .string(after)])
+        ]
+        if let target { fields["targetLanguage"] = .string(target) }
+        if let observedAt { fields["observedAt"] = .string(ReadingTimeDate.string(observedAt)) }
+        return fields
+    }
+
+    public static func listeningPosition(_ value: CloudJSON, book: LocalBook, identity: CloudBookIdentity) -> ReaderListeningPosition? {
+        guard value["revision"].number != nil, value["contentVersion"].string == identity.contentVersion,
+              let chapterID = value["chapterId"].string, let passageID = value["passageId"].string,
+              let passage = book.chapters.first(where: { $0.id == chapterID })?.passages.first(where: { $0.id == passageID }),
+              passage.resourcePath == nil,
+              let layer = value["layer"].string, ReadingLocator.layers.contains(layer),
+              let offset = value["layerOffset"].number, offset.isFinite, offset >= 0, offset.rounded() == offset, offset < Double(Int.max),
+              let fingerprint = value["layerFingerprint"].string, fingerprint.range(of: "^[a-f0-9]{64}$", options: .regularExpression) != nil,
+              let before = value["context"]["before"].string, let after = value["context"]["after"].string,
+              ReadingLocator.validContext(before: before, after: after) else { return nil }
+        let target = value["targetLanguage"].string
+        if layer == "original" {
+            guard target == nil, ReadingLocator.fingerprint(passage.text) == fingerprint,
+                  ReadingLocator.contextMatches(text: passage.text, utf16Offset: Int(offset), before: before, after: after) else { return nil }
+        } else if target == nil || !isTranslationTarget(target) { return nil }
+        let observed = ReadingTimeDate.parse(value["observedAt"].string ?? value["updatedAt"].string)
+        return ReaderListeningPosition(sourceVersion: book.sourceVersion, chapterID: chapterID, passageID: passageID,
+            layer: layer, utf16Offset: Int(offset), textFingerprint: fingerprint, viewport: nil,
+            targetLanguage: layer == "original" ? nil : target, contextBefore: before, contextAfter: after, observedAt: observed)
     }
     private static func date(_ string: String?) -> Date {
         guard let string else { return .distantPast }

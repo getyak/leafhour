@@ -83,6 +83,12 @@ public final class ReaderSession: Identifiable {
     public private(set) var openingIntentRevision = 0
     public var openingPositionUndo: ReadingAnchor?
     public var bookFeedReturnAnchor: ReadingAnchor?
+    /// A temporary citation/footnote lookup keeps its own origin so reading
+    /// progress never follows the lookup and can return to the exact layer.
+    public private(set) var lookupOrigin: ReadingAnchor?
+    private var lookupPreferences: ReaderPreferences?
+    private var presentationAnchor: ReadingAnchor?
+    public var isInLookup: Bool { lookupOrigin != nil }
     public func protectOpeningPosition() { openingIntentRevision += 1 }
     public internal(set) var bookmarkNavigation: ReaderBookmarkNavigation?
     public var message: String?
@@ -227,7 +233,8 @@ public final class ReaderSession: Identifiable {
     }
     public var chapter: BookChapter { book.chapters[chapterIndex] }
     /// Scroll checkpoints are immediate, while observed state and disk writes remain coalesced.
-    public var currentAnchor: ReadingAnchor? { visibleAnchor ?? state.anchor }
+    public var currentAnchor: ReadingAnchor? { visibleAnchor ?? presentationAnchor ?? state.anchor }
+    private var savedAnchorTarget: ReadingAnchor? { lookupOrigin == nil ? currentAnchor : state.anchor }
     /// Entering a visible reader opts into a labeled estimate, never a focus session.
     /// Existing paused/finished sessions are owned by the reader's explicit choice.
     public func startAutomaticReadingTimeIfNeeded() {
@@ -335,7 +342,7 @@ public final class ReaderSession: Identifiable {
     }
     public func save() {
         guard packageVerificationError == nil else { return }
-        if state.anchor != currentAnchor { state.anchor = currentAnchor }
+        if lookupOrigin == nil, state.anchor != currentAnchor { state.anchor = currentAnchor }
         activityNeedsSave = false
         revision += 1
         let version = revision, snapshot = state, previous = pending, sharedPreferences = pendingPreferences
@@ -372,16 +379,16 @@ public final class ReaderSession: Identifiable {
     @discardableResult public func flush() async -> ReaderSaveReceipt {
         while true {
             if packageVerificationError != nil { return ReaderSaveReceipt(revision: revision, persistedRevision: persistedRevision, succeeded: false) }
-            if state.anchor != currentAnchor || activityNeedsSave { save() }
+            if state.anchor != savedAnchorTarget || activityNeedsSave { save() }
             let version = revision, task = pending
             await task?.value
-            if version == revision && state.anchor == currentAnchor && !activityNeedsSave {
+            if version == revision && state.anchor == savedAnchorTarget && !activityNeedsSave {
                 return ReaderSaveReceipt(revision: version, persistedRevision: persistedRevision, succeeded: version == persistedRevision && saveError == nil)
             }
         }
     }
     public func isCurrent(_ receipt: ReaderSaveReceipt) -> Bool {
-        receipt.revision == revision && receipt.succeeded && !saving && saveError == nil && !activityNeedsSave && state.anchor == currentAnchor
+        receipt.revision == revision && receipt.succeeded && !saving && saveError == nil && !activityNeedsSave && state.anchor == savedAnchorTarget
     }
     public func isBookmarkPersisted(id: UUID) -> Bool {
         guard let bookmark = state.bookmarks?.first(where: { $0.id == id }) else { return false }
@@ -393,8 +400,36 @@ public final class ReaderSession: Identifiable {
     public func moved(_ anchor: ReadingAnchor) {
         guard packageVerificationError == nil else { return }
         recordVisible(anchor, navigationID: navigationID)
+        guard lookupOrigin == nil else { return }
         guard anchor != state.anchor else { return }
         state.anchor = anchor; save()
+    }
+    public func beginLookup() {
+        guard packageVerificationError == nil, lookupOrigin == nil else { return }
+        let origin = currentAnchor ?? state.anchor
+        lookupOrigin = origin
+        lookupPreferences = state.preferences
+        presentationAnchor = origin
+    }
+    @discardableResult public func returnFromLookup() -> Bool {
+        guard let origin = lookupOrigin else { return false }
+        let preferences = lookupPreferences
+        lookupOrigin = nil; presentationAnchor = nil; lookupPreferences = nil
+        if let preferences { state.preferences = preferences }
+        guard let index = book.chapters.firstIndex(where: { $0.id == origin.chapterID }) else { return false }
+        go(to: index, anchor: origin)
+        return true
+    }
+    @discardableResult public func keepLookupPosition() -> Bool {
+        guard lookupOrigin != nil else { return false }
+        let anchor = visibleAnchor ?? presentationAnchor ?? state.anchor
+        lookupOrigin = nil; presentationAnchor = nil; lookupPreferences = nil
+        state.anchor = anchor
+        save()
+        return true
+    }
+    public func clearLookup() {
+        lookupOrigin = nil; presentationAnchor = nil; lookupPreferences = nil
     }
     public func setChapterLoader(_ loader: CloudChapterLoader) { chapterLoader = loader }
 
@@ -443,11 +478,12 @@ public final class ReaderSession: Identifiable {
         chapterLoadError = nil
     }
 
-    public func go(to index: Int, anchor: ReadingAnchor? = nil) {
+    public func go(to index: Int, anchor: ReadingAnchor? = nil, inLookup: Bool = false) {
         guard packageVerificationError == nil, book.chapters.indices.contains(index) else { return }
         let target = book.chapters[index]
         clearChapterRequest()
         protectOpeningPosition()
+        if !inLookup, lookupOrigin != nil { clearLookup() }
         if let chapterLoader, target.passages.isEmpty {
             let intent = chapterIntent
             requestedChapter = (target.id, anchor)
@@ -466,7 +502,7 @@ public final class ReaderSession: Identifiable {
                     }
                     self.book = loaded
                     self.chapterRequest = nil
-                    self.moveToLoadedChapter(index, anchor: anchor)
+                    self.moveToLoadedChapter(index, anchor: anchor, inLookup: inLookup && self.lookupOrigin != nil)
                     if self.translationSettings.targetLanguage == .zh, let rows = try? await chapterLoader.translations() {
                         self.updateTranslations(self.translations.merging(rows) { _, new in new })
                     }
@@ -477,15 +513,23 @@ public final class ReaderSession: Identifiable {
                 }
             }
         } else {
-            moveToLoadedChapter(index, anchor: anchor)
+            moveToLoadedChapter(index, anchor: anchor, inLookup: inLookup && lookupOrigin != nil)
         }
     }
 
-    private func moveToLoadedChapter(_ index: Int, anchor: ReadingAnchor?) {
+    private func moveToLoadedChapter(_ index: Int, anchor: ReadingAnchor?, inLookup: Bool = false) {
         clearChapterRequest()
         bookFeedReturnAnchor = nil
         visibleAnchor = nil
         chapterIndex = index
+        if inLookup, lookupOrigin != nil {
+            presentationAnchor = anchor ?? ReadingAnchor(chapterID: chapter.id, passageID: chapter.passages.first?.id ?? "page", characterOffset: 0)
+            navigationID = UUID()
+            selection = nil
+            prefetchNextChapter()
+            return
+        }
+        presentationAnchor = nil; lookupPreferences = nil
         state.anchor = anchor ?? ReadingAnchor(chapterID: chapter.id, passageID: chapter.passages.first?.id ?? "page", characterOffset: 0)
         navigationID = UUID()
         selection = nil
@@ -531,6 +575,26 @@ public final class ReaderSession: Identifiable {
 
     public func resumeOpening(_ position: ReadingPositionRecovery) {
         guard let index = book.chapters.firstIndex(where: { $0.id == position.anchor.chapterID }) else { return }
+        if let layer = position.anchor.layer {
+            var preferences = state.preferences
+            if layer == "original" {
+                if preferences.viewMode == .translation { preferences.viewMode = .source }
+            } else if let variant = ReaderTranslationVariant(rawValue: layer) {
+                preferences.viewMode = .translation
+                preferences.translationVariant = variant
+                if let target = position.anchor.targetLanguage.flatMap(ReadingLanguage.init(rawValue:)) {
+                    var settings = translationSettings
+                    settings.targetLanguage = target
+                    if settings != translationSettings {
+                        state.translationSettings = settings
+                        translations = [:]
+                        contentRevision += 1
+                        selection = nil
+                    }
+                }
+            }
+            if preferences != state.preferences { state.preferences = preferences }
+        }
         state.lastActivityAt = position.activityAt
         go(to: index, anchor: position.anchor)
     }

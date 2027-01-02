@@ -1,0 +1,846 @@
+{
+  "web->ios": [
+    {
+      "run": 1,
+      "scenario": "long-paragraph",
+      "sampleId": "same-001",
+      "expectedText": "The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud.",
+      "expectedOffset": 196,
+      "layer": "original",
+      "targetLanguage": null,
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p001",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "en",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "original",
+        "layerOffset": 196,
+        "layerFingerprint": "b9c8a8c17d81db20dababa0ac9fcf3267d099f924f2e671928c2033d3f0c27f0",
+        "context": {
+          "before": " counting every breath. ",
+          "after": "The keeper of the records wrote each obs"
+        },
+        "sourceCharacterOffset": 195
+      }
+    },
+    {
+      "run": 2,
+      "scenario": "long-paragraph",
+      "sampleId": "same-004",
+      "expectedText": "The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud.",
+      "expectedOffset": 197,
+      "layer": "original",
+      "targetLanguage": null,
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p002",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "en",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "original",
+        "layerOffset": 197,
+        "layerFingerprint": "f51b8fba593a2cbb405ea422f76246290820132723e46ed8d64c19fff5e4da47",
+        "context": {
+          "before": " counting every breath. ",
+          "after": "The keeper of the records wrote each obs"
+        },
+        "sourceCharacterOffset": 196
+      }
+    },
+    {
+      "run": 3,
+      "scenario": "long-paragraph",
+      "sampleId": "same-007",
+      "expectedText": "The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud.",
+      "expectedOffset": 195,
+      "layer": "original",
+      "targetLanguage": null,
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p003",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "en",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "original",
+        "layerOffset": 195,
+        "layerFingerprint": "4c03d241c4a69313d3037c39d9d9eb984642b69a6fc8e2657b726b712a674e12",
+        "context": {
+          "before": " counting every breath. ",
+          "after": "The keeper of the records wrote each obs"
+        },
+        "sourceCharacterOffset": 194
+      }
+    },
+    {
+      "run": 4,
+      "scenario": "long-paragraph",
+      "sampleId": "same-010",
+      "expectedText": "The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud.",
+      "expectedOffset": 197,
+      "layer": "original",
+      "targetLanguage": null,
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p004",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "en",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "original",
+        "layerOffset": 197,
+        "layerFingerprint": "d55b72923362ac325bfb59bb7ac8da66460484c9654c74bbdf08bd21b8584da1",
+        "context": {
+          "before": " counting every breath. ",
+          "after": "The keeper of the records wrote each obs"
+        },
+        "sourceCharacterOffset": 196
+      }
+    },
+    {
+      "run": 5,
+      "scenario": "long-paragraph",
+      "sampleId": "same-013",
+      "expectedText": "The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud.",
+      "expectedOffset": 197,
+      "layer": "original",
+      "targetLanguage": null,
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p005",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "en",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "original",
+        "layerOffset": 197,
+        "layerFingerprint": "4eb41a40c756a2374a99a994d3bf3c4166caafddfe949b423317f6cb1231a4bd",
+        "context": {
+          "before": " counting every breath. ",
+          "after": "The keeper of the records wrote each obs"
+        },
+        "sourceCharacterOffset": 196
+      }
+    },
+    {
+      "run": 6,
+      "scenario": "reflow",
+      "sampleId": "same-032",
+      "expectedText": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。",
+      "expectedOffset": 36,
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p011",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 36,
+        "layerFingerprint": "cdbd163a61401e9fa2503aa0d5ab48fb870ca1fa3144d479ef93283a9acab69d",
+        "context": {
+          "before": "的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 ",
+          "after": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河"
+        }
+      }
+    },
+    {
+      "run": 7,
+      "scenario": "reflow",
+      "sampleId": "same-035",
+      "expectedText": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。",
+      "expectedOffset": 36,
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p012",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 36,
+        "layerFingerprint": "023e8e8d083759bb1d78d10bff49c9d4806e51c4dceaee935df9a76dd61dc2a5",
+        "context": {
+          "before": "的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 ",
+          "after": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河"
+        }
+      }
+    },
+    {
+      "run": 8,
+      "scenario": "reflow",
+      "sampleId": "same-038",
+      "expectedText": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。",
+      "expectedOffset": 36,
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p013",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 36,
+        "layerFingerprint": "1dc22c6e1835c309bb03ef6fc587661a0e481c0bce0990820f703b94faf65bb8",
+        "context": {
+          "before": "的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 ",
+          "after": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河"
+        }
+      }
+    },
+    {
+      "run": 9,
+      "scenario": "reflow",
+      "sampleId": "same-041",
+      "expectedText": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。",
+      "expectedOffset": 36,
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p014",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 36,
+        "layerFingerprint": "a5a962f69d23189e7f0fdbc5d2efc08350cafda663fee59610ac4f011c9dc47b",
+        "context": {
+          "before": "的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 ",
+          "after": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河"
+        }
+      }
+    },
+    {
+      "run": 10,
+      "scenario": "reflow",
+      "sampleId": "same-044",
+      "expectedText": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。",
+      "expectedOffset": 36,
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p015",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 36,
+        "layerFingerprint": "64ca6d21318bf25d1f07090468af6437c41c1c4b52dcfb8e88b95a070fbb8403",
+        "context": {
+          "before": "的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 ",
+          "after": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河"
+        }
+      }
+    },
+    {
+      "run": 11,
+      "scenario": "repeated-sentence",
+      "sampleId": "same-063",
+      "expectedText": "港口上空又响起了钟声。",
+      "expectedOffset": 54,
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p021",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 54,
+        "layerFingerprint": "2dd574c075404fbb9ec69eb2f6f57fcbc8ca6392943e2220c59fddcd3b430c72",
+        "context": {
+          "before": "。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 ",
+          "after": "港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，港口的午后就快到了。 港口"
+        }
+      }
+    },
+    {
+      "run": 12,
+      "scenario": "repeated-sentence",
+      "sampleId": "same-066",
+      "expectedText": "港口上空又响起了钟声。",
+      "expectedOffset": 54,
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p022",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 54,
+        "layerFingerprint": "90e6df8b2e30449f1eeb6aa1e91691fac775335c4d98ee5e7f9c1111824c6741",
+        "context": {
+          "before": "。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 ",
+          "after": "港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，灯笼的午后就快到了。 港口"
+        }
+      }
+    },
+    {
+      "run": 13,
+      "scenario": "repeated-sentence",
+      "sampleId": "same-069",
+      "expectedText": "港口上空又响起了钟声。",
+      "expectedOffset": 54,
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p023",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 54,
+        "layerFingerprint": "47ce3c178c4171aa4f59bee854684182673648088111e23da7cf67b9b429a87d",
+        "context": {
+          "before": "。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 ",
+          "after": "港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，渡船的午后就快到了。 港口"
+        }
+      }
+    },
+    {
+      "run": 14,
+      "scenario": "repeated-sentence",
+      "sampleId": "same-072",
+      "expectedText": "港口上空又响起了钟声。",
+      "expectedOffset": 54,
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p024",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 54,
+        "layerFingerprint": "359dfa5731b88d6de3ebfc20882e2915eb4ec80893d9a418284dfb37bf58eff2",
+        "context": {
+          "before": "。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 ",
+          "after": "港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，果园的午后就快到了。 港口"
+        }
+      }
+    },
+    {
+      "run": 15,
+      "scenario": "repeated-sentence",
+      "sampleId": "same-075",
+      "expectedText": "港口上空又响起了钟声。",
+      "expectedOffset": 54,
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p025",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 54,
+        "layerFingerprint": "8d2f3d1f95d154b894a717a883c9879ce98fafbafe4b73c88f9ee46db444b42b",
+        "context": {
+          "before": "。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 ",
+          "after": "港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，书房的午后就快到了。 港口"
+        }
+      }
+    }
+  ],
+  "web->mac": [
+    {
+      "run": 1,
+      "scenario": "long-paragraph",
+      "sampleId": "same-002",
+      "expectedText": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。",
+      "expectedOffset": 50,
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p001",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 50,
+        "layerFingerprint": "cde85fc5f7f8713a0a4365c12ead23553afaba0e7c8a070e45c2d600a3125839",
+        "context": {
+          "before": "旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 ",
+          "after": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午"
+        }
+      }
+    },
+    {
+      "run": 2,
+      "scenario": "long-paragraph",
+      "sampleId": "same-005",
+      "expectedText": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。",
+      "expectedOffset": 50,
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p002",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 50,
+        "layerFingerprint": "229cf355cd689ef39f6c67023b9f89e100fbc934fb3bd40159c7add208898793",
+        "context": {
+          "before": "旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 ",
+          "after": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午"
+        }
+      }
+    },
+    {
+      "run": 3,
+      "scenario": "long-paragraph",
+      "sampleId": "same-008",
+      "expectedText": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。",
+      "expectedOffset": 50,
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p003",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 50,
+        "layerFingerprint": "3c0345f4b1407d8f43ce8c037b797eb39e463808307f45d2a88e0507da023ed2",
+        "context": {
+          "before": "旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 ",
+          "after": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午"
+        }
+      }
+    },
+    {
+      "run": 4,
+      "scenario": "long-paragraph",
+      "sampleId": "same-011",
+      "expectedText": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。",
+      "expectedOffset": 50,
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p004",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 50,
+        "layerFingerprint": "f7c753bd481e5ab20745ef9f7e4220e960590090ffc829978f89b153563c9634",
+        "context": {
+          "before": "旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 ",
+          "after": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午"
+        }
+      }
+    },
+    {
+      "run": 5,
+      "scenario": "long-paragraph",
+      "sampleId": "same-014",
+      "expectedText": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。",
+      "expectedOffset": 50,
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p005",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 50,
+        "layerFingerprint": "b6d8c63c51b82fad464a40ab8b6b20b4b8b170f6ec27186ba48b92a1840a7123",
+        "context": {
+          "before": "旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 ",
+          "after": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午"
+        }
+      }
+    },
+    {
+      "run": 6,
+      "scenario": "reflow",
+      "sampleId": "same-033",
+      "expectedText": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。",
+      "expectedOffset": 29,
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p011",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 29,
+        "layerFingerprint": "9e94662182f29dc58fc5703406e44221f7ef473c2c249ece25a4084a4526f0d0",
+        "context": {
+          "before": "木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 ",
+          "after": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果"
+        }
+      }
+    },
+    {
+      "run": 7,
+      "scenario": "reflow",
+      "sampleId": "same-036",
+      "expectedText": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。",
+      "expectedOffset": 29,
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p012",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 29,
+        "layerFingerprint": "4c5ea956452df5c4cf6b1a4089d6aa166ad95cd2e9b4f92ece2c6065f1d8ea64",
+        "context": {
+          "before": "木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 ",
+          "after": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果"
+        }
+      }
+    },
+    {
+      "run": 8,
+      "scenario": "reflow",
+      "sampleId": "same-039",
+      "expectedText": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。",
+      "expectedOffset": 29,
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p013",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 29,
+        "layerFingerprint": "053b7bd6806b933cfe8b664fd4a98c4c6604a393c4649d36f6e2be2774a0b9af",
+        "context": {
+          "before": "木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 ",
+          "after": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果"
+        }
+      }
+    },
+    {
+      "run": 9,
+      "scenario": "reflow",
+      "sampleId": "same-042",
+      "expectedText": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。",
+      "expectedOffset": 29,
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p014",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 29,
+        "layerFingerprint": "d674339eb6e81316cdfeeecf5ad4634e0f87d6e80ff52b8b1d96c6eebb6986b5",
+        "context": {
+          "before": "木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 ",
+          "after": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果"
+        }
+      }
+    },
+    {
+      "run": 10,
+      "scenario": "reflow",
+      "sampleId": "same-045",
+      "expectedText": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。",
+      "expectedOffset": 29,
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p015",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 29,
+        "layerFingerprint": "8efa59e8ea3edb4c330aee73f1d01cc165a8f4896267b006b6c635eedd5b6ff3",
+        "context": {
+          "before": "木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 ",
+          "after": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果"
+        }
+      }
+    },
+    {
+      "run": 11,
+      "scenario": "repeated-sentence",
+      "sampleId": "same-064",
+      "expectedText": "The bell rang across the quiet harbor.",
+      "expectedOffset": 202,
+      "layer": "original",
+      "targetLanguage": null,
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p022",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "en",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "original",
+        "layerOffset": 202,
+        "layerFingerprint": "52382366b5e001382249dc60cba77f22e4edab30b0cf78c2849e22aa8cb581bf",
+        "context": {
+          "before": "rm loaf and laughed. 🏮 ",
+          "after": "The bell rang across the quiet harbor. I"
+        },
+        "sourceCharacterOffset": 201
+      }
+    },
+    {
+      "run": 12,
+      "scenario": "repeated-sentence",
+      "sampleId": "same-067",
+      "expectedText": "The bell rang across the quiet harbor.",
+      "expectedOffset": 200,
+      "layer": "original",
+      "targetLanguage": null,
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p023",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "en",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "original",
+        "layerOffset": 200,
+        "layerFingerprint": "ef5c84001e397622cfbe09e8f0e2d6cb65802e19015fe8a32104bf3eb9350fab",
+        "context": {
+          "before": "rm loaf and laughed. 🏮 ",
+          "after": "The bell rang across the quiet harbor. I"
+        },
+        "sourceCharacterOffset": 199
+      }
+    },
+    {
+      "run": 13,
+      "scenario": "repeated-sentence",
+      "sampleId": "same-070",
+      "expectedText": "The bell rang across the quiet harbor.",
+      "expectedOffset": 202,
+      "layer": "original",
+      "targetLanguage": null,
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p024",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "en",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "original",
+        "layerOffset": 202,
+        "layerFingerprint": "45b4536a92ee09d3983bc35b28cc3e227d5f6b152d6222d13d2cef5011ae3929",
+        "context": {
+          "before": "rm loaf and laughed. 🏮 ",
+          "after": "The bell rang across the quiet harbor. I"
+        },
+        "sourceCharacterOffset": 201
+      }
+    },
+    {
+      "run": 14,
+      "scenario": "repeated-sentence",
+      "sampleId": "same-073",
+      "expectedText": "The bell rang across the quiet harbor.",
+      "expectedOffset": 202,
+      "layer": "original",
+      "targetLanguage": null,
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p025",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "en",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "original",
+        "layerOffset": 202,
+        "layerFingerprint": "df046ead5afaae520481b94c83b21276cec2860deb4e05a3ea5289f1c5a6abf0",
+        "context": {
+          "before": "rm loaf and laughed. 🏮 ",
+          "after": "The bell rang across the quiet harbor. I"
+        },
+        "sourceCharacterOffset": 201
+      }
+    },
+    {
+      "run": 15,
+      "scenario": "repeated-sentence",
+      "sampleId": "same-076",
+      "expectedText": "The bell rang across the quiet harbor.",
+      "expectedOffset": 205,
+      "layer": "original",
+      "targetLanguage": null,
+      "syncVersion": "handoff-v1",
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "p026",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "en",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "original",
+        "layerOffset": 205,
+        "layerFingerprint": "616da959d9a5f7a98a446e827509b6a31205a08052d499b325fb76f67c87142d",
+        "context": {
+          "before": "rm loaf and laughed. 🏮 ",
+          "after": "The bell rang across the quiet harbor. I"
+        },
+        "sourceCharacterOffset": 204
+      }
+    }
+  ]
+}

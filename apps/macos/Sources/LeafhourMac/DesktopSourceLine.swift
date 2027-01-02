@@ -62,16 +62,32 @@ struct DesktopSourceLineScroller: ViewModifier {
         if passage != nil { originals.add(view) } else { originals.remove(view) }
     }
 
-    func offset(in passage: Passage, markdown: Bool) -> Int? {
-        guard let view = originals.allObjects.first(where: {
-            $0.sourcePassage == passage.id && $0.window != nil && !$0.visibleRect.isEmpty
-        }), let manager = view.layoutManager, let container = view.textContainer,
+    private func displayedOffset(in view: DesktopProseTextView) -> Int? {
+        guard let manager = view.layoutManager, let container = view.textContainer,
             view.visibleRect.minY > 0, manager.numberOfGlyphs > 0 else { return nil }
         let point = CGPoint(x: 1, y: min(view.visibleRect.maxY - 1, view.visibleRect.minY + 20))
         let glyph = manager.glyphIndex(for: point, in: container)
         guard glyph < manager.numberOfGlyphs else { return nil }
-        let displayed = manager.characterIndexForGlyph(at: glyph)
+        return manager.characterIndexForGlyph(at: glyph)
+    }
+
+    func sourceOffsets(in passage: Passage, markdown: Bool) -> (utf16: Int, scalar: Int)? {
+        guard let view = originals.allObjects.first(where: {
+            $0.sourcePassage == passage.id && $0.window != nil && !$0.visibleRect.isEmpty
+        }), let displayed = displayedOffset(in: view) else { return nil }
         let raw = markdown ? MarkdownDocument(source: passage.text).sourceUTF16Offset(at: displayed) : displayed
-        return SourceTextOffsets(passage.text).scalarOffset(forUTF16Offset: raw)
+        let bounded = min(max(0, raw), passage.text.utf16.count)
+        return (bounded, SourceTextOffsets(passage.text).scalarOffset(forUTF16Offset: bounded))
+    }
+
+    func offset(in passage: Passage, markdown: Bool) -> Int? {
+        sourceOffsets(in: passage, markdown: markdown)?.scalar
+    }
+
+    func translationOffset(in passageID: String, text: String) -> Int? {
+        guard let view = originals.allObjects.first(where: {
+            $0.sourcePassage == passageID && $0.window != nil && !$0.visibleRect.isEmpty
+        }), let displayed = displayedOffset(in: view) else { return nil }
+        return min(max(0, displayed), text.utf16.count)
     }
 }

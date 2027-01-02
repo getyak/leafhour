@@ -137,9 +137,19 @@ struct DesktopPagedChapter<Row: View>: View {
             // Sample the live player after measurement. An earlier snapshot can
             // race a manual page turn or a word boundary while TextKit yields.
             let current = playback()
-            let saved = session.currentAnchor.flatMap { anchor in
-                opening ? cursor.restore(anchor, text: session.translations[anchor.passageID]?.text(
-                    layout.preferences.translationVariant)) : nil
+            let saved: DesktopPageLocation? = session.currentAnchor.flatMap { anchor -> DesktopPageLocation? in
+                guard opening else { return nil }
+                if let layer = anchor.layer, layer != "original", anchor.layerOffset != nil,
+                   let passage = session.chapter.passages.first(where: { $0.id == anchor.passageID }),
+                   let translation = session.translations[passage.id],
+                   let offset = DesktopReadingLocator.resolvedTranslationOffset(
+                        anchor: anchor, passage: passage, translation: translation,
+                        variant: layout.preferences.translationVariant, targetLanguage: session.translationSettings.targetLanguage,
+                        onIssue: { session.message = $0 }) {
+                    return DesktopPageLocation(anchor: anchor, translationOffset: offset)
+                }
+                return cursor.restore(anchor, text: session.translations[anchor.passageID]?.text(
+                    layout.preferences.translationVariant))
             }
             let target = current ?? (same ? retained : nil) ?? saved ?? session.currentAnchor.map {
                 DesktopPageLocation(anchor: $0, exactSource: false)
@@ -279,8 +289,23 @@ struct DesktopPagedChapter<Row: View>: View {
         cursor.save(first.location, text: session.translations[first.anchor.passageID]?.text(
             first.spoken?.variant ?? layout.preferences.translationVariant
         ))
+        var visibleAnchor = first.anchor
+        if let passage = session.chapter.passages.first(where: { $0.id == first.anchor.passageID }) {
+            if first.original == nil, let offset = first.translation?.location,
+               let anchor = DesktopReadingLocator.anchor(passage: passage, session: session,
+                                                         layer: layout.preferences.translationVariant.rawValue,
+                                                         targetLanguage: session.translationSettings.targetLanguage,
+                                                         utf16Offset: offset) {
+                visibleAnchor = anchor
+            } else if first.original != nil,
+                      let text = ReadingLocator.layerText(for: passage, layer: "original", targetLanguage: nil, translation: nil),
+                      let utf16 = ReadingLocator.utf16Offset(forScalarOffset: first.anchor.characterOffset, in: text) {
+                visibleAnchor = ReadingLocator.locatorAnchor(anchor: first.anchor, layer: "original", targetLanguage: nil,
+                                                              text: text, utf16Offset: utf16)
+            }
+        }
         session.protectOpeningPosition()
-        session.recordVisible(first.anchor, navigationID: layout.navigation)
+        session.recordVisible(visibleAnchor, navigationID: layout.navigation)
         session.recordReadingInteraction()
     }
 }

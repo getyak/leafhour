@@ -81,6 +81,31 @@ final class CloudSyncTests: XCTestCase {
         let metadata = try await library.cloudMetadata(book.id)
         XCTAssertEqual(metadata.positionRevision, 4); XCTAssertEqual(metadata.lastSyncedAnchor, candidate.anchor); XCTAssertFalse(metadata.positionConflict)
     }
+    func testOpeningPositionAdoptsANewerListeningLocatorWithoutAReadingPosition() async throws {
+        let library = try library(owner), book = try await library.importCloud(fixtureCopy()), sync = CloudBookSync(client: client(), library: library)
+        let token = UUID(); await sync.claimReadingBook(book.id, token: token, opening: true)
+        let original = "A quiet page for reading."
+        let offset = 7
+        let context = ReadingLocator.context(for: original, utf16Offset: offset)
+        let listening: CloudJSON = .object([
+            "revision": .number(2), "contentVersion": .string("version-one"),
+            "chapterId": .string("chapter-one"), "passageId": .string("passage-one"),
+            "layer": .string("original"), "layerOffset": .number(Double(offset)),
+            "layerFingerprint": .string(ReadingLocator.fingerprint(original)),
+            "context": .object(["before": .string(context.before), "after": .string(context.after)]),
+            "observedAt": .string("2026-11-02T10:00:00Z"), "offset": .number(0), "withinParagraph": .number(0),
+            "mode": .string("en"), "variant": .string("literal")
+        ])
+        CloudMockProtocol.handler = { _ in (200, try self.records(position: .null, listening: listening)) }
+        let found = try await sync.openingPosition(book.id, token: token, checkpoint: ReaderState())
+        let candidate = try XCTUnwrap(found)
+        XCTAssertEqual(candidate.anchor.layer, "original")
+        XCTAssertEqual(candidate.anchor.layerOffset, offset)
+        XCTAssertEqual(candidate.anchor.characterOffset, offset)
+        XCTAssertEqual(candidate.anchor.layerFingerprint, ReadingLocator.fingerprint(original))
+        XCTAssertEqual(candidate.revision, 0)
+        XCTAssertEqual(candidate.origin, "remote")
+    }
     func testOpeningWithoutAnAcceptedPositionKeepsTheExistingChoice() async throws {
         let library = try library(owner), book = try await library.importCloud(fixtureCopy())
         let sync = CloudBookSync(client: client(), library: library)
@@ -162,8 +187,8 @@ final class CloudSyncTests: XCTestCase {
         let sections: [CloudJSON] = [.object(["chapterId": .string("chapter-one"), "paragraphs": .array([.object(["id": .string("passage-one"), "original": .string("A quiet page for reading."), "translations": .object([:])])])])]
         return CloudReadingCopy(identity: identity, title: "Quiet book", author: "Author", chapters: [BookChapter(id: "chapter-one", title: "One", sourcePath: "chapter-one", passages: [Passage(id: "passage-one", text: "A quiet page for reading.")])], content: try CloudJSON.encode(["bookId": .string("book-one"), "contentVersion": .string("version-one"), "sections": .array(sections)]))
     }
-    private func records(notes: [CloudJSON] = [], position: CloudJSON = .null) throws -> Data {
-        try CloudJSON.encode(["bookId": .string("book-one"), "contentVersion": .string("version-one"), "comments": .array(notes), "questions": .array([]), "position": position])
+    private func records(notes: [CloudJSON] = [], position: CloudJSON = .null, listening: CloudJSON = .null) throws -> Data {
+        try CloudJSON.encode(["bookId": .string("book-one"), "contentVersion": .string("version-one"), "comments": .array(notes), "questions": .array([]), "position": position, "listeningPosition": listening])
     }
     private func note(_ text: String, deleted: Bool = false) -> CloudJSON {
         .object(["id": .string("web-note"), "origin": .string("user"), "passageId": .string("passage-one"), "text": .string(text), "quote": .string("quiet page"), "deletedAt": deleted ? .string("2026-10-29T01:00:00.000Z") : .null])
@@ -280,7 +305,7 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertEqual(CloudBookSync.anchor(position, book: book), anchor)
         var foreign = position.object
         foreign["contentVersion"] = .string("another-edition")
-        XCTAssertEqual(CloudBookSync.anchor(.object(foreign), book: book)?.characterOffset, 10)
+        XCTAssertNil(CloudBookSync.anchor(.object(foreign), book: book), "A foreign edition must not silently become a source fraction")
         var legacyBook = book
         legacyBook.chapters[0].passages[0].text += "!"
         var legacy = position.object

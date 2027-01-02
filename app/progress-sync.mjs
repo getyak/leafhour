@@ -16,6 +16,10 @@ export function createProgressSync({revision=0,send,beforeSend=()=>{},onSaved=()
           if(request.sourceCharacterOffset!==undefined&&result.sourceCharacterOffset!==request.sourceCharacterOffset){
             throw Error('Original reading position is unconfirmed');
           }
+          for(const key of ['locatorVersion','layer','targetLanguage','layerOffset','layerFingerprint']){
+            if(request[key]!==undefined&&result[key]!==request[key])throw Error('Reading locator is unconfirmed');
+          }
+          if(request.context!==undefined&&(result.context?.before!==request.context?.before||result.context?.after!==request.context?.after))throw Error('Reading context is unconfirmed');
           if(Number.isInteger(result.revision))currentRevision=result.revision;
           onSaved(result,request);
           return result;

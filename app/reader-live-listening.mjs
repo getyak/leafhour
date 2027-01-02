@@ -212,6 +212,7 @@ export function mountReaderLiveListening({document,window,getReader,fetchShelf,a
     if(!position||!ownsBook()||!desired)return;
     phase='waiting';
     paint();
+    try{getReader()?.saveListeningPosition?.({passageId:position.passageId,layer:position.layer==='original'?'original':position.variant,targetLanguage:position.targetLanguage,layerOffset:position.start});}catch{}
     output.speak(displaySentence(position)||position.text,position.locale,position);
   }
   function start({fromSelection=false}={}){
@@ -279,7 +280,7 @@ export function mountReaderLiveListening({document,window,getReader,fetchShelf,a
     try{
       const part=quotePart(active);
       if(getProse(part)?.getClientRects().length&&revealPart(part))return true;
-      const lookup=active.targetLanguage&&active.targetLanguage!=='zh'?null:{layer:active.layer==='original'?'original':active.variant};
+      const lookup=active.targetLanguage&&active.targetLanguage!=='zh'?{origin:getReader().getAnchor?.()}:{layer:active.layer==='original'?'original':active.variant};
       return await navigate(part,lookup,valid)&&valid()&&revealPart(part);
     }catch{return false;}
     finally{if(valid())highlight();}

@@ -976,8 +976,12 @@ final class ReaderSpeech: NSObject, AVSpeechSynthesizerDelegate {
         guard !wasSuperseded, nowPlaying?.isCurrentOwner != false,
               let session, let content, playing || paused,
               force || Date().timeIntervalSince(lastCheckpoint) >= 5 else { return }
+        let offset = content.sourceOffset(at: spokenOffset)
+        let context = ReadingLocator.context(for: content.source, utf16Offset: offset)
+        let target = content.layer == "original" ? nil : session.translationSettings.targetLanguage.rawValue
         let value = ReaderListeningPosition(sourceVersion: session.book.sourceVersion, chapterID: content.chapterID, passageID: content.passageID,
-            layer: content.layer, utf16Offset: content.sourceOffset(at: spokenOffset), textFingerprint: content.fingerprint, viewport: session.currentAnchor)
+            layer: content.layer, utf16Offset: offset, textFingerprint: content.fingerprint, viewport: session.currentAnchor,
+            targetLanguage: target, contextBefore: context.before, contextAfter: context.after, observedAt: Date())
         guard value != session.state.listeningPosition else { return }
         lastCheckpoint = Date(); session.state.listeningPosition = value; session.save()
         refreshNowPlaying()

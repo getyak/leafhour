@@ -56,6 +56,10 @@ export function migrateSourceNotes(before,after,records,anchorMap){
   if(target)result[type].push({...record,bookId:after.bookId,contentVersion:after.contentVersion,passageId:target});
   else{const passage=passages.get(record.passageId);if(!passage)throw fail('旧版私人记录的来源段落缺失，请先导出核对',409);result.pendingAnchors.push({id:'anchor-'+digest(before.bookId+':'+type+':'+record.id).slice(0,32),type,state:'pending',record,source:{bookId:before.bookId,contentVersion:before.contentVersion,passageId:passage.id,original:passage.original}});}
  }
- if(records.position&&anchorMap.has(records.position.passageId)){const passageId=anchorMap.get(records.position.passageId),section=after.sections.find(s=>s.paragraphs.some(p=>p.id===passageId));result.position={...records.position,passageId,chapterId:section.chapterId,contentVersion:after.contentVersion};}
+ const retained=[...(Array.isArray(records.retainedPositions)?records.retainedPositions:[])].slice(-18);
+ const migrate=(position,field)=>{if(!position)return null;const passageId=anchorMap.get(position.passageId);if(passageId){const section=after.sections.find(s=>s.paragraphs.some(p=>p.id===passageId));return {...position,passageId,chapterId:section.chapterId,contentVersion:after.contentVersion};}retained.push({...position,chapterId:position.chapterId,passageId:position.passageId,contentVersion:position.contentVersion||before.contentVersion,kind:field});return null;};
+ result.position=migrate(records.position,'reading');
+ result.listeningPosition=migrate(records.listeningPosition,'listening');
+ if(retained.length)result.retainedPositions=retained.slice(-20);
  return result;
 }

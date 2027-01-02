@@ -24,8 +24,9 @@ export function confirmsPendingPosition(book,local,remote){
  if(!Number.isFinite(observed)||Date.parse(remote.observedAt)!==observed)return false;
  const resolved=resolveReadingPosition(book,local);
  if(!resolved||resolved.chapterId!==local.chapterId)return false;
- const location=['chapterId','passageId','offset','withinParagraph','sourceCharacterOffset','mode','variant'];
+ const location=['chapterId','passageId','offset','withinParagraph','sourceCharacterOffset','mode','variant','locatorVersion','layer','targetLanguage','layerOffset','layerFingerprint'];
  if(location.some(key=>local[key]!==remote[key]))return false;
+ if((local.context||remote.context)&&(local.context?.before!==remote.context?.before||local.context?.after!==remote.context?.after))return false;
  try{
   const expected=normalizeAppearance(local,true),saved=normalizeAppearance(remote,true);
   return Object.entries(expected).every(([key,value])=>saved[key]===value);

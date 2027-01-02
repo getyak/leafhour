@@ -1,0 +1,3724 @@
+{
+  "version": 1,
+  "book": {
+    "bookId": "locator-handoff-book",
+    "contentVersion": "handoff-v1",
+    "chapterId": "ch01",
+    "passages": [
+      {
+        "id": "p001",
+        "chapterId": "ch01",
+        "original": "In the quiet harbor of passage 1, the morning fog drifts slowly past the old stone wall. A traveler paused beside the wooden gate and listened to the distant bells 🏮 while counting every breath. The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud. By noon the market had filled with voices, and the smell of warm bread carried across the square toward the river. When evening arrived, the lamps along the bridge were lit one by one, and the water below reflected a long ribbon of gold.",
+        "literal": "在第1篇安静的港口里，晨雾缓缓掠过古老的石墙。 一位旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午，集市里挤满人声，热面包的香气越过广场飘向河边。 傍晚来临时，桥边的灯一盏盏亮起，桥下的水面映出一条长长的金带。",
+        "interpretive": "第1段写的是清晨的港口，雾气贴着旧石墙缓慢移动。 有人在木门边停下，一边数着呼吸，一边听远方的钟声🏮。 另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。 中午的广场很热闹，面包香从铺子一路飘到河岸。 入夜前，桥上灯火次第亮起，水面像铺开了一条金色的带子。"
+      },
+      {
+        "id": "p002",
+        "chapterId": "ch01",
+        "original": "In the quiet lantern of passage 2, the morning fog drifts slowly past the old stone wall. A traveler paused beside the wooden gate and listened to the distant bells 🏮 while counting every breath. The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud. By noon the market had filled with voices, and the smell of warm bread carried across the square toward the river. When evening arrived, the lamps along the bridge were lit one by one, and the water below reflected a long ribbon of gold.",
+        "literal": "在第2篇安静的灯笼里，晨雾缓缓掠过古老的石墙。 一位旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午，集市里挤满人声，热面包的香气越过广场飘向河边。 傍晚来临时，桥边的灯一盏盏亮起，桥下的水面映出一条长长的金带。",
+        "interpretive": "第2段写的是清晨的灯笼，雾气贴着旧石墙缓慢移动。 有人在木门边停下，一边数着呼吸，一边听远方的钟声🏮。 另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。 中午的广场很热闹，面包香从铺子一路飘到河岸。 入夜前，桥上灯火次第亮起，水面像铺开了一条金色的带子。"
+      },
+      {
+        "id": "p003",
+        "chapterId": "ch01",
+        "original": "In the quiet ferry of passage 3, the morning fog drifts slowly past the old stone wall. A traveler paused beside the wooden gate and listened to the distant bells 🏮 while counting every breath. The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud. By noon the market had filled with voices, and the smell of warm bread carried across the square toward the river. When evening arrived, the lamps along the bridge were lit one by one, and the water below reflected a long ribbon of gold.",
+        "literal": "在第3篇安静的渡船里，晨雾缓缓掠过古老的石墙。 一位旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午，集市里挤满人声，热面包的香气越过广场飘向河边。 傍晚来临时，桥边的灯一盏盏亮起，桥下的水面映出一条长长的金带。",
+        "interpretive": "第3段写的是清晨的渡船，雾气贴着旧石墙缓慢移动。 有人在木门边停下，一边数着呼吸，一边听远方的钟声🏮。 另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。 中午的广场很热闹，面包香从铺子一路飘到河岸。 入夜前，桥上灯火次第亮起，水面像铺开了一条金色的带子。"
+      },
+      {
+        "id": "p004",
+        "chapterId": "ch01",
+        "original": "In the quiet orchard of passage 4, the morning fog drifts slowly past the old stone wall. A traveler paused beside the wooden gate and listened to the distant bells 🏮 while counting every breath. The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud. By noon the market had filled with voices, and the smell of warm bread carried across the square toward the river. When evening arrived, the lamps along the bridge were lit one by one, and the water below reflected a long ribbon of gold.",
+        "literal": "在第4篇安静的果园里，晨雾缓缓掠过古老的石墙。 一位旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午，集市里挤满人声，热面包的香气越过广场飘向河边。 傍晚来临时，桥边的灯一盏盏亮起，桥下的水面映出一条长长的金带。",
+        "interpretive": "第4段写的是清晨的果园，雾气贴着旧石墙缓慢移动。 有人在木门边停下，一边数着呼吸，一边听远方的钟声🏮。 另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。 中午的广场很热闹，面包香从铺子一路飘到河岸。 入夜前，桥上灯火次第亮起，水面像铺开了一条金色的带子。"
+      },
+      {
+        "id": "p005",
+        "chapterId": "ch01",
+        "original": "In the quiet library of passage 5, the morning fog drifts slowly past the old stone wall. A traveler paused beside the wooden gate and listened to the distant bells 🏮 while counting every breath. The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud. By noon the market had filled with voices, and the smell of warm bread carried across the square toward the river. When evening arrived, the lamps along the bridge were lit one by one, and the water below reflected a long ribbon of gold.",
+        "literal": "在第5篇安静的书房里，晨雾缓缓掠过古老的石墙。 一位旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午，集市里挤满人声，热面包的香气越过广场飘向河边。 傍晚来临时，桥边的灯一盏盏亮起，桥下的水面映出一条长长的金带。",
+        "interpretive": "第5段写的是清晨的书房，雾气贴着旧石墙缓慢移动。 有人在木门边停下，一边数着呼吸，一边听远方的钟声🏮。 另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。 中午的广场很热闹，面包香从铺子一路飘到河岸。 入夜前，桥上灯火次第亮起，水面像铺开了一条金色的带子。"
+      },
+      {
+        "id": "p006",
+        "chapterId": "ch01",
+        "original": "In the quiet clocktower of passage 6, the morning fog drifts slowly past the old stone wall. A traveler paused beside the wooden gate and listened to the distant bells 🏮 while counting every breath. The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud. By noon the market had filled with voices, and the smell of warm bread carried across the square toward the river. When evening arrived, the lamps along the bridge were lit one by one, and the water below reflected a long ribbon of gold.",
+        "literal": "在第6篇安静的钟楼里，晨雾缓缓掠过古老的石墙。 一位旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午，集市里挤满人声，热面包的香气越过广场飘向河边。 傍晚来临时，桥边的灯一盏盏亮起，桥下的水面映出一条长长的金带。",
+        "interpretive": "第6段写的是清晨的钟楼，雾气贴着旧石墙缓慢移动。 有人在木门边停下，一边数着呼吸，一边听远方的钟声🏮。 另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。 中午的广场很热闹，面包香从铺子一路飘到河岸。 入夜前，桥上灯火次第亮起，水面像铺开了一条金色的带子。"
+      },
+      {
+        "id": "p007",
+        "chapterId": "ch01",
+        "original": "In the quiet garden of passage 7, the morning fog drifts slowly past the old stone wall. A traveler paused beside the wooden gate and listened to the distant bells 🏮 while counting every breath. The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud. By noon the market had filled with voices, and the smell of warm bread carried across the square toward the river. When evening arrived, the lamps along the bridge were lit one by one, and the water below reflected a long ribbon of gold.",
+        "literal": "在第7篇安静的花园里，晨雾缓缓掠过古老的石墙。 一位旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午，集市里挤满人声，热面包的香气越过广场飘向河边。 傍晚来临时，桥边的灯一盏盏亮起，桥下的水面映出一条长长的金带。",
+        "interpretive": "第7段写的是清晨的花园，雾气贴着旧石墙缓慢移动。 有人在木门边停下，一边数着呼吸，一边听远方的钟声🏮。 另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。 中午的广场很热闹，面包香从铺子一路飘到河岸。 入夜前，桥上灯火次第亮起，水面像铺开了一条金色的带子。"
+      },
+      {
+        "id": "p008",
+        "chapterId": "ch01",
+        "original": "In the quiet market of passage 8, the morning fog drifts slowly past the old stone wall. A traveler paused beside the wooden gate and listened to the distant bells 🏮 while counting every breath. The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud. By noon the market had filled with voices, and the smell of warm bread carried across the square toward the river. When evening arrived, the lamps along the bridge were lit one by one, and the water below reflected a long ribbon of gold.",
+        "literal": "在第8篇安静的集市里，晨雾缓缓掠过古老的石墙。 一位旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午，集市里挤满人声，热面包的香气越过广场飘向河边。 傍晚来临时，桥边的灯一盏盏亮起，桥下的水面映出一条长长的金带。",
+        "interpretive": "第8段写的是清晨的集市，雾气贴着旧石墙缓慢移动。 有人在木门边停下，一边数着呼吸，一边听远方的钟声🏮。 另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。 中午的广场很热闹，面包香从铺子一路飘到河岸。 入夜前，桥上灯火次第亮起，水面像铺开了一条金色的带子。"
+      },
+      {
+        "id": "p009",
+        "chapterId": "ch01",
+        "original": "In the quiet bridge of passage 9, the morning fog drifts slowly past the old stone wall. A traveler paused beside the wooden gate and listened to the distant bells 🏮 while counting every breath. The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud. By noon the market had filled with voices, and the smell of warm bread carried across the square toward the river. When evening arrived, the lamps along the bridge were lit one by one, and the water below reflected a long ribbon of gold.",
+        "literal": "在第9篇安静的石桥里，晨雾缓缓掠过古老的石墙。 一位旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午，集市里挤满人声，热面包的香气越过广场飘向河边。 傍晚来临时，桥边的灯一盏盏亮起，桥下的水面映出一条长长的金带。",
+        "interpretive": "第9段写的是清晨的石桥，雾气贴着旧石墙缓慢移动。 有人在木门边停下，一边数着呼吸，一边听远方的钟声🏮。 另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。 中午的广场很热闹，面包香从铺子一路飘到河岸。 入夜前，桥上灯火次第亮起，水面像铺开了一条金色的带子。"
+      },
+      {
+        "id": "p010",
+        "chapterId": "ch01",
+        "original": "In the quiet valley of passage 10, the morning fog drifts slowly past the old stone wall. A traveler paused beside the wooden gate and listened to the distant bells 🏮 while counting every breath. The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud. By noon the market had filled with voices, and the smell of warm bread carried across the square toward the river. When evening arrived, the lamps along the bridge were lit one by one, and the water below reflected a long ribbon of gold.",
+        "literal": "在第10篇安静的山谷里，晨雾缓缓掠过古老的石墙。 一位旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午，集市里挤满人声，热面包的香气越过广场飘向河边。 傍晚来临时，桥边的灯一盏盏亮起，桥下的水面映出一条长长的金带。",
+        "interpretive": "第10段写的是清晨的山谷，雾气贴着旧石墙缓慢移动。 有人在木门边停下，一边数着呼吸，一边听远方的钟声🏮。 另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。 中午的广场很热闹，面包香从铺子一路飘到河岸。 入夜前，桥上灯火次第亮起，水面像铺开了一条金色的带子。"
+      },
+      {
+        "id": "p011",
+        "chapterId": "ch01",
+        "original": "Across the wide wooden bridge near the harbor, the evening wind carried the sound of a single bell far over the sleeping fields. She opened the narrow letter beside the window 🚆 of passage 11, reading every careful line twice before folding it into the blue envelope. The route along the river bends past the mill, through the orchard, and up the hill where the old watchtower keeps its silent watch over the valley. Near the end of the street a small bookshop glowed behind rain-streaked glass, its shelves holding stories that had waited patiently for many winters.",
+        "literal": "在第11篇的港口旁，宽阔的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河的路线绕过磨坊，穿过果园，再爬上那座旧瞭望塔默默守望的山坡。 街道尽头的小书店在雨痕斑驳的玻璃后亮着灯，书架上放着等了许多个冬天的故事。",
+        "interpretive": "港口附近的木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果园，再往上就是那座沉默的旧塔。 雨点划过街角书店的玻璃，店里的旧故事像是一直在等待来客。"
+      },
+      {
+        "id": "p012",
+        "chapterId": "ch01",
+        "original": "Across the wide wooden bridge near the lantern, the evening wind carried the sound of a single bell far over the sleeping fields. She opened the narrow letter beside the window 🚆 of passage 12, reading every careful line twice before folding it into the blue envelope. The route along the river bends past the mill, through the orchard, and up the hill where the old watchtower keeps its silent watch over the valley. Near the end of the street a small bookshop glowed behind rain-streaked glass, its shelves holding stories that had waited patiently for many winters.",
+        "literal": "在第12篇的灯笼旁，宽阔的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河的路线绕过磨坊，穿过果园，再爬上那座旧瞭望塔默默守望的山坡。 街道尽头的小书店在雨痕斑驳的玻璃后亮着灯，书架上放着等了许多个冬天的故事。",
+        "interpretive": "灯笼附近的木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果园，再往上就是那座沉默的旧塔。 雨点划过街角书店的玻璃，店里的旧故事像是一直在等待来客。"
+      },
+      {
+        "id": "p013",
+        "chapterId": "ch01",
+        "original": "Across the wide wooden bridge near the ferry, the evening wind carried the sound of a single bell far over the sleeping fields. She opened the narrow letter beside the window 🚆 of passage 13, reading every careful line twice before folding it into the blue envelope. The route along the river bends past the mill, through the orchard, and up the hill where the old watchtower keeps its silent watch over the valley. Near the end of the street a small bookshop glowed behind rain-streaked glass, its shelves holding stories that had waited patiently for many winters.",
+        "literal": "在第13篇的渡船旁，宽阔的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河的路线绕过磨坊，穿过果园，再爬上那座旧瞭望塔默默守望的山坡。 街道尽头的小书店在雨痕斑驳的玻璃后亮着灯，书架上放着等了许多个冬天的故事。",
+        "interpretive": "渡船附近的木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果园，再往上就是那座沉默的旧塔。 雨点划过街角书店的玻璃，店里的旧故事像是一直在等待来客。"
+      },
+      {
+        "id": "p014",
+        "chapterId": "ch01",
+        "original": "Across the wide wooden bridge near the orchard, the evening wind carried the sound of a single bell far over the sleeping fields. She opened the narrow letter beside the window 🚆 of passage 14, reading every careful line twice before folding it into the blue envelope. The route along the river bends past the mill, through the orchard, and up the hill where the old watchtower keeps its silent watch over the valley. Near the end of the street a small bookshop glowed behind rain-streaked glass, its shelves holding stories that had waited patiently for many winters.",
+        "literal": "在第14篇的果园旁，宽阔的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河的路线绕过磨坊，穿过果园，再爬上那座旧瞭望塔默默守望的山坡。 街道尽头的小书店在雨痕斑驳的玻璃后亮着灯，书架上放着等了许多个冬天的故事。",
+        "interpretive": "果园附近的木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果园，再往上就是那座沉默的旧塔。 雨点划过街角书店的玻璃，店里的旧故事像是一直在等待来客。"
+      },
+      {
+        "id": "p015",
+        "chapterId": "ch01",
+        "original": "Across the wide wooden bridge near the library, the evening wind carried the sound of a single bell far over the sleeping fields. She opened the narrow letter beside the window 🚆 of passage 15, reading every careful line twice before folding it into the blue envelope. The route along the river bends past the mill, through the orchard, and up the hill where the old watchtower keeps its silent watch over the valley. Near the end of the street a small bookshop glowed behind rain-streaked glass, its shelves holding stories that had waited patiently for many winters.",
+        "literal": "在第15篇的书房旁，宽阔的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河的路线绕过磨坊，穿过果园，再爬上那座旧瞭望塔默默守望的山坡。 街道尽头的小书店在雨痕斑驳的玻璃后亮着灯，书架上放着等了许多个冬天的故事。",
+        "interpretive": "书房附近的木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果园，再往上就是那座沉默的旧塔。 雨点划过街角书店的玻璃，店里的旧故事像是一直在等待来客。"
+      },
+      {
+        "id": "p016",
+        "chapterId": "ch01",
+        "original": "Across the wide wooden bridge near the clocktower, the evening wind carried the sound of a single bell far over the sleeping fields. She opened the narrow letter beside the window 🚆 of passage 16, reading every careful line twice before folding it into the blue envelope. The route along the river bends past the mill, through the orchard, and up the hill where the old watchtower keeps its silent watch over the valley. Near the end of the street a small bookshop glowed behind rain-streaked glass, its shelves holding stories that had waited patiently for many winters.",
+        "literal": "在第16篇的钟楼旁，宽阔的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河的路线绕过磨坊，穿过果园，再爬上那座旧瞭望塔默默守望的山坡。 街道尽头的小书店在雨痕斑驳的玻璃后亮着灯，书架上放着等了许多个冬天的故事。",
+        "interpretive": "钟楼附近的木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果园，再往上就是那座沉默的旧塔。 雨点划过街角书店的玻璃，店里的旧故事像是一直在等待来客。"
+      },
+      {
+        "id": "p017",
+        "chapterId": "ch01",
+        "original": "Across the wide wooden bridge near the garden, the evening wind carried the sound of a single bell far over the sleeping fields. She opened the narrow letter beside the window 🚆 of passage 17, reading every careful line twice before folding it into the blue envelope. The route along the river bends past the mill, through the orchard, and up the hill where the old watchtower keeps its silent watch over the valley. Near the end of the street a small bookshop glowed behind rain-streaked glass, its shelves holding stories that had waited patiently for many winters.",
+        "literal": "在第17篇的花园旁，宽阔的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河的路线绕过磨坊，穿过果园，再爬上那座旧瞭望塔默默守望的山坡。 街道尽头的小书店在雨痕斑驳的玻璃后亮着灯，书架上放着等了许多个冬天的故事。",
+        "interpretive": "花园附近的木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果园，再往上就是那座沉默的旧塔。 雨点划过街角书店的玻璃，店里的旧故事像是一直在等待来客。"
+      },
+      {
+        "id": "p018",
+        "chapterId": "ch01",
+        "original": "Across the wide wooden bridge near the market, the evening wind carried the sound of a single bell far over the sleeping fields. She opened the narrow letter beside the window 🚆 of passage 18, reading every careful line twice before folding it into the blue envelope. The route along the river bends past the mill, through the orchard, and up the hill where the old watchtower keeps its silent watch over the valley. Near the end of the street a small bookshop glowed behind rain-streaked glass, its shelves holding stories that had waited patiently for many winters.",
+        "literal": "在第18篇的集市旁，宽阔的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河的路线绕过磨坊，穿过果园，再爬上那座旧瞭望塔默默守望的山坡。 街道尽头的小书店在雨痕斑驳的玻璃后亮着灯，书架上放着等了许多个冬天的故事。",
+        "interpretive": "集市附近的木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果园，再往上就是那座沉默的旧塔。 雨点划过街角书店的玻璃，店里的旧故事像是一直在等待来客。"
+      },
+      {
+        "id": "p019",
+        "chapterId": "ch01",
+        "original": "Across the wide wooden bridge near the bridge, the evening wind carried the sound of a single bell far over the sleeping fields. She opened the narrow letter beside the window 🚆 of passage 19, reading every careful line twice before folding it into the blue envelope. The route along the river bends past the mill, through the orchard, and up the hill where the old watchtower keeps its silent watch over the valley. Near the end of the street a small bookshop glowed behind rain-streaked glass, its shelves holding stories that had waited patiently for many winters.",
+        "literal": "在第19篇的石桥旁，宽阔的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河的路线绕过磨坊，穿过果园，再爬上那座旧瞭望塔默默守望的山坡。 街道尽头的小书店在雨痕斑驳的玻璃后亮着灯，书架上放着等了许多个冬天的故事。",
+        "interpretive": "石桥附近的木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果园，再往上就是那座沉默的旧塔。 雨点划过街角书店的玻璃，店里的旧故事像是一直在等待来客。"
+      },
+      {
+        "id": "p020",
+        "chapterId": "ch01",
+        "original": "Across the wide wooden bridge near the valley, the evening wind carried the sound of a single bell far over the sleeping fields. She opened the narrow letter beside the window 🚆 of passage 20, reading every careful line twice before folding it into the blue envelope. The route along the river bends past the mill, through the orchard, and up the hill where the old watchtower keeps its silent watch over the valley. Near the end of the street a small bookshop glowed behind rain-streaked glass, its shelves holding stories that had waited patiently for many winters.",
+        "literal": "在第20篇的山谷旁，宽阔的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河的路线绕过磨坊，穿过果园，再爬上那座旧瞭望塔默默守望的山坡。 街道尽头的小书店在雨痕斑驳的玻璃后亮着灯，书架上放着等了许多个冬天的故事。",
+        "interpretive": "山谷附近的木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果园，再往上就是那座沉默的旧塔。 雨点划过街角书店的玻璃，店里的旧故事像是一直在等待来客。"
+      },
+      {
+        "id": "p021",
+        "chapterId": "ch01",
+        "original": "At dawn in passage 21 the fishing boats returned with silver nets and tired crews near the harbor. The bell rang across the quiet harbor. Outside the bakery a child dropped a warm loaf and laughed. 🏮 The bell rang across the quiet harbor. In the workshop the clockmaker oiled a tiny brass wheel beside the harbor. The bell rang across the quiet harbor. Before dusk the lighthouse keeper climbed the spiral stairs.",
+        "literal": "第21篇的清晨，渔船带着银色的网和疲惫的船员回到港口。 钟声在安静的港口回荡。 面包店外，一个孩子掉了热面包，忍不住笑了。🏮 钟声在安静的港口回荡。 作坊里，钟表匠给一枚小小的铜轮上油，旁边是港口。 钟声在安静的港口回荡。 黄昏之前，灯塔看守人沿着旋转楼梯向上走去。",
+        "interpretive": "第21天刚亮，满载而归的渔船驶进港口。 港口上空又响起了钟声。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，港口的午后就快到了。 港口上空又响起了钟声。 暮色降临前，守塔的人慢慢爬上盘旋的台阶。"
+      },
+      {
+        "id": "p022",
+        "chapterId": "ch01",
+        "original": "At dawn in passage 22 the fishing boats returned with silver nets and tired crews near the lantern. The bell rang across the quiet harbor. Outside the bakery a child dropped a warm loaf and laughed. 🏮 The bell rang across the quiet harbor. In the workshop the clockmaker oiled a tiny brass wheel beside the lantern. The bell rang across the quiet harbor. Before dusk the lighthouse keeper climbed the spiral stairs.",
+        "literal": "第22篇的清晨，渔船带着银色的网和疲惫的船员回到灯笼。 钟声在安静的港口回荡。 面包店外，一个孩子掉了热面包，忍不住笑了。🏮 钟声在安静的港口回荡。 作坊里，钟表匠给一枚小小的铜轮上油，旁边是灯笼。 钟声在安静的港口回荡。 黄昏之前，灯塔看守人沿着旋转楼梯向上走去。",
+        "interpretive": "第22天刚亮，满载而归的渔船驶进灯笼。 港口上空又响起了钟声。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，灯笼的午后就快到了。 港口上空又响起了钟声。 暮色降临前，守塔的人慢慢爬上盘旋的台阶。"
+      },
+      {
+        "id": "p023",
+        "chapterId": "ch01",
+        "original": "At dawn in passage 23 the fishing boats returned with silver nets and tired crews near the ferry. The bell rang across the quiet harbor. Outside the bakery a child dropped a warm loaf and laughed. 🏮 The bell rang across the quiet harbor. In the workshop the clockmaker oiled a tiny brass wheel beside the ferry. The bell rang across the quiet harbor. Before dusk the lighthouse keeper climbed the spiral stairs.",
+        "literal": "第23篇的清晨，渔船带着银色的网和疲惫的船员回到渡船。 钟声在安静的港口回荡。 面包店外，一个孩子掉了热面包，忍不住笑了。🏮 钟声在安静的港口回荡。 作坊里，钟表匠给一枚小小的铜轮上油，旁边是渡船。 钟声在安静的港口回荡。 黄昏之前，灯塔看守人沿着旋转楼梯向上走去。",
+        "interpretive": "第23天刚亮，满载而归的渔船驶进渡船。 港口上空又响起了钟声。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，渡船的午后就快到了。 港口上空又响起了钟声。 暮色降临前，守塔的人慢慢爬上盘旋的台阶。"
+      },
+      {
+        "id": "p024",
+        "chapterId": "ch01",
+        "original": "At dawn in passage 24 the fishing boats returned with silver nets and tired crews near the orchard. The bell rang across the quiet harbor. Outside the bakery a child dropped a warm loaf and laughed. 🏮 The bell rang across the quiet harbor. In the workshop the clockmaker oiled a tiny brass wheel beside the orchard. The bell rang across the quiet harbor. Before dusk the lighthouse keeper climbed the spiral stairs.",
+        "literal": "第24篇的清晨，渔船带着银色的网和疲惫的船员回到果园。 钟声在安静的港口回荡。 面包店外，一个孩子掉了热面包，忍不住笑了。🏮 钟声在安静的港口回荡。 作坊里，钟表匠给一枚小小的铜轮上油，旁边是果园。 钟声在安静的港口回荡。 黄昏之前，灯塔看守人沿着旋转楼梯向上走去。",
+        "interpretive": "第24天刚亮，满载而归的渔船驶进果园。 港口上空又响起了钟声。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，果园的午后就快到了。 港口上空又响起了钟声。 暮色降临前，守塔的人慢慢爬上盘旋的台阶。"
+      },
+      {
+        "id": "p025",
+        "chapterId": "ch01",
+        "original": "At dawn in passage 25 the fishing boats returned with silver nets and tired crews near the library. The bell rang across the quiet harbor. Outside the bakery a child dropped a warm loaf and laughed. 🏮 The bell rang across the quiet harbor. In the workshop the clockmaker oiled a tiny brass wheel beside the library. The bell rang across the quiet harbor. Before dusk the lighthouse keeper climbed the spiral stairs.",
+        "literal": "第25篇的清晨，渔船带着银色的网和疲惫的船员回到书房。 钟声在安静的港口回荡。 面包店外，一个孩子掉了热面包，忍不住笑了。🏮 钟声在安静的港口回荡。 作坊里，钟表匠给一枚小小的铜轮上油，旁边是书房。 钟声在安静的港口回荡。 黄昏之前，灯塔看守人沿着旋转楼梯向上走去。",
+        "interpretive": "第25天刚亮，满载而归的渔船驶进书房。 港口上空又响起了钟声。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，书房的午后就快到了。 港口上空又响起了钟声。 暮色降临前，守塔的人慢慢爬上盘旋的台阶。"
+      },
+      {
+        "id": "p026",
+        "chapterId": "ch01",
+        "original": "At dawn in passage 26 the fishing boats returned with silver nets and tired crews near the clocktower. The bell rang across the quiet harbor. Outside the bakery a child dropped a warm loaf and laughed. 🏮 The bell rang across the quiet harbor. In the workshop the clockmaker oiled a tiny brass wheel beside the clocktower. The bell rang across the quiet harbor. Before dusk the lighthouse keeper climbed the spiral stairs.",
+        "literal": "第26篇的清晨，渔船带着银色的网和疲惫的船员回到钟楼。 钟声在安静的港口回荡。 面包店外，一个孩子掉了热面包，忍不住笑了。🏮 钟声在安静的港口回荡。 作坊里，钟表匠给一枚小小的铜轮上油，旁边是钟楼。 钟声在安静的港口回荡。 黄昏之前，灯塔看守人沿着旋转楼梯向上走去。",
+        "interpretive": "第26天刚亮，满载而归的渔船驶进钟楼。 港口上空又响起了钟声。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，钟楼的午后就快到了。 港口上空又响起了钟声。 暮色降临前，守塔的人慢慢爬上盘旋的台阶。"
+      },
+      {
+        "id": "p027",
+        "chapterId": "ch01",
+        "original": "At dawn in passage 27 the fishing boats returned with silver nets and tired crews near the garden. The bell rang across the quiet harbor. Outside the bakery a child dropped a warm loaf and laughed. 🏮 The bell rang across the quiet harbor. In the workshop the clockmaker oiled a tiny brass wheel beside the garden. The bell rang across the quiet harbor. Before dusk the lighthouse keeper climbed the spiral stairs.",
+        "literal": "第27篇的清晨，渔船带着银色的网和疲惫的船员回到花园。 钟声在安静的港口回荡。 面包店外，一个孩子掉了热面包，忍不住笑了。🏮 钟声在安静的港口回荡。 作坊里，钟表匠给一枚小小的铜轮上油，旁边是花园。 钟声在安静的港口回荡。 黄昏之前，灯塔看守人沿着旋转楼梯向上走去。",
+        "interpretive": "第27天刚亮，满载而归的渔船驶进花园。 港口上空又响起了钟声。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，花园的午后就快到了。 港口上空又响起了钟声。 暮色降临前，守塔的人慢慢爬上盘旋的台阶。"
+      },
+      {
+        "id": "p028",
+        "chapterId": "ch01",
+        "original": "At dawn in passage 28 the fishing boats returned with silver nets and tired crews near the market. The bell rang across the quiet harbor. Outside the bakery a child dropped a warm loaf and laughed. 🏮 The bell rang across the quiet harbor. In the workshop the clockmaker oiled a tiny brass wheel beside the market. The bell rang across the quiet harbor. Before dusk the lighthouse keeper climbed the spiral stairs.",
+        "literal": "第28篇的清晨，渔船带着银色的网和疲惫的船员回到集市。 钟声在安静的港口回荡。 面包店外，一个孩子掉了热面包，忍不住笑了。🏮 钟声在安静的港口回荡。 作坊里，钟表匠给一枚小小的铜轮上油，旁边是集市。 钟声在安静的港口回荡。 黄昏之前，灯塔看守人沿着旋转楼梯向上走去。",
+        "interpretive": "第28天刚亮，满载而归的渔船驶进集市。 港口上空又响起了钟声。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，集市的午后就快到了。 港口上空又响起了钟声。 暮色降临前，守塔的人慢慢爬上盘旋的台阶。"
+      },
+      {
+        "id": "p029",
+        "chapterId": "ch01",
+        "original": "At dawn in passage 29 the fishing boats returned with silver nets and tired crews near the bridge. The bell rang across the quiet harbor. Outside the bakery a child dropped a warm loaf and laughed. 🏮 The bell rang across the quiet harbor. In the workshop the clockmaker oiled a tiny brass wheel beside the bridge. The bell rang across the quiet harbor. Before dusk the lighthouse keeper climbed the spiral stairs.",
+        "literal": "第29篇的清晨，渔船带着银色的网和疲惫的船员回到石桥。 钟声在安静的港口回荡。 面包店外，一个孩子掉了热面包，忍不住笑了。🏮 钟声在安静的港口回荡。 作坊里，钟表匠给一枚小小的铜轮上油，旁边是石桥。 钟声在安静的港口回荡。 黄昏之前，灯塔看守人沿着旋转楼梯向上走去。",
+        "interpretive": "第29天刚亮，满载而归的渔船驶进石桥。 港口上空又响起了钟声。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，石桥的午后就快到了。 港口上空又响起了钟声。 暮色降临前，守塔的人慢慢爬上盘旋的台阶。"
+      },
+      {
+        "id": "p030",
+        "chapterId": "ch01",
+        "original": "At dawn in passage 30 the fishing boats returned with silver nets and tired crews near the valley. The bell rang across the quiet harbor. Outside the bakery a child dropped a warm loaf and laughed. 🏮 The bell rang across the quiet harbor. In the workshop the clockmaker oiled a tiny brass wheel beside the valley. The bell rang across the quiet harbor. Before dusk the lighthouse keeper climbed the spiral stairs.",
+        "literal": "第30篇的清晨，渔船带着银色的网和疲惫的船员回到山谷。 钟声在安静的港口回荡。 面包店外，一个孩子掉了热面包，忍不住笑了。🏮 钟声在安静的港口回荡。 作坊里，钟表匠给一枚小小的铜轮上油，旁边是山谷。 钟声在安静的港口回荡。 黄昏之前，灯塔看守人沿着旋转楼梯向上走去。",
+        "interpretive": "第30天刚亮，满载而归的渔船驶进山谷。 港口上空又响起了钟声。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，山谷的午后就快到了。 港口上空又响起了钟声。 暮色降临前，守塔的人慢慢爬上盘旋的台阶。"
+      },
+      {
+        "id": "c001",
+        "chapterId": "ch01",
+        "original": "Versioned passage 1 opens with a calm sentence. A second line records the river and the bridge near the harbor.",
+        "literal": "版本段落1以平静的一句开头。第二句记下河流与港口旁的桥。",
+        "interpretive": "第1版的段落从从容容起笔。随后写河与港口边上的桥。"
+      },
+      {
+        "id": "c002",
+        "chapterId": "ch01",
+        "original": "Versioned passage 2 opens with a calm sentence. A second line records the river and the bridge near the lantern.",
+        "literal": "版本段落2以平静的一句开头。第二句记下河流与灯笼旁的桥。",
+        "interpretive": "第2版的段落从从容容起笔。随后写河与灯笼边上的桥。"
+      },
+      {
+        "id": "c003",
+        "chapterId": "ch01",
+        "original": "Versioned passage 3 opens with a calm sentence. A second line records the river and the bridge near the ferry.",
+        "literal": "版本段落3以平静的一句开头。第二句记下河流与渡船旁的桥。",
+        "interpretive": "第3版的段落从从容容起笔。随后写河与渡船边上的桥。"
+      },
+      {
+        "id": "c004",
+        "chapterId": "ch01",
+        "original": "Versioned passage 4 opens with a calm sentence. A second line records the river and the bridge near the orchard.",
+        "literal": "版本段落4以平静的一句开头。第二句记下河流与果园旁的桥。",
+        "interpretive": "第4版的段落从从容容起笔。随后写河与果园边上的桥。"
+      },
+      {
+        "id": "c005",
+        "chapterId": "ch01",
+        "original": "Versioned passage 5 opens with a calm sentence. A second line records the river and the bridge near the library.",
+        "literal": "版本段落5以平静的一句开头。第二句记下河流与书房旁的桥。",
+        "interpretive": "第5版的段落从从容容起笔。随后写河与书房边上的桥。"
+      },
+      {
+        "id": "c006",
+        "chapterId": "ch01",
+        "original": "Versioned passage 6 opens with a calm sentence. A second line records the river and the bridge near the clocktower.",
+        "literal": "版本段落6以平静的一句开头。第二句记下河流与钟楼旁的桥。",
+        "interpretive": "第6版的段落从从容容起笔。随后写河与钟楼边上的桥。"
+      },
+      {
+        "id": "c007",
+        "chapterId": "ch01",
+        "original": "Versioned passage 7 opens with a calm sentence. A second line records the river and the bridge near the garden.",
+        "literal": "版本段落7以平静的一句开头。第二句记下河流与花园旁的桥。",
+        "interpretive": "第7版的段落从从容容起笔。随后写河与花园边上的桥。"
+      },
+      {
+        "id": "c008",
+        "chapterId": "ch01",
+        "original": "Versioned passage 8 opens with a calm sentence. A second line records the river and the bridge near the market.",
+        "literal": "版本段落8以平静的一句开头。第二句记下河流与集市旁的桥。",
+        "interpretive": "第8版的段落从从容容起笔。随后写河与集市边上的桥。"
+      },
+      {
+        "id": "c009",
+        "chapterId": "ch01",
+        "original": "Versioned passage 9 opens with a calm sentence. A second line records the river and the bridge near the bridge.",
+        "literal": "版本段落9以平静的一句开头。第二句记下河流与石桥旁的桥。",
+        "interpretive": "第9版的段落从从容容起笔。随后写河与石桥边上的桥。"
+      },
+      {
+        "id": "c010",
+        "chapterId": "ch01",
+        "original": "Versioned passage 10 opens with a calm sentence. A second line records the river and the bridge near the valley.",
+        "literal": "版本段落10以平静的一句开头。第二句记下河流与山谷旁的桥。",
+        "interpretive": "第10版的段落从从容容起笔。随后写河与山谷边上的桥。"
+      },
+      {
+        "id": "c011",
+        "chapterId": "ch01",
+        "original": "Versioned passage 11 opens with a calm sentence. A second line records the river and the bridge near the harbor.",
+        "literal": "版本段落11以平静的一句开头。第二句记下河流与港口旁的桥。",
+        "interpretive": "第11版的段落从从容容起笔。随后写河与港口边上的桥。"
+      },
+      {
+        "id": "c012",
+        "chapterId": "ch01",
+        "original": "Versioned passage 12 opens with a calm sentence. A second line records the river and the bridge near the lantern.",
+        "literal": "版本段落12以平静的一句开头。第二句记下河流与灯笼旁的桥。",
+        "interpretive": "第12版的段落从从容容起笔。随后写河与灯笼边上的桥。"
+      },
+      {
+        "id": "c013",
+        "chapterId": "ch01",
+        "original": "Versioned passage 13 opens with a calm sentence. A second line records the river and the bridge near the ferry.",
+        "literal": "版本段落13以平静的一句开头。第二句记下河流与渡船旁的桥。",
+        "interpretive": "第13版的段落从从容容起笔。随后写河与渡船边上的桥。"
+      },
+      {
+        "id": "c014",
+        "chapterId": "ch01",
+        "original": "Versioned passage 14 opens with a calm sentence. A second line records the river and the bridge near the orchard.",
+        "literal": "版本段落14以平静的一句开头。第二句记下河流与果园旁的桥。",
+        "interpretive": "第14版的段落从从容容起笔。随后写河与果园边上的桥。"
+      },
+      {
+        "id": "c015",
+        "chapterId": "ch01",
+        "original": "Versioned passage 15 opens with a calm sentence. A second line records the river and the bridge near the library.",
+        "literal": "版本段落15以平静的一句开头。第二句记下河流与书房旁的桥。",
+        "interpretive": "第15版的段落从从容容起笔。随后写河与书房边上的桥。"
+      },
+      {
+        "id": "c016",
+        "chapterId": "ch01",
+        "original": "Versioned passage 16 opens with a calm sentence. A second line records the river and the bridge near the clocktower.",
+        "literal": "版本段落16以平静的一句开头。第二句记下河流与钟楼旁的桥。",
+        "interpretive": "第16版的段落从从容容起笔。随后写河与钟楼边上的桥。"
+      },
+      {
+        "id": "c017",
+        "chapterId": "ch01",
+        "original": "Versioned passage 17 opens with a calm sentence. A second line records the river and the bridge near the garden.",
+        "literal": "版本段落17以平静的一句开头。第二句记下河流与花园旁的桥。",
+        "interpretive": "第17版的段落从从容容起笔。随后写河与花园边上的桥。"
+      },
+      {
+        "id": "c018",
+        "chapterId": "ch01",
+        "original": "Versioned passage 18 opens with a calm sentence. A second line records the river and the bridge near the market.",
+        "literal": "版本段落18以平静的一句开头。第二句记下河流与集市旁的桥。",
+        "interpretive": "第18版的段落从从容容起笔。随后写河与集市边上的桥。"
+      },
+      {
+        "id": "c019",
+        "chapterId": "ch01",
+        "original": "Versioned passage 19 opens with a calm sentence. A second line records the river and the bridge near the bridge.",
+        "literal": "版本段落19以平静的一句开头。第二句记下河流与石桥旁的桥。",
+        "interpretive": "第19版的段落从从容容起笔。随后写河与石桥边上的桥。"
+      },
+      {
+        "id": "c020",
+        "chapterId": "ch01",
+        "original": "Versioned passage 20 opens with a calm sentence. A second line records the river and the bridge near the valley.",
+        "literal": "版本段落20以平静的一句开头。第二句记下河流与山谷旁的桥。",
+        "interpretive": "第20版的段落从从容容起笔。随后写河与山谷边上的桥。"
+      },
+      {
+        "id": "c021",
+        "chapterId": "ch01",
+        "original": "Versioned passage 21 opens with a calm sentence. A second line records the river and the bridge near the harbor.",
+        "literal": "在长长的前言里，我们把场景慢慢铺开，写下港口清晨的潮声与远处山影。目标句在重复段落中出现了两次。随后作者继续描写街巷里逐渐亮起的灯光，以及行人缓慢走过石板的脚步声，还有远处传来的钟声，直到夜色深沉。在长长的前言里，我们把场景慢慢铺开，写下港口清晨的潮声与远处山影。目标句在重复段落中出现了两次。随后作者继续描写街巷里逐渐亮起的灯光，以及行人缓慢走过石板的脚步声，还有远处传来的钟声，直到夜色深沉。结尾不同。",
+        "interpretive": "第21版的段落从从容容起笔。随后写河与港口边上的桥。"
+      },
+      {
+        "id": "c022",
+        "chapterId": "ch01",
+        "original": "Versioned passage 22 opens with a calm sentence. A second line records the river and the bridge near the lantern.",
+        "literal": "版本段落22以平静的一句开头。第二句记下河流与灯笼旁的桥。",
+        "interpretive": "这一段先用很长的铺垫说明夜色如何降临，又写到窗外的灯火和远处的船影渐渐清晰起来。同一段上下文在这里完整地重复了一次。接着叙述者放缓脚步，把目光移向河岸边的旧仓库和门前堆放的木箱，还有风里摇晃的灯笼，直到天色彻底暗下来。这一段先用很长的铺垫说明夜色如何降临，又写到窗外的灯火和远处的船影渐渐清晰起来。同一段上下文在这里完整地重复了一次。接着叙述者放缓脚步，把目光移向河岸边的旧仓库和门前堆放的木箱，还有风里摇晃的灯笼，直到天色彻底暗下来。收束不同。"
+      },
+      {
+        "id": "c023",
+        "chapterId": "ch01",
+        "original": "Versioned passage 23 opens with a calm sentence. A second line records the river and the bridge near the ferry.",
+        "literal": "在长长的前言里，我们把场景慢慢铺开，写下港口清晨的潮声与远处山影。目标句在重复段落中出现了两次。随后作者继续描写街巷里逐渐亮起的灯光，以及行人缓慢走过石板的脚步声，还有远处传来的钟声，直到夜色深沉。在长长的前言里，我们把场景慢慢铺开，写下港口清晨的潮声与远处山影。目标句在重复段落中出现了两次。随后作者继续描写街巷里逐渐亮起的灯光，以及行人缓慢走过石板的脚步声，还有远处传来的钟声，直到夜色深沉。结尾不同。",
+        "interpretive": "第23版的段落从从容容起笔。随后写河与渡船边上的桥。"
+      },
+      {
+        "id": "c024",
+        "chapterId": "ch01",
+        "original": "Versioned passage 24 opens with a calm sentence. A second line records the river and the bridge near the orchard.",
+        "literal": "版本段落24以平静的一句开头。第二句记下河流与果园旁的桥。",
+        "interpretive": "这一段先用很长的铺垫说明夜色如何降临，又写到窗外的灯火和远处的船影渐渐清晰起来。同一段上下文在这里完整地重复了一次。接着叙述者放缓脚步，把目光移向河岸边的旧仓库和门前堆放的木箱，还有风里摇晃的灯笼，直到天色彻底暗下来。这一段先用很长的铺垫说明夜色如何降临，又写到窗外的灯火和远处的船影渐渐清晰起来。同一段上下文在这里完整地重复了一次。接着叙述者放缓脚步，把目光移向河岸边的旧仓库和门前堆放的木箱，还有风里摇晃的灯笼，直到天色彻底暗下来。收束不同。"
+      },
+      {
+        "id": "c025",
+        "chapterId": "ch01",
+        "original": "Versioned passage 25 opens with a calm sentence. A second line records the river and the bridge near the library.",
+        "literal": "在长长的前言里，我们把场景慢慢铺开，写下港口清晨的潮声与远处山影。目标句在重复段落中出现了两次。随后作者继续描写街巷里逐渐亮起的灯光，以及行人缓慢走过石板的脚步声，还有远处传来的钟声，直到夜色深沉。在长长的前言里，我们把场景慢慢铺开，写下港口清晨的潮声与远处山影。目标句在重复段落中出现了两次。随后作者继续描写街巷里逐渐亮起的灯光，以及行人缓慢走过石板的脚步声，还有远处传来的钟声，直到夜色深沉。结尾不同。",
+        "interpretive": "第25版的段落从从容容起笔。随后写河与书房边上的桥。"
+      },
+      {
+        "id": "c026",
+        "chapterId": "ch01",
+        "original": "Versioned passage 26 opens with a calm sentence. A second line records the river and the bridge near the clocktower.",
+        "literal": "版本段落26以平静的一句开头。第二句记下河流与钟楼旁的桥。",
+        "interpretive": "这一段先用很长的铺垫说明夜色如何降临，又写到窗外的灯火和远处的船影渐渐清晰起来。同一段上下文在这里完整地重复了一次。接着叙述者放缓脚步，把目光移向河岸边的旧仓库和门前堆放的木箱，还有风里摇晃的灯笼，直到天色彻底暗下来。这一段先用很长的铺垫说明夜色如何降临，又写到窗外的灯火和远处的船影渐渐清晰起来。同一段上下文在这里完整地重复了一次。接着叙述者放缓脚步，把目光移向河岸边的旧仓库和门前堆放的木箱，还有风里摇晃的灯笼，直到天色彻底暗下来。收束不同。"
+      },
+      {
+        "id": "c027",
+        "chapterId": "ch01",
+        "original": "Versioned passage 27 opens with a calm sentence. A second line records the river and the bridge near the garden.",
+        "literal": "在长长的前言里，我们把场景慢慢铺开，写下港口清晨的潮声与远处山影。目标句在重复段落中出现了两次。随后作者继续描写街巷里逐渐亮起的灯光，以及行人缓慢走过石板的脚步声，还有远处传来的钟声，直到夜色深沉。在长长的前言里，我们把场景慢慢铺开，写下港口清晨的潮声与远处山影。目标句在重复段落中出现了两次。随后作者继续描写街巷里逐渐亮起的灯光，以及行人缓慢走过石板的脚步声，还有远处传来的钟声，直到夜色深沉。结尾不同。",
+        "interpretive": "第27版的段落从从容容起笔。随后写河与花园边上的桥。"
+      },
+      {
+        "id": "c028",
+        "chapterId": "ch01",
+        "original": "Versioned passage 28 opens with a calm sentence. A second line records the river and the bridge near the market.",
+        "literal": "版本段落28以平静的一句开头。第二句记下河流与集市旁的桥。",
+        "interpretive": "这一段先用很长的铺垫说明夜色如何降临，又写到窗外的灯火和远处的船影渐渐清晰起来。同一段上下文在这里完整地重复了一次。接着叙述者放缓脚步，把目光移向河岸边的旧仓库和门前堆放的木箱，还有风里摇晃的灯笼，直到天色彻底暗下来。这一段先用很长的铺垫说明夜色如何降临，又写到窗外的灯火和远处的船影渐渐清晰起来。同一段上下文在这里完整地重复了一次。接着叙述者放缓脚步，把目光移向河岸边的旧仓库和门前堆放的木箱，还有风里摇晃的灯笼，直到天色彻底暗下来。收束不同。"
+      },
+      {
+        "id": "c029",
+        "chapterId": "ch01",
+        "original": "Versioned passage 29 opens with a calm sentence. A second line records the river and the bridge near the bridge.",
+        "literal": "在长长的前言里，我们把场景慢慢铺开，写下港口清晨的潮声与远处山影。目标句在重复段落中出现了两次。随后作者继续描写街巷里逐渐亮起的灯光，以及行人缓慢走过石板的脚步声，还有远处传来的钟声，直到夜色深沉。在长长的前言里，我们把场景慢慢铺开，写下港口清晨的潮声与远处山影。目标句在重复段落中出现了两次。随后作者继续描写街巷里逐渐亮起的灯光，以及行人缓慢走过石板的脚步声，还有远处传来的钟声，直到夜色深沉。结尾不同。",
+        "interpretive": "第29版的段落从从容容起笔。随后写河与石桥边上的桥。"
+      },
+      {
+        "id": "c030",
+        "chapterId": "ch01",
+        "original": "Versioned passage 30 opens with a calm sentence. A second line records the river and the bridge near the valley.",
+        "literal": "版本段落30以平静的一句开头。第二句记下河流与山谷旁的桥。",
+        "interpretive": "这一段先用很长的铺垫说明夜色如何降临，又写到窗外的灯火和远处的船影渐渐清晰起来。同一段上下文在这里完整地重复了一次。接着叙述者放缓脚步，把目光移向河岸边的旧仓库和门前堆放的木箱，还有风里摇晃的灯笼，直到天色彻底暗下来。这一段先用很长的铺垫说明夜色如何降临，又写到窗外的灯火和远处的船影渐渐清晰起来。同一段上下文在这里完整地重复了一次。接着叙述者放缓脚步，把目光移向河岸边的旧仓库和门前堆放的木箱，还有风里摇晃的灯笼，直到天色彻底暗下来。收束不同。"
+      }
+    ]
+  },
+  "sameEdition": [
+    {
+      "id": "same-001",
+      "passageId": "p001",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud.",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 196,
+      "expectedFingerprint": "b9c8a8c17d81db20dababa0ac9fcf3267d099f924f2e671928c2033d3f0c27f0",
+      "expectedContext": {
+        "before": " counting every breath. ",
+        "after": "The keeper of the records wrote each obs"
+      },
+      "baseIndex": 0
+    },
+    {
+      "id": "same-002",
+      "passageId": "p001",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 50,
+      "expectedFingerprint": "cde85fc5f7f8713a0a4365c12ead23553afaba0e7c8a070e45c2d600a3125839",
+      "expectedContext": {
+        "before": "旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 ",
+        "after": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午"
+      },
+      "baseIndex": 0
+    },
+    {
+      "id": "same-003",
+      "passageId": "p001",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 53,
+      "expectedFingerprint": "81f7695b4101ad9d6c53af6cf1601689e93b0c0c870b6502f716b47a8d1687d9",
+      "expectedContext": {
+        "before": "门边停下，一边数着呼吸，一边听远方的钟声🏮。 ",
+        "after": "另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。 中午的广场很热闹，"
+      },
+      "baseIndex": 0
+    },
+    {
+      "id": "same-004",
+      "passageId": "p002",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud.",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 197,
+      "expectedFingerprint": "f51b8fba593a2cbb405ea422f76246290820132723e46ed8d64c19fff5e4da47",
+      "expectedContext": {
+        "before": " counting every breath. ",
+        "after": "The keeper of the records wrote each obs"
+      },
+      "baseIndex": 1
+    },
+    {
+      "id": "same-005",
+      "passageId": "p002",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 50,
+      "expectedFingerprint": "229cf355cd689ef39f6c67023b9f89e100fbc934fb3bd40159c7add208898793",
+      "expectedContext": {
+        "before": "旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 ",
+        "after": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午"
+      },
+      "baseIndex": 1
+    },
+    {
+      "id": "same-006",
+      "passageId": "p002",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 53,
+      "expectedFingerprint": "7c08b5620f56a1e7bfe067e27b913abd82cd5f76009a08b8640ddddbaf7dc474",
+      "expectedContext": {
+        "before": "门边停下，一边数着呼吸，一边听远方的钟声🏮。 ",
+        "after": "另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。 中午的广场很热闹，"
+      },
+      "baseIndex": 1
+    },
+    {
+      "id": "same-007",
+      "passageId": "p003",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud.",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 195,
+      "expectedFingerprint": "4c03d241c4a69313d3037c39d9d9eb984642b69a6fc8e2657b726b712a674e12",
+      "expectedContext": {
+        "before": " counting every breath. ",
+        "after": "The keeper of the records wrote each obs"
+      },
+      "baseIndex": 2
+    },
+    {
+      "id": "same-008",
+      "passageId": "p003",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 50,
+      "expectedFingerprint": "3c0345f4b1407d8f43ce8c037b797eb39e463808307f45d2a88e0507da023ed2",
+      "expectedContext": {
+        "before": "旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 ",
+        "after": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午"
+      },
+      "baseIndex": 2
+    },
+    {
+      "id": "same-009",
+      "passageId": "p003",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 53,
+      "expectedFingerprint": "c07c2072476136520fb95dac4a458659cbb429ab5917203212b6832a55769e1c",
+      "expectedContext": {
+        "before": "门边停下，一边数着呼吸，一边听远方的钟声🏮。 ",
+        "after": "另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。 中午的广场很热闹，"
+      },
+      "baseIndex": 2
+    },
+    {
+      "id": "same-010",
+      "passageId": "p004",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud.",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 197,
+      "expectedFingerprint": "d55b72923362ac325bfb59bb7ac8da66460484c9654c74bbdf08bd21b8584da1",
+      "expectedContext": {
+        "before": " counting every breath. ",
+        "after": "The keeper of the records wrote each obs"
+      },
+      "baseIndex": 3
+    },
+    {
+      "id": "same-011",
+      "passageId": "p004",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 50,
+      "expectedFingerprint": "f7c753bd481e5ab20745ef9f7e4220e960590090ffc829978f89b153563c9634",
+      "expectedContext": {
+        "before": "旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 ",
+        "after": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午"
+      },
+      "baseIndex": 3
+    },
+    {
+      "id": "same-012",
+      "passageId": "p004",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 53,
+      "expectedFingerprint": "dbefdaf061c8d39396b2fb9b0d2bce092978c3a2b268bf15de8b888ac673935f",
+      "expectedContext": {
+        "before": "门边停下，一边数着呼吸，一边听远方的钟声🏮。 ",
+        "after": "另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。 中午的广场很热闹，"
+      },
+      "baseIndex": 3
+    },
+    {
+      "id": "same-013",
+      "passageId": "p005",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud.",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 197,
+      "expectedFingerprint": "4eb41a40c756a2374a99a994d3bf3c4166caafddfe949b423317f6cb1231a4bd",
+      "expectedContext": {
+        "before": " counting every breath. ",
+        "after": "The keeper of the records wrote each obs"
+      },
+      "baseIndex": 4
+    },
+    {
+      "id": "same-014",
+      "passageId": "p005",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 50,
+      "expectedFingerprint": "b6d8c63c51b82fad464a40ab8b6b20b4b8b170f6ec27186ba48b92a1840a7123",
+      "expectedContext": {
+        "before": "旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 ",
+        "after": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午"
+      },
+      "baseIndex": 4
+    },
+    {
+      "id": "same-015",
+      "passageId": "p005",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 53,
+      "expectedFingerprint": "24dc4a3c632c4f2a36ec2e728a04f56ac04525c2e2caa1359c7e412f8c7d0ab3",
+      "expectedContext": {
+        "before": "门边停下，一边数着呼吸，一边听远方的钟声🏮。 ",
+        "after": "另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。 中午的广场很热闹，"
+      },
+      "baseIndex": 4
+    },
+    {
+      "id": "same-016",
+      "passageId": "p006",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud.",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 200,
+      "expectedFingerprint": "1ac8349ff37c057295c9788c64041f63be99c1d3eb1a98f720151a8517c4748d",
+      "expectedContext": {
+        "before": " counting every breath. ",
+        "after": "The keeper of the records wrote each obs"
+      },
+      "baseIndex": 5
+    },
+    {
+      "id": "same-017",
+      "passageId": "p006",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 50,
+      "expectedFingerprint": "400b40e43223b7600c57edb5c1e903956faecb845e636ec5d03c6f91322ef7cc",
+      "expectedContext": {
+        "before": "旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 ",
+        "after": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午"
+      },
+      "baseIndex": 5
+    },
+    {
+      "id": "same-018",
+      "passageId": "p006",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 53,
+      "expectedFingerprint": "52af9363ee92053ff473e5aec4ede7a816e2bbe13180ba1f033548a5134bc171",
+      "expectedContext": {
+        "before": "门边停下，一边数着呼吸，一边听远方的钟声🏮。 ",
+        "after": "另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。 中午的广场很热闹，"
+      },
+      "baseIndex": 5
+    },
+    {
+      "id": "same-019",
+      "passageId": "p007",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud.",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 196,
+      "expectedFingerprint": "ab675796ff4b9b27bae029d2041e560252235b1ce380a4d8d11b7da65a9bfc9c",
+      "expectedContext": {
+        "before": " counting every breath. ",
+        "after": "The keeper of the records wrote each obs"
+      },
+      "baseIndex": 6
+    },
+    {
+      "id": "same-020",
+      "passageId": "p007",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 50,
+      "expectedFingerprint": "21176523baf892af88d3c70f225e3c2dcf1167b00b932e2c13413b7cbf6f2634",
+      "expectedContext": {
+        "before": "旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 ",
+        "after": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午"
+      },
+      "baseIndex": 6
+    },
+    {
+      "id": "same-021",
+      "passageId": "p007",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 53,
+      "expectedFingerprint": "524d8d01e29c3a5ae17802cb47691d533c63c7ca02bf7549ed0c4bf8b4cc1ca8",
+      "expectedContext": {
+        "before": "门边停下，一边数着呼吸，一边听远方的钟声🏮。 ",
+        "after": "另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。 中午的广场很热闹，"
+      },
+      "baseIndex": 6
+    },
+    {
+      "id": "same-022",
+      "passageId": "p008",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud.",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 196,
+      "expectedFingerprint": "b6036c4ab620b3a063211e2a8d4b5e3c0ba26d800f6bde7a4ee940bdc40d68e7",
+      "expectedContext": {
+        "before": " counting every breath. ",
+        "after": "The keeper of the records wrote each obs"
+      },
+      "baseIndex": 7
+    },
+    {
+      "id": "same-023",
+      "passageId": "p008",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 50,
+      "expectedFingerprint": "4df3d160c5cf1e10bbaf0366ba68c46de8b8ee1f954d5ae64d40806fcd71b413",
+      "expectedContext": {
+        "before": "旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 ",
+        "after": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午"
+      },
+      "baseIndex": 7
+    },
+    {
+      "id": "same-024",
+      "passageId": "p008",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 53,
+      "expectedFingerprint": "30aa25f0cc1e48ba0faff9e59042336365c6a84c831d6a20573582432fa43ad6",
+      "expectedContext": {
+        "before": "门边停下，一边数着呼吸，一边听远方的钟声🏮。 ",
+        "after": "另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。 中午的广场很热闹，"
+      },
+      "baseIndex": 7
+    },
+    {
+      "id": "same-025",
+      "passageId": "p009",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud.",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 196,
+      "expectedFingerprint": "33253af1743be50a5c299cde306d831908f95673cf20fc3b0fa604722c80bcbf",
+      "expectedContext": {
+        "before": " counting every breath. ",
+        "after": "The keeper of the records wrote each obs"
+      },
+      "baseIndex": 8
+    },
+    {
+      "id": "same-026",
+      "passageId": "p009",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 50,
+      "expectedFingerprint": "d1b50832cec0257cfff6a0e006289bb901401d28c66bba358b3fb6089d0489d0",
+      "expectedContext": {
+        "before": "旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 ",
+        "after": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午"
+      },
+      "baseIndex": 8
+    },
+    {
+      "id": "same-027",
+      "passageId": "p009",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 53,
+      "expectedFingerprint": "7349497a69f37eabb272fd12c80c93d92d6fe312cd2f6a33e47a59ef3e0e6c00",
+      "expectedContext": {
+        "before": "门边停下，一边数着呼吸，一边听远方的钟声🏮。 ",
+        "after": "另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。 中午的广场很热闹，"
+      },
+      "baseIndex": 8
+    },
+    {
+      "id": "same-028",
+      "passageId": "p010",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "The keeper of the records wrote each observation in a narrow notebook, noting the light, the wind, and the shape of every cloud.",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 197,
+      "expectedFingerprint": "a861598825b058cfbbf7f015f1c9d36e0e4a90761ce83d1dc078d9fca8aab4c7",
+      "expectedContext": {
+        "before": " counting every breath. ",
+        "after": "The keeper of the records wrote each obs"
+      },
+      "baseIndex": 9
+    },
+    {
+      "id": "same-029",
+      "passageId": "p010",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 51,
+      "expectedFingerprint": "b0cd5ab0276c045c4be1f01328c4e5ecae902ebfb86cc6de1f1fd28356662d46",
+      "expectedContext": {
+        "before": "旅人停在木门外，数着呼吸，聆听远处的钟声🏮。 ",
+        "after": "记录员把每一次观察写进窄窄的笔记本，记下光线、风，以及每一朵云的形状。 到了正午"
+      },
+      "baseIndex": 9
+    },
+    {
+      "id": "same-030",
+      "passageId": "p010",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。",
+      "occurrence": 1,
+      "profile": "long-paragraph",
+      "expectedOffset": 54,
+      "expectedFingerprint": "4a14887adb9b38ed023b92a0c7ac8f735f5eb6ba043e5265f1cbeb461a4b24e6",
+      "expectedContext": {
+        "before": "门边停下，一边数着呼吸，一边听远方的钟声🏮。 ",
+        "after": "另一个人把这些景象记在随身的小本子里：天色、风声和云的轮廓。 中午的广场很热闹，"
+      },
+      "baseIndex": 9
+    },
+    {
+      "id": "same-031",
+      "passageId": "p011",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "She opened the narrow letter beside the window 🚆 of passage 11, reading every careful line twice before folding it into the blue envelope.",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 129,
+      "expectedFingerprint": "b5de4cb85133a6e7c84f5678fb7bd907e0430f49dd00f6d9b2690d9b938670ac",
+      "expectedContext": {
+        "before": "er the sleeping fields. ",
+        "after": "She opened the narrow letter beside the "
+      },
+      "baseIndex": 10
+    },
+    {
+      "id": "same-032",
+      "passageId": "p011",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 36,
+      "expectedFingerprint": "cdbd163a61401e9fa2503aa0d5ab48fb870ca1fa3144d479ef93283a9acab69d",
+      "expectedContext": {
+        "before": "的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 ",
+        "after": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河"
+      },
+      "baseIndex": 10
+    },
+    {
+      "id": "same-033",
+      "passageId": "p011",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 29,
+      "expectedFingerprint": "9e94662182f29dc58fc5703406e44221f7ef473c2c249ece25a4084a4526f0d0",
+      "expectedContext": {
+        "before": "木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 ",
+        "after": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果"
+      },
+      "baseIndex": 10
+    },
+    {
+      "id": "same-034",
+      "passageId": "p012",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "She opened the narrow letter beside the window 🚆 of passage 12, reading every careful line twice before folding it into the blue envelope.",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 130,
+      "expectedFingerprint": "c10eb6c917b4cc054cf3e0c112b2ac6a42425349b4c6eb6193682b8944302140",
+      "expectedContext": {
+        "before": "er the sleeping fields. ",
+        "after": "She opened the narrow letter beside the "
+      },
+      "baseIndex": 11
+    },
+    {
+      "id": "same-035",
+      "passageId": "p012",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 36,
+      "expectedFingerprint": "023e8e8d083759bb1d78d10bff49c9d4806e51c4dceaee935df9a76dd61dc2a5",
+      "expectedContext": {
+        "before": "的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 ",
+        "after": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河"
+      },
+      "baseIndex": 11
+    },
+    {
+      "id": "same-036",
+      "passageId": "p012",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 29,
+      "expectedFingerprint": "4c5ea956452df5c4cf6b1a4089d6aa166ad95cd2e9b4f92ece2c6065f1d8ea64",
+      "expectedContext": {
+        "before": "木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 ",
+        "after": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果"
+      },
+      "baseIndex": 11
+    },
+    {
+      "id": "same-037",
+      "passageId": "p013",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "She opened the narrow letter beside the window 🚆 of passage 13, reading every careful line twice before folding it into the blue envelope.",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 128,
+      "expectedFingerprint": "4e4bc8617bd463383e78848f789a5f4aa62657a3e6c291c568b80e14876a08fd",
+      "expectedContext": {
+        "before": "er the sleeping fields. ",
+        "after": "She opened the narrow letter beside the "
+      },
+      "baseIndex": 12
+    },
+    {
+      "id": "same-038",
+      "passageId": "p013",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 36,
+      "expectedFingerprint": "1dc22c6e1835c309bb03ef6fc587661a0e481c0bce0990820f703b94faf65bb8",
+      "expectedContext": {
+        "before": "的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 ",
+        "after": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河"
+      },
+      "baseIndex": 12
+    },
+    {
+      "id": "same-039",
+      "passageId": "p013",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 29,
+      "expectedFingerprint": "053b7bd6806b933cfe8b664fd4a98c4c6604a393c4649d36f6e2be2774a0b9af",
+      "expectedContext": {
+        "before": "木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 ",
+        "after": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果"
+      },
+      "baseIndex": 12
+    },
+    {
+      "id": "same-040",
+      "passageId": "p014",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "She opened the narrow letter beside the window 🚆 of passage 14, reading every careful line twice before folding it into the blue envelope.",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 130,
+      "expectedFingerprint": "0ee3f3c45fc21db9b0fdbb1c71ae9157f99358f439171ab57e513c81802246ee",
+      "expectedContext": {
+        "before": "er the sleeping fields. ",
+        "after": "She opened the narrow letter beside the "
+      },
+      "baseIndex": 13
+    },
+    {
+      "id": "same-041",
+      "passageId": "p014",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 36,
+      "expectedFingerprint": "a5a962f69d23189e7f0fdbc5d2efc08350cafda663fee59610ac4f011c9dc47b",
+      "expectedContext": {
+        "before": "的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 ",
+        "after": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河"
+      },
+      "baseIndex": 13
+    },
+    {
+      "id": "same-042",
+      "passageId": "p014",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 29,
+      "expectedFingerprint": "d674339eb6e81316cdfeeecf5ad4634e0f87d6e80ff52b8b1d96c6eebb6986b5",
+      "expectedContext": {
+        "before": "木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 ",
+        "after": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果"
+      },
+      "baseIndex": 13
+    },
+    {
+      "id": "same-043",
+      "passageId": "p015",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "She opened the narrow letter beside the window 🚆 of passage 15, reading every careful line twice before folding it into the blue envelope.",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 130,
+      "expectedFingerprint": "4b939eb670a38226395c5deb8d4206480e45f488bc11afd9e57687c1bfa69af9",
+      "expectedContext": {
+        "before": "er the sleeping fields. ",
+        "after": "She opened the narrow letter beside the "
+      },
+      "baseIndex": 14
+    },
+    {
+      "id": "same-044",
+      "passageId": "p015",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 36,
+      "expectedFingerprint": "64ca6d21318bf25d1f07090468af6437c41c1c4b52dcfb8e88b95a070fbb8403",
+      "expectedContext": {
+        "before": "的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 ",
+        "after": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河"
+      },
+      "baseIndex": 14
+    },
+    {
+      "id": "same-045",
+      "passageId": "p015",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 29,
+      "expectedFingerprint": "8efa59e8ea3edb4c330aee73f1d01cc165a8f4896267b006b6c635eedd5b6ff3",
+      "expectedContext": {
+        "before": "木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 ",
+        "after": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果"
+      },
+      "baseIndex": 14
+    },
+    {
+      "id": "same-046",
+      "passageId": "p016",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "She opened the narrow letter beside the window 🚆 of passage 16, reading every careful line twice before folding it into the blue envelope.",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 133,
+      "expectedFingerprint": "818044abffd0dccb3ea27faf04535817802b681b56f1a2745c1966c01d1ff577",
+      "expectedContext": {
+        "before": "er the sleeping fields. ",
+        "after": "She opened the narrow letter beside the "
+      },
+      "baseIndex": 15
+    },
+    {
+      "id": "same-047",
+      "passageId": "p016",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 36,
+      "expectedFingerprint": "f7fe0cb7b4cae314efd750b7fdaaa0e12a1bcfdff59826df2bf7f38db591cbfb",
+      "expectedContext": {
+        "before": "的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 ",
+        "after": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河"
+      },
+      "baseIndex": 15
+    },
+    {
+      "id": "same-048",
+      "passageId": "p016",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 29,
+      "expectedFingerprint": "7bbc26567eb7ce27980dd66bc633cd4a5d6c9cbd195319f20574dbc1bb498137",
+      "expectedContext": {
+        "before": "木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 ",
+        "after": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果"
+      },
+      "baseIndex": 15
+    },
+    {
+      "id": "same-049",
+      "passageId": "p017",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "She opened the narrow letter beside the window 🚆 of passage 17, reading every careful line twice before folding it into the blue envelope.",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 129,
+      "expectedFingerprint": "9fa675b89869eaf02bd64ee721c420773bb9f2d4049309241c9cb77aaeea1abb",
+      "expectedContext": {
+        "before": "er the sleeping fields. ",
+        "after": "She opened the narrow letter beside the "
+      },
+      "baseIndex": 16
+    },
+    {
+      "id": "same-050",
+      "passageId": "p017",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 36,
+      "expectedFingerprint": "b43790e15d49d47eb998cddfb64cc0ec580dd2beb7237d893a9ab2f6b71fada7",
+      "expectedContext": {
+        "before": "的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 ",
+        "after": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河"
+      },
+      "baseIndex": 16
+    },
+    {
+      "id": "same-051",
+      "passageId": "p017",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 29,
+      "expectedFingerprint": "9d65657c6a66290e8a521947ea20398e4475e5f325aac48bbeec8401813ab08f",
+      "expectedContext": {
+        "before": "木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 ",
+        "after": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果"
+      },
+      "baseIndex": 16
+    },
+    {
+      "id": "same-052",
+      "passageId": "p018",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "She opened the narrow letter beside the window 🚆 of passage 18, reading every careful line twice before folding it into the blue envelope.",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 129,
+      "expectedFingerprint": "5d098d8d97485fe5ab43ed2c94ee389855f85c8c8704770c00d9744faadb6748",
+      "expectedContext": {
+        "before": "er the sleeping fields. ",
+        "after": "She opened the narrow letter beside the "
+      },
+      "baseIndex": 17
+    },
+    {
+      "id": "same-053",
+      "passageId": "p018",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 36,
+      "expectedFingerprint": "d80a75f3da288bee3cc636777c709fef4bb027db68446d28d86308947009c790",
+      "expectedContext": {
+        "before": "的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 ",
+        "after": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河"
+      },
+      "baseIndex": 17
+    },
+    {
+      "id": "same-054",
+      "passageId": "p018",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 29,
+      "expectedFingerprint": "a0c2794d2573f45f735b600e0fc1043193da7bbcdf2cf70cec54bf8ab9dd905b",
+      "expectedContext": {
+        "before": "木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 ",
+        "after": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果"
+      },
+      "baseIndex": 17
+    },
+    {
+      "id": "same-055",
+      "passageId": "p019",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "She opened the narrow letter beside the window 🚆 of passage 19, reading every careful line twice before folding it into the blue envelope.",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 129,
+      "expectedFingerprint": "afdff109c4b2a40683708d8bb3462b275cbf3a7c419918242f295ad55db27700",
+      "expectedContext": {
+        "before": "er the sleeping fields. ",
+        "after": "She opened the narrow letter beside the "
+      },
+      "baseIndex": 18
+    },
+    {
+      "id": "same-056",
+      "passageId": "p019",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 36,
+      "expectedFingerprint": "f98a78140d19cc7dc50fcaddb34e148e53d4469a3ee0a54a77bddce17b14ed45",
+      "expectedContext": {
+        "before": "的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 ",
+        "after": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河"
+      },
+      "baseIndex": 18
+    },
+    {
+      "id": "same-057",
+      "passageId": "p019",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 29,
+      "expectedFingerprint": "c49e5aa33dc0dc964d07bccdf48a636ea978f2a7fca50cf24761855e422bc04b",
+      "expectedContext": {
+        "before": "木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 ",
+        "after": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果"
+      },
+      "baseIndex": 18
+    },
+    {
+      "id": "same-058",
+      "passageId": "p020",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "She opened the narrow letter beside the window 🚆 of passage 20, reading every careful line twice before folding it into the blue envelope.",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 129,
+      "expectedFingerprint": "1d11b245c5509d7a72904c85160c83b3924cbdf4f5b9296fdda13527c823ac0a",
+      "expectedContext": {
+        "before": "er the sleeping fields. ",
+        "after": "She opened the narrow letter beside the "
+      },
+      "baseIndex": 19
+    },
+    {
+      "id": "same-059",
+      "passageId": "p020",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 36,
+      "expectedFingerprint": "bc9d127055c20e8a360f20b120bb75520c8fbb1d56aefce8b685061a3ddd16e8",
+      "expectedContext": {
+        "before": "的木桥横跨河面，晚风把一声钟响送过沉睡的田野。 ",
+        "after": "她在窗边展开那封短短的信🚆，把每一行字仔细读了两遍，才重新折进蓝色信封。 沿河"
+      },
+      "baseIndex": 19
+    },
+    {
+      "id": "same-060",
+      "passageId": "p020",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。",
+      "occurrence": 1,
+      "profile": "reflow",
+      "expectedOffset": 29,
+      "expectedFingerprint": "fb9cc9020362bcafdb55e479a258b6d9a257457329c50e74e8495a16cfdddad9",
+      "expectedContext": {
+        "before": "木桥很宽，黄昏的风把孤独的钟声吹向远处的田野。 ",
+        "after": "窗边的她拆开信读了两遍🚆，随后把它叠好放回蓝色的信封。 顺着河走会经过磨坊和果"
+      },
+      "baseIndex": 19
+    },
+    {
+      "id": "same-061",
+      "passageId": "p021",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "The bell rang across the quiet harbor.",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 201,
+      "expectedFingerprint": "6919752945b630c653f4f774ea21edd251435571314b4a2df64b7b9380a0991a",
+      "expectedContext": {
+        "before": "rm loaf and laughed. 🏮 ",
+        "after": "The bell rang across the quiet harbor. I"
+      },
+      "baseIndex": 20
+    },
+    {
+      "id": "same-062",
+      "passageId": "p021",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "钟声在安静的港口回荡。",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 64,
+      "expectedFingerprint": "585054fa0588ebf45537033e0581130922e1689ac5c5ff680c9f00b439c6c840",
+      "expectedContext": {
+        "before": "面包店外，一个孩子掉了热面包，忍不住笑了。🏮 ",
+        "after": "钟声在安静的港口回荡。 作坊里，钟表匠给一枚小小的铜轮上油，旁边是港口。 钟声在"
+      },
+      "baseIndex": 20
+    },
+    {
+      "id": "same-063",
+      "passageId": "p021",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "港口上空又响起了钟声。",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 54,
+      "expectedFingerprint": "2dd574c075404fbb9ec69eb2f6f57fcbc8ca6392943e2220c59fddcd3b430c72",
+      "expectedContext": {
+        "before": "。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 ",
+        "after": "港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，港口的午后就快到了。 港口"
+      },
+      "baseIndex": 20
+    },
+    {
+      "id": "same-064",
+      "passageId": "p022",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "The bell rang across the quiet harbor.",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 202,
+      "expectedFingerprint": "52382366b5e001382249dc60cba77f22e4edab30b0cf78c2849e22aa8cb581bf",
+      "expectedContext": {
+        "before": "rm loaf and laughed. 🏮 ",
+        "after": "The bell rang across the quiet harbor. I"
+      },
+      "baseIndex": 21
+    },
+    {
+      "id": "same-065",
+      "passageId": "p022",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "钟声在安静的港口回荡。",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 64,
+      "expectedFingerprint": "b7301df5fc896f443391a5e960a9b0b38d1de0c4a90d4b9c6f84b737b4d932fa",
+      "expectedContext": {
+        "before": "面包店外，一个孩子掉了热面包，忍不住笑了。🏮 ",
+        "after": "钟声在安静的港口回荡。 作坊里，钟表匠给一枚小小的铜轮上油，旁边是灯笼。 钟声在"
+      },
+      "baseIndex": 21
+    },
+    {
+      "id": "same-066",
+      "passageId": "p022",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "港口上空又响起了钟声。",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 54,
+      "expectedFingerprint": "90e6df8b2e30449f1eeb6aa1e91691fac775335c4d98ee5e7f9c1111824c6741",
+      "expectedContext": {
+        "before": "。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 ",
+        "after": "港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，灯笼的午后就快到了。 港口"
+      },
+      "baseIndex": 21
+    },
+    {
+      "id": "same-067",
+      "passageId": "p023",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "The bell rang across the quiet harbor.",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 200,
+      "expectedFingerprint": "ef5c84001e397622cfbe09e8f0e2d6cb65802e19015fe8a32104bf3eb9350fab",
+      "expectedContext": {
+        "before": "rm loaf and laughed. 🏮 ",
+        "after": "The bell rang across the quiet harbor. I"
+      },
+      "baseIndex": 22
+    },
+    {
+      "id": "same-068",
+      "passageId": "p023",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "钟声在安静的港口回荡。",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 64,
+      "expectedFingerprint": "6973f42e645583fa1547e46eff62dded43aa8d0b75671a20b4968407f0405879",
+      "expectedContext": {
+        "before": "面包店外，一个孩子掉了热面包，忍不住笑了。🏮 ",
+        "after": "钟声在安静的港口回荡。 作坊里，钟表匠给一枚小小的铜轮上油，旁边是渡船。 钟声在"
+      },
+      "baseIndex": 22
+    },
+    {
+      "id": "same-069",
+      "passageId": "p023",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "港口上空又响起了钟声。",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 54,
+      "expectedFingerprint": "47ce3c178c4171aa4f59bee854684182673648088111e23da7cf67b9b429a87d",
+      "expectedContext": {
+        "before": "。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 ",
+        "after": "港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，渡船的午后就快到了。 港口"
+      },
+      "baseIndex": 22
+    },
+    {
+      "id": "same-070",
+      "passageId": "p024",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "The bell rang across the quiet harbor.",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 202,
+      "expectedFingerprint": "45b4536a92ee09d3983bc35b28cc3e227d5f6b152d6222d13d2cef5011ae3929",
+      "expectedContext": {
+        "before": "rm loaf and laughed. 🏮 ",
+        "after": "The bell rang across the quiet harbor. I"
+      },
+      "baseIndex": 23
+    },
+    {
+      "id": "same-071",
+      "passageId": "p024",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "钟声在安静的港口回荡。",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 64,
+      "expectedFingerprint": "ded288a8c335a4506c78ecd6eb4cc19695b41976dda0794be147d6bb175a0264",
+      "expectedContext": {
+        "before": "面包店外，一个孩子掉了热面包，忍不住笑了。🏮 ",
+        "after": "钟声在安静的港口回荡。 作坊里，钟表匠给一枚小小的铜轮上油，旁边是果园。 钟声在"
+      },
+      "baseIndex": 23
+    },
+    {
+      "id": "same-072",
+      "passageId": "p024",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "港口上空又响起了钟声。",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 54,
+      "expectedFingerprint": "359dfa5731b88d6de3ebfc20882e2915eb4ec80893d9a418284dfb37bf58eff2",
+      "expectedContext": {
+        "before": "。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 ",
+        "after": "港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，果园的午后就快到了。 港口"
+      },
+      "baseIndex": 23
+    },
+    {
+      "id": "same-073",
+      "passageId": "p025",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "The bell rang across the quiet harbor.",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 202,
+      "expectedFingerprint": "df046ead5afaae520481b94c83b21276cec2860deb4e05a3ea5289f1c5a6abf0",
+      "expectedContext": {
+        "before": "rm loaf and laughed. 🏮 ",
+        "after": "The bell rang across the quiet harbor. I"
+      },
+      "baseIndex": 24
+    },
+    {
+      "id": "same-074",
+      "passageId": "p025",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "钟声在安静的港口回荡。",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 64,
+      "expectedFingerprint": "753b19e4a50986763a7ed80699e8d50072ac2a62e3c1b6d8ff3d1471b25d9e00",
+      "expectedContext": {
+        "before": "面包店外，一个孩子掉了热面包，忍不住笑了。🏮 ",
+        "after": "钟声在安静的港口回荡。 作坊里，钟表匠给一枚小小的铜轮上油，旁边是书房。 钟声在"
+      },
+      "baseIndex": 24
+    },
+    {
+      "id": "same-075",
+      "passageId": "p025",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "港口上空又响起了钟声。",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 54,
+      "expectedFingerprint": "8d2f3d1f95d154b894a717a883c9879ce98fafbafe4b73c88f9ee46db444b42b",
+      "expectedContext": {
+        "before": "。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 ",
+        "after": "港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，书房的午后就快到了。 港口"
+      },
+      "baseIndex": 24
+    },
+    {
+      "id": "same-076",
+      "passageId": "p026",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "The bell rang across the quiet harbor.",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 205,
+      "expectedFingerprint": "616da959d9a5f7a98a446e827509b6a31205a08052d499b325fb76f67c87142d",
+      "expectedContext": {
+        "before": "rm loaf and laughed. 🏮 ",
+        "after": "The bell rang across the quiet harbor. I"
+      },
+      "baseIndex": 25
+    },
+    {
+      "id": "same-077",
+      "passageId": "p026",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "钟声在安静的港口回荡。",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 64,
+      "expectedFingerprint": "ee32a466211ae3211d3c22ad5d3abfd6ada4ab5b504f27b05510bec9b49c8f7e",
+      "expectedContext": {
+        "before": "面包店外，一个孩子掉了热面包，忍不住笑了。🏮 ",
+        "after": "钟声在安静的港口回荡。 作坊里，钟表匠给一枚小小的铜轮上油，旁边是钟楼。 钟声在"
+      },
+      "baseIndex": 25
+    },
+    {
+      "id": "same-078",
+      "passageId": "p026",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "港口上空又响起了钟声。",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 54,
+      "expectedFingerprint": "66891286d0171bac47b6ff5738bb3160032a0001077d13e30bc406aa8e95f220",
+      "expectedContext": {
+        "before": "。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 ",
+        "after": "港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，钟楼的午后就快到了。 港口"
+      },
+      "baseIndex": 25
+    },
+    {
+      "id": "same-079",
+      "passageId": "p027",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "The bell rang across the quiet harbor.",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 201,
+      "expectedFingerprint": "a175bd598a37e6000cb881770feed7566a63431f84dc7b06df6b98fa320f7ea1",
+      "expectedContext": {
+        "before": "rm loaf and laughed. 🏮 ",
+        "after": "The bell rang across the quiet harbor. I"
+      },
+      "baseIndex": 26
+    },
+    {
+      "id": "same-080",
+      "passageId": "p027",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "钟声在安静的港口回荡。",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 64,
+      "expectedFingerprint": "1de381d36193364d5541186080e729e7cc9cd91f5371094546a086c84b9dcedc",
+      "expectedContext": {
+        "before": "面包店外，一个孩子掉了热面包，忍不住笑了。🏮 ",
+        "after": "钟声在安静的港口回荡。 作坊里，钟表匠给一枚小小的铜轮上油，旁边是花园。 钟声在"
+      },
+      "baseIndex": 26
+    },
+    {
+      "id": "same-081",
+      "passageId": "p027",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "港口上空又响起了钟声。",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 54,
+      "expectedFingerprint": "6becb49327cf970de8d317b7208a1166c69a4ca59eebd25e01b534ea00695857",
+      "expectedContext": {
+        "before": "。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 ",
+        "after": "港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，花园的午后就快到了。 港口"
+      },
+      "baseIndex": 26
+    },
+    {
+      "id": "same-082",
+      "passageId": "p028",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "The bell rang across the quiet harbor.",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 201,
+      "expectedFingerprint": "9d6bf526fce4e10b6a9bda7029d1aee42ec89a79a4407cfd9282aef8285f279e",
+      "expectedContext": {
+        "before": "rm loaf and laughed. 🏮 ",
+        "after": "The bell rang across the quiet harbor. I"
+      },
+      "baseIndex": 27
+    },
+    {
+      "id": "same-083",
+      "passageId": "p028",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "钟声在安静的港口回荡。",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 64,
+      "expectedFingerprint": "08b0aa02ca5748c66b9984fe92ea4a77f1cf5adfea707b321695909ea7c44cd2",
+      "expectedContext": {
+        "before": "面包店外，一个孩子掉了热面包，忍不住笑了。🏮 ",
+        "after": "钟声在安静的港口回荡。 作坊里，钟表匠给一枚小小的铜轮上油，旁边是集市。 钟声在"
+      },
+      "baseIndex": 27
+    },
+    {
+      "id": "same-084",
+      "passageId": "p028",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "港口上空又响起了钟声。",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 54,
+      "expectedFingerprint": "ee2e3efa17b21ac60dd7d8bd7655d8b9df214366a8cb5b3eea840fc3ca33fb69",
+      "expectedContext": {
+        "before": "。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 ",
+        "after": "港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，集市的午后就快到了。 港口"
+      },
+      "baseIndex": 27
+    },
+    {
+      "id": "same-085",
+      "passageId": "p029",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "The bell rang across the quiet harbor.",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 201,
+      "expectedFingerprint": "c7da50c200f6ae7e5fd876f6e0c83e5717e919be97f8fe65d8d1be22a3817d24",
+      "expectedContext": {
+        "before": "rm loaf and laughed. 🏮 ",
+        "after": "The bell rang across the quiet harbor. I"
+      },
+      "baseIndex": 28
+    },
+    {
+      "id": "same-086",
+      "passageId": "p029",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "钟声在安静的港口回荡。",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 64,
+      "expectedFingerprint": "fdbc2aae3a210a920a8d485424e7a65894895b55a59877305890cc9af54147d9",
+      "expectedContext": {
+        "before": "面包店外，一个孩子掉了热面包，忍不住笑了。🏮 ",
+        "after": "钟声在安静的港口回荡。 作坊里，钟表匠给一枚小小的铜轮上油，旁边是石桥。 钟声在"
+      },
+      "baseIndex": 28
+    },
+    {
+      "id": "same-087",
+      "passageId": "p029",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "港口上空又响起了钟声。",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 54,
+      "expectedFingerprint": "4eff684f0ec8406c9587220c619acdedf3447e0b9a60730170494a09415d57fc",
+      "expectedContext": {
+        "before": "。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 ",
+        "after": "港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，石桥的午后就快到了。 港口"
+      },
+      "baseIndex": 28
+    },
+    {
+      "id": "same-088",
+      "passageId": "p030",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "The bell rang across the quiet harbor.",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 201,
+      "expectedFingerprint": "9356a13276f42a0592929b3b7ab764e0725d61b9656661eff9809b109a851ca9",
+      "expectedContext": {
+        "before": "rm loaf and laughed. 🏮 ",
+        "after": "The bell rang across the quiet harbor. I"
+      },
+      "baseIndex": 29
+    },
+    {
+      "id": "same-089",
+      "passageId": "p030",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "钟声在安静的港口回荡。",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 64,
+      "expectedFingerprint": "7f1c29018f5ea218c031d9fa93a633076644e79747f5d6c2a205be1a9770aa21",
+      "expectedContext": {
+        "before": "面包店外，一个孩子掉了热面包，忍不住笑了。🏮 ",
+        "after": "钟声在安静的港口回荡。 作坊里，钟表匠给一枚小小的铜轮上油，旁边是山谷。 钟声在"
+      },
+      "baseIndex": 29
+    },
+    {
+      "id": "same-090",
+      "passageId": "p030",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "港口上空又响起了钟声。",
+      "occurrence": 2,
+      "profile": "repeated-sentence",
+      "expectedOffset": 54,
+      "expectedFingerprint": "83c945a90f70e2a890d5eaec7a09a66785cd81d99d1bd859c51ffb6d30eb1637",
+      "expectedContext": {
+        "before": "。 面包铺旁有个孩子掉了面包，却笑出了声。🏮 ",
+        "after": "港口上空又响起了钟声。 工坊里的匠人正在擦亮一只铜轮，山谷的午后就快到了。 港口"
+      },
+      "baseIndex": 29
+    }
+  ],
+  "changed": [
+    {
+      "id": "change-001",
+      "kind": "version_changed",
+      "expectedIssue": "version_changed",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c001",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "second line records",
+      "expectedOffset": 50,
+      "expectedText": "second line records",
+      "expectedFingerprint": "17fc89364e7461f4e18938226ded132084beeda9ca5a6f5de012c3fd8bf7be6b",
+      "expectedContext": {
+        "before": "with a calm sentence. A ",
+        "after": "second line records the river and the br"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c001",
+        "contentVersion": "handoff-v0",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "en",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "original",
+        "layerOffset": 50,
+        "layerFingerprint": "17fc89364e7461f4e18938226ded132084beeda9ca5a6f5de012c3fd8bf7be6b",
+        "context": {
+          "before": "with a calm sentence. A ",
+          "after": "second line records the river and the br"
+        }
+      },
+      "currentVersion": "handoff-v1"
+    },
+    {
+      "id": "change-002",
+      "kind": "version_changed",
+      "expectedIssue": "version_changed",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c002",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "第二句记下",
+      "expectedOffset": 14,
+      "expectedText": "第二句记下",
+      "expectedFingerprint": "a844a392251ea69c755c2df0b22bc611188f2621037b095eb46172a526e598c8",
+      "expectedContext": {
+        "before": "版本段落2以平静的一句开头。",
+        "after": "第二句记下河流与灯笼旁的桥。"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c002",
+        "contentVersion": "handoff-v0",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 14,
+        "layerFingerprint": "a844a392251ea69c755c2df0b22bc611188f2621037b095eb46172a526e598c8",
+        "context": {
+          "before": "版本段落2以平静的一句开头。",
+          "after": "第二句记下河流与灯笼旁的桥。"
+        }
+      },
+      "currentVersion": "handoff-v1"
+    },
+    {
+      "id": "change-003",
+      "kind": "version_changed",
+      "expectedIssue": "version_changed",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c003",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "随后写河",
+      "expectedOffset": 13,
+      "expectedText": "随后写河",
+      "expectedFingerprint": "e7cc6d3ff717d6e5afdf3cc86e840e27fde8df4dbfaa018a6cb3884731c8bc29",
+      "expectedContext": {
+        "before": "第3版的段落从从容容起笔。",
+        "after": "随后写河与渡船边上的桥。"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c003",
+        "contentVersion": "handoff-v0",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 13,
+        "layerFingerprint": "e7cc6d3ff717d6e5afdf3cc86e840e27fde8df4dbfaa018a6cb3884731c8bc29",
+        "context": {
+          "before": "第3版的段落从从容容起笔。",
+          "after": "随后写河与渡船边上的桥。"
+        }
+      },
+      "currentVersion": "handoff-v1"
+    },
+    {
+      "id": "change-004",
+      "kind": "version_changed",
+      "expectedIssue": "version_changed",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c004",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "second line records",
+      "expectedOffset": 50,
+      "expectedText": "second line records",
+      "expectedFingerprint": "6ea6ddd1754ef609340a9e0abc9a6389197220474dfe3ab7ff851276ec65393d",
+      "expectedContext": {
+        "before": "with a calm sentence. A ",
+        "after": "second line records the river and the br"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c004",
+        "contentVersion": "handoff-v0",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "en",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "original",
+        "layerOffset": 50,
+        "layerFingerprint": "6ea6ddd1754ef609340a9e0abc9a6389197220474dfe3ab7ff851276ec65393d",
+        "context": {
+          "before": "with a calm sentence. A ",
+          "after": "second line records the river and the br"
+        }
+      },
+      "currentVersion": "handoff-v1"
+    },
+    {
+      "id": "change-005",
+      "kind": "version_changed",
+      "expectedIssue": "version_changed",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c005",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "第二句记下",
+      "expectedOffset": 14,
+      "expectedText": "第二句记下",
+      "expectedFingerprint": "aaaa3e7f47d123ffa6d69f0aad3f7549a55c4e2c3ba0e6fa92660eeb477cf39d",
+      "expectedContext": {
+        "before": "版本段落5以平静的一句开头。",
+        "after": "第二句记下河流与书房旁的桥。"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c005",
+        "contentVersion": "handoff-v0",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 14,
+        "layerFingerprint": "aaaa3e7f47d123ffa6d69f0aad3f7549a55c4e2c3ba0e6fa92660eeb477cf39d",
+        "context": {
+          "before": "版本段落5以平静的一句开头。",
+          "after": "第二句记下河流与书房旁的桥。"
+        }
+      },
+      "currentVersion": "handoff-v1"
+    },
+    {
+      "id": "change-006",
+      "kind": "version_changed",
+      "expectedIssue": "version_changed",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c006",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "随后写河",
+      "expectedOffset": 13,
+      "expectedText": "随后写河",
+      "expectedFingerprint": "4d9d49daed6440ca8ae583f0593b2414ac85a561107556359a1f91eeb6d2c092",
+      "expectedContext": {
+        "before": "第6版的段落从从容容起笔。",
+        "after": "随后写河与钟楼边上的桥。"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c006",
+        "contentVersion": "handoff-v0",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 13,
+        "layerFingerprint": "4d9d49daed6440ca8ae583f0593b2414ac85a561107556359a1f91eeb6d2c092",
+        "context": {
+          "before": "第6版的段落从从容容起笔。",
+          "after": "随后写河与钟楼边上的桥。"
+        }
+      },
+      "currentVersion": "handoff-v1"
+    },
+    {
+      "id": "change-007",
+      "kind": "version_changed",
+      "expectedIssue": "version_changed",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c007",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "second line records",
+      "expectedOffset": 50,
+      "expectedText": "second line records",
+      "expectedFingerprint": "4b120d805b63a7f51aa93c4e03655b088b69586870d3fb161359215a221f836a",
+      "expectedContext": {
+        "before": "with a calm sentence. A ",
+        "after": "second line records the river and the br"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c007",
+        "contentVersion": "handoff-v0",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "en",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "original",
+        "layerOffset": 50,
+        "layerFingerprint": "4b120d805b63a7f51aa93c4e03655b088b69586870d3fb161359215a221f836a",
+        "context": {
+          "before": "with a calm sentence. A ",
+          "after": "second line records the river and the br"
+        }
+      },
+      "currentVersion": "handoff-v1"
+    },
+    {
+      "id": "change-008",
+      "kind": "version_changed",
+      "expectedIssue": "version_changed",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c008",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "第二句记下",
+      "expectedOffset": 14,
+      "expectedText": "第二句记下",
+      "expectedFingerprint": "f948155bebd87d7378d473976c6d950d5a8f6276e16daec2f525a956aa0f1891",
+      "expectedContext": {
+        "before": "版本段落8以平静的一句开头。",
+        "after": "第二句记下河流与集市旁的桥。"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c008",
+        "contentVersion": "handoff-v0",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 14,
+        "layerFingerprint": "f948155bebd87d7378d473976c6d950d5a8f6276e16daec2f525a956aa0f1891",
+        "context": {
+          "before": "版本段落8以平静的一句开头。",
+          "after": "第二句记下河流与集市旁的桥。"
+        }
+      },
+      "currentVersion": "handoff-v1"
+    },
+    {
+      "id": "change-009",
+      "kind": "version_changed",
+      "expectedIssue": "version_changed",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c009",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "随后写河",
+      "expectedOffset": 13,
+      "expectedText": "随后写河",
+      "expectedFingerprint": "17267476535708a236b2add8f4c0b9ccdb303f84500cb98f4a779c06ec16fbd7",
+      "expectedContext": {
+        "before": "第9版的段落从从容容起笔。",
+        "after": "随后写河与石桥边上的桥。"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c009",
+        "contentVersion": "handoff-v0",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 13,
+        "layerFingerprint": "17267476535708a236b2add8f4c0b9ccdb303f84500cb98f4a779c06ec16fbd7",
+        "context": {
+          "before": "第9版的段落从从容容起笔。",
+          "after": "随后写河与石桥边上的桥。"
+        }
+      },
+      "currentVersion": "handoff-v1"
+    },
+    {
+      "id": "change-010",
+      "kind": "version_changed",
+      "expectedIssue": "version_changed",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c010",
+      "layer": "original",
+      "targetLanguage": null,
+      "quote": "second line records",
+      "expectedOffset": 51,
+      "expectedText": "second line records",
+      "expectedFingerprint": "92d843adfe28fe877d9008b429357a0fa227e07ab23d215b2a7953af87e726a9",
+      "expectedContext": {
+        "before": "with a calm sentence. A ",
+        "after": "second line records the river and the br"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c010",
+        "contentVersion": "handoff-v0",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "en",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "original",
+        "layerOffset": 51,
+        "layerFingerprint": "92d843adfe28fe877d9008b429357a0fa227e07ab23d215b2a7953af87e726a9",
+        "context": {
+          "before": "with a calm sentence. A ",
+          "after": "second line records the river and the br"
+        }
+      },
+      "currentVersion": "handoff-v1"
+    },
+    {
+      "id": "change-011",
+      "kind": "translation_changed",
+      "expectedIssue": "translation_changed",
+      "expectedFallback": "candidate",
+      "expectedFallbackOffset": 15,
+      "passageId": "c011",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "第二句记下",
+      "expectedOffset": 15,
+      "expectedText": "第二句记下",
+      "expectedFingerprint": "23afce1939e7c579c45c9376e7dcdb0cf6469c46342e6f9cde4fb0dcfc4a5044",
+      "expectedContext": {
+        "before": "版本段落11以平静的一句开头。",
+        "after": "第二句记下河流与港口旁的桥。"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c011",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 15,
+        "layerFingerprint": "d1dc53418bca68943d8047f51c78d0f635a393b92bdabf83d8df4c7a3ea30a2e",
+        "context": {
+          "before": "版本段落11以平静的一句开头。",
+          "after": "第二句记下河流与港口旁的桥。"
+        }
+      },
+      "currentVersion": "handoff-v1"
+    },
+    {
+      "id": "change-012",
+      "kind": "translation_changed",
+      "expectedIssue": "translation_changed",
+      "expectedFallback": "candidate",
+      "expectedFallbackOffset": 14,
+      "passageId": "c012",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "随后写河",
+      "expectedOffset": 14,
+      "expectedText": "随后写河",
+      "expectedFingerprint": "64076a1ddbdfd8042e5f3257ccbcfdb58ababfa19f43d9a5aaacd11be3a69c09",
+      "expectedContext": {
+        "before": "第12版的段落从从容容起笔。",
+        "after": "随后写河与灯笼边上的桥。"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c012",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 14,
+        "layerFingerprint": "e51262f26457c736411e1d5eebb8265e790db2b1608b00032dfec9bd96db4049",
+        "context": {
+          "before": "第12版的段落从从容容起笔。",
+          "after": "随后写河与灯笼边上的桥。"
+        }
+      },
+      "currentVersion": "handoff-v1"
+    },
+    {
+      "id": "change-013",
+      "kind": "translation_changed",
+      "expectedIssue": "translation_changed",
+      "expectedFallback": "candidate",
+      "expectedFallbackOffset": 15,
+      "passageId": "c013",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "第二句记下",
+      "expectedOffset": 15,
+      "expectedText": "第二句记下",
+      "expectedFingerprint": "c462043461052739bb110134e35f318680125ee6391b2dd02942877a1e86fdd7",
+      "expectedContext": {
+        "before": "版本段落13以平静的一句开头。",
+        "after": "第二句记下河流与渡船旁的桥。"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c013",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 15,
+        "layerFingerprint": "713ddaf820e26e025e6a18ecfff6241b6884392c121257816d029279aa1557b7",
+        "context": {
+          "before": "版本段落13以平静的一句开头。",
+          "after": "第二句记下河流与渡船旁的桥。"
+        }
+      },
+      "currentVersion": "handoff-v1"
+    },
+    {
+      "id": "change-014",
+      "kind": "translation_changed",
+      "expectedIssue": "translation_changed",
+      "expectedFallback": "candidate",
+      "expectedFallbackOffset": 14,
+      "passageId": "c014",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "随后写河",
+      "expectedOffset": 14,
+      "expectedText": "随后写河",
+      "expectedFingerprint": "3613544badefb8b0b95965d2cfc2b49c3211048d28347af90dea5177bfd13aab",
+      "expectedContext": {
+        "before": "第14版的段落从从容容起笔。",
+        "after": "随后写河与果园边上的桥。"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c014",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 14,
+        "layerFingerprint": "2c2ca620d167b081c30da562e0f43e3d32debcfd1e9c09beaf243cccbad42388",
+        "context": {
+          "before": "第14版的段落从从容容起笔。",
+          "after": "随后写河与果园边上的桥。"
+        }
+      },
+      "currentVersion": "handoff-v1"
+    },
+    {
+      "id": "change-015",
+      "kind": "translation_changed",
+      "expectedIssue": "translation_changed",
+      "expectedFallback": "candidate",
+      "expectedFallbackOffset": 15,
+      "passageId": "c015",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "第二句记下",
+      "expectedOffset": 15,
+      "expectedText": "第二句记下",
+      "expectedFingerprint": "15121b32901d786273aac79c49c3b59696ba60bc78ac132e4939991dbde79bae",
+      "expectedContext": {
+        "before": "版本段落15以平静的一句开头。",
+        "after": "第二句记下河流与书房旁的桥。"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c015",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 15,
+        "layerFingerprint": "df2b3bd68ddd6428fa17c1d5f5cbc84dac515dcbba32e2943654cd39321ef680",
+        "context": {
+          "before": "版本段落15以平静的一句开头。",
+          "after": "第二句记下河流与书房旁的桥。"
+        }
+      },
+      "currentVersion": "handoff-v1"
+    },
+    {
+      "id": "change-016",
+      "kind": "translation_changed",
+      "expectedIssue": "translation_changed",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c016",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "完全不同",
+      "expectedOffset": 11,
+      "expectedText": "旧译本第1段的内容已经完全不同。旧的上下文不会出现在新的译本里。",
+      "expectedFingerprint": "0744cd3249082188688bebc369fb69a94ee6ee9ec3db0d2776ee6086d9143b10",
+      "expectedContext": {
+        "before": "旧译本第1段的内容已经",
+        "after": "完全不同。旧的上下文不会出现在新的译本里。"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c016",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 11,
+        "layerFingerprint": "99b7782db2fba5ae76d36e8e507bb0ac5423104e78e2002a71c6cf1e86f04788",
+        "context": {
+          "before": "旧译本第1段的内容已经",
+          "after": "完全不同。旧的上下文不会出现在新的译本里。"
+        }
+      },
+      "currentVersion": "handoff-v1"
+    },
+    {
+      "id": "change-017",
+      "kind": "translation_changed",
+      "expectedIssue": "translation_changed",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c017",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "完全不同",
+      "expectedOffset": 11,
+      "expectedText": "旧译本第2段的内容已经完全不同。旧的上下文不会出现在新的译本里。",
+      "expectedFingerprint": "c0b4a5cc22e3fc5a3002108f2b806ccbb737e45084ab6c79c21cec3ab7d87d04",
+      "expectedContext": {
+        "before": "旧译本第2段的内容已经",
+        "after": "完全不同。旧的上下文不会出现在新的译本里。"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c017",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 11,
+        "layerFingerprint": "e97c6e26321f1db0e15148417591ca7486672c80919f0e12554aea8bd4505eee",
+        "context": {
+          "before": "旧译本第2段的内容已经",
+          "after": "完全不同。旧的上下文不会出现在新的译本里。"
+        }
+      },
+      "currentVersion": "handoff-v1"
+    },
+    {
+      "id": "change-018",
+      "kind": "translation_changed",
+      "expectedIssue": "translation_changed",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c018",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "完全不同",
+      "expectedOffset": 11,
+      "expectedText": "旧译本第3段的内容已经完全不同。旧的上下文不会出现在新的译本里。",
+      "expectedFingerprint": "516712fcb3d26dd8f5709444a13fc0c334daafeff7ad6a5eae708273f82078e6",
+      "expectedContext": {
+        "before": "旧译本第3段的内容已经",
+        "after": "完全不同。旧的上下文不会出现在新的译本里。"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c018",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 11,
+        "layerFingerprint": "6e234a2330b0dfc297da3b9ca714ec5c807a5b133ccf0310c2054e4bf9f2e769",
+        "context": {
+          "before": "旧译本第3段的内容已经",
+          "after": "完全不同。旧的上下文不会出现在新的译本里。"
+        }
+      },
+      "currentVersion": "handoff-v1"
+    },
+    {
+      "id": "change-019",
+      "kind": "translation_changed",
+      "expectedIssue": "translation_changed",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c019",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "完全不同",
+      "expectedOffset": 11,
+      "expectedText": "旧译本第4段的内容已经完全不同。旧的上下文不会出现在新的译本里。",
+      "expectedFingerprint": "763669fb1bcc1bfd0a517cc564c10211106a401ec5bdb43afb48a121f949f6c7",
+      "expectedContext": {
+        "before": "旧译本第4段的内容已经",
+        "after": "完全不同。旧的上下文不会出现在新的译本里。"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c019",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 11,
+        "layerFingerprint": "f0be57a8a09f645669c0ec93734b7984cc44aa142d9b433a4e50dbc876dbc586",
+        "context": {
+          "before": "旧译本第4段的内容已经",
+          "after": "完全不同。旧的上下文不会出现在新的译本里。"
+        }
+      },
+      "currentVersion": "handoff-v1"
+    },
+    {
+      "id": "change-020",
+      "kind": "translation_changed",
+      "expectedIssue": "translation_changed",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c020",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "完全不同",
+      "expectedOffset": 11,
+      "expectedText": "旧译本第5段的内容已经完全不同。旧的上下文不会出现在新的译本里。",
+      "expectedFingerprint": "029eac4d3d4c48218deb257f61b202c41a69e339b968158ac362cc3727a59f78",
+      "expectedContext": {
+        "before": "旧译本第5段的内容已经",
+        "after": "完全不同。旧的上下文不会出现在新的译本里。"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c020",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 11,
+        "layerFingerprint": "83951836761ff994efa224621a92fe977436d5f67b8a2ac036d135b648d33558",
+        "context": {
+          "before": "旧译本第5段的内容已经",
+          "after": "完全不同。旧的上下文不会出现在新的译本里。"
+        }
+      },
+      "currentVersion": "handoff-v1"
+    },
+    {
+      "id": "change-021",
+      "kind": "ambiguous_context",
+      "expectedIssue": "ambiguous_context",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c021",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "目标句在重复段落中出现了两次。",
+      "expectedOffset": 33,
+      "expectedText": "目标句在重复段落中出现了两次。",
+      "expectedFingerprint": "a281a645c2cea732d9c0ad61ff7ef928ad766be3953cd7a83632249d57df959e",
+      "expectedContext": {
+        "before": "们把场景慢慢铺开，写下港口清晨的潮声与远处山影。",
+        "after": "目标句在重复段落中出现了两次。随后作者继续描写街巷里逐渐亮起的灯光，以及行人缓慢"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c021",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 0,
+        "layerFingerprint": "a281a645c2cea732d9c0ad61ff7ef928ad766be3953cd7a83632249d57df959e",
+        "context": {
+          "before": "们把场景慢慢铺开，写下港口清晨的潮声与远处山影。",
+          "after": "目标句在重复段落中出现了两次。随后作者继续描写街巷里逐渐亮起的灯光，以及行人缓慢"
+        }
+      },
+      "currentVersion": "handoff-v1",
+      "expectedCandidates": [
+        33,
+        132
+      ]
+    },
+    {
+      "id": "change-022",
+      "kind": "ambiguous_context",
+      "expectedIssue": "ambiguous_context",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c022",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "同一段上下文在这里完整地重复了一次。",
+      "expectedOffset": 40,
+      "expectedText": "同一段上下文在这里完整地重复了一次。",
+      "expectedFingerprint": "efa36448235b766232f78f8dc00587b4fbf0cce21e80db089f72835365908e91",
+      "expectedContext": {
+        "before": "降临，又写到窗外的灯火和远处的船影渐渐清晰起来。",
+        "after": "同一段上下文在这里完整地重复了一次。接着叙述者放缓脚步，把目光移向河岸边的旧仓库"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c022",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 0,
+        "layerFingerprint": "efa36448235b766232f78f8dc00587b4fbf0cce21e80db089f72835365908e91",
+        "context": {
+          "before": "降临，又写到窗外的灯火和远处的船影渐渐清晰起来。",
+          "after": "同一段上下文在这里完整地重复了一次。接着叙述者放缓脚步，把目光移向河岸边的旧仓库"
+        }
+      },
+      "currentVersion": "handoff-v1",
+      "expectedCandidates": [
+        40,
+        149
+      ]
+    },
+    {
+      "id": "change-023",
+      "kind": "ambiguous_context",
+      "expectedIssue": "ambiguous_context",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c023",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "目标句在重复段落中出现了两次。",
+      "expectedOffset": 33,
+      "expectedText": "目标句在重复段落中出现了两次。",
+      "expectedFingerprint": "a281a645c2cea732d9c0ad61ff7ef928ad766be3953cd7a83632249d57df959e",
+      "expectedContext": {
+        "before": "们把场景慢慢铺开，写下港口清晨的潮声与远处山影。",
+        "after": "目标句在重复段落中出现了两次。随后作者继续描写街巷里逐渐亮起的灯光，以及行人缓慢"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c023",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 0,
+        "layerFingerprint": "a281a645c2cea732d9c0ad61ff7ef928ad766be3953cd7a83632249d57df959e",
+        "context": {
+          "before": "们把场景慢慢铺开，写下港口清晨的潮声与远处山影。",
+          "after": "目标句在重复段落中出现了两次。随后作者继续描写街巷里逐渐亮起的灯光，以及行人缓慢"
+        }
+      },
+      "currentVersion": "handoff-v1",
+      "expectedCandidates": [
+        33,
+        132
+      ]
+    },
+    {
+      "id": "change-024",
+      "kind": "ambiguous_context",
+      "expectedIssue": "ambiguous_context",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c024",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "同一段上下文在这里完整地重复了一次。",
+      "expectedOffset": 40,
+      "expectedText": "同一段上下文在这里完整地重复了一次。",
+      "expectedFingerprint": "efa36448235b766232f78f8dc00587b4fbf0cce21e80db089f72835365908e91",
+      "expectedContext": {
+        "before": "降临，又写到窗外的灯火和远处的船影渐渐清晰起来。",
+        "after": "同一段上下文在这里完整地重复了一次。接着叙述者放缓脚步，把目光移向河岸边的旧仓库"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c024",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 0,
+        "layerFingerprint": "efa36448235b766232f78f8dc00587b4fbf0cce21e80db089f72835365908e91",
+        "context": {
+          "before": "降临，又写到窗外的灯火和远处的船影渐渐清晰起来。",
+          "after": "同一段上下文在这里完整地重复了一次。接着叙述者放缓脚步，把目光移向河岸边的旧仓库"
+        }
+      },
+      "currentVersion": "handoff-v1",
+      "expectedCandidates": [
+        40,
+        149
+      ]
+    },
+    {
+      "id": "change-025",
+      "kind": "ambiguous_context",
+      "expectedIssue": "ambiguous_context",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c025",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "目标句在重复段落中出现了两次。",
+      "expectedOffset": 33,
+      "expectedText": "目标句在重复段落中出现了两次。",
+      "expectedFingerprint": "a281a645c2cea732d9c0ad61ff7ef928ad766be3953cd7a83632249d57df959e",
+      "expectedContext": {
+        "before": "们把场景慢慢铺开，写下港口清晨的潮声与远处山影。",
+        "after": "目标句在重复段落中出现了两次。随后作者继续描写街巷里逐渐亮起的灯光，以及行人缓慢"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c025",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 0,
+        "layerFingerprint": "a281a645c2cea732d9c0ad61ff7ef928ad766be3953cd7a83632249d57df959e",
+        "context": {
+          "before": "们把场景慢慢铺开，写下港口清晨的潮声与远处山影。",
+          "after": "目标句在重复段落中出现了两次。随后作者继续描写街巷里逐渐亮起的灯光，以及行人缓慢"
+        }
+      },
+      "currentVersion": "handoff-v1",
+      "expectedCandidates": [
+        33,
+        132
+      ]
+    },
+    {
+      "id": "change-026",
+      "kind": "ambiguous_context",
+      "expectedIssue": "ambiguous_context",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c026",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "同一段上下文在这里完整地重复了一次。",
+      "expectedOffset": 40,
+      "expectedText": "同一段上下文在这里完整地重复了一次。",
+      "expectedFingerprint": "efa36448235b766232f78f8dc00587b4fbf0cce21e80db089f72835365908e91",
+      "expectedContext": {
+        "before": "降临，又写到窗外的灯火和远处的船影渐渐清晰起来。",
+        "after": "同一段上下文在这里完整地重复了一次。接着叙述者放缓脚步，把目光移向河岸边的旧仓库"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c026",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 0,
+        "layerFingerprint": "efa36448235b766232f78f8dc00587b4fbf0cce21e80db089f72835365908e91",
+        "context": {
+          "before": "降临，又写到窗外的灯火和远处的船影渐渐清晰起来。",
+          "after": "同一段上下文在这里完整地重复了一次。接着叙述者放缓脚步，把目光移向河岸边的旧仓库"
+        }
+      },
+      "currentVersion": "handoff-v1",
+      "expectedCandidates": [
+        40,
+        149
+      ]
+    },
+    {
+      "id": "change-027",
+      "kind": "ambiguous_context",
+      "expectedIssue": "ambiguous_context",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c027",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "目标句在重复段落中出现了两次。",
+      "expectedOffset": 33,
+      "expectedText": "目标句在重复段落中出现了两次。",
+      "expectedFingerprint": "a281a645c2cea732d9c0ad61ff7ef928ad766be3953cd7a83632249d57df959e",
+      "expectedContext": {
+        "before": "们把场景慢慢铺开，写下港口清晨的潮声与远处山影。",
+        "after": "目标句在重复段落中出现了两次。随后作者继续描写街巷里逐渐亮起的灯光，以及行人缓慢"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c027",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 0,
+        "layerFingerprint": "a281a645c2cea732d9c0ad61ff7ef928ad766be3953cd7a83632249d57df959e",
+        "context": {
+          "before": "们把场景慢慢铺开，写下港口清晨的潮声与远处山影。",
+          "after": "目标句在重复段落中出现了两次。随后作者继续描写街巷里逐渐亮起的灯光，以及行人缓慢"
+        }
+      },
+      "currentVersion": "handoff-v1",
+      "expectedCandidates": [
+        33,
+        132
+      ]
+    },
+    {
+      "id": "change-028",
+      "kind": "ambiguous_context",
+      "expectedIssue": "ambiguous_context",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c028",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "同一段上下文在这里完整地重复了一次。",
+      "expectedOffset": 40,
+      "expectedText": "同一段上下文在这里完整地重复了一次。",
+      "expectedFingerprint": "efa36448235b766232f78f8dc00587b4fbf0cce21e80db089f72835365908e91",
+      "expectedContext": {
+        "before": "降临，又写到窗外的灯火和远处的船影渐渐清晰起来。",
+        "after": "同一段上下文在这里完整地重复了一次。接着叙述者放缓脚步，把目光移向河岸边的旧仓库"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c028",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 0,
+        "layerFingerprint": "efa36448235b766232f78f8dc00587b4fbf0cce21e80db089f72835365908e91",
+        "context": {
+          "before": "降临，又写到窗外的灯火和远处的船影渐渐清晰起来。",
+          "after": "同一段上下文在这里完整地重复了一次。接着叙述者放缓脚步，把目光移向河岸边的旧仓库"
+        }
+      },
+      "currentVersion": "handoff-v1",
+      "expectedCandidates": [
+        40,
+        149
+      ]
+    },
+    {
+      "id": "change-029",
+      "kind": "ambiguous_context",
+      "expectedIssue": "ambiguous_context",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c029",
+      "layer": "literal",
+      "targetLanguage": "zh",
+      "quote": "目标句在重复段落中出现了两次。",
+      "expectedOffset": 33,
+      "expectedText": "目标句在重复段落中出现了两次。",
+      "expectedFingerprint": "a281a645c2cea732d9c0ad61ff7ef928ad766be3953cd7a83632249d57df959e",
+      "expectedContext": {
+        "before": "们把场景慢慢铺开，写下港口清晨的潮声与远处山影。",
+        "after": "目标句在重复段落中出现了两次。随后作者继续描写街巷里逐渐亮起的灯光，以及行人缓慢"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c029",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "literal",
+        "locatorVersion": 2,
+        "layer": "literal",
+        "targetLanguage": "zh",
+        "layerOffset": 0,
+        "layerFingerprint": "a281a645c2cea732d9c0ad61ff7ef928ad766be3953cd7a83632249d57df959e",
+        "context": {
+          "before": "们把场景慢慢铺开，写下港口清晨的潮声与远处山影。",
+          "after": "目标句在重复段落中出现了两次。随后作者继续描写街巷里逐渐亮起的灯光，以及行人缓慢"
+        }
+      },
+      "currentVersion": "handoff-v1",
+      "expectedCandidates": [
+        33,
+        132
+      ]
+    },
+    {
+      "id": "change-030",
+      "kind": "ambiguous_context",
+      "expectedIssue": "ambiguous_context",
+      "expectedFallback": "paragraph",
+      "expectedFallbackOffset": 0,
+      "passageId": "c030",
+      "layer": "interpretive",
+      "targetLanguage": "zh",
+      "quote": "同一段上下文在这里完整地重复了一次。",
+      "expectedOffset": 40,
+      "expectedText": "同一段上下文在这里完整地重复了一次。",
+      "expectedFingerprint": "efa36448235b766232f78f8dc00587b4fbf0cce21e80db089f72835365908e91",
+      "expectedContext": {
+        "before": "降临，又写到窗外的灯火和远处的船影渐渐清晰起来。",
+        "after": "同一段上下文在这里完整地重复了一次。接着叙述者放缓脚步，把目光移向河岸边的旧仓库"
+      },
+      "payload": {
+        "chapterId": "ch01",
+        "passageId": "c030",
+        "contentVersion": "handoff-v1",
+        "offset": 0,
+        "withinParagraph": 0,
+        "mode": "zh",
+        "variant": "interpretive",
+        "locatorVersion": 2,
+        "layer": "interpretive",
+        "targetLanguage": "zh",
+        "layerOffset": 0,
+        "layerFingerprint": "efa36448235b766232f78f8dc00587b4fbf0cce21e80db089f72835365908e91",
+        "context": {
+          "before": "降临，又写到窗外的灯火和远处的船影渐渐清晰起来。",
+          "after": "同一段上下文在这里完整地重复了一次。接着叙述者放缓脚步，把目光移向河岸边的旧仓库"
+        }
+      },
+      "currentVersion": "handoff-v1",
+      "expectedCandidates": [
+        40,
+        149
+      ]
+    }
+  ],
+  "directed": {
+    "web->ios": [
+      {
+        "run": 1,
+        "scenario": "long-paragraph",
+        "sampleId": "same-001"
+      },
+      {
+        "run": 2,
+        "scenario": "long-paragraph",
+        "sampleId": "same-004"
+      },
+      {
+        "run": 3,
+        "scenario": "long-paragraph",
+        "sampleId": "same-007"
+      },
+      {
+        "run": 4,
+        "scenario": "long-paragraph",
+        "sampleId": "same-010"
+      },
+      {
+        "run": 5,
+        "scenario": "long-paragraph",
+        "sampleId": "same-013"
+      },
+      {
+        "run": 6,
+        "scenario": "reflow",
+        "sampleId": "same-032"
+      },
+      {
+        "run": 7,
+        "scenario": "reflow",
+        "sampleId": "same-035"
+      },
+      {
+        "run": 8,
+        "scenario": "reflow",
+        "sampleId": "same-038"
+      },
+      {
+        "run": 9,
+        "scenario": "reflow",
+        "sampleId": "same-041"
+      },
+      {
+        "run": 10,
+        "scenario": "reflow",
+        "sampleId": "same-044"
+      },
+      {
+        "run": 11,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-063"
+      },
+      {
+        "run": 12,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-066"
+      },
+      {
+        "run": 13,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-069"
+      },
+      {
+        "run": 14,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-072"
+      },
+      {
+        "run": 15,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-075"
+      },
+      {
+        "run": 16,
+        "scenario": "offline-conflict",
+        "sampleId": "same-001",
+        "newerSampleId": "same-034",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 17,
+        "scenario": "offline-conflict",
+        "sampleId": "same-004",
+        "newerSampleId": "same-040",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 18,
+        "scenario": "offline-conflict",
+        "sampleId": "same-007",
+        "newerSampleId": "same-046",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 19,
+        "scenario": "offline-conflict",
+        "sampleId": "same-010",
+        "newerSampleId": "same-052",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 20,
+        "scenario": "offline-conflict",
+        "sampleId": "same-013",
+        "newerSampleId": "same-058",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      }
+    ],
+    "web->mac": [
+      {
+        "run": 1,
+        "scenario": "long-paragraph",
+        "sampleId": "same-002"
+      },
+      {
+        "run": 2,
+        "scenario": "long-paragraph",
+        "sampleId": "same-005"
+      },
+      {
+        "run": 3,
+        "scenario": "long-paragraph",
+        "sampleId": "same-008"
+      },
+      {
+        "run": 4,
+        "scenario": "long-paragraph",
+        "sampleId": "same-011"
+      },
+      {
+        "run": 5,
+        "scenario": "long-paragraph",
+        "sampleId": "same-014"
+      },
+      {
+        "run": 6,
+        "scenario": "reflow",
+        "sampleId": "same-033"
+      },
+      {
+        "run": 7,
+        "scenario": "reflow",
+        "sampleId": "same-036"
+      },
+      {
+        "run": 8,
+        "scenario": "reflow",
+        "sampleId": "same-039"
+      },
+      {
+        "run": 9,
+        "scenario": "reflow",
+        "sampleId": "same-042"
+      },
+      {
+        "run": 10,
+        "scenario": "reflow",
+        "sampleId": "same-045"
+      },
+      {
+        "run": 11,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-064"
+      },
+      {
+        "run": 12,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-067"
+      },
+      {
+        "run": 13,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-070"
+      },
+      {
+        "run": 14,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-073"
+      },
+      {
+        "run": 15,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-076"
+      },
+      {
+        "run": 16,
+        "scenario": "offline-conflict",
+        "sampleId": "same-004",
+        "newerSampleId": "same-037",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 17,
+        "scenario": "offline-conflict",
+        "sampleId": "same-007",
+        "newerSampleId": "same-043",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 18,
+        "scenario": "offline-conflict",
+        "sampleId": "same-010",
+        "newerSampleId": "same-049",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 19,
+        "scenario": "offline-conflict",
+        "sampleId": "same-013",
+        "newerSampleId": "same-055",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 20,
+        "scenario": "offline-conflict",
+        "sampleId": "same-016",
+        "newerSampleId": "same-031",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      }
+    ],
+    "ios->web": [
+      {
+        "run": 1,
+        "scenario": "long-paragraph",
+        "sampleId": "same-003"
+      },
+      {
+        "run": 2,
+        "scenario": "long-paragraph",
+        "sampleId": "same-006"
+      },
+      {
+        "run": 3,
+        "scenario": "long-paragraph",
+        "sampleId": "same-009"
+      },
+      {
+        "run": 4,
+        "scenario": "long-paragraph",
+        "sampleId": "same-012"
+      },
+      {
+        "run": 5,
+        "scenario": "long-paragraph",
+        "sampleId": "same-015"
+      },
+      {
+        "run": 6,
+        "scenario": "reflow",
+        "sampleId": "same-034"
+      },
+      {
+        "run": 7,
+        "scenario": "reflow",
+        "sampleId": "same-037"
+      },
+      {
+        "run": 8,
+        "scenario": "reflow",
+        "sampleId": "same-040"
+      },
+      {
+        "run": 9,
+        "scenario": "reflow",
+        "sampleId": "same-043"
+      },
+      {
+        "run": 10,
+        "scenario": "reflow",
+        "sampleId": "same-046"
+      },
+      {
+        "run": 11,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-065"
+      },
+      {
+        "run": 12,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-068"
+      },
+      {
+        "run": 13,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-071"
+      },
+      {
+        "run": 14,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-074"
+      },
+      {
+        "run": 15,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-077"
+      },
+      {
+        "run": 16,
+        "scenario": "offline-conflict",
+        "sampleId": "same-007",
+        "newerSampleId": "same-040",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 17,
+        "scenario": "offline-conflict",
+        "sampleId": "same-010",
+        "newerSampleId": "same-046",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 18,
+        "scenario": "offline-conflict",
+        "sampleId": "same-013",
+        "newerSampleId": "same-052",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 19,
+        "scenario": "offline-conflict",
+        "sampleId": "same-016",
+        "newerSampleId": "same-058",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 20,
+        "scenario": "offline-conflict",
+        "sampleId": "same-019",
+        "newerSampleId": "same-034",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      }
+    ],
+    "ios->mac": [
+      {
+        "run": 1,
+        "scenario": "long-paragraph",
+        "sampleId": "same-004"
+      },
+      {
+        "run": 2,
+        "scenario": "long-paragraph",
+        "sampleId": "same-007"
+      },
+      {
+        "run": 3,
+        "scenario": "long-paragraph",
+        "sampleId": "same-010"
+      },
+      {
+        "run": 4,
+        "scenario": "long-paragraph",
+        "sampleId": "same-013"
+      },
+      {
+        "run": 5,
+        "scenario": "long-paragraph",
+        "sampleId": "same-016"
+      },
+      {
+        "run": 6,
+        "scenario": "reflow",
+        "sampleId": "same-035"
+      },
+      {
+        "run": 7,
+        "scenario": "reflow",
+        "sampleId": "same-038"
+      },
+      {
+        "run": 8,
+        "scenario": "reflow",
+        "sampleId": "same-041"
+      },
+      {
+        "run": 9,
+        "scenario": "reflow",
+        "sampleId": "same-044"
+      },
+      {
+        "run": 10,
+        "scenario": "reflow",
+        "sampleId": "same-047"
+      },
+      {
+        "run": 11,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-066"
+      },
+      {
+        "run": 12,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-069"
+      },
+      {
+        "run": 13,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-072"
+      },
+      {
+        "run": 14,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-075"
+      },
+      {
+        "run": 15,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-078"
+      },
+      {
+        "run": 16,
+        "scenario": "offline-conflict",
+        "sampleId": "same-010",
+        "newerSampleId": "same-043",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 17,
+        "scenario": "offline-conflict",
+        "sampleId": "same-013",
+        "newerSampleId": "same-049",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 18,
+        "scenario": "offline-conflict",
+        "sampleId": "same-016",
+        "newerSampleId": "same-055",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 19,
+        "scenario": "offline-conflict",
+        "sampleId": "same-019",
+        "newerSampleId": "same-031",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 20,
+        "scenario": "offline-conflict",
+        "sampleId": "same-022",
+        "newerSampleId": "same-037",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      }
+    ],
+    "mac->web": [
+      {
+        "run": 1,
+        "scenario": "long-paragraph",
+        "sampleId": "same-005"
+      },
+      {
+        "run": 2,
+        "scenario": "long-paragraph",
+        "sampleId": "same-008"
+      },
+      {
+        "run": 3,
+        "scenario": "long-paragraph",
+        "sampleId": "same-011"
+      },
+      {
+        "run": 4,
+        "scenario": "long-paragraph",
+        "sampleId": "same-014"
+      },
+      {
+        "run": 5,
+        "scenario": "long-paragraph",
+        "sampleId": "same-017"
+      },
+      {
+        "run": 6,
+        "scenario": "reflow",
+        "sampleId": "same-036"
+      },
+      {
+        "run": 7,
+        "scenario": "reflow",
+        "sampleId": "same-039"
+      },
+      {
+        "run": 8,
+        "scenario": "reflow",
+        "sampleId": "same-042"
+      },
+      {
+        "run": 9,
+        "scenario": "reflow",
+        "sampleId": "same-045"
+      },
+      {
+        "run": 10,
+        "scenario": "reflow",
+        "sampleId": "same-048"
+      },
+      {
+        "run": 11,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-067"
+      },
+      {
+        "run": 12,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-070"
+      },
+      {
+        "run": 13,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-073"
+      },
+      {
+        "run": 14,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-076"
+      },
+      {
+        "run": 15,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-079"
+      },
+      {
+        "run": 16,
+        "scenario": "offline-conflict",
+        "sampleId": "same-013",
+        "newerSampleId": "same-046",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 17,
+        "scenario": "offline-conflict",
+        "sampleId": "same-016",
+        "newerSampleId": "same-052",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 18,
+        "scenario": "offline-conflict",
+        "sampleId": "same-019",
+        "newerSampleId": "same-058",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 19,
+        "scenario": "offline-conflict",
+        "sampleId": "same-022",
+        "newerSampleId": "same-034",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 20,
+        "scenario": "offline-conflict",
+        "sampleId": "same-025",
+        "newerSampleId": "same-040",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      }
+    ],
+    "mac->ios": [
+      {
+        "run": 1,
+        "scenario": "long-paragraph",
+        "sampleId": "same-006"
+      },
+      {
+        "run": 2,
+        "scenario": "long-paragraph",
+        "sampleId": "same-009"
+      },
+      {
+        "run": 3,
+        "scenario": "long-paragraph",
+        "sampleId": "same-012"
+      },
+      {
+        "run": 4,
+        "scenario": "long-paragraph",
+        "sampleId": "same-015"
+      },
+      {
+        "run": 5,
+        "scenario": "long-paragraph",
+        "sampleId": "same-018"
+      },
+      {
+        "run": 6,
+        "scenario": "reflow",
+        "sampleId": "same-037"
+      },
+      {
+        "run": 7,
+        "scenario": "reflow",
+        "sampleId": "same-040"
+      },
+      {
+        "run": 8,
+        "scenario": "reflow",
+        "sampleId": "same-043"
+      },
+      {
+        "run": 9,
+        "scenario": "reflow",
+        "sampleId": "same-046"
+      },
+      {
+        "run": 10,
+        "scenario": "reflow",
+        "sampleId": "same-049"
+      },
+      {
+        "run": 11,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-068"
+      },
+      {
+        "run": 12,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-071"
+      },
+      {
+        "run": 13,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-074"
+      },
+      {
+        "run": 14,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-077"
+      },
+      {
+        "run": 15,
+        "scenario": "repeated-sentence",
+        "sampleId": "same-080"
+      },
+      {
+        "run": 16,
+        "scenario": "offline-conflict",
+        "sampleId": "same-016",
+        "newerSampleId": "same-049",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 17,
+        "scenario": "offline-conflict",
+        "sampleId": "same-019",
+        "newerSampleId": "same-055",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 18,
+        "scenario": "offline-conflict",
+        "sampleId": "same-022",
+        "newerSampleId": "same-031",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 19,
+        "scenario": "offline-conflict",
+        "sampleId": "same-025",
+        "newerSampleId": "same-037",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      },
+      {
+        "run": 20,
+        "scenario": "offline-conflict",
+        "sampleId": "same-028",
+        "newerSampleId": "same-043",
+        "expectedOutcome": "keep-newer",
+        "recoveryPath": "stale-write-409+retain-incoming"
+      }
+    ]
+  }
+}
