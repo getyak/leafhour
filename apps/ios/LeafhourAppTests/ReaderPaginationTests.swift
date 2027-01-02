@@ -19,6 +19,44 @@ import LeafhourCore
 
 @MainActor private final class PDFPageEventLog { var indices: [Int] = []; var selectionChanges = 0; var selectionStrings: [String] = [] }
 
+@MainActor private final class OneFrameProbe: NSObject {
+    private var continuation: CheckedContinuation<CFTimeInterval, Never>?
+    private var link: CADisplayLink?
+    func next() async -> CFTimeInterval {
+        await withCheckedContinuation { continuation in
+            self.continuation = continuation
+            let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
+            self.link = link
+            link.add(to: .main, forMode: .common)
+        }
+    }
+    @objc private func tick(_ link: CADisplayLink) {
+        let time = link.timestamp
+        link.invalidate(); self.link = nil
+        let continuation = self.continuation
+        self.continuation = nil
+        continuation?.resume(returning: time)
+    }
+}
+
+@MainActor private final class PageReplayRecorder {
+    var chapter = 0, page = 0, commits = 0, progress = 0
+    let chapterPages: Int
+    init(chapterPages: Int = 4) { self.chapterPages = chapterPages }
+    @discardableResult func advance(_ direction: ReaderPageDirection) -> Bool {
+        let delta = direction == .next ? 1 : -1
+        let next = page + delta
+        if next < 0 {
+            guard chapter > 0 else { return false }
+            chapter -= 1; page = chapterPages - 1
+        } else if next >= chapterPages {
+            chapter += 1; page = 0
+        } else { page = next }
+        commits += 1; progress += 1
+        return true
+    }
+}
+
 @MainActor private final class ReaderFrameProbe: NSObject {
     var intervals: [Double] = []
     var displayPeriods: [Double] = []
@@ -1588,5 +1626,186 @@ final class ReaderPaginationTests: XCTestCase {
         XCTAssertEqual(view.document?.index(for: visiblePage), 0)
         XCTAssertEqual(Double(view.convert(readablePoint, to: visiblePage).y), try XCTUnwrap(saved.pageY), accuracy: max(3, Double(2 / view.scaleFactor)), "The saved coordinate must also be physically visible, not merely left unchanged in state")
         coordinator.invalidate(); _ = await session.flush()
+    }
+
+    func testLongDragPullbackCancelsForPreviewReducedMotionAndNoAnimationPaths() {
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 390, height: 700))
+        for preview in [true, false] {
+            var turns: [ReaderPageDirection] = [], endings: [Bool] = []
+            let handler = ReaderPageTurnGestureHandler(view: view, blocked: { false }, onTurn: { turns.append($0) })
+            if preview {
+                handler.onBegin = { _ in true }; handler.onChange = { _ in }; handler.onEnd = { endings.append($0) }
+            } else {
+                handler.onBegin = { _ in false }
+            }
+            handler.complete(state: .began, translation: CGPoint(x: -20, y: 0), velocity: CGPoint(x: -600, y: 0))
+            handler.complete(state: .changed, translation: CGPoint(x: -320, y: 0), velocity: CGPoint(x: -600, y: 0))
+            handler.complete(state: .ended, translation: CGPoint(x: -300, y: 0), velocity: CGPoint(x: 400, y: 0))
+            XCTAssertTrue(turns.isEmpty, preview ? "interactive pullback" : "reduced-motion/no-animation pullback")
+            if preview { XCTAssertEqual(endings, [false]) }
+            handler.complete(state: .ended, translation: CGPoint(x: -300, y: 0), velocity: CGPoint(x: 400, y: 0))
+            XCTAssertTrue(turns.isEmpty, "a completed drag cannot commit twice")
+            handler.invalidate()
+        }
+    }
+
+    func testPreviewAndFallbackCommitTheSameDeliberateDragAndFlickOnce() {
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 390, height: 700))
+        for preview in [true, false] {
+            var turns: [ReaderPageDirection] = [], endings: [Bool] = [], changes: [CGFloat] = []
+            let handler = ReaderPageTurnGestureHandler(view: view, blocked: { false }, onTurn: { turns.append($0) })
+            handler.onBegin = { _ in preview }
+            handler.onChange = { changes.append($0) }
+            handler.onEnd = { endings.append($0) }
+            handler.complete(state: .began, translation: CGPoint(x: -20, y: 0), velocity: CGPoint(x: -600, y: 0))
+            handler.complete(state: .changed, translation: CGPoint(x: -230, y: 0), velocity: CGPoint(x: -600, y: 0))
+            handler.complete(state: .ended, translation: CGPoint(x: -230, y: 0), velocity: CGPoint(x: -600, y: 0))
+            XCTAssertEqual(turns, preview ? [] : [.next])
+            XCTAssertEqual(endings, preview ? [true] : [])
+            // A fast 80pt flick commits in both paths, once.
+            handler.complete(state: .began, translation: CGPoint(x: -10, y: 0), velocity: CGPoint(x: -900, y: 0))
+            handler.complete(state: .ended, translation: CGPoint(x: -80, y: 0), velocity: CGPoint(x: -1600, y: 0))
+            XCTAssertEqual(turns, preview ? [] : [.next, .next])
+            XCTAssertEqual(endings, preview ? [true, true] : [])
+            if preview { XCTAssertGreaterThan(changes.count, 0) }
+            handler.invalidate()
+        }
+    }
+
+    func testPageTurnReplaySixClassesFiftyTimesMatchesOrderAndProgress() {
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 390, height: 700))
+        var passed = 0, misTurns = 0, duplicateSubmits = 0, cancelWrites = 0
+        for iteration in 0..<50 {
+            // 1. light flick
+            do {
+                let recorder = PageReplayRecorder()
+                var held: ReaderPageDirection = .next
+                let handler = ReaderPageTurnGestureHandler(view: view, blocked: { false }, onTurn: { _ in })
+                handler.onBegin = { direction in held = direction; return true }
+                handler.onChange = { _ in }
+                handler.onEnd = { commit in if commit { recorder.advance(held) } }
+                handler.complete(state: .began, translation: CGPoint(x: -10, y: 0), velocity: CGPoint(x: -900, y: 0))
+                handler.complete(state: .ended, translation: CGPoint(x: -80, y: 0), velocity: CGPoint(x: -1600, y: 0))
+                handler.complete(state: .ended, translation: CGPoint(x: -80, y: 0), velocity: CGPoint(x: -1600, y: 0))
+                if recorder.chapter == 0, recorder.page == 1, recorder.commits == 1, recorder.progress == 1 { passed += 1 }
+                else { misTurns += 1 }
+                handler.invalidate()
+            }
+            // 2. pullback after a long drag
+            do {
+                let recorder = PageReplayRecorder()
+                var held: ReaderPageDirection = .next
+                let handler = ReaderPageTurnGestureHandler(view: view, blocked: { false }, onTurn: { _ in })
+                handler.onBegin = { direction in held = direction; return true }
+                handler.onChange = { _ in }
+                handler.onEnd = { commit in if commit { recorder.advance(held) } }
+                handler.complete(state: .began, translation: CGPoint(x: -20, y: 0), velocity: CGPoint(x: -600, y: 0))
+                handler.complete(state: .changed, translation: CGPoint(x: -320, y: 0), velocity: CGPoint(x: -600, y: 0))
+                handler.complete(state: .ended, translation: CGPoint(x: -300, y: 0), velocity: CGPoint(x: 400, y: 0))
+                handler.complete(state: .ended, translation: CGPoint(x: -300, y: 0), velocity: CGPoint(x: 400, y: 0))
+                if recorder.commits == 0, recorder.progress == 0, recorder.page == 0 { passed += 1 }
+                else { cancelWrites += 1 }
+                handler.invalidate()
+            }
+            // 3. consecutive independent turns
+            do {
+                let recorder = PageReplayRecorder()
+                var held: ReaderPageDirection = .next
+                let handler = ReaderPageTurnGestureHandler(view: view, blocked: { false }, onTurn: { _ in })
+                handler.onBegin = { direction in held = direction; return true }
+                handler.onChange = { _ in }
+                handler.onEnd = { commit in if commit { recorder.advance(held) } }
+                for _ in 0..<3 {
+                    handler.complete(state: .began, translation: CGPoint(x: -10, y: 0), velocity: CGPoint(x: -900, y: 0))
+                    handler.complete(state: .ended, translation: CGPoint(x: -80, y: 0), velocity: CGPoint(x: -1600, y: 0))
+                }
+                if recorder.page == 3, recorder.commits == 3, recorder.progress == 3 { passed += 1 }
+                else { duplicateSubmits += 1 }
+                handler.invalidate()
+            }
+            // 4. cross-chapter turn
+            do {
+                let recorder = PageReplayRecorder()
+                recorder.page = recorder.chapterPages - 1
+                var held: ReaderPageDirection = .next
+                let preview = iteration % 2 == 0
+                let handler = ReaderPageTurnGestureHandler(view: view, blocked: { false }, onTurn: { direction in recorder.advance(direction) })
+                handler.onBegin = { direction in held = direction; return preview }
+                handler.onChange = { _ in }
+                handler.onEnd = { commit in if commit { recorder.advance(held) } }
+                handler.complete(state: .began, translation: CGPoint(x: -10, y: 0), velocity: CGPoint(x: -900, y: 0))
+                handler.complete(state: .ended, translation: CGPoint(x: -90, y: 0), velocity: CGPoint(x: -1200, y: 0))
+                if recorder.chapter == 1, recorder.page == 0, recorder.commits == 1, recorder.progress == 1 { passed += 1 }
+                else { misTurns += 1 }
+                handler.invalidate()
+            }
+            // 5. active selection blocks the drag and writes nothing
+            do {
+                let recorder = PageReplayRecorder()
+                var selected = true
+                let handler = ReaderPageTurnGestureHandler(view: view, blocked: { selected }, onTurn: { direction in recorder.advance(direction) })
+                handler.onBegin = { _ in
+                    if selected { return false }
+                    return true
+                }
+                handler.onEnd = { commit in if commit { recorder.advance(.next) } }
+                handler.complete(state: .began, translation: CGPoint(x: -20, y: 0), velocity: CGPoint(x: -600, y: 0))
+                handler.complete(state: .changed, translation: CGPoint(x: -320, y: 0), velocity: CGPoint(x: -600, y: 0))
+                handler.complete(state: .ended, translation: CGPoint(x: -300, y: 0), velocity: CGPoint(x: 400, y: 0))
+                if selected, recorder.commits == 0, recorder.progress == 0, recorder.page == 0 { passed += 1 }
+                else { misTurns += 1 }
+                selected = false
+                handler.invalidate()
+            }
+            // 6. reduced motion / no animation fallback uses the same decisions
+            do {
+                let recorder = PageReplayRecorder()
+                let handler = ReaderPageTurnGestureHandler(view: view, blocked: { false }, onTurn: { direction in recorder.advance(direction) })
+                handler.onBegin = { _ in false }
+                handler.complete(state: .began, translation: CGPoint(x: -10, y: 0), velocity: CGPoint(x: -900, y: 0))
+                handler.complete(state: .ended, translation: CGPoint(x: -80, y: 0), velocity: CGPoint(x: -1600, y: 0))
+                handler.complete(state: .began, translation: CGPoint(x: -20, y: 0), velocity: CGPoint(x: -600, y: 0))
+                handler.complete(state: .changed, translation: CGPoint(x: -320, y: 0), velocity: CGPoint(x: -600, y: 0))
+                handler.complete(state: .ended, translation: CGPoint(x: -300, y: 0), velocity: CGPoint(x: 400, y: 0))
+                if recorder.page == 1, recorder.commits == 1, recorder.progress == 1 { passed += 1 }
+                else { cancelWrites += 1 }
+                handler.invalidate()
+            }
+        }
+        XCTAssertEqual(passed, 300)
+        XCTAssertEqual(misTurns, 0)
+        XCTAssertEqual(duplicateSubmits, 0)
+        XCTAssertEqual(cancelWrites, 0)
+    }
+
+    func testDragInputToFirstInteractiveFrameStaysWithinBudget() async throws {
+        let source = (0..<60).map { "Witness paragraph \($0). " + String(repeating: "Readable source with 中文 and café. ", count: 8) }.joined(separator: "\n\n")
+        let session = try await session(source: source)
+        session.state.preferences.navigationMode = .paged
+        session.state.preferences.pageAnimation = .slide
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState == .foregroundActive })
+        let (view, coordinator) = await text(session, scene: scene)
+        coordinator.configurePageGesture(view)
+        let handler = try XCTUnwrap(coordinator.pageTurn)
+        _ = image(of: view)
+        var samples: [Double] = []
+        let probe = OneFrameProbe()
+        for _ in 0..<50 {
+            let started = CACurrentMediaTime()
+            handler.complete(state: .began, translation: CGPoint(x: -20, y: 0), velocity: CGPoint(x: -600, y: 0))
+            let frame = await probe.next()
+            samples.append((frame - started) * 1000)
+            coordinator.cancelHeldPageDrag()
+            await drain(); await drain()
+        }
+        let sorted = samples.sorted()
+        let p95 = sorted[Int(Double(sorted.count - 1) * 0.95)]
+        let metrics: [String: Any] = ["platform": "shared iOS Simulator", "samples": samples.count,
+            "inputToFirstFrameMs": samples, "p95Ms": p95, "physicalDeviceAcceptance": false]
+        let attachment = XCTAttachment(data: try JSONSerialization.data(withJSONObject: metrics, options: [.prettyPrinted, .sortedKeys]), uniformTypeIdentifier: "public.json")
+        attachment.name = "Page turn input-to-first-frame metrics"; attachment.lifetime = .keepAlways; add(attachment)
+        print("PAGE_TURN_FIRST_FRAME_P95_MS \(p95)")
+        XCTAssertLessThanOrEqual(p95, 50, "Drag input to first interactive frame exceeded 50ms: p95=\(p95)")
+        _ = await session.flush()
     }
 }

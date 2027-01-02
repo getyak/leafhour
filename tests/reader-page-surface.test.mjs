@@ -13,11 +13,11 @@ class Element extends EventTarget{
   releasePointerCapture(){this.capture=null;}
   remove(){if(this.parentElement)this.parentElement.children=this.parentElement.children.filter(n=>n!==this);}
 }
-function fixture({boundary=false,reduced=false}={}){
-  const host=new Element(),viewport=new Element(),text={cloneNode:()=>assert.fail('fallback must not clone text'),querySelectorAll:()=>[],textContent:'x'.repeat(230000)};host.append(viewport);
+function fixture({boundary=false,reduced=false,width=640}={}){
+  const host=new Element(),viewport=new Element(),text={cloneNode:()=>assert.fail('fallback must not clone text'),querySelectorAll:()=>[],textContent:'x'.repeat(230000)};host.clientWidth=width;host.append(viewport);
   let frames=0;const commits=[],provenance=[],view=Object.assign(new EventTarget(),{getSelection:()=>'',matchMedia:()=>({matches:reduced}),requestAnimationFrame:()=>{frames++;},cancelAnimationFrame(){},performance:{now:()=>1}});
   const document=Object.assign(new EventTarget(),{hidden:false,defaultView:view,createElement:()=>new Element()});
-  const surface=mountReaderPageSurface({document,viewport,text,getGeometry:()=>({active:true,page:0,count:boundary?1:3,columns:1,gap:40,step:680,previous:false,next:true}),onTurn:(d,source)=>{commits.push(d);provenance.push(source?.trusted===true);}});
+  const surface=mountReaderPageSurface({document,viewport,text,getGeometry:()=>({active:true,page:0,count:boundary?1:3,columns:1,gap:40,step:680,previous:false,next:true}),onTurn:(d,source)=>{commits.push(d);provenance.push(source?.trusted===true);return true;}});
   const handle=host.children.find(n=>n.className==='paper-turn-handle is-next');
   function event(type,x,time,{trusted=false}={}){if(trusted){for(const fn of handle.handlers.get(type)||[])fn({type,isTrusted:true,button:0,isPrimary:true,pointerId:7,clientX:x,timeStamp:time,preventDefault(){}});return;}const e=new Event(type,{cancelable:true});Object.assign(e,{button:0,isPrimary:true,pointerId:7,clientX:x});Object.defineProperty(e,'timeStamp',{value:time});handle.dispatchEvent(e);}
   return {surface,commits,provenance,event,get frames(){return frames;}};
@@ -62,4 +62,25 @@ test('keyboard commits each spread immediately and retires the old paper on inte
   assert.equal(surface.keyboardTurn(-1,{trusted:true}),false);
   assert.equal(commits.length,2);
   surface.dispose();
+});
+test('390px: a 320px drag with a 20px pullback in the last 50ms cancels without committing',()=>{
+  const f=fixture({width:390});
+  f.event('pointerdown',370,1);f.event('pointermove',50,401);f.event('pointermove',70,451);f.event('pointerup',70,456);
+  assert.deepEqual(f.commits,[]);f.surface.dispose();
+});
+test('390px: the same pullback cancels with reduced motion and in the snapshot fallback',()=>{
+  const f=fixture({width:390,reduced:true});
+  f.event('pointerdown',370,1);f.event('pointermove',50,401);f.event('pointermove',70,451);f.event('pointerup',70,456);
+  assert.deepEqual(f.commits,[]);f.surface.dispose();
+});
+test('390px: a slow 80px drag returns while a fast 80px flick commits once',()=>{
+  const f=fixture({width:390});
+  f.event('pointerdown',370,1);f.event('pointermove',290,501);f.event('pointerup',290,506);assert.deepEqual(f.commits,[]);
+  f.event('pointerdown',370,1001);f.event('pointermove',290,1051);f.event('pointerup',290,1056);assert.deepEqual(f.commits,[1]);
+  f.surface.dispose();
+});
+test('rapid discrete turns are never coalesced or cancelled by an earlier animation',()=>{
+  const f=fixture({reduced:true});
+  assert.equal(f.surface.turn(1),true);assert.equal(f.surface.turn(1),true);assert.equal(f.surface.turn(-1),true);
+  assert.deepEqual(f.commits,[1,1,-1]);assert.equal(f.provenance.length,3);f.surface.dispose();
 });

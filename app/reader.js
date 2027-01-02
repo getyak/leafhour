@@ -763,7 +763,12 @@ async function adoptLoadedRecords(fresh,{generation,explicitEntry,initialPositio
   if(!$('note-panel').hidden){renderPanel();focusSavedNote(requestedEntry);}dispatchReaderEvent('reader:records-updated');queueReadingFlow();
   if(requestedEntry?.highlight)await openSavedHighlight(requestedEntry);
 }
-for(const type of ['pointerdown','wheel','touchstart','touchmove','keydown'])listen(document,type,event=>{if(!event.isTrusted)return;entryInteracted=true;if(!document.hidden&&!restoringProgress&&!event.target?.closest?.('input,textarea,select,dialog,#note-panel,#reader-conversation,.close-reading-actions,.close-reading-return')&&(type==='wheel'||type==='touchmove'||event.target?.closest?.('#chapter-text,#book-page,#reader-contents')||type==='keydown'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End',' '].includes(event.key))){progressActivity.interact(event);persist();}},{capture:true,passive:true});
+for(const type of ['pointerdown','wheel','touchstart','touchmove','keydown'])listen(document,type,event=>{
+ if(!event.isTrusted)return;entryInteracted=true;
+ const pageControl=!!event.target?.closest?.('.paper-turn-handle,[data-paper-turning],[data-paper-dragging],[data-page-turn]');
+ const pageKey=type==='keydown'&&document.body?.dataset?.paginated==='true'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown',' '].includes(event.key);
+ if(!document.hidden&&!restoringProgress&&!pageControl&&!pageKey&&!event.target?.closest?.('input,textarea,select,dialog,#note-panel,#reader-conversation,.close-reading-actions,.close-reading-return')&&(type==='wheel'||type==='touchmove'||event.target?.closest?.('#chapter-text,#book-page,#reader-contents')||type==='keydown'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End',' '].includes(event.key))){progressActivity.interact(event);persist();}
+},{capture:true,passive:true});
 let progressRefreshLoad=null;
 function refreshReaderProgress(){
  if(readerDisposed||document.hidden||!readerOwner()||recordsPending||readerOffline.isOffline())return;

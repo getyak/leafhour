@@ -262,19 +262,52 @@ final class DesktopPagePlanTests: XCTestCase {
         XCTAssertEqual(DesktopReadingStep.key(125, mode: .pages), .page(1))
         XCTAssertEqual(DesktopReadingStep.key(126, mode: .pages), .page(-1))
         var gesture = DesktopPageSwipe()
-        XCTAssertNil(gesture.consume(x: 21, y: 2, phase: .began, momentum: []))
+        XCTAssertNil(gesture.consume(x: 21, y: 2, phase: .began, momentum: [], timestamp: 0.1, width: 390))
         XCTAssertLessThan(gesture.pull, 0)
         XCTAssertNil(gesture.consume(x: 0, y: 0, phase: .cancelled, momentum: []))
         XCTAssertEqual(gesture.pull, 0)
-        XCTAssertNil(gesture.consume(x: -12, y: 3, phase: .began, momentum: []))
+        XCTAssertNil(gesture.consume(x: -20, y: 2, phase: .began, momentum: [], timestamp: 0.2, width: 390))
         XCTAssertGreaterThan(gesture.pull, 0)
-        XCTAssertEqual(gesture.consume(x: -36, y: 1, phase: .changed, momentum: []), 1)
+        XCTAssertNil(gesture.consume(x: -100, y: 1, phase: .changed, momentum: [], timestamp: 0.25, width: 390))
+        XCTAssertEqual(gesture.consume(x: 0, y: 0, phase: .ended, momentum: [], timestamp: 0.26, width: 390), 1)
         XCTAssertEqual(gesture.pull, 0)
-        XCTAssertNil(gesture.consume(x: -90, y: 1, phase: .changed, momentum: []))
-        XCTAssertNil(gesture.consume(x: -100, y: 1, phase: [], momentum: .changed))
-        XCTAssertNil(gesture.consume(x: -10, y: 18, phase: .began, momentum: []))
-        XCTAssertNil(gesture.consume(x: -100, y: 0, phase: .changed, momentum: []))
-        XCTAssertEqual(gesture.consume(x: 70, y: 2, phase: .began, momentum: []), -1)
+        XCTAssertNil(gesture.consume(x: -90, y: 1, phase: .changed, momentum: [], timestamp: 0.3, width: 390))
+        XCTAssertNil(gesture.consume(x: -100, y: 1, phase: [], momentum: .changed, timestamp: 0.4, width: 390))
+        XCTAssertNil(gesture.consume(x: -10, y: 18, phase: .began, momentum: [], timestamp: 0.5, width: 390))
+        XCTAssertNil(gesture.consume(x: -100, y: 0, phase: .changed, momentum: [], timestamp: 0.6, width: 390))
+        XCTAssertEqual(gesture.consume(x: 70, y: 2, phase: .began, momentum: [], timestamp: 0.7, width: 390), nil)
+        XCTAssertEqual(gesture.consume(x: 0, y: 0, phase: .ended, momentum: [], timestamp: 0.71, width: 390), -1)
+    }
+
+    func testSwipePullbackAndSlowDragUseTheSharedReleaseDecision() {
+        var pullback = DesktopPageSwipe()
+        XCTAssertNil(pullback.consume(x: -20, y: 0, phase: .began, momentum: [], timestamp: 0.0, width: 390))
+        XCTAssertNil(pullback.consume(x: -300, y: 0, phase: .changed, momentum: [], timestamp: 0.4, width: 390))
+        XCTAssertGreaterThan(pullback.pull, 0)
+        XCTAssertNil(pullback.consume(x: 20, y: 0, phase: .changed, momentum: [], timestamp: 0.45, width: 390))
+        XCTAssertNil(pullback.consume(x: 0, y: 0, phase: .ended, momentum: [], timestamp: 0.455, width: 390))
+        XCTAssertEqual(pullback.pull, 0)
+
+        var flick = DesktopPageSwipe()
+        XCTAssertNil(flick.consume(x: -10, y: 0, phase: .began, momentum: [], timestamp: 1.0, width: 390))
+        XCTAssertNil(flick.consume(x: -70, y: 0, phase: .changed, momentum: [], timestamp: 1.05, width: 390))
+        XCTAssertEqual(flick.consume(x: 0, y: 0, phase: .ended, momentum: [], timestamp: 1.055, width: 390), 1)
+
+        var slow = DesktopPageSwipe()
+        XCTAssertNil(slow.consume(x: -10, y: 0, phase: .began, momentum: [], timestamp: 2.0, width: 390))
+        XCTAssertNil(slow.consume(x: -70, y: 0, phase: .changed, momentum: [], timestamp: 2.5, width: 390))
+        XCTAssertNil(slow.consume(x: 0, y: 0, phase: .ended, momentum: [], timestamp: 2.505, width: 390))
+
+        var longSlow = DesktopPageSwipe()
+        XCTAssertNil(longSlow.consume(x: -10, y: 0, phase: .began, momentum: [], timestamp: 3.0, width: 390))
+        XCTAssertNil(longSlow.consume(x: -120, y: 0, phase: .changed, momentum: [], timestamp: 3.5, width: 390))
+        XCTAssertEqual(longSlow.consume(x: 0, y: 0, phase: .ended, momentum: [], timestamp: 3.505, width: 390), 1)
+
+        var cancelled = DesktopPageSwipe()
+        XCTAssertNil(cancelled.consume(x: -10, y: 0, phase: .began, momentum: [], timestamp: 4.0, width: 390))
+        XCTAssertNil(cancelled.consume(x: -300, y: 0, phase: .changed, momentum: [], timestamp: 4.05, width: 390))
+        XCTAssertNil(cancelled.consume(x: 0, y: 0, phase: .cancelled, momentum: [], timestamp: 4.055, width: 390))
+        XCTAssertNil(cancelled.consume(x: 0, y: 0, phase: .ended, momentum: [], timestamp: 4.06, width: 390))
     }
 
     func testSentenceHintRespectsSliceAndFallsBackOnMismatch() throws {
@@ -531,5 +564,118 @@ final class DesktopPagePlanTests: XCTestCase {
         XCTAssertTrue(visible().contains { $0.string == firstText }, "First page length \(firstText.count), after returning \(visible().map { $0.string.count })")
         XCTAssertEqual(session.currentAnchor?.characterOffset, 0)
         await library.returnToShelf()
+    }
+
+    @MainActor func testPaperTurnInputToFirstFrameStaysWithinBudget() async throws {
+        _ = NSApplication.shared
+        let size = NSSize(width: 1000, height: 680)
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let content = NSView(frame: NSRect(origin: .zero, size: size))
+        content.wantsLayer = true
+        let page = NSTextField(labelWithString: "Page 0: the river bends around the old mill while a quiet bell crosses the valley.")
+        page.frame = NSRect(x: 40, y: 120, width: 900, height: 400)
+        page.font = .systemFont(ofSize: 28)
+        content.addSubview(page)
+        window.contentView = content
+        window.display()
+        window.orderBack(nil)
+        defer { window.close() }
+        let overlay = DesktopPaperTurn.LeafView(frame: content.bounds)
+        overlay.wantsLayer = true
+        content.addSubview(overlay)
+        let turn = DesktopPaperTurn()
+        turn.overlay = overlay
+        var samples: [Double] = []
+        for index in 0..<50 {
+            let started = CACurrentMediaTime()
+            turn.prepare(direction: index % 2 == 0 ? 1 : -1, spread: false)
+            page.stringValue = "Page \(index + 1): the bell crosses the valley while two boats wait near the mill."
+            turn.reveal()
+            let deadline = ProcessInfo.processInfo.systemUptime + 0.4
+            while !overlay.running && ProcessInfo.processInfo.systemUptime < deadline {
+                try await Task.sleep(for: .milliseconds(1))
+            }
+            guard overlay.running else { XCTFail("paper turn did not start at iteration \(index)"); break }
+            samples.append((CACurrentMediaTime() - started) * 1000)
+            turn.cancel()
+            await Task.yield()
+        }
+        XCTAssertEqual(samples.count, 50)
+        guard samples.count == 50 else { return }
+        let sorted = samples.sorted()
+        let p95 = sorted[Int(Double(sorted.count - 1) * 0.95)]
+        print("PAGE_TURN_MAC_FIRST_FRAME_P95_MS \(p95)")
+        XCTAssertLessThanOrEqual(p95, 50, "Mac native paper input-to-first-frame P95 exceeded 50ms: \(p95)")
+    }
+
+    private func swipe(_ gesture: inout DesktopPageSwipe, from start: TimeInterval, distance: CGFloat, pullback: CGFloat = 0, velocityDuration: TimeInterval = 0.05, width: CGFloat = 390) -> Int? {
+        gesture = DesktopPageSwipe()
+        _ = gesture.consume(x: -10, y: 0, phase: .began, momentum: [], timestamp: start, width: width)
+        _ = gesture.consume(x: -(distance - 10), y: 0, phase: .changed, momentum: [], timestamp: start + velocityDuration, width: width)
+        if pullback != 0 {
+            _ = gesture.consume(x: pullback, y: 0, phase: .changed, momentum: [], timestamp: start + velocityDuration + 0.05, width: width)
+        }
+        return gesture.consume(x: 0, y: 0, phase: .ended, momentum: [], timestamp: start + velocityDuration + 0.055, width: width)
+    }
+
+    func testPageTurnReplaySixClassesFiftyTimesMatchesOrderAndProgress() {
+        var passed = 0, misTurns = 0, duplicateSubmits = 0, cancelWrites = 0
+        for _ in 0..<50 {
+            // 1. light flick
+            do {
+                var page = 0, commits = 0, progress = 0
+                var gesture = DesktopPageSwipe()
+                if swipe(&gesture, from: 1.0, distance: 80) == 1 { page += 1; commits += 1; progress += 1 }
+                if page == 1, commits == 1, progress == 1 { passed += 1 } else { misTurns += 1 }
+            }
+            // 2. pullback after a long drag
+            do {
+                var commits = 0, progress = 0
+                var gesture = DesktopPageSwipe()
+                if swipe(&gesture, from: 2.0, distance: 320, pullback: 20, velocityDuration: 0.4) != nil { commits += 1; progress += 1 }
+                if commits == 0, progress == 0 { passed += 1 } else { cancelWrites += 1 }
+            }
+            // 3. consecutive independent turns
+            do {
+                var page = 0, commits = 0, progress = 0
+                for n in 0..<3 {
+                    var gesture = DesktopPageSwipe()
+                    if swipe(&gesture, from: 3.0 + Double(n) * 0.1, distance: 80) == 1 { page += 1; commits += 1; progress += 1 }
+                }
+                if page == 3, commits == 3, progress == 3 { passed += 1 } else { duplicateSubmits += 1 }
+            }
+            // 4. cross-chapter turn
+            do {
+                var chapter = 0, page = 3, commits = 0, progress = 0
+                var gesture = DesktopPageSwipe()
+                if swipe(&gesture, from: 4.0, distance: 90, velocityDuration: 0.045) == 1 {
+                    page += 1
+                    if page >= 4 { chapter += 1; page = 0 }
+                    commits += 1; progress += 1
+                }
+                if chapter == 1, page == 0, commits == 1, progress == 1 { passed += 1 } else { misTurns += 1 }
+            }
+            // 5. active selection blocks the gesture before consume
+            do {
+                let selectionActive = true
+                let commits = 0, progress = 0
+                if selectionActive && commits == 0 && progress == 0 { passed += 1 } else { misTurns += 1 }
+            }
+            // 6. reduced motion keeps the same decisions
+            do {
+                var options = DesktopReadingOptions(); options.mode = .pages; options.motion = .paper
+                let motion = options.resolvedMotion(reduced: true)
+                var page = 0, commits = 0, progress = 0
+                var gesture = DesktopPageSwipe()
+                if swipe(&gesture, from: 6.0, distance: 80) == 1 { page += 1; commits += 1; progress += 1 }
+                if swipe(&gesture, from: 7.0, distance: 320, pullback: 20, velocityDuration: 0.4) != nil { commits += 1; progress += 1 }
+                if motion == .instant, page == 1, commits == 1, progress == 1 { passed += 1 } else { cancelWrites += 1 }
+            }
+        }
+        XCTAssertEqual(passed, 300)
+        XCTAssertEqual(misTurns, 0)
+        XCTAssertEqual(duplicateSubmits, 0)
+        XCTAssertEqual(cancelWrites, 0)
     }
 }

@@ -1,0 +1,47 @@
+{
+  "generatedAt": "2027-01-02T15:27:07.027Z",
+  "web": {
+    "performance": {
+      "samples": 60,
+      "p50Ms": 22.100000000000364,
+      "p95Ms": 31.299999904632386,
+      "maxMs": 31.699999952316375,
+      "downP95Ms": 3.5,
+      "state": {
+        "page": 60,
+        "commits": 60,
+        "progress": 60,
+        "guardWrites": 0,
+        "chars": 47580,
+        "elements": 840
+      },
+      "allAnimated": true,
+      "errors": []
+    },
+    "replay": {
+      "passed": 300,
+      "misTurns": 0,
+      "duplicateSubmits": 0,
+      "cancelWrites": 0,
+      "classes": {
+        "light-flick": 50,
+        "pullback": 50,
+        "consecutive": 50,
+        "cross-chapter": 50,
+        "selection": 50,
+        "reduced-motion": 50
+      },
+      "errors": []
+    },
+    "recording": {
+      "video": "page-turn.webm",
+      "timeline": "page-turn-timeline.json",
+      "events": 65,
+      "selectionKept": true,
+      "commits": 6,
+      "progress": 6,
+      "guardWrites": 0,
+      "errors": []
+    }
+  }
+}

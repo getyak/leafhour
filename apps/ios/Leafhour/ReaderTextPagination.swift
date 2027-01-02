@@ -73,6 +73,7 @@ final class ReaderPageTurnGestureHandler: NSObject, UIGestureRecognizerDelegate 
     private var contactBegan = false
     private var contactContext: ReaderTapContext?
     private var dragging: ReaderPageDirection?
+    private var fallbackDirection: ReaderPageDirection?
     private(set) var recognizer: UIPanGestureRecognizer!
     var isEnabled: Bool {
         get { recognizer.isEnabled }
@@ -133,7 +134,11 @@ final class ReaderPageTurnGestureHandler: NSObject, UIGestureRecognizerDelegate 
             contactBegan = true
             contactContext = context?()
             let direction: ReaderPageDirection = (translation.x == 0 ? velocity.x : translation.x) < 0 ? .next : .previous
-            if onBegin?(direction) == true { dragging = direction; onChange?(translation.x) }
+            if onBegin?(direction) == true {
+                dragging = direction; fallbackDirection = nil; onChange?(translation.x)
+            } else {
+                dragging = nil; fallbackDirection = direction
+            }
             return
         }
         if contactBegan, let context, contactContext != context() { cancel(); return }
@@ -146,21 +151,27 @@ final class ReaderPageTurnGestureHandler: NSObject, UIGestureRecognizerDelegate 
             let distance = translation.x * sign, speed = velocity.x * sign
             let width = max(1, view?.bounds.width ?? 1)
             // A reversal at release returns to the source even after a long drag.
-            let commit = state == .ended && distance >= 16 && speed > -180
-                && (distance >= max(40, width * 0.28) || speed > 500)
+            let commit = PageTurnDecision.shouldCommit(distance: Double(distance), width: Double(width),
+                                                       velocity: Double(speed), ended: state == .ended)
             dragging = nil; contactBegan = false; contactContext = nil; onEnd?(commit)
             return
         }
         guard state == .ended || state == .cancelled || state == .failed else { return }
-        let eligible = onBegin == nil || contactBegan
-        contactBegan = false; contactContext = nil
-        guard eligible, state == .ended, recognizer.isEnabled, !blocked(), abs(translation.x) >= 40,
+        let eligible = onBegin == nil || (contactBegan && fallbackDirection != nil)
+        let direction = fallbackDirection ?? (translation.x < 0 ? .next : .previous)
+        contactBegan = false; contactContext = nil; fallbackDirection = nil
+        guard eligible, state == .ended, recognizer.isEnabled, !blocked(),
               abs(translation.x) > abs(translation.y) * 1.4 else { return }
-        onTurn(translation.x < 0 ? .next : .previous)
+        let sign: CGFloat = direction == .next ? -1 : 1
+        let distance = translation.x * sign, speed = velocity.x * sign
+        let width = max(1, view?.bounds.width ?? 1)
+        guard PageTurnDecision.shouldCommit(distance: Double(distance), width: Double(width),
+                                            velocity: Double(speed), ended: true) else { return }
+        onTurn(direction)
     }
     func cancel() {
         let wasDragging = dragging != nil
-        dragging = nil; contactBegan = false; contactContext = nil
+        dragging = nil; fallbackDirection = nil; contactBegan = false; contactContext = nil
         if wasDragging { onEnd?(false) }
     }
     func validateContext() {

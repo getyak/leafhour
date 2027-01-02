@@ -815,7 +815,7 @@ private struct ChapterPage: View {
                 }, step: { perform($0, using: proxy) }))
             .background {
                 DesktopReaderInput(mode: options.mode, enabled: acceptsInput,
-                                   ready: options.mode == .pages || scrollReady, step: { perform($0, using: proxy) }, pull: { edgePull = $0 }, showShortcuts: showShortcuts, preview: { preview = $0 }, reveal: { if options.immersive { chromeRevealed = $0 } })
+                                   ready: options.mode == .pages || scrollReady, pageWidth: proseWidth, step: { perform($0, using: proxy) }, pull: { edgePull = $0 }, showShortcuts: showShortcuts, preview: { preview = $0 }, reveal: { if options.immersive { chromeRevealed = $0 } })
             }
             .overlay {
                 if let columns { DesktopColumnDivider(columns: columns, share: $options.sourceShare, color: palette.muted) }
