@@ -14,10 +14,16 @@ public final class OfflineBookSaves {
         init(_ value: Activity) { self.value = value }
     }
 
+    private struct Job {
+        let id: UUID
+        let task: Task<Void, Never>
+        var removePendingOnCancel = false
+    }
+
     // Membership changes when a save starts or ends. Progress changes only
     // the observed state for its own book.
     private var activityByBook: [String: BookActivity] = [:]
-    @ObservationIgnored private var jobs: [String: (id: UUID, task: Task<Void, Never>)] = [:]
+    @ObservationIgnored private var jobs: [String: Job] = [:]
 
     public init() {}
 
@@ -42,7 +48,11 @@ public final class OfflineBookSaves {
                 }
             }
             do {
-                let copy = try await client.downloadReadingCopy(remote, ownerID: ownerID, onArchiveProgress: { [weak self] fraction in
+                try await library.recordPendingOfflineSave(PendingOfflineSave(
+                    bookID: remote.id, title: remote.title, author: remote.author,
+                    contentVersion: remote.contentVersion, ownerID: ownerID))
+                let chunkStore = try await library.nativeCopyChunkStore(ownerID: ownerID)
+                let copy = try await client.downloadReadingCopy(remote, ownerID: ownerID, chunkStore: chunkStore, onArchiveProgress: { [weak self] fraction in
                     await self?.report(fraction, for: remote.id, marker: marker)
                 }) { [weak self] progress in
                     await self?.report(progress.totalChapters > 0 ? progress.fraction : nil, for: remote.id, marker: marker)
@@ -54,19 +64,39 @@ public final class OfflineBookSaves {
                     throw CloudRequestError(status: 409, message: "书籍已更新，请刷新书房后重试。")
                 }
                 let book = try await library.importCloud(copy, replaceExisting: true)
+                await chunkStore.clear(ownerID: ownerID, bookID: remote.id, contentVersion: remote.contentVersion)
+                try? await library.removePendingOfflineSave(ownerID: ownerID, bookID: remote.id, contentVersion: remote.contentVersion)
                 guard self.jobs[remote.id]?.id == marker else { return }
                 self.activityByBook[remote.id] = nil
                 await onSaved(book)
             } catch {
                 guard self.jobs[remote.id]?.id == marker else { return }
                 if Task.isCancelled || error is CancellationError {
+                    if self.jobs[remote.id]?.removePendingOnCancel == true {
+                        try? await library.removePendingOfflineSave(ownerID: ownerID, bookID: remote.id, contentVersion: remote.contentVersion)
+                    }
                     self.activityByBook[remote.id] = nil
                 } else {
+                    // Keep the durable intent and verified parts so a retry,
+                    // relaunch or reconnect resumes only the missing parts.
                     activity.value = .failed(error.localizedDescription)
                 }
             }
         }
-        jobs[remote.id] = (marker, task)
+        jobs[remote.id] = Job(id: marker, task: task)
+    }
+
+    /// Restart or reconnect: resume every durable save for this account. The
+    /// active-job check makes repeated calls idempotent.
+    public func resumePending(ownerID: String, client: CloudLibraryClient, library: OfflineLibrary,
+                              onSaved: @escaping @MainActor (LocalBook) async -> Void) async {
+        guard let pending = try? await library.pendingOfflineSaves(ownerID: ownerID) else { return }
+        for item in pending where item.ownerID.caseInsensitiveCompare(ownerID) == .orderedSame {
+            guard jobs[item.bookID] == nil else { continue }
+            let remote = CloudShelfBook(id: item.bookID, title: item.title, author: item.author,
+                                        contentVersion: item.contentVersion)
+            save(remote, ownerID: ownerID, client: client, library: library, onSaved: onSaved)
+        }
     }
 
     private func report(_ fraction: Double?, for bookID: String, marker: UUID) {
@@ -78,10 +108,13 @@ public final class OfflineBookSaves {
     }
 
     public func cancel(_ bookID: String) {
+        jobs[bookID]?.removePendingOnCancel = true
         jobs[bookID]?.task.cancel()
         activityByBook[bookID] = nil
     }
 
+    /// Called when the account scope changes. Cancelling work keeps durable
+    /// pending records and verified chunks for the next launch/reconnect.
     public func reset() {
         for job in jobs.values { job.task.cancel() }
         jobs = [:]

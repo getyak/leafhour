@@ -294,6 +294,8 @@ struct DesktopRoom: View {
         var wasOffline = false
         for await connected in paths {
             if connected, wasOffline {
+                await library.resumePendingOfflineSaves()
+                library.reader?.prefetchNextChapter()
                 if library.bookUploads.hasPendingUploads { await library.refreshIfNeeded() }
                 if library.reflections?.snapshot.pending.isEmpty == false { library.reflections?.refresh() }
             }

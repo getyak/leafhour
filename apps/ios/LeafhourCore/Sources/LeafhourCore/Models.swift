@@ -43,6 +43,21 @@ public struct LocalBook: Codable, Identifiable, Equatable, Sendable {
     /// nil without modifying the retained book index or manifest on read.
     public var translationDefaultsVersion: Int? = 1
 }
+/// Durable intent for a complete offline save. The verified chunk cache holds
+/// progress; this record lets a relaunch or reconnect resume the same save
+/// without promoting a partial archive to an offline book.
+public struct PendingOfflineSave: Codable, Equatable, Sendable {
+    public var bookID: String
+    public var title: String
+    public var author: String
+    public var contentVersion: String
+    public var ownerID: String
+    public init(bookID: String, title: String, author: String, contentVersion: String, ownerID: String) {
+        self.bookID = bookID; self.title = title; self.author = author
+        self.contentVersion = contentVersion; self.ownerID = ownerID
+    }
+}
+
 public struct ReadingAnchor: Codable, Equatable, Hashable, Sendable {
     public var chapterID: String
     public var passageID: String

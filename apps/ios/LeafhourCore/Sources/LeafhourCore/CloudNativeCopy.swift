@@ -4,7 +4,9 @@ import zlib
 /// The compressed archive is private and immutable. Keep the original JSON bytes
 /// for saved translations/editorial data; decode only the source projection here.
 extension CloudLibraryClient {
-    func downloadNativeReadingCopy(_ remote: CloudShelfBook, ownerID: String, onArchiveProgress: (@Sendable (Double) async -> Void)?, progress: (@Sendable (CloudDownloadProgress) async -> Void)?) async throws -> CloudReadingCopy? {
+    func downloadNativeReadingCopy(_ remote: CloudShelfBook, ownerID: String, chunkStore: NativeCopyChunkStore? = nil,
+                                   onArchiveProgress: (@Sendable (Double) async -> Void)?,
+                                   progress: (@Sendable (CloudDownloadProgress) async -> Void)?) async throws -> CloudReadingCopy? {
         let path = "/api/library/books/" + CloudJSON.component(remote.id) + "/native-copy"
         let planBytes: Data
         do {
@@ -14,12 +16,28 @@ extension CloudLibraryClient {
         }
         try Task.checkCancellation()
         let plan = try NativeReadingCopyPlan(planBytes, bookID: remote.id)
+        let resumable = chunkStore != nil && plan.partHashes != nil
+        if resumable, let chunkStore { try await chunkStore.prepare(plan: plan, ownerID: ownerID) }
         var compressed = Data(); compressed.reserveCapacity(plan.compressedBytes)
         while compressed.count < plan.compressedBytes {
             try Task.checkCancellation()
             let offset = compressed.count
-            let bytes = try await readingCopyData(path: path + "/part?archive=" + plan.sha256 + "&offset=\(offset)", ownerID: ownerID)
             let expected = min(NativeReadingCopyPlan.partBytes, plan.compressedBytes - offset)
+            let bytes: Data
+            if resumable, let chunkStore,
+               let cached = try await chunkStore.part(offset: offset, plan: plan, ownerID: ownerID) {
+                bytes = cached
+            } else {
+                let received = try await readingCopyData(path: path + "/part?archive=" + plan.sha256 + "&offset=\(offset)", ownerID: ownerID)
+                guard received.count == expected else { throw NativeReadingCopyPlan.invalid() }
+                if let expectedHash = plan.partHash(offset: offset) {
+                    guard Disk.hash(received) == expectedHash else { throw NativeReadingCopyPlan.invalid() }
+                }
+                if resumable, let chunkStore {
+                    try await chunkStore.store(received, offset: offset, plan: plan, ownerID: ownerID)
+                }
+                bytes = received
+            }
             guard bytes.count == expected else { throw NativeReadingCopyPlan.invalid() }
             compressed.append(bytes)
             if let onArchiveProgress { await onArchiveProgress(Double(compressed.count) / Double(plan.compressedBytes)) }
@@ -44,7 +62,7 @@ extension CloudLibraryClient {
     }
 }
 
-private struct NativeReadingCopyPlan {
+struct NativeReadingCopyPlan: Sendable {
     static let maximumCompressedBytes = 32 * 1024 * 1024
     static let maximumContentBytes = 96 * 1024 * 1024
     static let partBytes = 1_048_576
@@ -54,6 +72,10 @@ private struct NativeReadingCopyPlan {
     let sha256: String
     let compressedBytes: Int
     let uncompressedBytes: Int
+    /// Server-authored digests for each 1 MiB archive part. Older services omit
+    /// this additive field; such plans remain readable but do not persist parts.
+    let partHashes: [String]?
+    var partCount: Int { (compressedBytes + Self.partBytes - 1) / Self.partBytes }
     init(_ bytes: Data, bookID: String) throws {
         guard bytes.count <= 16 * 1024 else { throw Self.invalid() }
         let value = try CloudJSON.decode(bytes)
@@ -64,8 +86,22 @@ private struct NativeReadingCopyPlan {
               let compressed = Self.positiveInteger(value["compressedBytes"], maximum: Self.maximumCompressedBytes),
               let uncompressed = Self.positiveInteger(value["uncompressedBytes"], maximum: Self.maximumContentBytes),
               value["partBytes"].number == Double(Self.partBytes), value["encoding"].string == "gzip" else { throw Self.invalid() }
+        let hashes: [String]?
+        if case .array(let rows) = value["partHashes"] {
+            let count = (compressed + Self.partBytes - 1) / Self.partBytes
+            let values = rows.compactMap(\.string)
+            guard rows.count == count, values.count == count, values.allSatisfy(Self.isDigest) else { throw Self.invalid() }
+            hashes = values
+        } else if value["partHashes"] == .null {
+            hashes = nil
+        } else { throw Self.invalid() }
         self.bookID = bookID; contentVersion = version; snapshotID = snapshot; sha256 = digest
-        compressedBytes = compressed; uncompressedBytes = uncompressed
+        compressedBytes = compressed; uncompressedBytes = uncompressed; partHashes = hashes
+    }
+    func partHash(offset: Int) -> String? {
+        guard let partHashes, offset >= 0, offset % Self.partBytes == 0 else { return nil }
+        let index = offset / Self.partBytes
+        return partHashes.indices.contains(index) ? partHashes[index] : nil
     }
     private static func positiveInteger(_ json: CloudJSON, maximum: Int) -> Int? {
         guard let value = json.number, value.isFinite, value > 0, value <= Double(maximum), value.rounded(.towardZero) == value else { return nil }

@@ -23,9 +23,11 @@ async function allParts(service,plan){const parts=[];for(let offset=0;offset<pla
 
 test('native archive has exact plan fields and an independently hashable gzip roundtrip',async t=>{
  const f=await fixture(t),plan=await f.service.prepare(owner,f.model.bookId);
- assert.deepEqual(Object.keys(plan).sort(),['kind','bookId','contentVersion','snapshotId','sha256','compressedBytes','uncompressedBytes','partBytes','encoding'].sort());
+ assert.deepEqual(Object.keys(plan).sort(),['kind','bookId','contentVersion','snapshotId','sha256','compressedBytes','uncompressedBytes','partBytes','encoding','partHashes'].sort());
  assert.equal(plan.kind,'leafhour-native-copy-v1');assert.equal(plan.partBytes,1048576);assert.equal(plan.encoding,'gzip');assert.ok(plan.compressedBytes>plan.partBytes);
+ assert.equal(plan.partHashes.length,Math.ceil(plan.compressedBytes/plan.partBytes));assert.ok(plan.partHashes.every(value=>/^[a-f0-9]{64}$/.test(value)));
  const bytes=await allParts(f.service,plan);assert.equal(digest(bytes),plan.sha256);assert.equal(gunzipSync(bytes).length,plan.uncompressedBytes);assert.deepEqual(JSON.parse(gunzipSync(bytes)),f.model);
+ for(let offset=0,index=0;offset<plan.compressedBytes;offset+=plan.partBytes,index++)assert.equal(plan.partHashes[index],digest(bytes.subarray(offset,offset+plan.partBytes)));
  assert.deepEqual(await f.service.verify(owner,f.model.bookId,{archive:plan.sha256}),{valid:true,bookId:f.model.bookId,contentVersion:f.model.contentVersion,snapshotId:plan.snapshotId,sha256:plan.sha256});
  const again=await f.service.prepare(owner,f.model.bookId);assert.deepEqual(again,plan);assert.equal(f.loads,1,'unchanged snapshots reuse the stored archive');
 });
