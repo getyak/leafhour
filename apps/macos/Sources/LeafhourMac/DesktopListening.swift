@@ -1047,11 +1047,17 @@ final class DesktopListening: NSObject, AVSpeechSynthesizerDelegate {
         guard let reader, let cursor else { return }
         let chapter = reader.book.chapters[cursor.chapter]
         let passage = chapter.passages[cursor.passage]
+        let text = activeSource?.source ?? passage.text
+        let offset = min(max(0, spokenOffset), text.utf16.count)
+        let context = ReadingLocator.context(for: text, utf16Offset: offset)
+        let layer = activeSource?.layer ?? "original"
+        let target = layer == "original" ? nil : activeSource?.targetLanguage?.rawValue
         reader.state.listeningPosition = ReaderListeningPosition(
             sourceVersion: reader.book.sourceVersion, chapterID: chapter.id, passageID: passage.id,
-            layer: activeSource?.layer ?? "original", utf16Offset: spokenOffset,
+            layer: layer, utf16Offset: offset,
             textFingerprint: activeSource?.fingerprint ?? ReaderBookmarkPresentation.fingerprint(passage.text),
-            viewport: reader.currentAnchor)
+            viewport: reader.currentAnchor,
+            targetLanguage: target, contextBefore: context.before, contextAfter: context.after, observedAt: Date())
         if save { reader.save() }
     }
 

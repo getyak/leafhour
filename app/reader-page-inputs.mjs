@@ -1,4 +1,5 @@
 import {captureParagraphAnchor,paragraphScrollDelta,textRange} from './paragraph-anchor.mjs';
+import {locatorTargetLanguage,passageLayerText,readingContextMatches,sha256Hex} from './reading-locator.mjs';
 export {captureParagraphAnchor,paragraphScrollDelta};
 
 const scrollPassage=(text,anchor)=>text.querySelector('[data-id="'+anchor.passageId+'"]');
@@ -7,7 +8,7 @@ const requestedLayers=(passage,mode)=>{
   const required=mode==='en'?'original':mode==='zh'?'translation':null;
   return readingLayers(passage).filter(node=>!required||node.dataset.readingLayer===required);
 };
-const withReadingLayer=(anchor,node,position,textPoint)=>({...anchor,readingLayer:{kind:node.dataset.readingLayer,lang:node.lang,variant:node.dataset.variant,position,...(textPoint?{textPoint}:{})}});
+const withReadingLayer=(anchor,node,position,textPoint)=>{const target=node.dataset.translationTarget||'zh';return {...anchor,readingLayer:{kind:node.dataset.readingLayer,lang:node.lang,variant:node.dataset.variant,...(node.dataset.readingLayer==='translation'&&target!=='zh'?{targetLanguage:target}:{}),position,...(textPoint?{textPoint}:{})}};};
 const readingTextSample=(text,offset)=>text.slice(Math.max(0,offset-12),offset+12);
 
 function characterStart(text,offset){
@@ -45,7 +46,7 @@ function restoreTextPoint(node,point){
   return textPointRect(node,text,point.offset);
 }
 const sameReadingLayer=(node,layer)=>layer&&node.dataset.readingLayer===layer.kind&&node.lang===layer.lang&&
-  (layer.kind==='original'||node.dataset.variant===layer.variant);
+  (layer.kind==='original'||(node.dataset.variant===layer.variant&&(node.dataset.translationTarget||'zh')===(layer.targetLanguage||'zh')));
 const matchingLayer=(passage,layer)=>layer&&readingLayers(passage).find(node=>sameReadingLayer(node,layer)&&node.getBoundingClientRect().height>0);
 
 export function attachOriginalReadingPoint(text,anchor,original,mode){
@@ -127,6 +128,26 @@ export function scrollAnchorTarget(text,anchor){
   if(!point)return {node:shared,position:layer.position};
   const bounds=shared.getBoundingClientRect(),withinParagraph=Math.max(0,Math.min(1,(point.top-bounds.top)/bounds.height));
   return {node:shared,position:{...layer.position,withinParagraph}};
+}
+
+
+export function attachReadingLocator(text,anchor,passage){
+  if(!anchor||anchor.locatorVersion!==2||!passage)return anchor;
+  const target=locatorTargetLanguage(anchor)||'zh';
+  const canonical=passageLayerText(passage,anchor.layer,target);
+  if(canonical===null)return anchor;
+  const passageNode=scrollPassage(text,anchor);
+  const node=readingLayers(passageNode).find(candidate=>anchor.layer==='original'
+    ? candidate.dataset.readingLayer==='original'
+    : candidate.dataset.readingLayer==='translation'&&candidate.dataset.variant===anchor.layer&&(candidate.dataset.translationTarget||'zh')===target);
+  if(!node||node.textContent!==canonical)return anchor;
+  if(!Number.isSafeInteger(anchor.layerOffset)||anchor.layerOffset<0||anchor.layerOffset>canonical.length)return anchor;
+  if(sha256Hex(canonical)!==anchor.layerFingerprint||!readingContextMatches(canonical,anchor.layerOffset,anchor.context))return anchor;
+  const existing=matchingLayer(passageNode,anchor.readingLayer);
+  if(existing&&existing.textContent===canonical)return anchor;
+  const current=anchor.readingLayer;
+  const readingLayer={kind:anchor.layer==='original'?'original':'translation',lang:node.lang,...(anchor.layer==='original'?{variant:node.dataset.variant??undefined}:{variant:anchor.layer,...(target!=='zh'?{targetLanguage:target}:{})}),position:{offset:Number.isFinite(anchor.offset)?anchor.offset:0,...(Number.isFinite(anchor.withinParagraph)?{withinParagraph:anchor.withinParagraph}:{})},textPoint:{offset:anchor.layerOffset,sample:readingTextSample(canonical,anchor.layerOffset)}};
+  return {...anchor,readingLayer};
 }
 
 // Columns fragment the existing, selectable text. Paragraph IDs and content stay intact.

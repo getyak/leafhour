@@ -710,9 +710,7 @@ struct TextReadingView: UIViewRepresentable {
             let point = CGPoint(x: 1, y: max(0, view.contentOffset.y + readingTop + 1 - view.textContainerInset.top))
             let index = view.layoutManager.characterIndex(for: point, in: view.textContainer, fractionOfDistanceBetweenInsertionPoints: nil)
             let span = spans.last(where: { $0.range.location <= index }) ?? spans[0]
-            let utf16Offset = sourceOffset(in: span, displayedIndex: index)
-            let scalarOffset = span.sourceOffsets.scalarOffset(forUTF16Offset: utf16Offset)
-            var anchor = ReadingAnchor(chapterID: parent.session.chapter.id, passageID: span.passage.id, characterOffset: scalarOffset)
+            var anchor = locatorAnchor(for: span, displayedIndex: index)
             // The image's rendered height changes with column width. Preserve a
             // source-relative point, not a page number or old display offset.
             let readingY = view.contentOffset.y + readingTop - view.textContainerInset.top
@@ -779,6 +777,41 @@ struct TextReadingView: UIViewRepresentable {
                 }
             }
         }
+        private func locatorAnchor(for span: Span, displayedIndex: Int) -> ReadingAnchor {
+            let chapterID = parent.session.chapter.id, passage = span.passage
+            if span.isTranslation {
+                let variant = parent.session.state.preferences.translationVariant
+                let target = parent.session.translationSettings.targetLanguage.rawValue
+                let translation = parent.session.translations[passage.id]
+                if let text = ReadingLocator.layerText(for: passage, layer: variant.rawValue, targetLanguage: target, translation: translation, currentTargetLanguage: target) {
+                    let offset = min(max(0, displayedIndex - span.range.location), text.utf16.count)
+                    return ReadingLocator.locatorAnchor(anchor: ReadingAnchor(chapterID: chapterID, passageID: passage.id), layer: variant.rawValue, targetLanguage: target, text: text, utf16Offset: offset)
+                }
+                return ReadingAnchor(chapterID: chapterID, passageID: passage.id, characterOffset: 0)
+            }
+            let utf16 = sourceOffset(in: span, displayedIndex: displayedIndex)
+            let scalar = span.sourceOffsets.scalarOffset(forUTF16Offset: utf16)
+            var anchor = ReadingAnchor(chapterID: chapterID, passageID: passage.id, characterOffset: scalar)
+            if passage.resourcePath == nil,
+               let text = ReadingLocator.layerText(for: passage, layer: "original", targetLanguage: nil, translation: nil),
+               text == passage.text, utf16 >= 0, utf16 <= text.utf16.count {
+                anchor = ReadingLocator.locatorAnchor(anchor: anchor, layer: "original", targetLanguage: nil, text: text, utf16Offset: utf16)
+            }
+            return anchor
+        }
+
+        private func translationDisplayedOffset(for anchor: ReadingAnchor, span: Span) -> Int? {
+            let preferences = parent.session.state.preferences
+            let target = parent.session.translationSettings.targetLanguage.rawValue
+            guard let passage = parent.session.book.chapters.first(where: { $0.id == anchor.chapterID })?.passages.first(where: { $0.id == anchor.passageID }) else { return nil }
+            let result = ReadingLocator.resolveTranslationOffset(anchor: anchor, passage: passage,
+                translation: parent.session.translations[passage.id], currentVariant: preferences.translationVariant,
+                currentTargetLanguage: target, displayedVariant: span.bookmarkPresentation?.layer)
+            if let message = result.message { parent.session.message = message }
+            guard let offset = result.offset else { return nil }
+            return span.range.location + offset
+        }
+
         private func sourceOffset(in span: Span, displayedIndex: Int) -> Int {
             if span.isTranslation { return 0 }
             if let source = span.sourceRange, let markdown {
@@ -1492,14 +1525,21 @@ struct TextReadingView: UIViewRepresentable {
                     self.restoring = false; view.alpha = 1; return
                 }
                 if let anchor = positionAnchor, anchor.chapterID == chapter, view.attributedText.length > 0,
-                   let span = translatedSpan ?? self.spans.first(where: { $0.passage.id == anchor.passageID && !$0.isTranslation }) ?? self.spans.first(where: { $0.passage.id == anchor.passageID }) {
+                   let span = translatedSpan
+                    ?? (anchor.hasReadingLocator && anchor.layer != nil && anchor.layer != "original" ? self.spans.first(where: { $0.passage.id == anchor.passageID && $0.isTranslation }) : nil)
+                    ?? self.spans.first(where: { $0.passage.id == anchor.passageID && !$0.isTranslation })
+                    ?? self.spans.first(where: { $0.passage.id == anchor.passageID }) {
                     let offset = span.sourceOffsets.utf16Offset(forScalarOffset: anchor.characterOffset)
                     let displayedOffset: Int
                     if let source = span.sourceRange, let markdown = self.markdown { displayedOffset = self.markdownDisplayPrefix + markdown.document.displayedUTF16Offset(forSourceUTF16Offset: source.location + offset) }
                     else if span.isTranslation {
-                        // This is a temporary display offset, never an invented
-                        // source-language offset or a persisted sentence alignment.
-                        displayedOffset = span.range.location + (translatedSpan == nil ? 0 : min(translatedViewport?.offset ?? 0, max(0, span.range.length - 1)))
+                        if let positioned = translationDisplayedOffset(for: anchor, span: span) {
+                            displayedOffset = positioned
+                        } else {
+                            // Legacy translation anchors retain their paragraph fallback;
+                            // Locator v2 validates its fingerprint/context above.
+                            displayedOffset = span.range.location + (translatedSpan == nil ? 0 : min(translatedViewport?.offset ?? 0, max(0, span.range.length - 1)))
+                        }
                     } else { displayedOffset = span.range.location + max(0, offset - span.sourceUTF16Start) }
                     let position = min(max(0, view.attributedText.length - 1), displayedOffset)
                     let glyph = view.layoutManager.glyphRange(forCharacterRange: NSRange(location: position, length: 1), actualCharacterRange: nil)

@@ -226,7 +226,7 @@ export async function assertNoOpaqueModuleCalls(root,relative,source){assertStat
 // one finite manual retry. These permissions do not widen old lazy policies.
 export const AUDIO_PUBLIC_FILES=Object.freeze([
  'app/reader-audio.js','app/reader-audio-controls.mjs','app/book-audio-playback.mjs','app/reader-audio-metadata.mjs','app/audio-state.mjs','app/audio-errors.mjs',
- 'app/action-focus.mjs','app/listening-guide-state.mjs','app/reader-return.mjs','app/translation-target.mjs',
+ 'app/action-focus.mjs','app/listening-guide-state.mjs','app/live-speech.mjs','app/reading-locator.mjs','app/paragraph-anchor.mjs','app/reader-return.mjs','app/translation-target.mjs',
  ...UI_LOCALE_RELEASE_ENTRIES
 ]);
 export function assertAudioBoundaryEdges({edges,release,sources=[]}){
@@ -282,7 +282,7 @@ export const RETAINED_BACKUP_PUBLIC_FILES=Object.freeze([
  'app/paragraph-anchor.mjs','app/personal-records.mjs','app/portable-chat.mjs','app/chat-guide-context.mjs','app/chat-reactions.mjs',
  'app/reader-annotation-records.mjs','app/reading-chat-quote.mjs','app/reading-draft-store.mjs',
  'app/reading-mark-store.mjs','app/reading-preferences.mjs','app/reading-queue-store.mjs',
- 'app/reading-retained-backup.mjs','app/reading-session-record.mjs','app/reading-time-policy.mjs','app/source-language.mjs','app/source-revisions.mjs','app/translation-target.mjs'
+ 'app/reading-locator.mjs','app/reading-retained-backup.mjs','app/reading-session-record.mjs','app/reading-time-policy.mjs','app/source-language.mjs','app/source-revisions.mjs','app/translation-target.mjs'
 ]);
 const retainedTarget=file=>/^app\/reading-retained-backup(?:\.mjs|\.js)?$/.test(file);
 export function assertRetainedBackupBoundaryEdges({edges,release,sources=[]}){
@@ -459,6 +459,9 @@ export async function buildReaderWeb({root,outputDir,html}){
   'reader-live-listening.mjs':{kind:'import-statement',importer:'reader.js'},
   'reader-answer-speech.mjs':{kind:'import-statement',importer:'library-chat.mjs'},
   'reader-page-inputs.mjs':{kind:'import-statement',importer:'reader-pagination.mjs'},
+  'reading-locator.mjs':{kind:'import-statement',importers:['reader.js','reading-progress.mjs']},
+  'reading-progress.mjs':{kind:'import-statement',importers:['reader.js','reader-entry.mjs']},
+  'reader-locator-runtime.mjs':{kind:'import-statement',importer:'reader.js'},
   'reader-page-surface.mjs':{kind:'dynamic-import',importer:'reader-page-inputs.mjs'},
   'command-palette.mjs':{kind:'dynamic-import',importer:'palette-bootstrap.mjs'}
  };
@@ -551,7 +554,7 @@ export async function buildReaderWeb({root,outputDir,html}){
    if(!candidates.some(file=>file&&file.startsWith('app/ui-catalogs/')))return undefined;
    throw Error('Non-public ui-catalogue bundle edge: '+args.path);
   });
-  b.onResolve({filter:/^\.\/(?:reading-reflections|book-presentation|account-privacy|auth-session-activity|observability-bridge|reader-close-reading|reader-selection-original|reader-account|reader-progress-refresh|progress-sync|reader-return|reader-touch-selection|atmosphere-motion|atmosphere-audio|original-download|reader-continuous-translation|reader-mode-translation|reader-navigation|translation-state|translation-first-use|credit-client|offline-reading|offline-position|chat-book-upload|chat-stream|library-chat-markdown|library-chat-context|reader-book-actions|gift-compose|arrival-catalog|share-fonts|share-model|reader-settings-choices|reader-live-listening|reader-answer-speech|reader-page-inputs|reader-page-surface|reader-location|reader-dock|reader-chat-workspace|person-return-controller|reader-companion-loader|reader-reading-guide|command-palette)\.mjs(?:\?.*)?$/},args=>{
+  b.onResolve({filter:/^\.\/(?:reading-reflections|book-presentation|account-privacy|auth-session-activity|observability-bridge|reader-close-reading|reader-selection-original|reader-account|reader-progress-refresh|progress-sync|reader-return|reader-touch-selection|atmosphere-motion|atmosphere-audio|original-download|reader-continuous-translation|reader-mode-translation|reader-navigation|translation-state|translation-first-use|credit-client|offline-reading|offline-position|chat-book-upload|chat-stream|library-chat-markdown|library-chat-context|reader-book-actions|gift-compose|arrival-catalog|share-fonts|share-model|reader-settings-choices|reader-live-listening|reader-answer-speech|reader-page-inputs|reader-page-surface|reading-locator|reading-progress|reader-locator-runtime|reader-location|reader-dock|reader-chat-workspace|person-return-controller|reader-companion-loader|reader-reading-guide|command-palette)\.mjs(?:\?.*)?$/},args=>{
   const at=args.path.indexOf('?'),query=at<0?'':args.path.slice(at);
   if(query&&args.path!==paletteRetry&&args.path!==accountRetry&&args.path!==closeReadingRetry&&args.path!==selectionRetry)throw Error('Non-public lazy reader module: '+args.path);
   const entry=lazyModules[args.path.slice(2,query?at:undefined)];

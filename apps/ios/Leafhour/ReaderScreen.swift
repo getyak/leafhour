@@ -834,11 +834,24 @@ struct ReaderScreen: View {
     @ViewBuilder private var remotePositionNotice: some View {
         if let turnID = citationReturnTurnID, surfaceMode == .reading, panel == nil, !fullScreenAI {
             HStack(spacing: 8) {
-                Button(L("返回回答"), systemImage: "arrow.uturn.backward") { showCompanion(nil, reopenAnswer: turnID) }
+                Button(L("返回回答"), systemImage: "arrow.uturn.backward") {
+                    _ = session.returnFromLookup()
+                    showCompanion(nil, reopenAnswer: turnID)
+                }
                     .font(.caption.weight(.semibold)).frame(minHeight: 44)
                     .accessibilityIdentifier("reader-back-to-answer")
+                if session.isInLookup {
+                    Button(BookFeedText("回到之前的位置", "Previous position")(InterfaceLanguage.current())) {
+                        _ = session.returnFromLookup()
+                        citationReturnTurnID = nil
+                        readingNavigationID = UUID()
+                        speech.userNavigated()
+                    }
+                    .font(.caption).frame(minHeight: 44)
+                    .accessibilityIdentifier("reader-return-lookup")
+                }
                 Spacer(minLength: 0)
-                Button(L("继续读")) { citationReturnTurnID = nil }
+                Button(L("继续读")) { _ = session.keepLookupPosition(); citationReturnTurnID = nil }
                     .font(.caption).frame(minHeight: 44)
                     .accessibilityIdentifier("reader-keep-source")
             }.padding(.horizontal, 16).background(paper)
@@ -1529,8 +1542,9 @@ struct ReaderScreen: View {
         reading.suspendForUserNavigation()
         readingNavigationID = UUID()
         speech.userNavigated()
+        session.beginLookup()
         let previous = session.navigationID
-        session.go(to: index, anchor: anchor)
+        session.go(to: index, anchor: anchor, inLookup: true)
         if session.navigationID != previous { originalRevealNavigationID = session.navigationID }
         fullScreenAI = false
         panel = nil

@@ -52,8 +52,21 @@ public struct ReadingAnchor: Codable, Equatable, Hashable, Sendable {
     /// Local source-image position, normalized from its top. PDF pageY remains
     /// an absolute PDF coordinate; textual progress remains a Unicode scalar.
     public var resourceY: Double?
-    public init(chapterID: String, passageID: String, characterOffset: Int = 0, pageY: Double? = nil, resourceY: Double? = nil) {
+    /// Independent Locator v2 fields for the displayed text layer. These are
+    /// nil on legacy reading anchors and on note/quote anchors; the source
+    /// scalar coordinate above remains for original-layer compatibility.
+    public var layer: String? = nil
+    public var targetLanguage: String? = nil
+    public var layerOffset: Int? = nil
+    public var layerFingerprint: String? = nil
+    public var contextBefore: String? = nil
+    public var contextAfter: String? = nil
+    public init(chapterID: String, passageID: String, characterOffset: Int = 0, pageY: Double? = nil, resourceY: Double? = nil,
+                layer: String? = nil, targetLanguage: String? = nil, layerOffset: Int? = nil, layerFingerprint: String? = nil,
+                contextBefore: String? = nil, contextAfter: String? = nil) {
         self.chapterID = chapterID; self.passageID = passageID; self.characterOffset = characterOffset; self.pageY = pageY; self.resourceY = resourceY
+        self.layer = layer; self.targetLanguage = targetLanguage; self.layerOffset = layerOffset; self.layerFingerprint = layerFingerprint
+        self.contextBefore = contextBefore; self.contextAfter = contextAfter
     }
     public var key: String { chapterID + ":" + passageID + ":" + String(characterOffset) }
 }
@@ -193,9 +206,15 @@ public struct ReaderListeningPosition: Codable, Equatable, Sendable {
     public var utf16Offset: Int
     public var textFingerprint: String
     public var viewport: ReadingAnchor?
-    public init(sourceVersion: String, chapterID: String, passageID: String, layer: String, utf16Offset: Int, textFingerprint: String, viewport: ReadingAnchor?) {
+    public var targetLanguage: String? = nil
+    public var contextBefore: String? = nil
+    public var contextAfter: String? = nil
+    public var observedAt: Date? = nil
+    public init(sourceVersion: String, chapterID: String, passageID: String, layer: String, utf16Offset: Int, textFingerprint: String, viewport: ReadingAnchor?,
+                targetLanguage: String? = nil, contextBefore: String? = nil, contextAfter: String? = nil, observedAt: Date? = nil) {
         self.sourceVersion = sourceVersion; self.chapterID = chapterID; self.passageID = passageID
         self.layer = layer; self.utf16Offset = utf16Offset; self.textFingerprint = textFingerprint; self.viewport = viewport
+        self.targetLanguage = targetLanguage; self.contextBefore = contextBefore; self.contextAfter = contextAfter; self.observedAt = observedAt
     }
 }
 public struct ImportProgress: Sendable {

@@ -263,7 +263,8 @@ final class DesktopConversation {
     func openSourceInReader(_ anchor: ReadingAnchor) {
         guard let session, session.packageVerificationError == nil,
               let index = session.book.chapters.firstIndex(where: { $0.id == anchor.chapterID }) else { return }
-        session.go(to: index, anchor: anchor)
+        session.beginLookup()
+        session.go(to: index, anchor: anchor, inLookup: true)
         session.recordReadingInteraction()
         sourceVisit = (anchor, session.navigationID)
     }
@@ -273,7 +274,10 @@ final class DesktopConversation {
         sourceVisit = nil
         guard session.currentAnchor?.passageID == anchor.passageID else { return }
         // Original and translated text have no shared character coordinate.
-        session.go(to: session.chapterIndex, anchor: ReadingAnchor(chapterID: anchor.chapterID, passageID: anchor.passageID))
+        // While a citation lookup is active, stay on its cited passage until
+        // the reader chooses to return to the previous reading position.
+        let target = session.isInLookup ? anchor : ReadingAnchor(chapterID: anchor.chapterID, passageID: anchor.passageID)
+        session.go(to: session.chapterIndex, anchor: target, inLookup: session.isInLookup)
         session.recordReadingInteraction()
     }
 
