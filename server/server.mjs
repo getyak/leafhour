@@ -118,7 +118,10 @@ export async function createReaderServer({bookPath=path.join(root,'local/finite-
   };
   const parseBody=async(req,limit=4*1024*1024)=>{
     if(!req.headers['content-type']?.startsWith('application/json'))throw fail('需要JSON记录',415);
-    let size=0;const chunks=[];for await(const chunk of req){size+=chunk.length;if(size>limit)throw fail('记录包过大',413);chunks.push(chunk);}try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw fail('记录包不是有效JSON');}
+    let size=0;const chunks=[];for await(const chunk of req){size+=chunk.length;if(size>limit)throw fail('记录包过大',413);chunks.push(chunk);}let parsed;try{parsed=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw fail('记录包不是有效JSON');}
+    // Every handler below reads named fields; null, scalars and arrays are malformed.
+    if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw fail('记录包不是有效JSON');
+    return parsed;
   };
   const server=http.createServer(async(req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');res.setHeader('Cache-Control','no-store');
